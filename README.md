@@ -6,6 +6,8 @@ Built for the Sarvam Year-End Hackathon, Dec 25 to 30, 2026.
 
 **Try it:** https://samjhe.onrender.com. If nobody has used it for a while, it takes about a minute to wake up.
 
+**New here?** The front page has a short game: three made-up patients say what they understood, in Hindi, English or Telugu, and you catch the mistake. Their AI voices are saved in `samjhe/static/voices`, so playing costs nothing.
+
 > Status: in progress. Hindi, English and Telugu work from a photo or typed instructions. Evals are next.
 
 ## Problem
@@ -16,7 +18,7 @@ Nurses use a method called teach-back: ask the patient to explain the instructio
 
 ## How it works
 
-1. A helper photographs the prescription or types the medicines, then checks every field against the paper.
+1. A helper photographs the prescription (on a phone the button opens the camera), chooses a saved photo, or types the medicines, then checks every field against the paper.
 2. The helper picks the patient's language, and the app explains one medicine aloud in it.
 3. The patient says it back in their own words.
 4. The app finds what was missing, wrong or unclear, and explains only that part again.
