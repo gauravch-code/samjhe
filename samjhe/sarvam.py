@@ -207,7 +207,7 @@ class Sarvam:
         return {name: names.spoken(name, rewritten, voice.units) for name in printed}
 
     async def speak(
-        self, voice: Voice, *texts: str, codec: str = "wav", printed: list[str] | None = None
+        self, voice: Voice, *texts: str, printed: list[str] | None = None
     ) -> AsyncIterator[str]:
         """Give base64 sound clips in order, each as soon as it is ready.
 
@@ -226,7 +226,7 @@ class Sarvam:
                     "model": voice.model,
                     "speaker": voice.speaker,
                     "pace": 0.9,
-                    "output_audio_codec": codec,
+                    "output_audio_codec": "mp3",
                 },
             )
             if not reply.get("_cached"):

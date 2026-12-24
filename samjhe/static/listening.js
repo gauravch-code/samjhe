@@ -65,7 +65,7 @@ async function play() {
     line.clips ??= (await (await post("/api/listening/say", { headers: { "Content-Type": "application/json" }, body: JSON.stringify({ language, text: line.text }) })).json()).clips;
     if (line !== queue[0] || mine !== turn) return;
     for (const clip of line.clips) {
-      player.src = `data:audio/wav;base64,${clip}`;
+      player.src = `data:audio/mpeg;base64,${clip}`;
       await new Promise((over) => { player.onended = player.onpause = player.onerror = over; player.play().catch(over); });
       if (line !== queue[0]) return;
     }

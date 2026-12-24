@@ -62,7 +62,6 @@ def say(
     language: Language,
     answer: dict,
     *texts: str,
-    codec: str = "wav",
     printed: list[str] | None = None,
 ) -> StreamingResponse:
     """Send the answer at once, then each voice clip as it is ready, one JSON object a line.
@@ -74,7 +73,7 @@ def say(
         yield json.dumps({**answer, "text": " ".join(texts)}, ensure_ascii=False) + "\n"
         try:
             async for clip in request.app.state.sarvam.speak(
-                VOICES[language], *texts, codec=codec, printed=printed
+                VOICES[language], *texts, printed=printed
             ):
                 yield json.dumps({"clip": clip}) + "\n"
         except SarvamError as error:
@@ -111,7 +110,7 @@ async def note(request: Request, wanted: TakeHome, language: Language = Language
     """The confirmed medicines as one spoken message, in MP3 so that phones and WhatsApp can play it."""
     text = take_home.message(VOICES[language].words, wanted)
     printed = [medicine.name for medicine in wanted.medicines] + wanted.in_person
-    return say(request, language, {}, text, codec="mp3", printed=printed)
+    return say(request, language, {}, text, printed=printed)
 
 
 @app.post("/api/read")

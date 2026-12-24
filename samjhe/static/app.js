@@ -183,21 +183,25 @@ $("example").onclick = $("example2").onclick = () => {
 };
 
 /* ---------- Voice out: clips play in order, each as soon as it arrives ---------- */
-let voice = null, sound = null;
-function silence() { voice?.wake?.(); voice = null; if (sound) { sound.pause(); sound = null; } }
+// iPhones only play sound from a player that was first started by a tap, so there is one player, started by the first tap.
+const speaker = new Audio();
+const SILENCE = "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==";
+document.addEventListener("click", () => { if (!voice) { speaker.src = SILENCE; speaker.play().catch(() => {}); } }, { once: true, capture: true });
+
+let voice = null;
+function silence() { const old = voice; voice = null; speaker.pause(); old?.wake?.(); old?.stop?.(); }
 async function playVoice(v) {
   silence();
   voice = v;
   for (let i = 0; voice === v; ) {
     if (i < v.clips.length) {
-      sound = new Audio(`data:audio/wav;base64,${v.clips[i++]}`);
+      speaker.src = `data:audio/mpeg;base64,${v.clips[i++]}`;
       setStatus("playing");
-      const mine = sound, over = new Promise((done) => { mine.onended = mine.onpause = mine.onerror = done; });
-      try { await mine.play(); await over; } catch { break; }
+      await new Promise((over) => { v.stop = speaker.onended = speaker.onerror = over; speaker.play().catch(over); });
     } else if (v.done) break;
     else await new Promise((wake) => { v.wake = wake; });
   }
-  if (voice === v) { voice = sound = null; setStatus("ready"); }
+  if (voice === v) { voice = null; setStatus("ready"); }
 }
 
 /* ---------- Talking with the patient ---------- */
@@ -384,7 +388,7 @@ $("typed").onsubmit = (event) => {
   answer({ text });
 };
 // Seeing the answer again is fine, but it hides as soon as they start to speak.
-$("again").onclick = () => { if (!state.over) showAnswers(); playVoice({ ...state.voice, done: true, wake: null }); };
+$("again").onclick = () => { if (!state.over) showAnswers(); playVoice({ ...state.voice, done: true, wake: null, stop: null }); };
 $("begin").onclick = () => { turn = 0; for (const m of medicines) delete m.result; introduce(); };
 $("next").onclick = () => { silence(); if (++turn < medicines.length) introduce(); else finish(); };
 function leaveTalk() { state = null; silence(); if (recorder?.state === "recording") recorder.stop(); }
