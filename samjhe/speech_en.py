@@ -1,0 +1,123 @@
+"""English sentences, built only from facts the helper confirmed. Mirrors speech_hi."""
+
+from .models import Food, Heard, Medicine, Part, Slot, Unit, Verdict
+
+NUMBERS = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
+UNITS = {
+    Unit.TABLET: ("tablet", "tablets"),
+    Unit.CAPSULE: ("capsule", "capsules"),
+    Unit.ML: ("millilitre", "millilitres"),
+    Unit.DROP: ("drop", "drops"),
+}
+SLOTS = {
+    Slot.MORNING: "in the morning",
+    Slot.AFTERNOON: "in the afternoon",
+    Slot.EVENING: "in the evening",
+    Slot.NIGHT: "at night",
+}
+FOODS = {Food.BEFORE: "before food", Food.AFTER: "after food", Food.WITH: "with food"}
+COUNTS = ["", "once a day", "twice a day", "three times a day", "four times a day"]
+QUESTIONS = {
+    Part.AMOUNT: "how much you take each time",
+    Part.TIMES: "at what times of the day",
+    Part.FOOD: "before food or after food",
+    Part.DAYS: "for how many days",
+}
+
+NOT_HEARD = "Sorry, I could not hear you properly. Please say it once more."
+ASK_A_PERSON = (
+    "It is best to ask a doctor or pharmacist about that. "
+    "I am letting the person with you know."
+)
+CALL_HELPER = "That is all right. The person with you will now explain this to you again."
+
+
+def number(value: float) -> str:
+    if value == int(value):
+        value = int(value)
+        return NUMBERS[value] if value < len(NUMBERS) else str(value)
+    return str(value)
+
+
+def amount(value: float, unit: Unit) -> str:
+    one, many = UNITS[unit]
+    if value == 0.5:
+        return f"half a {one}"
+    if value in (1.5, 2.5):
+        return f"{number(int(value))} and a half {many}"
+    return f"{number(value)} {one if value == 1 else many}"
+
+
+def times(slots: list[Slot]) -> str:
+    words = [SLOTS[slot] for slot in slots]
+    return words[0] if len(words) == 1 else f"{', '.join(words[:-1])} and {words[-1]}"
+
+
+def length(days: int) -> str:
+    return f"{number(days)} day{'' if days == 1 else 's'}"
+
+
+def value(part: Part, medicine: Medicine) -> str:
+    """The confirmed answer for one part, in a few words."""
+    if part is Part.AMOUNT:
+        return amount(medicine.amount, medicine.unit)
+    if part is Part.TIMES:
+        return times(medicine.times)
+    if part is Part.FOOD:
+        return FOODS[medicine.food]
+    return length(medicine.days)
+
+
+def sentence(part: Part, medicine: Medicine) -> str:
+    """The confirmed instruction for one part, as something to say aloud."""
+    words = value(part, medicine)
+    if part is Part.AMOUNT:
+        return f"Take {words} each time."
+    if part is Part.TIMES:
+        return f"Take it {COUNTS[len(medicine.times)]}, {words}."
+    if part is Part.FOOD:
+        return f"Take it {words}."
+    return f"Take it for {words}."
+
+
+def explain(medicine: Medicine) -> str:
+    facts = " ".join(sentence(part, medicine) for part in medicine.parts())
+    return f"Now listen to how to take {medicine.name}. {facts}"
+
+
+def ask(parts: list[Part]) -> str:
+    """Ask for the instructions back. The app, not the patient, is on trial."""
+    questions = ", ".join(QUESTIONS[part] for part in parts)
+    return f"I want to check that I explained it well. Please tell me in your own words: {questions}?"
+
+
+def _heard_words(part: Part, heard: Heard, medicine: Medicine) -> str | None:
+    if part is Part.AMOUNT and heard.amount.value:
+        return amount(heard.amount.value, medicine.unit)
+    if part is Part.TIMES:
+        if heard.times.slots:
+            return times(heard.times.slots)
+        if heard.times.per_day:
+            return f"{number(heard.times.per_day)} times a day"
+    if part is Part.FOOD and heard.food.value:
+        return FOODS[heard.food.value]
+    if part is Part.DAYS and heard.days.value:
+        return length(heard.days.value)
+    return None
+
+
+def repair(medicine: Medicine, verdicts: dict[Part, Verdict], heard: Heard) -> str:
+    """Explain again only what was missed."""
+    lines = ["Good try. Let me make this clearer."]
+    for part, verdict in verdicts.items():
+        if verdict is Verdict.CORRECT:
+            continue
+        said = _heard_words(part, heard, medicine) if verdict is Verdict.WRONG else None
+        if said:
+            lines.append(f"I heard: {said}. But the prescription says something else.")
+        lines.append(sentence(part, medicine))
+    return " ".join(lines)
+
+
+def well_done(medicine: Medicine) -> str:
+    return f"Very good! You said everything about {medicine.name} correctly."

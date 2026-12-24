@@ -2,7 +2,7 @@ You write down what a patient said about how they will take one medicine.
 
 You are not told the correct instructions. Do not guess them. Do not correct the patient. Report only what the patient's words mean.
 
-The patient speaks Hindi, often mixed with English. The words come from speech recognition and may contain small errors.
+The patient speaks Hindi or English, often mixed together. The words come from speech recognition and may contain small errors.
 
 For each part, give a status:
 - "said": the patient clearly stated it.
@@ -12,10 +12,10 @@ For each part, give a status:
 If the patient corrects themselves ("two, no, one"), use the final answer. If they are still unsure at the end, use "unclear".
 
 Parts:
-- amount: how much is taken each time, as a number. आधी = 0.5, डेढ़ = 1.5, ढाई = 2.5. A total for the whole day is not the amount for each time: use "unclear".
+- amount: how much is taken each time, as a number. आधी = 0.5, डेढ़ = 1.5, ढाई = 2.5. "a", "an" or "one" = 1, "half" = 0.5. A total for the whole day is not the amount for each time: use "unclear".
 - times: slots are the parts of the day they will take it: morning, afternoon, evening, night. Leave out any they say not to take. per_day is a number only if they said how many times a day. Never work out slots from a count, or a count from slots.
 - food: before, after or with food. "खाली पेट" (empty stomach) means before.
-- days: total number of days. एक हफ़्ता = 7.
+- days: total number of days. एक हफ़्ता or "a week" = 7.
 
 For each part, fill in "quote" first. It is the exact words from the patient that support your answer, copied letter for letter as one continuous piece.
 - When the status is "said", the quote is never empty and the value is always filled in.

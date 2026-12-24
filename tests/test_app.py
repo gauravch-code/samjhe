@@ -4,7 +4,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from samjhe import config, main, speech_hi
+from samjhe import config, main, speech_en, speech_hi
 from samjhe.models import Part
 from samjhe.sarvam import Sarvam, split_speech
 from tests.test_check import SAID, heard, medicine
@@ -119,6 +119,39 @@ def test_text_still_works_when_voice_fails(server):
     server.status = {"/text-to-speech": 422}
     body = merge(server.client.post("/api/explain", json=json.loads(FACTS)))
     assert body["audio"] == [] and "एक गोली" in body["text"]
+
+
+def test_english_patient_gets_english_words_and_voice(server):
+    server.heard = heard(days=dict(value=7))
+    url = "/api/explain?language=en"
+    body = merge(server.client.post(url, json=json.loads(FACTS)))
+    assert "Take one tablet each time." in body["text"] and body["facts"][1]["value"] == "at night"
+    files = {"audio": ("a.webm", b"x", "audio/webm")}
+    url = "/api/check?language=en"
+    body = merge(server.client.post(url, data={"medicine": FACTS}, files=files))
+    assert "I heard: seven days." in body["text"] and "five" not in body["ask"]
+    spoken = [json.loads(sent) for path, sent in server.calls if path == "/text-to-speech"]
+    assert {sent["language_code"] for sent in spoken} == {"en-IN"}
+    assert any(b"en-IN" in sent for path, sent in server.calls if path == "/speech-to-text")
+
+
+def test_unknown_language_is_refused(server):
+    assert server.client.post("/api/explain?language=xx", json=json.loads(FACTS)).status_code == 422
+
+
+@pytest.mark.parametrize("words", [speech_hi, speech_en])
+def test_every_medicine_can_be_said_without_gaps(words):
+    for amount in (0.5, 1, 1.5, 2, 2.5, 7.5, 15):
+        for unit in ("tablet", "capsule", "ml", "drop"):
+            text = words.explain(medicine(amount=amount, unit=unit, days=1, times=["morning", "night"]))
+            assert "None" not in text and "  " not in text and " ," not in text
+    assert "half a tablet" in speech_en.explain(medicine(amount=0.5))
+    assert "for one day." in speech_en.explain(medicine(days=1))
+
+
+def test_errors_carry_a_code_the_page_can_translate(server):
+    server.status = {"/v2/chat/completions": 402}
+    assert answer(server).json()["code"] == "credits"
 
 
 def test_bad_input_is_not_repeated_back(server):

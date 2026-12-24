@@ -66,8 +66,8 @@ def test_dose_patterns(pattern, amount, times):
 
 def test_changing_dose_and_as_needed_warn_the_helper():
     line = "Tab. Example A 500 mg 1-0-2"
-    assert "changes" in draft(page=line, written=line).in_person
-    assert draft(as_needed=True).times == [] and "needed" in draft(as_needed=True).in_person
+    assert draft(page=line, written=line).in_person == "varies"
+    assert draft(as_needed=True).times == [] and draft(as_needed=True).in_person == "as_needed"
 
 
 def test_long_names_are_never_cut():

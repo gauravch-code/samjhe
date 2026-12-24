@@ -4,6 +4,7 @@ Drafts are never used directly. Anything that cannot be traced to the paper is l
 """
 
 import re
+from typing import Literal
 
 from pydantic import BaseModel
 
@@ -64,7 +65,7 @@ class Draft(BaseModel):
     times: list[Slot] = []
     food: Food | None = None
     days: int | None = None
-    in_person: str = ""  # why this app cannot check it, if it cannot
+    in_person: Literal["", "varies", "as_needed"] = ""  # why this app cannot check it
 
 
 def clean(text: str) -> str:
@@ -109,10 +110,10 @@ def _draft(found: Found, page: str) -> Draft | None:
         sizes = {dose for dose in doses if dose}
         draft.amount = sizes.pop() if len(sizes) == 1 else None
         if sizes:
-            draft.in_person = "The dose changes during the day."
+            draft.in_person = "varies"
     if found.as_needed:
         draft.times = []
-        draft.in_person = "Taken only when needed."
+        draft.in_person = "as_needed"
     return draft
 
 

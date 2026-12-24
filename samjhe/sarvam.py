@@ -9,6 +9,7 @@ import httpx
 from pydantic import BaseModel, ValidationError
 
 from . import config
+from .languages import Voice
 from .models import Food, Heard, Part, Slot, Unit
 from .prescription import Draft, Found, clean, make_drafts
 
@@ -27,21 +28,22 @@ POLL_SECONDS = 1.5
 
 
 class SarvamError(Exception):
-    """Carries a message that is safe to show on screen."""
+    """Carries a message that is safe to show, and a code the page uses to translate it."""
 
-    def __init__(self, message: str, status: int = 502):
+    def __init__(self, code: str, message: str, status: int = 502):
         super().__init__(message)
+        self.code = code
         self.message = message
         self.status = status
 
 
 FRIENDLY = {
-    400: "Sarvam could not use that file or recording. Try a different one.",
-    401: "The Sarvam API key was not accepted. Check SARVAM_API_KEY in .env.",
-    402: "The Sarvam credits have run out. Nothing here is lost. Add credits, then try again.",
-    403: "The Sarvam API key was not accepted. Check SARVAM_API_KEY in .env.",
-    422: "This Sarvam account cannot use that model. Check TTS_MODEL in .env.",
-    429: "Too many requests at once. Wait ten seconds, then try again.",
+    400: ("file", "Sarvam could not use that file or recording. Try a different one."),
+    401: ("key", "The Sarvam API key was not accepted. Check SARVAM_API_KEY in .env."),
+    402: ("credits", "The Sarvam credits have run out. Nothing here is lost. Add credits, then try again."),
+    403: ("key", "The Sarvam API key was not accepted. Check SARVAM_API_KEY in .env."),
+    422: ("model", "This Sarvam account cannot use that model. Check TTS_MODEL in .env."),
+    429: ("busy", "Too many requests at once. Wait ten seconds, then try again."),
 }
 
 
@@ -124,7 +126,7 @@ class Sarvam:
 
     async def _call(self, method: str, path: str, **request) -> dict:
         if not config.API_KEY:
-            raise SarvamError("Add SARVAM_API_KEY to the .env file, then restart.", 503)
+            raise SarvamError("key", "Add SARVAM_API_KEY to the .env file, then restart.", 503)
 
         saved = None
         if config.CACHE_TEST_DATA and "json" in request:
@@ -138,7 +140,7 @@ class Sarvam:
             try:
                 response = await self.http.request(method, path, headers=headers, **request)
             except httpx.HTTPError:
-                raise SarvamError("Could not reach Sarvam. Check the internet connection, then try again.") from None
+                raise SarvamError("unreachable", "Could not reach Sarvam. Check the internet connection, then try again.") from None
             if response.status_code not in (429, 503) or attempt == 2:
                 break
             await asyncio.sleep(1.5 * 2**attempt)
@@ -147,14 +149,14 @@ class Sarvam:
             # Never include the reply body: it can repeat the patient's words.
             code = response.status_code
             print(f"[sarvam] {path.split('/job/')[0]} returned {code}")
-            raise SarvamError(FRIENDLY.get(code, "Sarvam had a problem on its side. Try again in a moment."))
+            raise SarvamError(*FRIENDLY.get(code, ("down", "Sarvam had a problem on its side. Try again in a moment.")))
         reply = response.json()
         if saved:
             config.CACHE_DIR.mkdir(exist_ok=True)
             saved.write_text(json.dumps(reply, ensure_ascii=False), "utf-8")
         return reply
 
-    async def speak(self, *texts: str) -> AsyncIterator[str]:
+    async def speak(self, voice: Voice, *texts: str) -> AsyncIterator[str]:
         """Give base64 WAV clips in order, each as soon as it is ready."""
         for piece in (piece for text in texts for piece in split_speech(text)):
             reply = await self._call(
@@ -162,9 +164,9 @@ class Sarvam:
                 "/text-to-speech",
                 json={
                     "text": piece,
-                    "language_code": "hi-IN",
-                    "model": config.TTS_MODEL,
-                    "speaker": config.TTS_SPEAKER,
+                    "language_code": voice.code,
+                    "model": voice.model,
+                    "speaker": voice.speaker,
                     "pace": 0.9,
                 },
             )
@@ -173,13 +175,15 @@ class Sarvam:
             for clip in reply["audios"]:
                 yield clip
 
-    async def listen(self, audio: bytes, filename: str, content_type: str, seconds: float) -> str:
+    async def listen(
+        self, voice: Voice, audio: bytes, filename: str, content_type: str, seconds: float
+    ) -> str:
         """Turn the patient's voice into text. Never cached or saved."""
         reply = await self._call(
             "POST",
             "/speech-to-text",
             files={"file": (filename, audio, content_type)},
-            data={"model": config.STT_MODEL, "mode": "transcribe", "language_code": "hi-IN"},
+            data={"model": config.STT_MODEL, "mode": "transcribe", "language_code": voice.code},
         )
         self._cost("speech in", min(max(seconds, 1), 30) / 60 * STT_MINUTE)
         return (reply.get("transcript") or "").strip()
@@ -214,7 +218,7 @@ class Sarvam:
         try:
             return shape.model_validate_json(reply["choices"][0]["message"]["content"] or "")
         except (KeyError, IndexError, ValidationError):
-            raise SarvamError("I could not work out that answer. Please try again.") from None
+            raise SarvamError("answer", "I could not work out that answer. Please try again.") from None
 
     async def understand(self, transcript: str, asked: list[Part]) -> Heard:
         """Pull out what the patient said. The confirmed answer is never sent."""
@@ -237,9 +241,9 @@ class Sarvam:
                 break
             await asyncio.sleep(POLL_SECONDS)
         else:
-            raise SarvamError("Reading took longer than a minute, so it was stopped. Try again, or type the medicines.")
+            raise SarvamError("slow", "Reading took longer than a minute, so it was stopped. Try again, or type the medicines.")
         if status not in ("completed", "partially_completed"):
-            raise SarvamError("The text in that photo is not clear enough. Try again in bright light with the page flat, or type the medicines.")
+            raise SarvamError("blurry", "The text in that photo is not clear enough. Try again in bright light with the page flat, or type the medicines.")
 
         results = await self._call("GET", f"{path}/results")
         pages = [page for doc in results.get("documents", []) for page in doc.get("pages", [])]
@@ -260,7 +264,7 @@ class Sarvam:
 def split_speech(text: str, limit: int = MAX_SPEECH_CHARS) -> list[str]:
     """Split at sentence ends so that every piece fits the speech limit."""
     pieces, current = [], ""
-    for part in text.replace("।", "।\n").replace("?", "?\n").replace("!", "!\n").split("\n"):
+    for part in text.replace("।", "।\n").replace(". ", ".\n").replace("?", "?\n").replace("!", "!\n").split("\n"):
         part = part.strip()
         while len(part) > limit:
             pieces += [current] if current else []
