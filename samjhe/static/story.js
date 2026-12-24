@@ -1,5 +1,5 @@
-// Front page only: a 3D capsule over a small town. Each patient in the game moves the sun on to the
-// next time of day, and the capsules land where that patient takes them. Nothing here is needed to use the app.
+// Front page only. Scrolling moves the sun through one day while one conversation unfolds: the patient adds a
+// capsule nobody prescribed, Samjhe? explains, and it is gone again. Nothing here is needed to use the app.
 "use strict";
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -133,26 +133,11 @@ function town(seed, tallest, windows) {
 }
 
 let drawStory = () => {}, labelStory = () => {};
-// Where the scene stands: the time of day (0 morning to 3 night), and the capsule in the morning.
-// A ghost capsule is one that the paper does not ask for.
-const scene = { day: 0, extra: 0, ghost: 0 };
-let sceneMove = 0, spin = 0, spinning = 0, capsuleAt = [0, 0, 0];
-function moveScene(to) {
-  cancelAnimationFrame(sceneMove);
-  const from = { ...scene }, began = performance.now();
-  const length = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1100;
-  const step = (now) => {
-    const at = length ? smooth(0, 1, (now - began) / length) : 1;
-    for (const key of Object.keys(to)) scene[key] = lerp(from[key], to[key], at);
-    drawStory();
-    if (at < 1) sceneMove = requestAnimationFrame(step);
-  };
-  step(began);
-}
+let spin = 0, spinning = 0, capsuleAt = [0, 0, 0];
 function startStory() {
   const find = (selector) => document.querySelector(selector);
   const start = find("#start"), stage = find(".stage"), track = find(".track"), sun = find(".sunny"), ground = find(".ground");
-  const game = find("#game"), how = find(".how"), moon = find(".moon");
+  const demo = find("#demo"), thread = find(".thread"), steps = [...thread.children], how = find(".how"), moon = find(".moon");
   const still = matchMedia("(prefers-reduced-motion: reduce)"), canvas = find("#capsule");
   const mixed = (a, b, amount) => a.map((c, i) => Math.round(lerp(c, b[i], amount)));
   let paint = capsulePainter(canvas), svg, flat, flatExtra;
@@ -183,17 +168,36 @@ function startStory() {
 
   drawStory = () => {
     if (start.hidden) return;
-    const W = stage.clientWidth, H = stage.clientHeight, top = game.offsetTop;
+    const W = stage.clientWidth, H = stage.clientHeight, top = demo.offsetTop;
     const y = scrollY - start.offsetTop, stageTop = stage.getBoundingClientRect().top;
-    const enter = smooth(0.1, 0.95, (y - top + H) / H);  // 0 on the first screen, 1 once the game begins
-    const q = scene.day * enter;
+    const enter = smooth(0.1, 0.95, (y - top + H) / H);  // 0 on the first screen, 1 once the conversation begins
+    let s = clamp((y - top) / (H * 0.6), 0, 3.6);        // how far the conversation has come, in lines
+    if (still.matches) s = 0;                           // no movement: just the capsule where it belongs
+    const q = clamp(s * 1.08, 0, 3);                    // 0 morning, 1 noon, 2 evening, 3 night
     const size = Math.min(W, H * 0.8, 820), scale = size / 600;
     // The ground rises with the page until it reaches its place, then holds still.
     const link = how.getBoundingClientRect().top - stageTop - 14, rest = H - 140 * scale, horizon = Math.max(link, rest);
     const trackTop = horizon - 180 * scale;
     for (const [box, picture] of [[track, svg], [find(".town"), roofs]]) { picture.setAttribute("width", size); box.style.top = `${trackTop}px`; }
     track.style.opacity = smooth(0.45, 0.9, enter);
-    game.style.paddingBottom = `${H - rest + 152 * scale}px`;  // the game's words end above the picture
+    demo.style.setProperty("--below", `${H - rest + 170 * scale}px`);
+    const route = svg.querySelector(".path");  // the day's line draws itself, left to right
+    route.setAttribute("pathLength", 1);
+    route.style.strokeDasharray = 1;
+    route.style.strokeDashoffset = still.matches ? 0 : 1 - lerp(0.18, 1, smooth(0.45, 1, enter));
+    // Each line slides in. When there is no more room above the picture, the older ones move up.
+    if (!still.matches) {
+      let bottom = 0;
+      steps.forEach((el, i) => {
+        const [from, to] = [[0, 0.01], [0, 0.01], [0.2, 0.6], [1.2, 1.6], [2.2, 2.6], [2.9, 3.25]][i];
+        const seen = i < 2 ? smooth(0.55, 0.95, enter) : smooth(from, to, s), side = el.classList.contains("app") ? 1 : -1;
+        el.style.opacity = seen;
+        el.style.transform = `translate(${i < 2 ? 0 : side * (1 - seen) * 40}px,${(1 - seen) * 46}px)`;
+        el.style.pointerEvents = seen < 0.5 ? "none" : "";  // still there for screen readers
+        bottom = Math.max(bottom, lerp(bottom, el.offsetTop + el.offsetHeight, seen));
+      });
+      thread.style.transform = `translateY(${-Math.max(0, bottom - (rest - 180 * scale + 6 * scale))}px)`;
+    }
     ground.style.top = `${horizon}px`;
     how.style.opacity = clamp((link - rest + 20) / 20);  // gone before it would leave the ground
     const on = (x) => [(W - size) / 2 + x * scale, trackTop + height(x) * scale];
@@ -214,8 +218,8 @@ function startStory() {
     sun.style.background = `rgb(${mixed([242, 169, 0], [217, 98, 43], smooth(1.2, 2, q))})`;
     sun.style.transform = `translate(${sunX - disc / 2}px,${sunY - disc / 2 - lift}px)`;
     const wide = W > 900;
-    moon.style.transform = `translate(${W * (wide ? 0.8 : 0.76)}px,${H * (wide ? 0.2 : 0.5) + (1 - night) * 90}px)`;
-    const extra = scene.extra * enter;
+    moon.style.transform = `translate(${W * (wide ? 0.2 : 0.79)}px,${(wide ? H * 0.42 : rest - 116 * scale) + (1 - night) * 90}px)`;  // clear of the conversation
+    const extra = smooth(0.3, 0.65, s) * (1 - smooth(1.4, 1.8, s));  // the capsule nobody prescribed
     canvas.hidden = !paint;
     flat.style.opacity = paint ? 0 : 1;
     flatExtra.style.opacity = paint ? 0 : extra;
@@ -228,7 +232,7 @@ function startStory() {
     capsuleAt = [lerp(home[0], nightX, enter), lerp(home[1], nightY, enter), Math.max(lerp(big, small, enter), 36)];
     paint([
       { x: lerp(home[0], nightX, enter), y: lerp(home[1], nightY, enter), size: lerp(big, small, enter), lean: 0.62 * (1 - enter), turn: 0.42 * (1 - enter) + swing * enter * 7 + spin * 6.283, ghost: 0, alpha: 1 },
-      { x: morningX, y: morningY - (1 - scene.extra) * 60 * scale, size: small, lean: 0, turn: 0, ghost: scene.ghost, alpha: extra },
+      { x: morningX, y: morningY - (1 - extra) * 90 * scale, size: small, lean: 0, turn: 0, ghost: smooth(1.1, 1.35, s), alpha: extra },
     ], W, H, sky);
   };
   // It tumbles in once when the page opens, and again for anyone who taps it.
@@ -255,5 +259,8 @@ function startStory() {
   addEventListener("resize", soon);
   still.addEventListener("change", soon);
   document.fonts?.ready.then(soon);
-  how.onclick = (event) => { event.preventDefault(); game.scrollIntoView({ behavior: still.matches ? "auto" : "smooth" }); find("#gameTitle").focus({ preventScroll: true }); };
+  const goTo = (s, behavior) => scrollTo({ top: start.offsetTop + demo.offsetTop + s * stage.clientHeight * 0.6, behavior });
+  how.onclick = (event) => { event.preventDefault(); goTo(0.05, still.matches ? "auto" : "smooth"); find("#demoTitle").focus({ preventScroll: true }); };
+  // Moving through the page with the keyboard brings each line into sight.
+  thread.addEventListener("focusin", (event) => { const i = steps.findIndex((el) => el.contains(event.target)); if (i > 1 && steps[i].style.opacity < 1) goTo([0, 0, 0.7, 1.7, 2.7, 3.4][i], "auto"); });
 }

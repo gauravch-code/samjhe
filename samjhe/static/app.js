@@ -15,7 +15,7 @@ function show(id) {
   $("languages").hidden = id !== "start";
   document.body.dataset.screen = id;
   scrollTo(0, 0);
-  if (id === "start") drawStory(); else patientVoice.pause();
+  if (id === "start") drawStory(); else demoVoice.pause();
   $(id).querySelector("h1:not([hidden] h1)")?.focus({ preventScroll: true });
 }
 /* ---------- Language ---------- */
@@ -27,7 +27,7 @@ function setHelper(code) {
   fillWords();
   setPatient(code);
   labelStory();
-  fillGame();
+  fillDemo();
 }
 // The writing starts in the helper's language, which someone in the room can surely read.
 function setPatient(code, written = helper) {

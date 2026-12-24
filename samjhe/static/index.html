@@ -35,26 +35,17 @@
       </div>
       <p class="error" id="startError" role="alert"></p>
       <p class="fine" data-t="privacy"></p>
-      <a class="how" href="#game"><span data-t="gameTitle"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 13l7 7 7-7"/></svg></a>
+      <a class="how" href="#demo"><span data-t="how"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 13l7 7 7-7"/></svg></a>
     </div>
-    <div id="game">
-      <div id="gameRound">
-        <p id="gameStep"></p>
-        <h2 id="gameTitle" tabindex="-1" data-t="gameTitle"></h2>
-        <div id="gameSide">
-        <div class="slip"><span data-t="paperSays"></span><b id="gamePaper"></b></div>
-        <div class="bubble"><button id="gamePlay"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M8 5l12 7-12 7z"/><path class="pause" d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg></button><p id="gameSaid"></p></div>
-        <div id="gameAsk"><button id="sayYes" class="solid big" data-t="understood"></button><button id="sayNo" class="solid big" data-t="notRight"></button></div>
-        <div id="gameTold" role="status"></div>
-        <button id="gameNext" class="solid big" hidden></button>
-        </div>
-      </div>
-      <div id="gameEnd" hidden>
-        <h2 id="score" tabindex="-1"></h2>
-        <p data-t="scoreAbout"></p>
-        <div class="actions starts">
-          <button id="example" class="solid big" data-t="tryIt"></button>
-          <button id="playAgain" class="second" data-t="playAgain"></button>
+    <div id="demo">
+      <div class="pin">
+        <div class="thread">
+          <h2 id="demoTitle" tabindex="-1" data-t="demoTitle"></h2>
+          <div class="step slip"><span data-t="paperSays"></span><b id="demoPaper"></b></div>
+          <div class="step bubble "><button class="play" data-line="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5l12 7-12 7z"/><path class="wait" d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg></button><p><span data-t="patientName"></span><b></b></p></div>
+          <div class="step bubble app"><button class="play" data-line="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5l12 7-12 7z"/><path class="wait" d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg></button><p><span data-t="appName"></span><b></b></p></div>
+          <div class="step bubble "><button class="play" data-line="2"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5l12 7-12 7z"/><path class="wait" d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg></button><p><span data-t="patientName"></span><b></b></p></div>
+          <div class="step tryIt"><button id="example" class="solid big" data-t="tryIt"></button></div>
         </div>
       </div>
     </div>
@@ -167,7 +158,7 @@
 <script src="/static/calendar.js"></script>
 <script src="/static/day.js"></script>
 <script src="/static/story.js"></script>
-<script src="/static/game.js"></script>
+<script src="/static/demo.js"></script>
 <script src="/static/app.js"></script>
 </body>
 </html>

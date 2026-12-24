@@ -6,7 +6,7 @@ Built for the Sarvam Year-End Hackathon, Dec 25 to 30, 2026.
 
 **Try it:** https://samjhe.onrender.com. If nobody has used it for a while, it takes about a minute to wake up.
 
-**New here?** The front page has a short game: three made-up patients say what they understood, in Hindi, English or Telugu, and you catch the mistake. Their AI voices are saved in `samjhe/static/voices`, so playing costs nothing.
+**New here?** Scroll the front page: one made-up conversation unfolds line by line, and a tap plays each line in Hindi, English or Telugu. Its AI voices are saved in `samjhe/static/voices`, so playing them costs nothing.
 
 > Status: in progress. Hindi, English and Telugu work from a photo or typed instructions. Evals are next.
 
