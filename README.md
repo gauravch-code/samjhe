@@ -79,14 +79,21 @@ Run the tests, which use no credits:
 uv run pytest
 ```
 
+## Put it online
+
+`render.yaml` sets the app up on [Render](https://render.com), which has a free plan. In Render, choose New, then Blueprint, pick this repository, and enter the values it asks for.
+
+Anyone can open the site, so it has two spending limits: ₹150 a day in total and ₹40 an hour for each visitor. Change them with `DAILY_LIMIT_RUPEES` and `VISITOR_LIMIT_RUPEES`. The amounts are estimates from list prices.
+
 ## Eval results
 
 _No results yet._
 
 ## Known limits
 
-- One Telugu speaker checked the Telugu sentences by ear, and the ones they corrected are being checked again. No wording has been reviewed by a health worker yet.
+- One Telugu speaker checked 35 example sentences by ear, corrected some, and approved the final versions. The words on the Telugu screens have not been checked. No wording has been reviewed by a health worker yet.
 - The name check compares consonants only, so a rewritten name with a wrong vowel can pass.
+- The spending limits start again if the server restarts. While a limit is on, visitor addresses are kept in memory for up to an hour, and never saved.
 - Checked medicine words are kept in memory until the server restarts, without any link to a patient.
 - Some calendar apps ignore the alarm in a calendar file and use their own default alert. This has not been tested on real phones yet.
 - A home link is not signed, so a changed link would show changed medicines. Open only links from someone you trust.

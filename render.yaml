@@ -1,0 +1,23 @@
+# Lets Render run Samjhe? online. Render asks for the values marked "sync: false" and keeps them secret.
+services:
+  - type: web
+    name: samjhe
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: uv sync --frozen --no-dev
+    startCommand: uv run --no-sync uvicorn samjhe.main:app --host 0.0.0.0 --port $PORT --no-access-log
+    healthCheckPath: /
+    envVars:
+      - key: SARVAM_API_KEY
+        sync: false
+      - key: TTS_MODEL
+        sync: false
+      - key: PYTHON_VERSION
+        value: 3.12.11
+      - key: DAILY_LIMIT_RUPEES
+        value: "150"
+      - key: VISITOR_LIMIT_RUPEES
+        value: "40"
+      - key: VISITOR_HEADER
+        value: cf-connecting-ip
