@@ -10,10 +10,10 @@ from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 
-from . import config
-from .check import check
+from . import config, listening, take_home
+from .check import check, only_spoken_times
 from .languages import VOICES, Language
-from .models import Medicine, Part, Verdict
+from .models import Medicine, Part, TakeHome, Verdict
 from .sarvam import Sarvam, SarvamError
 
 MAX_TRIES = 2
@@ -33,6 +33,8 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Samjhe?", lifespan=lifespan, docs_url=None, redoc_url=None)
+if config.CACHE_TEST_DATA:
+    app.include_router(listening.router)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
@@ -53,7 +55,9 @@ async def plain_problem(request: Request, error: HTTPException):
     return JSONResponse({"error": message, "code": code}, status_code=error.status_code)
 
 
-def say(request: Request, language: Language, answer: dict, *texts: str) -> StreamingResponse:
+def say(
+    request: Request, language: Language, answer: dict, *texts: str, codec: str = "wav"
+) -> StreamingResponse:
     """Send the answer at once, then each voice clip as it is ready, one JSON object a line.
 
     The screen never waits for the voice, and still works if the voice fails.
@@ -62,7 +66,7 @@ def say(request: Request, language: Language, answer: dict, *texts: str) -> Stre
     async def lines():
         yield json.dumps({**answer, "text": " ".join(texts)}, ensure_ascii=False) + "\n"
         try:
-            async for clip in request.app.state.sarvam.speak(VOICES[language], *texts):
+            async for clip in request.app.state.sarvam.speak(VOICES[language], *texts, codec=codec):
                 yield json.dumps({"clip": clip}) + "\n"
         except SarvamError as error:
             yield json.dumps({"voice_error": error.message, "code": error.code}) + "\n"
@@ -82,6 +86,18 @@ async def explain(request: Request, medicine: Medicine, language: Language = Lan
     question = words.ask(parts)
     facts = [{"part": part, "value": words.value(part, medicine)} for part in parts]
     return say(request, language, {"ask": question, "facts": facts}, words.explain(medicine), question)
+
+
+@app.get("/home")
+async def at_home():
+    """What the patient opens later. Its medicines are in the link, after the #, which browsers never send."""
+    return FileResponse(STATIC / "home.html")
+
+
+@app.post("/api/note")
+async def note(request: Request, wanted: TakeHome, language: Language = Language.HINDI):
+    """The confirmed medicines as one spoken message, in MP3 so that phones and WhatsApp can play it."""
+    return say(request, language, {}, take_home.message(VOICES[language].words, wanted), codec="mp3")
 
 
 @app.post("/api/read")
@@ -147,7 +163,7 @@ async def check_answer(
         step, spoken = "helper", [words.CALL_HELPER]
     else:
         step, question = "retry", words.ask(missed)
-        spoken = [words.repair(facts, verdicts, heard), question]
+        spoken = [words.repair(facts, verdicts, only_spoken_times(heard, said)), question]
     answer = {
         "next": step,
         "verdicts": verdicts,

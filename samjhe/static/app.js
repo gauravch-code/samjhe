@@ -1,6 +1,5 @@
 // Everything about medicines lives in this tab. Only the chosen language is remembered.
 "use strict";
-const $ = (id) => document.getElementById(id);
 const TYPES = ["image/jpeg", "image/png", "application/pdf"];
 const MAX_SECONDS = 25;
 
@@ -9,12 +8,6 @@ let drafts = [], draftCount = 0, correcting = false, editing = null; // the form
 let turn = 0, state = null, busy = false;   // the conversation
 
 const chosen = () => [...document.querySelectorAll("[name=times]:checked")].map((box) => box.value);
-function make(tag, text = "", cls = "") {
-  const el = document.createElement(tag);
-  el.textContent = text;
-  if (cls) el.className = cls;
-  return el;
-}
 function show(id) {
   for (const section of document.querySelectorAll("main > section")) section.hidden = section.id !== id;
   $("clear").hidden = id === "start" || id === "reading";
@@ -25,34 +18,7 @@ function show(id) {
   if (id === "start") drawStory();
   $(id).querySelector("h1:not([hidden] h1)")?.focus({ preventScroll: true });
 }
-const amountText = (n) => (n === 0.5 ? "½" : n % 1 === 0.5 ? `${Math.floor(n)}½` : String(n));
-function describe(m, say, withTimes = true) {
-  const unit = say("units")[m.unit][m.amount > 1 ? 1 : 0];
-  const times = withTimes && m.times.map((slot) => say("slots")[slot].toLowerCase()).join(", ");
-  return [`${amountText(m.amount)} ${unit}`, times, m.food && say("foods")[m.food], m.days && say("days", m.days)].filter(Boolean).join("; ");
-}
-const translated = (code, message) => t("errors")[code] ?? message;
-function explainFailure(error) {
-  if (!navigator.onLine) return t("offline");
-  if (error instanceof TypeError || error instanceof SyntaxError) return t("lost");
-  return translated(error.code, error.message);
-}
-async function post(url, options, signal) {
-  const response = await fetch(url, { method: "POST", signal, ...options });
-  if (response.ok) return response;
-  const body = await response.json();
-  throw Object.assign(new Error(body.error || t("unknown")), { code: body.code });
-}
-
 /* ---------- Language ---------- */
-function choice(code, chosen, act) {
-  const b = make("button", WORDS[code].language, "language");
-  b.type = "button";
-  b.lang = code;
-  b.setAttribute("aria-pressed", chosen);
-  b.onclick = act;
-  return b;
-}
 function setHelper(code) {
   helper = patient = code;
   try { localStorage.setItem("language", code); } catch { /* the choice still works for now */ }
@@ -447,23 +413,50 @@ function finish() {
   $("endTitle").textContent = todo.length ? t("explainInPerson", todo.length) : t("allCorrect", medicines.length);
   $("attention").replaceChildren(...block("", todo, "todo"));
   $("fine").replaceChildren(...block(t("saidRight"), fine, "fine-list"));
-  const table = make("div", "", "times"), title = make("h2", p("daily"));
-  for (const [slot, name] of Object.entries(p("slots"))) {
-    const due = medicines.filter((m) => m.times.includes(slot));
-    if (!due.length) continue;
-    const row = make("div"), list = make("ul");
-    for (const m of due) {
-      const li = make("li");
-      li.append(make("b", m.name), make("span", describe(m, p, false)));
-      list.append(li);
-    }
-    row.append(make("h3", name), list);
-    table.append(row);
-  }
-  $("daily").replaceChildren(title, table);
+  $("daily").replaceChildren(make("h2", p("daily")), dailyList(medicines));
+  forgetNote();
   show("end");
 }
 $("print").onclick = () => print();
+
+/* ---------- To take home ---------- */
+let noteFile = null, noteWork = null;
+const takeHome = () => ({ language: patient, medicines, inPerson: inPerson.map((m) => m.name) });
+function forgetNote() {
+  noteWork?.abort();
+  noteFile = noteWork = null;
+  if ($("noteSound").src) URL.revokeObjectURL($("noteSound").src);
+  $("noteSound").removeAttribute("src");
+  $("noteReady").hidden = true;
+  $("makeNote").hidden = $("makeNote").disabled = false;
+  $("makeNote").textContent = t("makeNote");
+  $("noteError").textContent = "";
+  $("remind").href = `/home${packLink(takeHome())}`;
+}
+$("makeNote").onclick = async () => {
+  const work = (noteWork = new AbortController()), parts = [];
+  $("makeNote").disabled = true;
+  $("makeNote").textContent = t("makingNote");
+  $("noteError").textContent = "";
+  try {
+    await fetchNote(takeHome(), (clip) => parts.push(clip), work.signal);
+    if (noteWork !== work) return;
+    noteFile = new File(parts, "medicines.mp3", { type: "audio/mpeg" });
+    $("noteSound").src = $("saveNote").href = URL.createObjectURL(noteFile);
+    // A phone opens its share menu only right after a tap, so sending is a second button.
+    $("sendNote").hidden = !navigator.canShare?.({ files: [noteFile] });
+    $("saveNote").className = $("sendNote").hidden ? "solid big" : "link";
+    $("makeNote").hidden = true;
+    $("noteReady").hidden = false;
+    $("noteSound").focus();
+  } catch (error) {
+    if (noteWork !== work) return;
+    $("makeNote").disabled = false;
+    $("makeNote").textContent = t("makeNote");
+    $("noteError").textContent = explainFailure(error);
+  }
+};
+$("sendNote").onclick = () => navigator.share({ files: [noteFile] }).catch(() => {});  // closing the menu is not a problem
 
 /* ---------- Leaving ---------- */
 $("clear").onclick = () => {
@@ -478,6 +471,7 @@ function clearAll() {
   leaveTalk();
   medicines = []; inPerson = []; drafts = []; draftCount = 0; editing = null; correcting = false;
   $("answer").value = $("warning").textContent = $("startError").textContent = "";
+  forgetNote();
   dropPhoto();
   setPatient(helper);
   show("start");

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Samjhe?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23cde1d2'/%3E%3Crect x='13' width='6' height='32' fill='%23b80d19'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@400;500;600&family=Anek+Telugu:wght@400;500;600&family=Anek+Tamil:wght@400;500;600&family=Tiro+Devanagari+Hindi&family=Tiro+Telugu&family=Tiro+Tamil&display=swap">
+<link rel="stylesheet" href="/static/style.css">
+<style>
+#check{padding:12px var(--edge) 48px;max-width:900px}
+#check .tabs{display:flex;flex-wrap:wrap;gap:12px 28px;margin:20px 0 28px}
+#meaning{font:400 clamp(26px,4vw,40px)/1.3 var(--serif);min-height:3.9em}
+#text{color:var(--grey)}#remark{display:block;max-width:560px;margin-bottom:16px}
+.answers{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0}.answers button{min-height:62px;padding:8px 32px;font-size:20px}
+.outline{border:1px solid var(--ink)}
+</style>
+</head>
+<body data-screen="check">
+<header><span class="brand">समझे?</span></header>
+<main><section id="check">
+  <h1>Check a language by ear</h1>
+  <p>Press Play. If the voice means the same as the English and sounds natural, press Right. If not, press Wrong.</p>
+  <div class="tabs"><div id="languages" role="group" aria-label="Language to check"></div><div id="sets" role="group" aria-label="What to check"></div></div>
+  <div id="card">
+    <p id="place"></p>
+    <p id="meaning"></p>
+    <p id="text"></p>
+    <div class="answers"><button id="play" class="solid big">Play</button><button id="right" class="outline">Right</button><button id="wrong" class="outline">Wrong</button><button id="skip" class="link">Skip</button></div>
+    <form id="why" hidden><label for="remark">What sounded wrong? You can write in English, or leave it empty.</label><textarea id="remark" rows="2" maxlength="1000"></textarea><button class="solid big">Save and go on</button></form>
+  </div>
+  <p id="finished" hidden></p>
+  <p class="error" id="problem" role="alert"></p>
+</section></main>
+<script src="/static/words.js"></script>
+<script src="/static/common.js"></script>
+<script src="/static/listening.js"></script>
+</body>
+</html>

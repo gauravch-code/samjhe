@@ -4,7 +4,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from samjhe import config, main, speech_en, speech_hi
+from samjhe import config, listening, main, speech_en, speech_hi, speech_ta, speech_te
 from samjhe.models import Part
 from samjhe.sarvam import Sarvam, split_speech
 from tests.test_check import SAID, heard, medicine
@@ -139,7 +139,7 @@ def test_unknown_language_is_refused(server):
     assert server.client.post("/api/explain?language=xx", json=json.loads(FACTS)).status_code == 422
 
 
-@pytest.mark.parametrize("words", [speech_hi, speech_en])
+@pytest.mark.parametrize("words", [speech_hi, speech_en, speech_te, speech_ta])
 def test_every_medicine_can_be_said_without_gaps(words):
     for amount in (0.5, 1, 1.5, 2, 2.5, 7.5, 15):
         for unit in ("tablet", "capsule", "ml", "drop"):
@@ -179,3 +179,23 @@ def test_unreadable_photo_and_wrong_file_type_are_friendly(server):
     assert "bright light" in server.client.post("/api/read", files=files).json()["error"]
     files = {"photo": ("a.txt", b"x", "text/plain")}
     assert server.client.post("/api/read", files=files).status_code == 415
+
+
+def test_take_home_note_is_one_mp3_message(server):
+    body = {"medicines": [json.loads(FACTS)], "in_person": ["Test B"]}
+    reply = merge(server.client.post("/api/note?language=te", json=body))
+    assert reply["audio"] and "Test A" in reply["text"] and "Test B" in reply["text"]
+    sent = [json.loads(content) for path, content in server.calls if path == "/text-to-speech"]
+    assert {(item["output_audio_codec"], item["language_code"]) for item in sent} == {("mp3", "te-IN")}
+
+
+def test_empty_note_is_refused(server):
+    assert server.client.post("/api/note", json={"medicines": []}).status_code == 422
+    assert not server.calls
+
+
+@pytest.mark.parametrize("words", [speech_hi, speech_en, speech_te, speech_ta])
+def test_listening_page_has_every_sentence_once(words):
+    lines = listening.spoken(words)
+    assert len(lines) == len(set(lines)) == len(listening.spoken(speech_en))
+    assert not any("None" in line for line in lines)

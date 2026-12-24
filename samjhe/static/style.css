@@ -1,10 +1,10 @@
 /* Hospital-wall green, bottle-green night, and the red line printed on Indian prescription packs.
    Red is used only for that line and for things that need a person's attention. */
-:root{color-scheme:light;--bg:#cde1d2;--light:#fbfaf5;--ink:#0d2621;--red:#b80d19;--grey:#3d524a;--rule:#a3bfac;--edge:max(6vw,20px);--serif:"Tiro Devanagari Hindi","Nirmala UI",Georgia,serif}
+:root{color-scheme:light;--bg:#cde1d2;--light:#fbfaf5;--ink:#0d2621;--red:#b80d19;--grey:#3d524a;--rule:#a3bfac;--edge:max(6vw,20px);--serif:"Tiro Devanagari Hindi","Tiro Telugu","Tiro Tamil","Nirmala UI",Georgia,serif}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{background:var(--bg);scrollbar-color:var(--ink) var(--bg)}
-body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;color:var(--ink);font:400 18px/1.5 "Anek Devanagari","Nirmala UI",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;color:var(--ink);font:400 18px/1.5 "Anek Devanagari","Anek Telugu","Anek Tamil","Nirmala UI",system-ui,sans-serif;overflow-x:clip}
 /* Quiet morning light behind the working screens. */
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#e3ecd6,var(--bg) 55%,#bdd6c4)}
 main{flex:1;display:flex;flex-direction:column}
@@ -26,6 +26,7 @@ button:disabled{cursor:not-allowed;opacity:.38}
 .solid:not(:disabled):hover{background:#21463e}
 .solid:not(:disabled):active{transform:translateY(1px)}
 .link{min-height:44px;color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;font-weight:500}
+a.solid{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 a.link{display:inline-flex;align-items:center}
 .link:not(:disabled):hover{text-decoration-thickness:2px}
 .inline{min-height:0}
@@ -44,8 +45,9 @@ a.link{display:inline-flex;align-items:center}
 #speaks .language{border-color:var(--bg)}
 #speaks .language[aria-pressed=true]{background:var(--bg);color:var(--ink)}
 /* Hindi letters carry marks above and below the line, so they need more room. */
-:lang(hi) :is(h1,h2){line-height:1.32;letter-spacing:0}
-:lang(hi) :is(.lead h1,#story h2,#end h1){font-size:clamp(33px,4.3vw,56px)}
+:lang(hi,te,ta) :is(h1,h2){line-height:1.32;letter-spacing:0}
+:lang(te) :is(h1,h2){line-height:1.5}
+:lang(hi,te,ta) .lead h1,:lang(hi,te,ta) #story h2,:lang(hi,te,ta) #end h1{font-size:clamp(33px,4.3vw,56px)}
 
 /* The day */
 .sun{background:linear-gradient(#0000 56.25%,var(--ink) 56.25%);overflow-x:clip}
@@ -54,7 +56,7 @@ a.link{display:inline-flex;align-items:center}
 .sun text{font-size:24px;text-anchor:middle;fill:var(--ink)}
 .sun .morning{text-anchor:end}.sun .evening{text-anchor:start}
 .sun .low{fill:var(--light)}.sun .off{opacity:.75}.sun .start{text-anchor:start;font-size:22px}
-.sun .dose{font:500 20px "Anek Devanagari",sans-serif;fill:var(--ink)}
+.sun .dose{font:500 20px "Anek Devanagari","Anek Telugu","Anek Tamil",sans-serif;fill:var(--ink)}
 .arrive{animation:arrive .45s cubic-bezier(.2,.8,.3,1)}
 @keyframes arrive{from{transform:translateY(-34px);opacity:0}}
 .light{transition:opacity .35s}.dim{opacity:.26}
@@ -107,7 +109,7 @@ body[data-screen=start] footer{background:var(--ink);color:#bdd0c4;position:rela
 #manualWhy{margin-top:16px;max-width:56ch}
 .field{margin-top:22px}
 .field>label,legend{display:block;padding:0;color:var(--grey);font-size:15px}
-input:not([type=checkbox]):not([type=file]),select,textarea{width:100%;min-height:46px;padding:4px 0;font:500 18px/1.4 "Anek Devanagari","Nirmala UI",sans-serif;color:inherit;background:none;border:0;border-bottom:1px solid var(--ink);border-radius:0}
+input:not([type=checkbox]):not([type=file]),select,textarea{width:100%;min-height:46px;padding:4px 0;font:500 18px/1.4 "Anek Devanagari","Anek Telugu","Anek Tamil","Nirmala UI",sans-serif;color:inherit;background:none;border:0;border-bottom:1px solid var(--ink);border-radius:0}
 input:focus-visible,select:focus-visible{outline-offset:1px}
 .name textarea{display:block;font:400 clamp(22px,2.4vw,27px)/1.3 var(--serif);resize:none;overflow:hidden}
 [aria-invalid]:not(fieldset){border-color:var(--red)!important}
@@ -185,9 +187,19 @@ summary{padding:12px 0;cursor:pointer;color:var(--grey)}
 .times h3{margin:0;font-size:28px;line-height:1.3}
 .times li{display:flex;flex-wrap:wrap;gap:0 18px;align-items:baseline;padding:4px 0}
 .times b{font-size:21px}
-#fine{margin-top:40px}#fine h2{font:500 17px/1.4 "Anek Devanagari",sans-serif}
+#fine{margin-top:40px}#fine h2{font:500 17px/1.4 "Anek Devanagari","Anek Telugu","Anek Tamil",sans-serif}
 .fine-list{font-size:16px;color:var(--grey)}
 .fine-list li{display:flex;flex-wrap:wrap;gap:0 16px;padding:6px 0}.fine-list b{color:var(--ink);font-size:17px}
+
+/* To take home */
+#takeHome,#reminders{margin-top:44px;padding-top:22px;border-top:1px solid var(--ink)}
+#takeHome>p,#home p{max-width:62ch;margin-top:8px}
+#noteReady{margin-top:18px}audio{display:block;width:min(100%,460px)}
+#home{padding:28px var(--edge) 48px}#home h1{font-size:clamp(32px,4.4vw,56px)}
+#listen{min-width:220px}#homeList{margin-top:32px}
+#clocks{margin-top:16px;max-width:420px}
+#clocks label{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:20px}
+#clocks input{width:auto;min-width:130px;border:0;font-size:22px}
 
 dialog{background:var(--bg);max-width:min(460px,calc(100vw - 32px));padding:30px;border:0;color:inherit}
 dialog::backdrop{background:#0d2621c4}
@@ -213,10 +225,18 @@ dialog p{margin-top:10px}
   .lead .actions,#story .actions{width:100%;margin-top:18px;gap:4px 28px}
   .lead h1+p,#story p{font-size:19px}
   header nav{font-size:14px}
+  /* Four languages need a row of their own on a phone. */
+  body:is([data-screen=start],[data-screen=home]) header{flex-wrap:wrap;gap:0;padding-top:8px}
+  body:is([data-screen=start],[data-screen=home]) header nav{width:100%}
+  #languages{width:100%}.language{flex:1;padding:4px 2px;font-size:17px}
+  #speaks .language{flex:1 1 0}
+  body[data-screen=start] #start{margin-top:-116px}
+  .lead{padding-top:138px}
+  :lang(te,ta) .lead h1{font-size:28px}
   .times h3{font-size:25px}
 }
 @media(max-width:560px) and (max-height:680px){
-  .lead{padding-top:80px}.lead h1,:lang(hi) .lead h1{font-size:29px}.lead h1+p{font-size:17px}.lead .actions{margin-top:12px}.lead .fine{margin-top:4px}
+  .lead{padding-top:126px}.lead h1,:lang(hi,te,ta) .lead h1{font-size:29px}.lead h1+p{font-size:17px}:lang(te,ta) .lead h1{font-size:25px}.lead .actions{margin-top:12px}.lead .fine{margin-top:4px}
 }
 @media(prefers-reduced-motion:reduce){*,::before{animation:none!important;transition:none!important}}
 @media print{body::before{display:none}header,footer,.noprint{display:none!important}#end{padding:0}body{font-size:12pt}#end h1{font-size:24pt}}
