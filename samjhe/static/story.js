@@ -1,0 +1,166 @@
+// Front page only. Scrolling moves the sun through one day while a 3D capsule shows the mistake:
+// one capsule at night, then two, then one again. Nothing here is needed to use the app.
+"use strict";
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+const lerp = (a, b, t) => a + (b - a) * t;
+const SKIES = [[205, 225, 210], [243, 205, 104], [238, 174, 141], [24, 58, 51]]; // morning, noon, evening, night
+
+// Each capsule is worked out exactly per pixel, so no 3D library or model file is needed.
+const VERTEX = "attribute vec2 p;varying vec2 v;void main(){v=p*1.25;gl_Position=vec4(p,0.,1.);}";
+const FRAGMENT = `precision highp float;
+varying vec2 v; uniform vec3 axis, sky; uniform float pixel, ghost, alpha;
+float hit(vec3 ro, vec3 rd, vec3 a, vec3 b, float r) {
+  vec3 ba = b - a, oa = ro - a;
+  float baba = dot(ba, ba), bard = dot(ba, rd), baoa = dot(ba, oa), rdoa = dot(rd, oa), oaoa = dot(oa, oa);
+  float A = baba - bard * bard, B = baba * rdoa - baoa * bard, C = baba * oaoa - baoa * baoa - r * r * baba, h = B * B - A * C;
+  if (h >= 0. && A > 1e-5) {
+    float t = (-B - sqrt(h)) / A, y = baoa + t * bard;
+    if (y > 0. && y < baba) return t;
+    vec3 oc = y <= 0. ? oa : ro - b;
+    B = dot(rd, oc); h = B * B - dot(oc, oc) + r * r;
+    if (h > 0.) return -B - sqrt(h);
+  } else if (A <= 1e-5) {
+    vec3 oc = ro - (a.z > b.z ? a : b);
+    B = dot(rd, oc); h = B * B - dot(oc, oc) + r * r;
+    if (h > 0.) return -B - sqrt(h);
+  }
+  return 99.;
+}
+vec3 normalOn(vec3 p, vec3 a, vec3 b) { vec3 ba = b - a, pa = p - a; return normalize(pa - clamp(dot(pa, ba) / dot(ba, ba), 0., 1.) * ba); }
+vec4 shade(vec2 q) {
+  vec3 ro = vec3(q, 4.), rd = vec3(0., 0., -1.), a = axis * -.62, m = axis * -.06, c = axis * .02, b = axis * .615;
+  float white = hit(ro, rd, c, b, .355), red = hit(ro, rd, a, m, .385), t = min(white, red);
+  if (t > 90.) return vec4(0.);
+  vec3 p = ro + rd * t, n = red < white ? normalOn(p, a, m) : normalOn(p, c, b);
+  vec3 base = red < white ? vec3(.74, .03, .07) : vec3(.97, .95, .90);
+  vec3 light = normalize(vec3(-.45, .8, .6)), r = reflect(rd, n);
+  float day = max(dot(n, light), 0.), edge = pow(1. - max(n.z, 0.), 3.);
+  float lamp = smoothstep(.52, .62, r.y) * (1. - smoothstep(.86, .93, r.y)) * (1. - smoothstep(.5, .75, abs(dot(r, axis))));
+  float shine = pow(max(dot(r, light), 0.), 60.);
+  vec3 color = base * (.42 + .72 * day) + base * sky * .22 * (.5 - .5 * n.y) + vec3(1.) * (lamp * .38 + shine * .55) + sky * edge * .3;
+  float solid = mix(1., .16 + .84 * smoothstep(0., .75, edge * 2.), ghost);
+  color = mix(color, vec3(.72, .05, .10), ghost * .75);
+  return vec4(color, 1.) * solid;
+}
+void main() {
+  vec4 sum = vec4(0.);
+  for (int i = 0; i < 2; i++) for (int j = 0; j < 2; j++) sum += shade(v + (vec2(float(i), float(j)) - .5) * .5 * pixel);
+  sum = sum / 4. * alpha;
+  if (sum.a < .003) discard;
+  gl_FragColor = sum;
+}`;
+
+function capsulePainter(canvas) {
+  const gl = canvas.getContext("webgl", { alpha: true, antialias: false });
+  if (!gl) return null;
+  const program = gl.createProgram();
+  for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]]) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
+  }
+  gl.bindAttribLocation(program, 0, "p");
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+  gl.useProgram(program);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  const at = (name) => gl.getUniformLocation(program, name);
+  const [axis, sky, pixel, ghost, alpha] = ["axis", "sky", "pixel", "ghost", "alpha"].map(at);
+  return (capsules, width, height, color) => {
+    const ratio = Math.min(devicePixelRatio || 1, 2);
+    const w = Math.round(width * ratio), h = Math.round(height * ratio);
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    gl.viewport(0, 0, w, h);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform3f(sky, ...color.map((c) => c / 255));
+    for (const c of capsules) {
+      if (c.alpha <= 0.01) continue;
+      const half = c.size * 1.25 * ratio;
+      gl.viewport(Math.round(c.x * ratio - half), Math.round(h - c.y * ratio - half), Math.round(half * 2), Math.round(half * 2));
+      gl.uniform3f(axis, Math.cos(c.lean) * Math.cos(c.turn), Math.sin(c.lean) * Math.cos(c.turn), Math.sin(c.turn));
+      gl.uniform1f(pixel, 1.25 / half);
+      gl.uniform1f(ghost, c.ghost);
+      gl.uniform1f(alpha, c.alpha);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+  };
+}
+
+let drawStory = () => {};
+function startStory() {
+  const find = (selector) => document.querySelector(selector);
+  const start = find("#start"), stage = find(".stage"), track = find(".track"), sun = find(".sunny"), ground = find(".ground");
+  const lead = find(".lead"), story = find("#story"), texts = [...document.querySelectorAll("#story li>div")];
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const canvas = find("#capsule");
+  let paint = capsulePainter(canvas);
+  const svg = drawDay(track, { times: [], unit: "capsule", amount: 1 }, 1);
+  // Flat capsules tell the same story where 3D is missing or stops working.
+  const [flat, flatExtra] = ["night", "morning"].map((slot) => {
+    const g = pill({ unit: "capsule", amount: 1 }), x = POINTS[slot][0];
+    g.setAttribute("transform", `translate(${x} ${height(x)}) scale(1.6)`);
+    svg.append(g);
+    return g;
+  });
+  canvas.addEventListener("webglcontextlost", (event) => { event.preventDefault(); paint = null; drawStory(); });
+  canvas.addEventListener("webglcontextrestored", () => { paint = capsulePainter(canvas); drawStory(); });
+
+  drawStory = () => {
+    if (start.hidden) return;
+    const W = stage.clientWidth, H = stage.clientHeight, step = story.offsetHeight / 4, top = story.offsetTop;
+    const y = scrollY - start.offsetTop;
+    const enter = smooth(0.1, 0.95, (y - top + H) / H);             // 0 on the first screen, 1 once the story begins
+    let q = clamp((y - top) / step, 0, 3);                           // 0 morning, 1 noon, 2 evening, 3 night
+    if (still.matches) q = Math.round(q);
+    const size = Math.min(W, H * 0.98, 860), scale = size / 600, trackTop = H - 320 * scale + (1 - enter) * 330 * scale;
+    svg.setAttribute("width", size);
+    track.style.top = `${trackTop}px`;
+    ground.style.top = `${trackTop + 180 * scale}px`;
+    const on = (x) => [(W - size) / 2 + x * scale, trackTop + height(x) * scale];
+
+    const from = Math.min(Math.floor(q), 2), mix = smooth(0.3, 0.72, q - from);
+    const sky = SKIES[from].map((c, i) => Math.round(lerp(c, SKIES[from + 1][i], mix)));
+    stage.style.setProperty("--sky", `rgb(${sky})`);
+    stage.classList.toggle("dark", sky[1] < 130);
+    const [sunX, sunY] = on(lerp(75, 525, q / 3)), disc = 84 * scale;
+    sun.style.setProperty("--sun", `${disc}px`);
+    sun.style.transform = `translate(${sunX - disc / 2}px,${sunY - disc / 2}px)`;
+    texts.forEach((text, i) => {
+      const seen = i === 3 ? smooth(2.62, 2.9, q) : 1 - smooth(0.24, 0.5, Math.abs((y - top) / step - i - 0.08));
+      text.style.opacity = seen;
+      text.style.pointerEvents = seen < 0.5 ? "none" : "";  // still readable by screen readers
+    });
+
+    const extra = smooth(0.4, 0.75, q) * (1 - smooth(1.75, 2.1, q));  // the capsule nobody prescribed
+    canvas.hidden = !paint;
+    flat.style.opacity = paint ? 0 : 1;
+    flatExtra.style.opacity = paint ? 0 : extra;
+    if (!paint) return;
+    // On the first screen the capsule keeps clear of the words: beside them, or below them on a phone.
+    const wide = W > 900, below = find(".fine").getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
+    const big = wide ? Math.min(W * 0.2, H * 0.34) : Math.min(W * 0.25, 150);
+    const home = wide ? [W * 0.77, H * 0.5] : [W * 0.74, Math.max(below, H * 0.6) + big * 0.85];
+    const night = on(525), morning = on(75), small = 58 * scale;
+    const swing = still.matches ? 0 : 1 - enter;
+    paint([
+      { x: lerp(home[0], night[0], enter), y: lerp(home[1], night[1], enter), size: lerp(big, small, enter), lean: 0.62 * (1 - enter), turn: 0.42 * (1 - enter) + swing * enter * 7, ghost: 0, alpha: 1 },
+      { x: morning[0], y: morning[1] - (1 - smooth(0.4, 0.8, q)) * 60 * scale, size: small, lean: 0, turn: 0, ghost: smooth(1.3, 1.6, q), alpha: extra },
+    ], W, H, sky);
+  };
+  let waiting = false;
+  const soon = () => { if (!waiting) { waiting = true; requestAnimationFrame(() => { waiting = false; drawStory(); }); } };
+  addEventListener("scroll", soon, { passive: true });
+  addEventListener("resize", soon);
+  find(".how").onclick = (event) => { event.preventDefault(); story.scrollIntoView({ behavior: still.matches ? "auto" : "smooth" }); };
+  still.addEventListener("change", soon);
+  document.fonts?.ready.then(soon);
+  drawStory();
+}

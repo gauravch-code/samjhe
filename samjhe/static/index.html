@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 <title>Samjhe?</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23fff'/%3E%3Crect x='13' width='6' height='32' fill='%23d4111f'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23cde1d2'/%3E%3Crect x='13' width='6' height='32' fill='%23b80d19'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@400;500;600&family=Tiro+Devanagari+Hindi&display=swap">
 <link rel="stylesheet" href="/static/style.css">
@@ -21,19 +21,25 @@
 <main>
   <input id="photo" type="file" accept="image/jpeg,image/png,application/pdf" aria-label="Photograph or choose the prescription">
   <section id="start">
+    <div class="stage" aria-hidden="true"><div class="sunny"></div><div class="ground"></div><div class="track"></div><canvas id="capsule"></canvas></div>
     <div class="lead">
       <h1 tabindex="-1">“Yes, I understood” is not the same as understanding.</h1>
-      <div>
-        <p>Samjhe? explains each medicine aloud in Hindi, then asks the patient to say it back. You see exactly what they missed.</p>
-        <div class="actions">
-          <label class="solid big" for="photo">Photograph the prescription</label>
-          <button id="type" class="link">Type it instead</button>
-        </div>
-        <p class="error" id="startError" role="alert"></p>
-        <p class="fine">Use a printed prescription. Cover the patient’s name and phone number first: the photo goes to Sarvam AI to be read. This app does not keep it. <button id="example" class="link inline">Try it with made-up medicines</button></p>
+      <p>Samjhe? explains each medicine aloud in Hindi, then asks the patient to say it back. You see what they missed.</p>
+      <div class="actions">
+        <label class="solid big" for="photo">Photograph the prescription</label>
+        <button id="type" class="link">Type it instead</button>
       </div>
+      <p class="error" id="startError" role="alert"></p>
+      <p class="fine">Cover the patient’s name and phone number first. Sarvam AI reads the photo. This app does not keep it.</p>
+      <a class="link how" href="#story">See how it works</a>
     </div>
-    <div class="sun" id="cover" role="img" aria-label="Example of a mistake. The patient said morning and night. The paper says night only."></div>
+    <ol id="story">
+      <li><div><h2>The paper says: one capsule, at night.</h2><p>The patient nods. “Yes, I understood.”</p></div></li>
+      <li><div><h2>Samjhe? asks them to say it back.</h2><p>“Morning and night,” says the patient. That is double the dose.</p></div></li>
+      <li><div><h2>It explains only that part again.</h2><p>Aloud, in simple Hindi. Then it asks once more.</p></div></li>
+      <li><div><h2>“One capsule, at night.”</h2><p>Now you both know. If something is still unclear, you see what to explain yourself.</p>
+        <div class="actions"><label class="solid big" for="photo">Photograph the prescription</label><button id="example" class="link">Try it with made-up medicines</button></div></div></li>
+    </ol>
   </section>
 
   <section id="reading" hidden>
@@ -77,7 +83,7 @@
     </div>
     <div class="ready">
       <h2 id="listTitle"></h2>
-      <p id="empty">Each medicine you add appears here, ready to check once more before the patient hears it.</p>
+      <p id="empty">Each medicine you add appears here, ready to check once more before the patient hears it. <button id="example2" class="link inline">Fill in two made-up medicines</button></p>
       <ul id="list"></ul>
       <div class="actions" id="handover">
         <label class="check"><input type="checkbox" id="confirm"><span id="confirmText"></span></label>
@@ -128,6 +134,7 @@
 </dialog>
 <footer>AI voice. Samjhe? repeats only what you confirm and never gives medical advice. Recordings go to Sarvam AI to be understood; this app does not keep them. In an emergency, call 112.</footer>
 <script src="/static/day.js"></script>
+<script src="/static/story.js"></script>
 <script src="/static/app.js"></script>
 </body>
 </html>

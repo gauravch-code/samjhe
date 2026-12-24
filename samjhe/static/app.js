@@ -25,6 +25,7 @@ function show(id) {
   $("stop").hidden = id !== "talk";
   document.body.dataset.screen = id;
   scrollTo(0, 0);
+  if (id === "start") drawStory();
   $(id).querySelector("h1:not([hidden] h1)")?.focus({ preventScroll: true });
 }
 function describe(m) {
@@ -52,10 +53,11 @@ function dropPhoto() {
 }
 // "reading" can also be started again from the desk, so remember where to return.
 async function readPhoto(file) {
+  const refuse = (text) => { $("startError").textContent = text; scrollTo(0, 0); };
   $("startError").textContent = "";
-  if (!TYPES.includes(file.type)) return void ($("startError").textContent = `“${file.name.split(".").pop().toUpperCase()}” files cannot be read. Use a JPG or PNG photo, or a PDF.`);
-  if (file.size > 10_000_000) return void ($("startError").textContent = `That file is ${Math.round(file.size / 1e6)} MB. The limit is 10 MB.`);
-  if (!file.size) return void ($("startError").textContent = "That file is empty. Choose it again.");
+  if (!TYPES.includes(file.type)) return refuse(`“${file.name.split(".").pop().toUpperCase()}” files cannot be read. Use a JPG or PNG photo, or a PDF.`);
+  if (file.size > 10_000_000) return refuse(`That file is ${Math.round(file.size / 1e6)} MB. The limit is 10 MB.`);
+  if (!file.size) return refuse("That file is empty. Choose it again.");
   dropPhoto();
   photoUrl = URL.createObjectURL(file);
   $("open").href = photoUrl;
@@ -179,7 +181,7 @@ function drawList() {
 $("listTitle").tabIndex = -1;
 $("confirm").onchange = () => { $("begin").disabled = !$("confirm").checked; };
 $("type").onclick = openDesk;
-$("example").onclick = () => {
+$("example").onclick = $("example2").onclick = () => {
   medicines = [
     { name: "Example Tablet A", amount: 1, unit: "tablet", times: ["night"], food: "after", days: 5 },
     { name: "Example Capsule B", amount: 1, unit: "capsule", times: ["morning", "night"], food: "before", days: 7 },
@@ -462,5 +464,5 @@ function clearAll() {
 }
 addEventListener("beforeunload", (event) => { if (medicines.length || drafts.length) event.preventDefault(); });
 
-drawCover($("cover"));
 document.body.dataset.screen = "start";
+startStory();
