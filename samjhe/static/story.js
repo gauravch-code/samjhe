@@ -94,48 +94,115 @@ function capsulePainter(canvas) {
   };
 }
 
-let drawStory = () => {};
+// Scattered numbers that come out the same on every visit.
+const scatter = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+// A small town on the horizon: flat roofs, water tanks and trees.
+function town(seed, tallest, windows) {
+  const random = scatter(seed);
+  const g = draw("g", {}), lit = draw("g", { class: "lit" });
+  let shape = "";
+  const box = (x, y, w, h) => { shape += `M${x.toFixed(1)} ${y.toFixed(1)}h${w.toFixed(1)}v${h.toFixed(1)}h${(-w).toFixed(1)}z`; };
+  for (let x = -820; x < 1420; ) {
+    if (random() < 0.24) {  // a tree
+      const r = 9 + random() * 9, top = 180 - r * 1.9;
+      for (const [dx, dy, k] of [[0, 0, 1], [-0.8, 0.35, 0.7], [0.8, 0.3, 0.75]]) {
+        const cx = x + r + dx * r, cy = top + dy * r, q = r * k;
+        shape += `M${(cx - q).toFixed(1)} ${cy.toFixed(1)}a${q} ${q} 0 1 1 ${2 * q} 0a${q} ${q} 0 1 1 ${-2 * q} 0z`;
+      }
+      box(x + r - 1.5, top, 3, 180 - top);
+      x += r * 2.4;
+      continue;
+    }
+    const w = 34 + random() * 46, h = tallest * (0.45 + random() * 0.55);
+    box(x, 180 - h, w, h + 1);
+    if (random() < 0.6) box(x + w * 0.1, 180 - h - 7, w * 0.3, 8);      // the room over the stairs
+    if (random() < 0.55) {                                             // a water tank on legs
+      const tx = x + w * 0.62;
+      box(tx, 180 - h - 14, 13, 9);
+      box(tx + 1.5, 180 - h - 6, 1.5, 7);
+      box(tx + 10, 180 - h - 6, 1.5, 7);
+    }
+    if (windows) for (let wx = x + 8; wx < x + w - 9; wx += 13) {
+      if (h > 22 && random() < 0.45) lit.append(draw("rect", { x: wx, y: 180 - h + 9, width: 5, height: 7 }));
+    }
+    x += w + (random() < 0.3 ? 14 : 1);
+  }
+  g.append(draw("path", { d: shape }), lit);
+  return g;
+}
+
+let drawStory = () => {}, labelStory = () => {};
 function startStory() {
   const find = (selector) => document.querySelector(selector);
   const start = find("#start"), stage = find(".stage"), track = find(".track"), sun = find(".sunny"), ground = find(".ground");
-  const lead = find(".lead"), story = find("#story"), texts = [...document.querySelectorAll("#story li>div")];
-  const still = matchMedia("(prefers-reduced-motion: reduce)");
-  const canvas = find("#capsule");
-  let paint = capsulePainter(canvas);
-  const svg = drawDay(track, { times: [], unit: "capsule", amount: 1 }, 1);
-  // Flat capsules tell the same story where 3D is missing or stops working.
-  const [flat, flatExtra] = ["night", "morning"].map((slot) => {
-    const g = pill({ unit: "capsule", amount: 1 }), x = POINTS[slot][0];
-    g.setAttribute("transform", `translate(${x} ${height(x)}) scale(1.6)`);
-    svg.append(g);
-    return g;
-  });
+  const story = find("#story"), how = find(".how"), moon = find(".moon"), texts = [...document.querySelectorAll("#story li>div")];
+  const still = matchMedia("(prefers-reduced-motion: reduce)"), canvas = find("#capsule");
+  const mixed = (a, b, amount) => a.map((c, i) => Math.round(lerp(c, b[i], amount)));
+  let paint = capsulePainter(canvas), svg, flat, flatExtra;
+
+  const roofs = draw("svg", { viewBox: "0 0 600 320" }), far = town(11, 58, false), near = town(29, 36, true);
+  far.setAttribute("class", "far");
+  near.setAttribute("class", "near");
+  roofs.append(far, near);
+  find(".town").append(roofs);
+  const stars = draw("svg", { width: "100%", height: "100%" });
+  const random = scatter(5);
+  for (let i = 0; i < 46; i++) stars.append(draw("circle", { cx: `${(random() * 100).toFixed(1)}%`, cy: `${(random() * 62).toFixed(1)}%`, r: i % 5 ? 0.9 : 1.6 }));
+  find(".stars").append(stars);
+
+  labelStory = () => {
+    svg = drawDay(track, { times: [], unit: "capsule", amount: 1 }, helper, { lights: false });
+    // Flat capsules tell the same story where 3D is missing or stops working.
+    [flat, flatExtra] = ["night", "morning"].map((slot) => {
+      const g = pill({ unit: "capsule", amount: 1 }, helper), x = POINTS[slot][0];
+      g.setAttribute("transform", `translate(${x} ${height(x)}) scale(1.6)`);
+      svg.append(g);
+      return g;
+    });
+    drawStory();
+  };
   canvas.addEventListener("webglcontextlost", (event) => { event.preventDefault(); paint = null; drawStory(); });
   canvas.addEventListener("webglcontextrestored", () => { paint = capsulePainter(canvas); drawStory(); });
 
   drawStory = () => {
     if (start.hidden) return;
     const W = stage.clientWidth, H = stage.clientHeight, step = story.offsetHeight / 4, top = story.offsetTop;
-    const y = scrollY - start.offsetTop;
+    const y = scrollY - start.offsetTop, stageTop = stage.getBoundingClientRect().top;
     const enter = smooth(0.1, 0.95, (y - top + H) / H);             // 0 on the first screen, 1 once the story begins
     let q = clamp((y - top) / step, 0, 3);                           // 0 morning, 1 noon, 2 evening, 3 night
     if (still.matches) q = Math.round(q);
-    const size = Math.min(W, H * 0.98, 860), scale = size / 600, trackTop = H - 320 * scale + (1 - enter) * 330 * scale;
-    svg.setAttribute("width", size);
-    track.style.top = `${trackTop}px`;
-    ground.style.top = `${trackTop + 180 * scale}px`;
+    const size = Math.min(W, H * 0.98, 860), scale = size / 600;
+    // The ground rises with the page until it reaches its place, then holds still.
+    const link = how.getBoundingClientRect().top - stageTop - 14, rest = H - 140 * scale, horizon = Math.max(link, rest);
+    const trackTop = horizon - 180 * scale;
+    for (const [box, picture] of [[track, svg], [find(".town"), roofs]]) { picture.setAttribute("width", size); box.style.top = `${trackTop}px`; }
+    track.style.opacity = smooth(0.45, 0.9, enter);
+    ground.style.top = `${horizon}px`;
+    how.style.opacity = clamp((link - rest + 20) / 20);  // gone before it would leave the ground
     const on = (x) => [(W - size) / 2 + x * scale, trackTop + height(x) * scale];
 
-    const from = Math.min(Math.floor(q), 2), mix = smooth(0.3, 0.72, q - from);
-    const sky = SKIES[from].map((c, i) => Math.round(lerp(c, SKIES[from + 1][i], mix)));
-    stage.style.setProperty("--sky", `rgb(${sky})`);
+    const from = Math.min(Math.floor(q), 2), mix = smooth(0.3, 0.72, q - from), night = smooth(2.35, 2.75, q);
+    const sky = mixed(SKIES[from], SKIES[from + 1], mix), haze = mixed(sky, night > 0.5 ? [70, 112, 98] : [255, 247, 219], 0.42);
+    const colors = { sky, haze, far: mixed(haze, [13, 38, 33], 0.2 + night * 0.25), near: mixed(haze, [13, 38, 33], 0.36 + night * 0.3) };
+    for (const [name, color] of Object.entries(colors)) stage.style.setProperty(`--${name}`, `rgb(${color})`);
+    stage.style.setProperty("--night", night);
     stage.classList.toggle("dark", sky[1] < 130);
+    // Near things move more than far things, so the town has depth.
+    const drift = still.matches ? 0 : enter + q;
+    far.setAttribute("transform", `translate(${-drift * 9} 0)`);
+    near.setAttribute("transform", `translate(${-drift * 26} 0)`);
+
     const [sunX, sunY] = on(lerp(75, 525, q / 3)), disc = 84 * scale;
     sun.style.setProperty("--sun", `${disc}px`);
+    sun.style.background = `rgb(${mixed([242, 169, 0], [217, 98, 43], smooth(1.2, 2, q))})`;
     sun.style.transform = `translate(${sunX - disc / 2}px,${sunY - disc / 2}px)`;
+    const wide = W > 900;
+    moon.style.transform = `translate(${W * (wide ? 0.8 : 0.76)}px,${H * (wide ? 0.2 : 0.52) + (1 - night) * 90}px)`;
     texts.forEach((text, i) => {
-      const seen = i === 3 ? smooth(2.62, 2.9, q) : 1 - smooth(0.24, 0.5, Math.abs((y - top) / step - i - 0.08));
+      const at = (y - top) / step - i, seen = i === 3 ? smooth(2.62, 2.9, q) : 1 - smooth(0.24, 0.5, Math.abs(at - 0.08));
       text.style.opacity = seen;
+      if (!still.matches) text.style.transform = `translateY(${(1 - seen) * (at < 0 ? 26 : -26)}px)`;
       text.style.pointerEvents = seen < 0.5 ? "none" : "";  // still readable by screen readers
     });
 
@@ -145,22 +212,20 @@ function startStory() {
     flatExtra.style.opacity = paint ? 0 : extra;
     if (!paint) return;
     // On the first screen the capsule keeps clear of the words: beside them, or below them on a phone.
-    const wide = W > 900, below = find(".fine").getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
-    const big = wide ? Math.min(W * 0.2, H * 0.34) : Math.min(W * 0.25, 150);
-    const home = wide ? [W * 0.77, H * 0.5] : [W * 0.74, Math.max(below, H * 0.6) + big * 0.85];
-    const night = on(525), morning = on(75), small = 58 * scale;
-    const swing = still.matches ? 0 : 1 - enter;
+    const below = find(".fine").getBoundingClientRect().bottom - stageTop;
+    const big = wide ? Math.min(W * 0.2, H * 0.34) : clamp((H - below) * 0.5, 40, Math.min(W * 0.25, 150));
+    const home = wide ? [W * 0.77, H * 0.46] : [W - Math.max(big * 1.05, W * 0.26), Math.max(below, H * 0.6) + big * 0.85];
+    const [nightX, nightY] = on(525), [morningX, morningY] = on(75), small = 58 * scale, swing = still.matches ? 0 : 1 - enter;
     paint([
-      { x: lerp(home[0], night[0], enter), y: lerp(home[1], night[1], enter), size: lerp(big, small, enter), lean: 0.62 * (1 - enter), turn: 0.42 * (1 - enter) + swing * enter * 7, ghost: 0, alpha: 1 },
-      { x: morning[0], y: morning[1] - (1 - smooth(0.4, 0.8, q)) * 60 * scale, size: small, lean: 0, turn: 0, ghost: smooth(1.3, 1.6, q), alpha: extra },
+      { x: lerp(home[0], nightX, enter), y: lerp(home[1], nightY, enter), size: lerp(big, small, enter), lean: 0.62 * (1 - enter), turn: 0.42 * (1 - enter) + swing * enter * 7, ghost: 0, alpha: 1 },
+      { x: morningX, y: morningY - (1 - smooth(0.4, 0.8, q)) * 60 * scale, size: small, lean: 0, turn: 0, ghost: smooth(1.3, 1.6, q), alpha: extra },
     ], W, H, sky);
   };
   let waiting = false;
   const soon = () => { if (!waiting) { waiting = true; requestAnimationFrame(() => { waiting = false; drawStory(); }); } };
   addEventListener("scroll", soon, { passive: true });
   addEventListener("resize", soon);
-  find(".how").onclick = (event) => { event.preventDefault(); story.scrollIntoView({ behavior: still.matches ? "auto" : "smooth" }); };
   still.addEventListener("change", soon);
   document.fonts?.ready.then(soon);
-  drawStory();
+  how.onclick = (event) => { event.preventDefault(); story.scrollIntoView({ behavior: still.matches ? "auto" : "smooth" }); };
 }
