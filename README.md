@@ -97,7 +97,7 @@ _No results yet._
 - The name check compares consonants only, so a rewritten name with a wrong vowel can pass.
 - The spending limits start again if the server restarts. While a limit is on, visitor addresses are kept in memory for up to an hour, and never saved.
 - Checked medicine words are kept in memory until the server restarts, without any link to a patient.
-- On Android, a link cannot set when the alert sounds, so the page asks the person to set it. Some other calendar apps ignore the alarm in a calendar file. The new reminder steps have not been tested on real phones yet.
+- On Android, a link cannot set when the alert sounds, so the page asks the person to set it. Some other calendar apps ignore the alarm in a calendar file. Reminders and sharing the voice note worked on one real iPhone. Android has not been tested on a real phone yet.
 - A home link is not signed, so a changed link would show changed medicines. Open only links from someone you trust.
 - The browser remembers the chosen language, and nothing else.
 - "Take when needed" medicines and doses that change during the day are not supported.
