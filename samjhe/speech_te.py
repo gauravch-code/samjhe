@@ -1,0 +1,150 @@
+"""Telugu sentences, built only from facts the helper confirmed. Mirrors speech_en."""
+
+from .models import Food, Heard, Medicine, Part, Slot, Unit, Verdict
+
+NUMBERS = ["", "ఒక", "రెండు", "మూడు", "నాలుగు", "ఐదు", "ఆరు", "ఏడు", "ఎనిమిది", "తొమ్మిది", "పది"]
+FRACTIONS = {0.5: "సగం", 1.5: "ఒకటిన్నర", 2.5: "రెండున్నర"}
+UNITS = {
+    Unit.TABLET: ("మాత్ర", "మాత్రలు"),
+    Unit.CAPSULE: ("క్యాప్సూల్", "క్యాప్సూల్స్"),
+    Unit.ML: ("మిల్లీలీటర్", "మిల్లీలీటర్లు"),
+    Unit.DROP: ("చుక్క", "చుక్కలు"),
+}
+SLOTS = {
+    Slot.MORNING: "ఉదయం",
+    Slot.AFTERNOON: "మధ్యాహ్నం",
+    Slot.EVENING: "సాయంత్రం",
+    Slot.NIGHT: "రాత్రి",
+}
+FOODS = {
+    Food.BEFORE: "భోజనానికి ముందు",
+    Food.AFTER: "భోజనం తర్వాత",
+    Food.WITH: "భోజనంతో పాటు",
+}
+QUESTIONS = {
+    Part.AMOUNT: "ఒకసారికి ఎంత తీసుకోవాలి",
+    Part.TIMES: "ఏయే సమయాల్లో తీసుకోవాలి",
+    Part.FOOD: "భోజనానికి ముందా, తర్వాతా",
+    Part.DAYS: "ఎన్ని రోజులు తీసుకోవాలి",
+}
+
+NOT_HEARD = "క్షమించండి, మీ మాట సరిగ్గా వినిపించలేదు. ఇంకోసారి చెప్పండి."
+ASK_A_PERSON = (
+    "ఈ విషయం డాక్టర్‌ని లేదా ఫార్మసిస్ట్‌ని అడగడం మంచిది. "
+    "మీతో ఉన్నవారికి నేను చెబుతున్నాను."
+)
+CALL_HELPER = "పర్వాలేదు. ఇప్పుడు మీతో ఉన్నవారు మీకు ఇది మళ్ళీ వివరిస్తారు."
+
+
+def number(value: float) -> str:
+    if value in FRACTIONS:
+        return FRACTIONS[value]
+    if value == int(value):
+        value = int(value)
+        return NUMBERS[value] if value < len(NUMBERS) else str(value)
+    return str(value)
+
+
+def amount(value: float, unit: Unit) -> str:
+    one, many = UNITS[unit]
+    return f"{number(value)} {one if value < 2 else many}"
+
+
+def times(slots: list[Slot]) -> str:
+    return ", ".join(SLOTS[slot] for slot in slots)
+
+
+def how_often(count: int) -> str:
+    return "రోజుకు ఒకసారి" if count == 1 else f"రోజుకు {number(count)} సార్లు"
+
+
+def length(days: int) -> str:
+    # "Only one day", so that it cannot be heard as "each day".
+    return "ఒక రోజు మాత్రమే" if days == 1 else f"{number(days)} రోజులు"
+
+
+def value(part: Part, medicine: Medicine) -> str:
+    """The confirmed answer for one part, in a few words."""
+    if part is Part.AMOUNT:
+        return amount(medicine.amount, medicine.unit)
+    if part is Part.TIMES:
+        return times(medicine.times)
+    if part is Part.FOOD:
+        return FOODS[medicine.food]
+    return length(medicine.days)
+
+
+def sentence(part: Part, medicine: Medicine) -> str:
+    """The confirmed instruction for one part, as something to say aloud."""
+    words = value(part, medicine)
+    if part is Part.AMOUNT:
+        return f"ప్రతిసారి {words} తీసుకోవాలి."
+    if part is Part.TIMES:
+        return f"{how_often(len(medicine.times))} తీసుకోవాలి: {words}."
+    return f"{words} తీసుకోవాలి."
+
+
+def explain(medicine: Medicine) -> str:
+    facts = " ".join(sentence(part, medicine) for part in medicine.parts())
+    return f"ఇప్పుడు {medicine.name} గురించి వినండి. {facts}"
+
+
+def ask(parts: list[Part]) -> str:
+    """Ask for the instructions back. The app, not the patient, is on trial."""
+    questions = ", ".join(QUESTIONS[part] for part in parts)
+    return f"నేను సరిగ్గా వివరించానో లేదో చూడటానికి, మీ మాటల్లో చెప్పండి: {questions}?"
+
+
+def _heard_words(part: Part, heard: Heard, medicine: Medicine) -> str | None:
+    if part is Part.AMOUNT and heard.amount.value:
+        return amount(heard.amount.value, medicine.unit)
+    if part is Part.TIMES:
+        if heard.times.slots:
+            return times(heard.times.slots)
+        if heard.times.per_day:
+            return how_often(heard.times.per_day)
+    if part is Part.FOOD and heard.food.value:
+        return FOODS[heard.food.value]
+    if part is Part.DAYS and heard.days.value:
+        return length(heard.days.value)
+    return None
+
+
+def repair(medicine: Medicine, verdicts: dict[Part, Verdict], heard: Heard) -> str:
+    """Explain again only what was missed."""
+    lines = ["బాగా ప్రయత్నించారు. ఇది ఇంకొంచెం స్పష్టంగా చెబుతాను."]
+    for part, verdict in verdicts.items():
+        if verdict is Verdict.CORRECT:
+            continue
+        said = _heard_words(part, heard, medicine) if verdict is Verdict.WRONG else None
+        if said:
+            lines.append(f"నాకు వినిపించింది: {said}. కానీ మందుల చీటీలో వేరేలా ఉంది.")
+        lines.append(sentence(part, medicine))
+    return " ".join(lines)
+
+
+def well_done(medicine: Medicine) -> str:
+    return f"చాలా బాగుంది! {medicine.name} గురించి అన్నీ సరిగ్గా చెప్పారు."
+
+
+# The message a patient takes home.
+HELLO = "నమస్కారం. ఇది AI గొంతు. మీ మందుల గురించి వినండి."
+HEADINGS = {
+    Slot.MORNING: "ఉదయం తీసుకోవాల్సిన మందులు.",
+    Slot.AFTERNOON: "మధ్యాహ్నం తీసుకోవాల్సిన మందులు.",
+    Slot.EVENING: "సాయంత్రం తీసుకోవాల్సిన మందులు.",
+    Slot.NIGHT: "రాత్రి తీసుకోవాల్సిన మందులు.",
+}
+IF_UNSURE = "సందేహం ఉంటే, డాక్టర్‌ని లేదా ఫార్మసిస్ట్‌ని అడగండి."
+
+
+def for_days(days: int) -> str:
+    return length(days)
+
+
+def dose(name: str, details: str) -> str:
+    return f"{name}: {details}."
+
+
+def as_told(name: str) -> str:
+    return f"{name}: దీన్ని మీకు ఎదురుగా వివరించినట్టే తీసుకోండి."

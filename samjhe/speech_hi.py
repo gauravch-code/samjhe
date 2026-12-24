@@ -122,3 +122,26 @@ def repair(medicine: Medicine, verdicts: dict[Part, Verdict], heard: Heard) -> s
 
 def well_done(medicine: Medicine) -> str:
     return f"बहुत बढ़िया! {medicine.name} की सारी बातें आपने सही बताईं।"
+
+
+# The message a patient takes home.
+HELLO = "नमस्ते। यह AI की आवाज़ है। अपनी दवाओं के बारे में सुनिए।"
+HEADINGS = {
+    Slot.MORNING: "सुबह की दवा।",
+    Slot.AFTERNOON: "दोपहर की दवा।",
+    Slot.EVENING: "शाम की दवा।",
+    Slot.NIGHT: "रात की दवा।",
+}
+IF_UNSURE = "कोई शक हो, तो डॉक्टर या फ़ार्मासिस्ट से पूछिए।"
+
+
+def for_days(days: int) -> str:
+    return "सिर्फ़ एक दिन" if days == 1 else f"{number(days)} दिन तक"
+
+
+def dose(name: str, details: str) -> str:
+    return f"{name}: {details}।"
+
+
+def as_told(name: str) -> str:
+    return f"{name}: यह दवा वैसे ही लीजिए, जैसे आपको सामने समझाई गई।"

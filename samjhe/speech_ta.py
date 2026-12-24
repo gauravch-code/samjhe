@@ -1,0 +1,153 @@
+"""Tamil sentences, built only from facts the helper confirmed. Mirrors speech_en."""
+
+from .models import Food, Heard, Medicine, Part, Slot, Unit, Verdict
+
+NUMBERS = ["", "ஒரு", "இரண்டு", "மூன்று", "நான்கு", "ஐந்து", "ஆறு", "ஏழு", "எட்டு", "ஒன்பது", "பத்து"]
+FRACTIONS = {0.5: "அரை", 1.5: "ஒன்றரை", 2.5: "இரண்டரை"}
+UNITS = {
+    Unit.TABLET: ("மாத்திரை", "மாத்திரைகள்"),
+    Unit.CAPSULE: ("கேப்சூல்", "கேப்சூல்கள்"),
+    Unit.ML: ("மில்லிலிட்டர்", "மில்லிலிட்டர்"),
+    Unit.DROP: ("சொட்டு", "சொட்டுகள்"),
+}
+# Each time on its own, and as one of several ("in the morning and at night").
+SLOTS = {
+    Slot.MORNING: ("காலையில்", "காலையிலும்"),
+    Slot.AFTERNOON: ("மதியம்", "மதியமும்"),
+    Slot.EVENING: ("மாலையில்", "மாலையிலும்"),
+    Slot.NIGHT: ("இரவில்", "இரவிலும்"),
+}
+FOODS = {
+    Food.BEFORE: "சாப்பிடுவதற்கு முன்",
+    Food.AFTER: "சாப்பிட்ட பிறகு",
+    Food.WITH: "சாப்பாட்டுடன் சேர்த்து",
+}
+QUESTIONS = {
+    Part.AMOUNT: "ஒரு முறைக்கு எவ்வளவு எடுக்க வேண்டும்",
+    Part.TIMES: "எந்தெந்த நேரத்தில் எடுக்க வேண்டும்",
+    Part.FOOD: "சாப்பிடுவதற்கு முன்பா, பிறகா",
+    Part.DAYS: "எத்தனை நாட்கள் எடுக்க வேண்டும்",
+}
+
+NOT_HEARD = "மன்னிக்கவும், நீங்கள் சொன்னது சரியாகக் கேட்கவில்லை. இன்னொரு முறை சொல்லுங்கள்."
+ASK_A_PERSON = (
+    "இதை டாக்டரிடம் அல்லது மருந்தாளரிடம் கேட்பது நல்லது. "
+    "உங்களுடன் இருப்பவரிடம் நான் சொல்கிறேன்."
+)
+CALL_HELPER = "பரவாயில்லை. இப்போது உங்களுடன் இருப்பவர் இதை உங்களுக்கு மீண்டும் விளக்குவார்."
+
+
+def number(value: float) -> str:
+    if value in FRACTIONS:
+        return FRACTIONS[value]
+    if value == int(value):
+        value = int(value)
+        return NUMBERS[value] if value < len(NUMBERS) else str(value)
+    return str(value)
+
+
+def amount(value: float, unit: Unit) -> str:
+    one, many = UNITS[unit]
+    return f"{number(value)} {one if value < 2 else many}"
+
+
+def times(slots: list[Slot]) -> str:
+    if len(slots) == 1:
+        return SLOTS[slots[0]][0]
+    return ", ".join(SLOTS[slot][1] for slot in slots)
+
+
+def how_often(count: int) -> str:
+    return f"ஒரு நாளைக்கு {number(count)} முறை"
+
+
+def length(days: int) -> str:
+    # "Only one day", so that it cannot be heard as "each day".
+    return "ஒரு நாள் மட்டும்" if days == 1 else f"{number(days)} நாட்கள்"
+
+
+def value(part: Part, medicine: Medicine) -> str:
+    """The confirmed answer for one part, in a few words."""
+    if part is Part.AMOUNT:
+        return amount(medicine.amount, medicine.unit)
+    if part is Part.TIMES:
+        return times(medicine.times)
+    if part is Part.FOOD:
+        return FOODS[medicine.food]
+    return length(medicine.days)
+
+
+def sentence(part: Part, medicine: Medicine) -> str:
+    """The confirmed instruction for one part, as something to say aloud."""
+    words = value(part, medicine)
+    if part is Part.AMOUNT:
+        return f"ஒவ்வொரு முறையும் {words} எடுத்துக்கொள்ள வேண்டும்."
+    if part is Part.TIMES:
+        return f"{how_often(len(medicine.times))} எடுத்துக்கொள்ள வேண்டும்: {words}."
+    return f"{words} எடுத்துக்கொள்ள வேண்டும்."
+
+
+def explain(medicine: Medicine) -> str:
+    facts = " ".join(sentence(part, medicine) for part in medicine.parts())
+    return f"இப்போது {medicine.name} பற்றி கேளுங்கள். {facts}"
+
+
+def ask(parts: list[Part]) -> str:
+    """Ask for the instructions back. The app, not the patient, is on trial."""
+    questions = ", ".join(QUESTIONS[part] for part in parts)
+    return f"நான் சரியாக விளக்கினேனா என்று பார்க்க, உங்கள் சொந்த வார்த்தைகளில் சொல்லுங்கள்: {questions}?"
+
+
+def _heard_words(part: Part, heard: Heard, medicine: Medicine) -> str | None:
+    if part is Part.AMOUNT and heard.amount.value:
+        return amount(heard.amount.value, medicine.unit)
+    if part is Part.TIMES:
+        if heard.times.slots:
+            return times(heard.times.slots)
+        if heard.times.per_day:
+            return how_often(heard.times.per_day)
+    if part is Part.FOOD and heard.food.value:
+        return FOODS[heard.food.value]
+    if part is Part.DAYS and heard.days.value:
+        return length(heard.days.value)
+    return None
+
+
+def repair(medicine: Medicine, verdicts: dict[Part, Verdict], heard: Heard) -> str:
+    """Explain again only what was missed."""
+    lines = ["நல்ல முயற்சி. இதை இன்னும் தெளிவாகச் சொல்கிறேன்."]
+    for part, verdict in verdicts.items():
+        if verdict is Verdict.CORRECT:
+            continue
+        said = _heard_words(part, heard, medicine) if verdict is Verdict.WRONG else None
+        if said:
+            lines.append(f"எனக்குக் கேட்டது: {said}. ஆனால் மருந்துச் சீட்டில் வேறு மாதிரி இருக்கிறது.")
+        lines.append(sentence(part, medicine))
+    return " ".join(lines)
+
+
+def well_done(medicine: Medicine) -> str:
+    return f"மிகவும் நன்று! {medicine.name} பற்றி எல்லாவற்றையும் சரியாகச் சொன்னீர்கள்."
+
+
+# The message a patient takes home.
+HELLO = "வணக்கம். இது AI குரல். உங்கள் மருந்துகளைப் பற்றிக் கேளுங்கள்."
+HEADINGS = {
+    Slot.MORNING: "காலையில் எடுக்க வேண்டிய மருந்துகள்.",
+    Slot.AFTERNOON: "மதியம் எடுக்க வேண்டிய மருந்துகள்.",
+    Slot.EVENING: "மாலையில் எடுக்க வேண்டிய மருந்துகள்.",
+    Slot.NIGHT: "இரவில் எடுக்க வேண்டிய மருந்துகள்.",
+}
+IF_UNSURE = "சந்தேகம் இருந்தால், டாக்டரிடம் அல்லது மருந்தாளரிடம் கேளுங்கள்."
+
+
+def for_days(days: int) -> str:
+    return length(days)
+
+
+def dose(name: str, details: str) -> str:
+    return f"{name}: {details}."
+
+
+def as_told(name: str) -> str:
+    return f"{name}: இதை உங்களுக்கு நேரில் விளக்கியபடியே எடுத்துக்கொள்ளுங்கள்."

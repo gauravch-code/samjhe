@@ -121,3 +121,26 @@ def repair(medicine: Medicine, verdicts: dict[Part, Verdict], heard: Heard) -> s
 
 def well_done(medicine: Medicine) -> str:
     return f"Very good! You said everything about {medicine.name} correctly."
+
+
+# The message a patient takes home.
+HELLO = "Hello. This is an AI voice. Here are your medicines."
+HEADINGS = {
+    Slot.MORNING: "In the morning.",
+    Slot.AFTERNOON: "In the afternoon.",
+    Slot.EVENING: "In the evening.",
+    Slot.NIGHT: "At night.",
+}
+IF_UNSURE = "If you are unsure, ask your doctor or pharmacist."
+
+
+def for_days(days: int) -> str:
+    return "for one day only" if days == 1 else f"for {length(days)}"
+
+
+def dose(name: str, details: str) -> str:
+    return f"{name}: {details}."
+
+
+def as_told(name: str) -> str:
+    return f"{name}: take this one the way it was explained to you in person."

@@ -156,8 +156,8 @@ class Sarvam:
             saved.write_text(json.dumps(reply, ensure_ascii=False), "utf-8")
         return reply
 
-    async def speak(self, voice: Voice, *texts: str) -> AsyncIterator[str]:
-        """Give base64 WAV clips in order, each as soon as it is ready."""
+    async def speak(self, voice: Voice, *texts: str, codec: str = "wav") -> AsyncIterator[str]:
+        """Give base64 sound clips in order, each as soon as it is ready."""
         for piece in (piece for text in texts for piece in split_speech(text)):
             reply = await self._call(
                 "POST",
@@ -168,6 +168,7 @@ class Sarvam:
                     "model": voice.model,
                     "speaker": voice.speaker,
                     "pace": 0.9,
+                    "output_audio_codec": codec,
                 },
             )
             if not reply.get("_cached"):

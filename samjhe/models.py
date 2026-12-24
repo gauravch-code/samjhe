@@ -1,9 +1,9 @@
 """Data shapes shared by the whole app."""
 
 from enum import StrEnum
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class Slot(StrEnum):
@@ -71,6 +71,23 @@ class Medicine(BaseModel):
         if self.days is not None:
             found.append(Part.DAYS)
         return found
+
+
+class TakeHome(BaseModel):
+    """What the patient takes home: confirmed medicines, and names of those explained in person."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    medicines: list[Medicine] = Field(max_length=30)
+    in_person: list[Annotated[str, Field(min_length=1, max_length=120)]] = Field(default=[], max_length=30)
+    only: Slot | None = None  # a reminder speaks about one time of day
+
+    @model_validator(mode="after")
+    def has_something_to_say(self):
+        due = [m for m in self.medicines if self.only is None or self.only in m.times]
+        if not due and (self.only or not self.in_person):
+            raise ValueError("There is no medicine to talk about.")
+        return self
 
 
 Status = Literal["said", "not_said", "unclear"]
