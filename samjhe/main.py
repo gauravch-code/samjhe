@@ -68,7 +68,7 @@ async def explain(request: Request, medicine: Medicine):
     question = speech_hi.ask(parts)
     reply = await say(request, f"{speech_hi.explain(medicine)} {question}")
     facts = [{"part": part, "value": speech_hi.value(part, medicine)} for part in parts]
-    return {**reply, "question": question, "facts": facts}
+    return {**reply, "ask": question, "facts": facts}
 
 
 @app.post("/api/read")
@@ -119,6 +119,7 @@ async def check_answer(
     verdicts = check(facts, heard, said, correct)
     missed = [part for part, verdict in verdicts.items() if verdict is not Verdict.CORRECT]
 
+    question = ""
     if heard.needs_help:
         step, words = "helper", speech_hi.ASK_A_PERSON
     elif not missed:
@@ -126,12 +127,13 @@ async def check_answer(
     elif attempt >= MAX_TRIES:
         step, words = "helper", speech_hi.CALL_HELPER
     else:
-        step = "retry"
-        words = f"{speech_hi.repair(facts, verdicts, heard)} {speech_hi.ask(missed)}"
+        step, question = "retry", speech_hi.ask(missed)
+        words = f"{speech_hi.repair(facts, verdicts, heard)} {question}"
     return {
         **await say(request, words),
         "next": step,
         "verdicts": verdicts,
         "said": said,
-        "question": heard.needs_help,
+        "ask": question,
+        "needs_help": heard.needs_help,
     }

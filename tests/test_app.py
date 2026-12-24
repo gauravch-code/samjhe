@@ -67,6 +67,7 @@ def test_wrong_answer_is_explained_then_goes_to_helper(server):
     server.heard = heard(days=dict(value=7))
     first = answer(server).json()
     assert first["next"] == "retry" and "पाँच दिन तक" in first["text"]
+    assert "पाँच" not in first["ask"]  # shown while answering, so it must not give the answer
     assert answer(server, attempt=2).json()["next"] == "helper"
 
 
