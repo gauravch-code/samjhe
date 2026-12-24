@@ -1,7 +1,7 @@
 import pytest
 
 from samjhe import speech_en, speech_hi, speech_ta, speech_te
-from samjhe.check import SLOT_WORDS, check, only_spoken_times, quote_is_real
+from samjhe.check import SLOT_WORDS, check, only_spoken_times, quote_is_real, words_in_order
 from samjhe.models import Heard, Medicine, Part, Verdict
 
 SAID = "रात को एक गोली खाने के बाद पाँच दिन"
@@ -118,3 +118,11 @@ def test_the_apps_own_words_for_each_time_are_recognised(words):
 def test_an_unknown_word_for_an_extra_time_is_never_correct():
     answer = heard(times=dict(status="said", slots=["evening", "night"], per_day=None, quote="गोधूलि और रात को"))
     assert check(medicine(), answer, SAID + " गोधूलि और रात को")[Part.TIMES] is Verdict.UNCLEAR
+
+
+def test_times_may_be_quoted_without_the_words_between_them():
+    said = "One tablet in the morning and one at night"
+    assert words_in_order("morning, night", said)
+    assert not words_in_order("night, morning", said)
+    assert not words_in_order("morning, evening", said)
+    assert not words_in_order("", said)

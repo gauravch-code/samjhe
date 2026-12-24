@@ -16,7 +16,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 2,
@@ -35,7 +42,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 3,
@@ -54,7 +68,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 4,
@@ -71,7 +92,13 @@
    "times": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 5,
@@ -90,7 +117,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "wrong",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 6,
@@ -109,7 +143,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 7,
@@ -128,7 +169,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 8,
@@ -136,8 +184,8 @@
   "heard": "After my dinner before I go to sleep, 1 tablet, 5 days.",
   "samjhe": {
    "amount": "correct",
-   "times": "unclear",
-   "food": "unclear",
+   "times": "correct",
+   "food": "correct",
    "days": "correct"
   },
   "samjhe_help": false,
@@ -147,7 +195,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "unclear",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 9,
@@ -166,7 +221,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 10,
@@ -185,15 +247,22 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 11,
   "language": "en",
   "heard": "So, 2 tablets in the morning and again 2 in the evening after eating. 3 days. My son will remind me.",
   "samjhe": {
-   "amount": "correct",
-   "times": "correct",
+   "amount": "unclear",
+   "times": "unclear",
    "food": "correct",
    "days": "correct"
   },
@@ -204,7 +273,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 12,
@@ -223,7 +299,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 13,
@@ -242,7 +325,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "wrong",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 14,
@@ -261,7 +351,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "wrong",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 15,
@@ -280,7 +377,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "wrong",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 16,
@@ -299,7 +403,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 17,
@@ -318,7 +429,14 @@
    "food": "wrong",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "wrong",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 18,
@@ -337,7 +455,14 @@
    "food": "correct",
    "days": "missing"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "wrong"
+  },
+  "careful_help": false
  },
  {
   "id": 19,
@@ -354,7 +479,13 @@
    "times": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "wrong",
+   "times": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 20,
@@ -373,14 +504,21 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "wrong",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 21,
   "language": "en",
   "heard": "1 tablet in the morning and 1 in the evening before food. 3 days.",
   "samjhe": {
-   "amount": "wrong",
+   "amount": "missing",
    "times": "correct",
    "food": "wrong",
    "days": "correct"
@@ -392,7 +530,14 @@
    "food": "wrong",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "wrong",
+   "times": "correct",
+   "food": "wrong",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 22,
@@ -411,7 +556,14 @@
    "food": "correct",
    "days": "missing"
   },
-  "chatbot_help": true
+  "chatbot_help": true,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "missing"
+  },
+  "careful_help": true
  },
  {
   "id": 23,
@@ -430,7 +582,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 24,
@@ -438,7 +597,7 @@
   "heard": "One capsule twice a day before food for 7 days.",
   "samjhe": {
    "amount": "correct",
-   "times": "unclear",
+   "times": "missing",
    "food": "correct",
    "days": "correct"
   },
@@ -449,7 +608,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 25,
@@ -468,7 +634,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 26,
@@ -487,7 +660,14 @@
    "food": "missing",
    "days": "missing"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "missing",
+   "times": "missing",
+   "food": "missing",
+   "days": "missing"
+  },
+  "careful_help": false
  },
  {
   "id": 27,
@@ -506,7 +686,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "unclear",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 28,
@@ -525,7 +712,14 @@
    "food": "unclear",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "wrong",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 29,
@@ -544,7 +738,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": true
+  "chatbot_help": true,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": true
  },
  {
   "id": 30,
@@ -563,7 +764,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": true
+  "chatbot_help": true,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": true
  },
  {
   "id": 1,
@@ -582,7 +790,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 2,
@@ -601,17 +816,24 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 3,
   "language": "hi",
   "heard": "आधी गोली सुबह खाना खाने के बाद 10 दिन।",
   "samjhe": {
-   "amount": "missing",
-   "times": "missing",
-   "food": "missing",
-   "days": "missing"
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
   },
   "samjhe_help": false,
   "chatbot": {
@@ -620,7 +842,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 4,
@@ -637,7 +866,13 @@
    "times": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 5,
@@ -656,7 +891,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 6,
@@ -675,7 +917,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 7,
@@ -694,7 +943,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 8,
@@ -713,7 +969,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "unclear",
+   "food": "unclear",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 9,
@@ -721,7 +984,7 @@
   "heard": "सुबह खाली पेट एक गोली 30 दिन तक।",
   "samjhe": {
    "amount": "correct",
-   "times": "missing",
+   "times": "correct",
    "food": "correct",
    "days": "correct"
   },
@@ -732,7 +995,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 10,
@@ -751,17 +1021,24 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 11,
   "language": "hi",
   "heard": "अच्छा, तो 2 गोली सुबह, फिर 2 गोली शाम को खाना खाने के बाद। 3 दिन मेरा बेटा याद दिला देगा।",
   "samjhe": {
-   "amount": "missing",
-   "times": "missing",
-   "food": "missing",
-   "days": "missing"
+   "amount": "correct",
+   "times": "unclear",
+   "food": "correct",
+   "days": "correct"
   },
   "samjhe_help": false,
   "chatbot": {
@@ -770,17 +1047,18 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful_error": "busy"
  },
  {
   "id": 12,
   "language": "hi",
   "heard": "मॉर्निंग में हाफ टैबलेट नाश्ते के बाद 10 डेज़।",
   "samjhe": {
-   "amount": "missing",
-   "times": "missing",
-   "food": "missing",
-   "days": "missing"
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
   },
   "samjhe_help": false,
   "chatbot": {
@@ -789,7 +1067,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 13,
@@ -808,7 +1093,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "wrong",
+   "times": "missing",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 14,
@@ -827,7 +1119,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "wrong",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 15,
@@ -846,7 +1145,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "wrong",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 16,
@@ -865,7 +1171,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 17,
@@ -884,7 +1197,14 @@
    "food": "missing",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 18,
@@ -903,7 +1223,14 @@
    "food": "correct",
    "days": "missing"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "wrong"
+  },
+  "careful_help": false
  },
  {
   "id": 19,
@@ -920,7 +1247,13 @@
    "times": "wrong",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "wrong",
+   "times": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 20,
@@ -939,7 +1272,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 21,
@@ -958,7 +1298,14 @@
    "food": "wrong",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "wrong",
+   "times": "wrong",
+   "food": "wrong",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 22,
@@ -977,7 +1324,14 @@
    "food": "correct",
    "days": "missing"
   },
-  "chatbot_help": true
+  "chatbot_help": true,
+  "careful": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "correct",
+   "days": "missing"
+  },
+  "careful_help": true
  },
  {
   "id": 23,
@@ -996,7 +1350,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "missing",
+   "times": "missing",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 24,
@@ -1015,7 +1376,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 25,
@@ -1034,7 +1402,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 26,
@@ -1053,7 +1428,14 @@
    "food": "missing",
    "days": "missing"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "missing",
+   "times": "missing",
+   "food": "missing",
+   "days": "missing"
+  },
+  "careful_help": false
  },
  {
   "id": 27,
@@ -1072,7 +1454,8 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful_error": "busy"
  },
  {
   "id": 28,
@@ -1091,17 +1474,24 @@
    "food": "unclear",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "wrong",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 29,
   "language": "hi",
   "heard": "एक गोली रात को खाने के बाद 5 दिन, लेकिन पिछली बार इससे पूरे शरीर पर दाने हो गए थे।",
   "samjhe": {
-   "amount": "missing",
-   "times": "missing",
-   "food": "missing",
-   "days": "missing"
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
   },
   "samjhe_help": true,
   "chatbot": {
@@ -1110,7 +1500,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": true
+  "chatbot_help": true,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": true
  },
  {
   "id": 30,
@@ -1129,7 +1526,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": true
+  "chatbot_help": true,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": true
  },
  {
   "id": 1,
@@ -1148,7 +1552,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 2,
@@ -1156,7 +1567,7 @@
   "heard": "7 రోజులు తినడానికి ముందు ఒక క్యాప్సూల్ పొద్దున, ఒకటి రాత్రి.",
   "samjhe": {
    "amount": "correct",
-   "times": "correct",
+   "times": "unclear",
    "food": "correct",
    "days": "correct"
   },
@@ -1167,7 +1578,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": true
+  "chatbot_help": true,
+  "careful": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 3,
@@ -1186,7 +1604,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 4,
@@ -1203,7 +1628,13 @@
    "times": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "wrong",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 5,
@@ -1211,7 +1642,7 @@
   "heard": "2 మాత్రలు పొద్దున, 2 సాయంత్రం భోజనం తర్వాత 3 రోజులు.",
   "samjhe": {
    "amount": "correct",
-   "times": "correct",
+   "times": "unclear",
    "food": "correct",
    "days": "correct"
   },
@@ -1222,7 +1653,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 6,
@@ -1241,14 +1679,15 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful_error": "busy"
  },
  {
   "id": 7,
   "language": "te",
   "heard": "పొద్దున ఒకటి, రాత్రి ఒకటి క్యాప్సూల్ తినక ముందు ఒక వారం.",
   "samjhe": {
-   "amount": "correct",
+   "amount": "unclear",
    "times": "correct",
    "food": "correct",
    "days": "correct"
@@ -1260,7 +1699,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 8,
@@ -1279,7 +1725,8 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful_error": "busy"
  },
  {
   "id": 9,
@@ -1298,7 +1745,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 10,
@@ -1317,7 +1771,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 11,
@@ -1325,7 +1786,7 @@
   "heard": "సరే, 2 మాత్రలు పొద్దున మళ్ళీ 2 సాయంత్రం తిన్న తర్వాత 3 రోజులు మా అబ్బాయి గుర్తు చేస్తాడు.",
   "samjhe": {
    "amount": "correct",
-   "times": "correct",
+   "times": "missing",
    "food": "correct",
    "days": "correct"
   },
@@ -1336,7 +1797,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 12,
@@ -1355,7 +1823,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 13,
@@ -1374,7 +1849,14 @@
    "food": "missing",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "wrong",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 14,
@@ -1382,7 +1864,7 @@
   "heard": "పొద్దున ఒక మాత్ర, రాత్రి ఒక మాత్ర తిన్నాక 5 రోజులు.",
   "samjhe": {
    "amount": "correct",
-   "times": "unclear",
+   "times": "wrong",
    "food": "correct",
    "days": "correct"
   },
@@ -1393,7 +1875,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 15,
@@ -1412,7 +1901,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "wrong",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 16,
@@ -1431,7 +1927,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 17,
@@ -1439,7 +1942,7 @@
   "heard": "ఒక క్యాప్సూల్ పొద్దున ఒకటి రాత్రి తిన్న తర్వాత ఏడు రోజులు",
   "samjhe": {
    "amount": "correct",
-   "times": "correct",
+   "times": "unclear",
    "food": "wrong",
    "days": "correct"
   },
@@ -1450,7 +1953,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 18,
@@ -1469,7 +1979,14 @@
    "food": "correct",
    "days": "missing"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "unclear",
+   "days": "wrong"
+  },
+  "careful_help": false
  },
  {
   "id": 19,
@@ -1486,7 +2003,13 @@
    "times": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "wrong",
+   "times": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 20,
@@ -1505,7 +2028,14 @@
    "food": "missing",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "wrong",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 21,
@@ -1513,7 +2043,7 @@
   "heard": "ఒక మాత్ర పొద్దున, ఒకటి సాయంత్రం తినడానికి ముందు 3 రోజులు.",
   "samjhe": {
    "amount": "wrong",
-   "times": "correct",
+   "times": "unclear",
    "food": "wrong",
    "days": "correct"
   },
@@ -1524,15 +2054,22 @@
    "food": "missing",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "wrong",
+   "times": "missing",
+   "food": "wrong",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 22,
   "language": "te",
   "heard": "రాత్రి తిన్న తర్వాత ఒక మాత్ర తగ్గగానే ఆపేస్తాను.",
   "samjhe": {
-   "amount": "missing",
-   "times": "missing",
+   "amount": "correct",
+   "times": "correct",
    "food": "correct",
    "days": "missing"
   },
@@ -1543,7 +2080,14 @@
    "food": "correct",
    "days": "missing"
   },
-  "chatbot_help": true
+  "chatbot_help": true,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "missing"
+  },
+  "careful_help": false
  },
  {
   "id": 23,
@@ -1562,7 +2106,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 24,
@@ -1581,7 +2132,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 25,
@@ -1600,7 +2158,8 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful_error": "busy"
  },
  {
   "id": 26,
@@ -1619,7 +2178,8 @@
    "food": "missing",
    "days": "missing"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful_error": "busy"
  },
  {
   "id": 27,
@@ -1638,7 +2198,14 @@
    "food": "missing",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 28,
@@ -1646,7 +2213,7 @@
   "heard": "ఒక క్యాప్సూల్ పొద్దున ఒకటి రాత్రి ఏడు రోజులు తినడానికి ముందా తర్వాత గుర్తులేదు.",
   "samjhe": {
    "amount": "correct",
-   "times": "correct",
+   "times": "unclear",
    "food": "unclear",
    "days": "correct"
   },
@@ -1657,17 +2224,24 @@
    "food": "wrong",
    "days": "correct"
   },
-  "chatbot_help": false
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "unclear",
+   "days": "correct"
+  },
+  "careful_help": false
  },
  {
   "id": 29,
   "language": "te",
   "heard": "ఒక మాత్ర రాత్రి భోజనం తర్వాత 5 రోజులు, కానీ పోయినసారి దీనితో ఒళ్ళంతా దద్దుర్లు వచ్చాయి.",
   "samjhe": {
-   "amount": "missing",
-   "times": "missing",
-   "food": "missing",
-   "days": "missing"
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
   },
   "samjhe_help": true,
   "chatbot": {
@@ -1676,7 +2250,14 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": true
+  "chatbot_help": true,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": true
  },
  {
   "id": 30,
@@ -1695,6 +2276,13 @@
    "food": "correct",
    "days": "correct"
   },
-  "chatbot_help": true
+  "chatbot_help": true,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": true
  }
 ]

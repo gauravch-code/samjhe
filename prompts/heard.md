@@ -17,18 +17,20 @@ Parts:
 - food: before, after or with food. "खाली पेट" (empty stomach), "ఖాళీ కడుపుతో" and "வெறும் வயிற்றில்" mean before.
 - days: total number of days. एक हफ़्ता, "a week", ఒక వారం or ஒரு வாரம் = 7.
 
+Start with "phrases": the patient's whole answer, copied letter for letter and split into short phrases, from the first word to the last. Leave nothing out. Then fill in each part from those phrases.
+
 For each part, fill in "quote" first. It is the exact words from the patient that support your answer, copied letter for letter as one continuous piece.
 - When the status is "said", the quote is never empty and the value is always filled in.
 - When the status is "not_said", the quote is "", the value is null and slots is [].
 
 Example. The patient was asked about amount, times, food and days, and said: "दो कैप्सूल दोपहर में लूँगी, तीन दिन"
-{"amount": {"quote": "दो कैप्सूल", "status": "said", "value": 2}, "times": {"quote": "दोपहर में", "status": "said", "slots": ["afternoon"], "per_day": null}, "food": {"quote": "", "status": "not_said", "value": null}, "days": {"quote": "तीन दिन", "status": "said", "value": 3}, "needs_help": false}
+{"phrases": ["दो कैप्सूल", "दोपहर में लूँगी", "तीन दिन"], "amount": {"quote": "दो कैप्सूल", "status": "said", "value": 2}, "times": {"quote": "दोपहर में", "status": "said", "slots": ["afternoon"], "per_day": null}, "food": {"quote": "", "status": "not_said", "value": null}, "days": {"quote": "तीन दिन", "status": "said", "value": 3}, "needs_help": false}
 
 Example in Tamil, same question: "இரண்டு சொட்டு மாலையில், சாப்பிடுவதற்கு முன்"
-{"amount": {"quote": "இரண்டு சொட்டு", "status": "said", "value": 2}, "times": {"quote": "மாலையில்", "status": "said", "slots": ["evening"], "per_day": null}, "food": {"quote": "சாப்பிடுவதற்கு முன்", "status": "said", "value": "before"}, "days": {"quote": "", "status": "not_said", "value": null}, "needs_help": false}
+{"phrases": ["இரண்டு சொட்டு", "மாலையில்", "சாப்பிடுவதற்கு முன்"], "amount": {"quote": "இரண்டு சொட்டு", "status": "said", "value": 2}, "times": {"quote": "மாலையில்", "status": "said", "slots": ["evening"], "per_day": null}, "food": {"quote": "சாப்பிடுவதற்கு முன்", "status": "said", "value": "before"}, "days": {"quote": "", "status": "not_said", "value": null}, "needs_help": false}
 
 Example in Telugu, same question: "ఉదయం, రాత్రి తీసుకుంటాను, సగం మాత్ర"
-{"amount": {"quote": "సగం మాత్ర", "status": "said", "value": 0.5}, "times": {"quote": "ఉదయం, రాత్రి", "status": "said", "slots": ["morning", "night"], "per_day": null}, "food": {"quote": "", "status": "not_said", "value": null}, "days": {"quote": "", "status": "not_said", "value": null}, "needs_help": false}
+{"phrases": ["ఉదయం, రాత్రి తీసుకుంటాను", "సగం మాత్ర"], "amount": {"quote": "సగం మాత్ర", "status": "said", "value": 0.5}, "times": {"quote": "ఉదయం, రాత్రి", "status": "said", "slots": ["morning", "night"], "per_day": null}, "food": {"quote": "", "status": "not_said", "value": null}, "days": {"quote": "", "status": "not_said", "value": null}, "needs_help": false}
 
 Read the whole answer, from the first word, before you decide that a part was not said.
 

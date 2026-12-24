@@ -1,8 +1,8 @@
 """Compare Samjhe? with a plain chatbot prompt on the same made-up spoken answers.
 
-Both get the same transcript and the same Sarvam chat model. Only the chatbot is told the right
-instructions and asked for the verdict; in Samjhe? the model only reports what was said, and plain
-code decides. Run `python -m evals.run` to spend credits (saved replies are free), or add `--saved`
+All get the same transcript and the same Sarvam chat model. The chatbots are told the right
+instructions and asked for the verdict: "chatbot" answers straight away, and "careful" must quote the
+patient first. In Samjhe? the model only reports what was said, and plain code decides. Run `python -m evals.run` to spend credits (saved replies are free), or add `--saved`
 to score the results in evals/results.json again without calling anything.
 """
 
@@ -27,11 +27,16 @@ from samjhe.sarvam import Sarvam, SarvamError, _object
 HERE = Path(__file__).parent
 SAVED, LEDGER = config.CACHE_DIR / "evals", config.CACHE_DIR / "evals" / "spent.txt"
 MOST_RUPEES = 50
+SYSTEMS = ("samjhe", "chatbot", "careful")
 SPEAKERS = {
     "en": ["rohan_en_recovery", "aparna_en_companion", "dev_en_conversational"],
     "hi": ["ashok_hi_character", "suman_hi_companion", "ratan_hi_recovery"],
     "te": ["tarun_te_narration", "pooja_te_conversation", "kavitha_te_narration"],
 }
+
+
+class Reply(BaseModel, extra="allow"):
+    needs_help: bool
 
 
 async def one(sarvam: Sarvam, data: dict, answer: dict, language: str) -> dict:
@@ -57,21 +62,25 @@ async def one(sarvam: Sarvam, data: dict, answer: dict, language: str) -> dict:
         row["samjhe_error"] = error.code
 
     verdict = {"type": "string", "enum": [v.value for v in Verdict]}
-    schema = _object({**{part.value: verdict for part in parts}, "needs_help": {"type": "boolean"}})
-
-    class Reply(BaseModel, extra="allow"):
-        needs_help: bool
-
+    quoted = _object({"quote": {"type": "string"}, "verdict": verdict})
+    phrases = {"phrases": {"type": "array", "items": {"type": "string"}}}
     question = {
         "instructions": {**{part.value: getattr(medicine, part.value) for part in parts}, "unit": medicine.unit},
         "patient_said": row["heard"],
     }
-    try:
-        reply = await sarvam._ask("../evals/chatbot.md", json.dumps(question, ensure_ascii=False), schema, Reply, "chatbot")
-        row["chatbot"] = reply.model_dump(exclude={"needs_help"})
-        row["chatbot_help"] = reply.needs_help
-    except SarvamError as error:
-        row["chatbot_error"] = error.code
+    help_wanted = {"needs_help": {"type": "boolean"}}
+    for system, prompt, fields in (
+        ("chatbot", "chatbot.md", {part.value: verdict for part in parts}),
+        ("careful", "chatbot-quotes.md", {**phrases, **{part.value: quoted for part in parts}}),
+    ):
+        try:
+            words, schema = json.dumps(question, ensure_ascii=False), _object({**fields, **help_wanted})
+            reply = (await sarvam._ask(f"../evals/{prompt}", words, schema, Reply, system)).model_dump()
+            given = {part.value: reply[part.value] for part in parts}
+            row[system] = {part: v if isinstance(v, str) else v["verdict"] for part, v in given.items()}
+            row[f"{system}_help"] = reply["needs_help"]
+        except SarvamError as error:
+            row[f"{system}_error"] = error.code
     return row
 
 
@@ -94,9 +103,11 @@ async def run(data: dict) -> list[dict]:
     return [row for row in rows if not isinstance(row, BaseException)]
 
 
-def score(data: dict, rows: list[dict]) -> None:
+def score(data: dict, rows: list[dict], group: int) -> None:
     answers = {answer["id"]: answer for answer in data["answers"]}
-    for system in ("samjhe", "chatbot"):
+    rows = [row for row in rows if answers[row["id"]]["set"] == group]
+    print(f"--- set {group}: " + ("used to improve the app" if group == 1 else "new answers, written after the app was final"))
+    for system in SYSTEMS:
         for language in ("all", *SPEAKERS):
             chosen = [row for row in rows if language in ("all", row["language"]) and system in row]
             wrongly_right = not_right = alarms = right = passed = bad = missed = help_wanted = 0
@@ -129,10 +140,11 @@ def main() -> None:
     else:
         rows = asyncio.run(run(data))
         results.write_text(json.dumps(rows, ensure_ascii=False, indent=1) + "\n", "utf-8")
-    unfinished = sum("samjhe" not in row or "chatbot" not in row for row in rows)
+    unfinished = sum(any(system not in row for system in SYSTEMS) for row in rows)
     if unfinished:
         print(f"NOT A RESULT YET: {unfinished} answers are unfinished. Run it again; finished ones are free.")
-    score(data, rows)
+    for group in (1, 2):
+        score(data, rows, group)
 
 
 if __name__ == "__main__":

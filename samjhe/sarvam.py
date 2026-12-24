@@ -101,7 +101,8 @@ def _field(value: dict) -> dict:
     return _object({"quote": {"type": "string"}, "value": value})
 
 
-HEARD_SCHEMA = _object(_PARTS)
+# Copying the words out first keeps the model from handing back an empty form for a full answer.
+HEARD_SCHEMA = _object({"phrases": {"type": "array", "items": {"type": "string"}}, **_PARTS})
 _SLOTS = {"type": "array", "items": {"type": "string", "enum": [slot.value for slot in Slot]}}
 _FOUND = _object(
     {

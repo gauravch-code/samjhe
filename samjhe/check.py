@@ -28,6 +28,16 @@ def quote_is_real(quote: str, transcript: str) -> bool:
     return bool(wanted) and f" {wanted} " in f" {_plain(transcript)} "
 
 
+def words_in_order(quote: str, transcript: str) -> bool:
+    """True if every quoted word was said, in the same order, even with other words between them.
+
+    "One in the morning and one at night" may be quoted as "morning, night". This is enough for
+    times only, because `only_spoken_times` also looks for each time of day by itself.
+    """
+    wanted, words = _plain(quote).split(), iter(_plain(transcript).split())
+    return bool(wanted) and all(word in words for word in wanted)
+
+
 def only_spoken_times(heard: Heard, transcript: str) -> Heard:
     """Drop any time of day the patient has no word for.
 
@@ -47,7 +57,8 @@ def _check_part(part: Part, medicine: Medicine, heard: Heard, transcript: str) -
     said = getattr(heard, part.value)
     if said.status == "not_said":
         return Verdict.MISSING
-    if said.status != "said" or not quote_is_real(said.quote, transcript):
+    really_said = words_in_order if part is Part.TIMES else quote_is_real
+    if said.status != "said" or not really_said(said.quote, transcript):
         return Verdict.UNCLEAR
 
     if part is Part.TIMES:

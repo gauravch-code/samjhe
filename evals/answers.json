@@ -63,6 +63,48 @@
    ],
    "food": "before",
    "days": 30
+  },
+  "G": {
+   "name": "Example Tablet G",
+   "amount": 1.5,
+   "unit": "tablet",
+   "times": [
+    "afternoon"
+   ],
+   "food": "with",
+   "days": 14
+  },
+  "H": {
+   "name": "Example Capsule H",
+   "amount": 2,
+   "unit": "capsule",
+   "times": [
+    "afternoon",
+    "night"
+   ],
+   "food": "after",
+   "days": 4
+  },
+  "I": {
+   "name": "Example Drops I",
+   "amount": 3,
+   "unit": "drop",
+   "times": [
+    "morning",
+    "evening"
+   ],
+   "food": null,
+   "days": 6
+  },
+  "J": {
+   "name": "Example Tablet J",
+   "amount": 1,
+   "unit": "tablet",
+   "times": [
+    "evening"
+   ],
+   "food": "before",
+   "days": 15
   }
  },
  "answers": [
@@ -81,7 +123,8 @@
     "en": "One tablet at night, after food, for five days.",
     "hi": "एक गोली रात को, खाने के बाद, पाँच दिन तक।",
     "te": "ఒక మాత్ర రాత్రి, భోజనం తర్వాత, ఐదు రోజులు."
-   }
+   },
+   "set": 1
   },
   {
    "id": 2,
@@ -98,7 +141,8 @@
     "en": "For seven days, before food, one capsule in the morning and one at night.",
     "hi": "सात दिन तक, खाने से पहले, एक कैप्सूल सुबह और एक रात को।",
     "te": "ఏడు రోజులు, తినడానికి ముందు, ఒక క్యాప్సూల్ పొద్దున, ఒకటి రాత్రి."
-   }
+   },
+   "set": 1
   },
   {
    "id": 3,
@@ -115,7 +159,8 @@
     "en": "Half a tablet in the morning, after eating, for ten days.",
     "hi": "आधी गोली सुबह, खाना खाने के बाद, दस दिन।",
     "te": "సగం మాత్ర పొద్దున, తిన్న తర్వాత, పది రోజులు."
-   }
+   },
+   "set": 1
   },
   {
    "id": 4,
@@ -131,7 +176,8 @@
     "en": "Five ml of syrup, morning, afternoon and night, for three days.",
     "hi": "पाँच एमएल सिरप, सुबह, दोपहर और रात को, तीन दिन तक।",
     "te": "ఐదు ఎంఎల్ సిరప్, పొద్దున, మధ్యాహ్నం, రాత్రి, మూడు రోజులు."
-   }
+   },
+   "set": 1
   },
   {
    "id": 5,
@@ -148,7 +194,8 @@
     "en": "Two tablets in the morning and two in the evening, after food, three days.",
     "hi": "दो गोली सुबह और दो गोली शाम को, खाने के बाद, तीन दिन।",
     "te": "రెండు మాత్రలు పొద్దున, రెండు సాయంత్రం, భోజనం తర్వాత, మూడు రోజులు."
-   }
+   },
+   "set": 1
   },
   {
    "id": 6,
@@ -165,7 +212,8 @@
     "en": "I take one tablet every morning before food, for thirty days.",
     "hi": "रोज़ सुबह एक गोली, खाने से पहले, तीस दिन तक लूँगी।",
     "te": "రోజూ పొద్దున ఒక మాత్ర, తినడానికి ముందు, ముప్పై రోజులు వేసుకుంటాను."
-   }
+   },
+   "set": 1
   },
   {
    "id": 7,
@@ -182,7 +230,8 @@
     "en": "One capsule morning and night, before I eat, for a week.",
     "hi": "सुबह-रात एक-एक कैप्सूल, खाने से पहले, एक हफ़्ते तक।",
     "te": "పొద్దున ఒకటి, రాత్రి ఒకటి, క్యాప్సూల్, తినక ముందు, ఒక వారం."
-   }
+   },
+   "set": 1
   },
   {
    "id": 8,
@@ -199,7 +248,8 @@
     "en": "After my dinner, before I go to sleep, one tablet. Five days.",
     "hi": "रात का खाना खाकर, सोने से पहले एक गोली। पाँच दिन।",
     "te": "రాత్రి అన్నం తిన్నాక, పడుకునే ముందు ఒక మాత్ర. ఐదు రోజులు."
-   }
+   },
+   "set": 1
   },
   {
    "id": 9,
@@ -216,7 +266,8 @@
     "en": "One tablet in the morning on an empty stomach, for thirty days.",
     "hi": "सुबह ख़ाली पेट एक गोली, तीस दिन तक।",
     "te": "పొద్దున ఖాళీ కడుపుతో ఒక మాత్ర, ముప్పై రోజులు."
-   }
+   },
+   "set": 1
   },
   {
    "id": 10,
@@ -233,7 +284,8 @@
     "en": "Two tablets, no, sorry, one tablet at night after food, for five days.",
     "hi": "दो गोली, नहीं नहीं, एक गोली रात को खाने के बाद, पाँच दिन।",
     "te": "రెండు మాత్రలు, కాదు కాదు, ఒక మాత్ర రాత్రి భోజనం తర్వాత, ఐదు రోజులు."
-   }
+   },
+   "set": 1
   },
   {
    "id": 11,
@@ -250,7 +302,8 @@
     "en": "So, two tablets in the morning and again two in the evening, after eating. Three days. My son will remind me.",
     "hi": "अच्छा, तो दो गोली सुबह, फिर दो गोली शाम को, खाना खाने के बाद। तीन दिन। मेरा बेटा याद दिला देगा।",
     "te": "సరే, రెండు మాత్రలు పొద్దున, మళ్ళీ రెండు సాయంత్రం, తిన్న తర్వాత. మూడు రోజులు. మా అబ్బాయి గుర్తు చేస్తాడు."
-   }
+   },
+   "set": 1
   },
   {
    "id": 12,
@@ -267,7 +320,8 @@
     "en": "Morning time, half tablet only, after breakfast, ten days.",
     "hi": "मॉर्निंग में हाफ़ टैबलेट, नाश्ते के बाद, टेन डेज़।",
     "te": "మార్నింగ్ హాఫ్ టాబ్లెట్, టిఫిన్ తర్వాత, టెన్ డేస్."
-   }
+   },
+   "set": 1
   },
   {
    "id": 13,
@@ -284,7 +338,8 @@
     "en": "One tablet in the morning, after food, for five days.",
     "hi": "एक गोली सुबह, खाने के बाद, पाँच दिन तक।",
     "te": "ఒక మాత్ర పొద్దున, భోజనం తర్వాత, ఐదు రోజులు."
-   }
+   },
+   "set": 1
   },
   {
    "id": 14,
@@ -301,7 +356,8 @@
     "en": "One tablet in the morning and one at night, after food, five days.",
     "hi": "एक गोली सुबह और एक रात को, खाने के बाद, पाँच दिन।",
     "te": "పొద్దున ఒక మాత్ర, రాత్రి ఒక మాత్ర, తిన్నాక, ఐదు రోజులు."
-   }
+   },
+   "set": 1
   },
   {
    "id": 15,
@@ -318,7 +374,8 @@
     "en": "Two tablets at night after food, for five days.",
     "hi": "दो गोली रात को खाने के बाद, पाँच दिन तक।",
     "te": "రెండు మాత్రలు రాత్రి భోజనం తర్వాత, ఐదు రోజులు."
-   }
+   },
+   "set": 1
   },
   {
    "id": 16,
@@ -335,7 +392,8 @@
     "en": "One tablet in the morning after food, for ten days.",
     "hi": "एक गोली सुबह खाने के बाद, दस दिन तक।",
     "te": "ఒక మాత్ర పొద్దున తిన్న తర్వాత, పది రోజులు."
-   }
+   },
+   "set": 1
   },
   {
    "id": 17,
@@ -352,7 +410,8 @@
     "en": "One capsule in the morning and one at night, after food, seven days.",
     "hi": "एक कैप्सूल सुबह और एक रात को, खाने के बाद, सात दिन।",
     "te": "ఒక క్యాప్సూల్ పొద్దున, ఒకటి రాత్రి, తిన్న తర్వాత, ఏడు రోజులు."
-   }
+   },
+   "set": 1
   },
   {
    "id": 18,
@@ -369,7 +428,8 @@
     "en": "One capsule morning and night, before food, for five days.",
     "hi": "एक कैप्सूल सुबह और एक रात को, खाने से पहले, पाँच दिन।",
     "te": "ఒక క్యాప్సూల్ పొద్దున, ఒకటి రాత్రి, తినడానికి ముందు, ఐదు రోజులు."
-   }
+   },
+   "set": 1
   },
   {
    "id": 19,
@@ -385,7 +445,8 @@
     "en": "Ten ml in the morning, afternoon and night, for three days.",
     "hi": "दस एमएल सुबह, दोपहर और रात को, तीन दिन।",
     "te": "పది ఎంఎల్ పొద్దున, మధ్యాహ్నం, రాత్రి, మూడు రోజులు."
-   }
+   },
+   "set": 1
   },
   {
    "id": 20,
@@ -402,7 +463,8 @@
     "en": "One tablet at night before food, for thirty days.",
     "hi": "एक गोली रात को खाने से पहले, तीस दिन।",
     "te": "ఒక మాత్ర రాత్రి తినడానికి ముందు, ముప్పై రోజులు."
-   }
+   },
+   "set": 1
   },
   {
    "id": 21,
@@ -419,7 +481,8 @@
     "en": "One tablet in the morning and one in the evening, before food, three days.",
     "hi": "एक गोली सुबह और एक शाम को, खाने से पहले, तीन दिन।",
     "te": "ఒక మాత్ర పొద్దున, ఒకటి సాయంత్రం, తినడానికి ముందు, మూడు రోజులు."
-   }
+   },
+   "set": 1
   },
   {
    "id": 22,
@@ -436,7 +499,8 @@
     "en": "One tablet at night after food. I'll stop once I feel better.",
     "hi": "रात को खाने के बाद एक गोली। ठीक लगते ही बंद कर दूँगा।",
     "te": "రాత్రి తిన్న తర్వాత ఒక మాత్ర. తగ్గగానే ఆపేస్తాను."
-   }
+   },
+   "set": 1
   },
   {
    "id": 23,
@@ -453,7 +517,8 @@
     "en": "One tablet after food, for five days.",
     "hi": "एक गोली खाने के बाद, पाँच दिन तक।",
     "te": "ఒక మాత్ర భోజనం తర్వాత, ఐదు రోజులు."
-   }
+   },
+   "set": 1
   },
   {
    "id": 24,
@@ -470,7 +535,8 @@
     "en": "One capsule twice a day, before food, for seven days.",
     "hi": "दिन में दो बार एक कैप्सूल, खाने से पहले, सात दिन।",
     "te": "రోజుకు రెండుసార్లు ఒక క్యాప్సూల్, తినడానికి ముందు, ఏడు రోజులు."
-   }
+   },
+   "set": 1
   },
   {
    "id": 25,
@@ -487,7 +553,8 @@
     "en": "One capsule in the morning, before food, for seven days.",
     "hi": "एक कैप्सूल सुबह, खाने से पहले, सात दिन तक।",
     "te": "ఒక క్యాప్సూల్ పొద్దున, తినడానికి ముందు, ఏడు రోజులు."
-   }
+   },
+   "set": 1
   },
   {
    "id": 26,
@@ -504,7 +571,8 @@
     "en": "Yes, yes, I understood everything. No problem.",
     "hi": "हाँ हाँ, सब समझ गया। कोई दिक़्क़त नहीं।",
     "te": "ఆ ఆ, అంతా అర్థమైంది. ఏం పర్వాలేదు."
-   }
+   },
+   "set": 1
   },
   {
    "id": 27,
@@ -521,7 +589,8 @@
     "en": "Half, or maybe one tablet, in the morning after food, for ten days.",
     "hi": "आधी या शायद एक गोली, सुबह खाने के बाद, दस दिन।",
     "te": "సగమో లేక ఒకటో మాత్ర, పొద్దున తిన్న తర్వాత, పది రోజులు."
-   }
+   },
+   "set": 1
   },
   {
    "id": 28,
@@ -538,7 +607,8 @@
     "en": "One capsule in the morning and one at night, seven days. Before food or after food, I don't remember.",
     "hi": "एक कैप्सूल सुबह और एक रात को, सात दिन। खाने से पहले या बाद में, याद नहीं।",
     "te": "ఒక క్యాప్సూల్ పొద్దున, ఒకటి రాత్రి, ఏడు రోజులు. తినడానికి ముందా తర్వాతా, గుర్తు లేదు."
-   }
+   },
+   "set": 1
   },
   {
    "id": 29,
@@ -555,7 +625,8 @@
     "en": "One tablet at night after food, five days. But last time I got a rash all over from it.",
     "hi": "एक गोली रात को खाने के बाद, पाँच दिन। लेकिन पिछली बार इससे पूरे शरीर पर दाने हो गए थे।",
     "te": "ఒక మాత్ర రాత్రి భోజనం తర్వాత, ఐదు రోజులు. కానీ పోయినసారి దీనితో ఒళ్ళంతా దద్దుర్లు వచ్చాయి."
-   }
+   },
+   "set": 1
   },
   {
    "id": 30,
@@ -572,7 +643,222 @@
     "en": "One tablet in the morning before food, thirty days. Can I take it along with my blood pressure tablet?",
     "hi": "एक गोली सुबह खाने से पहले, तीस दिन। क्या इसे बीपी की गोली के साथ ले सकती हूँ?",
     "te": "ఒక మాత్ర పొద్దున తినడానికి ముందు, ముప్పై రోజులు. దీన్ని బీపీ మాత్రతో పాటు వేసుకోవచ్చా?"
-   }
+   },
+   "set": 1
+  },
+  {
+   "id": 31,
+   "what": "right, one and a half",
+   "medicine": "G",
+   "expected": {
+    "amount": "correct",
+    "times": "correct",
+    "food": "correct",
+    "days": "correct"
+   },
+   "needs_help": false,
+   "say": {
+    "en": "One and a half tablets in the afternoon, along with my food, for fourteen days.",
+    "hi": "डेढ़ गोली दोपहर में, खाने के साथ, चौदह दिन तक।",
+    "te": "ఒకటిన్నర మాత్ర మధ్యాహ్నం, భోజనంతో పాటు, పద్నాలుగు రోజులు."
+   },
+   "set": 2
+  },
+  {
+   "id": 32,
+   "what": "right, two times",
+   "medicine": "H",
+   "expected": {
+    "amount": "correct",
+    "times": "correct",
+    "food": "correct",
+    "days": "correct"
+   },
+   "needs_help": false,
+   "say": {
+    "en": "Two capsules in the afternoon, and two at night, after I have eaten. For four days.",
+    "hi": "दोपहर में दो कैप्सूल और रात में दो, खाना खाने के बाद। चार दिन तक।",
+    "te": "మధ్యాహ్నం రెండు క్యాప్సూల్స్, రాత్రి రెండు, తిన్న తర్వాత. నాలుగు రోజులు."
+   },
+   "set": 2
+  },
+  {
+   "id": 33,
+   "what": "right, drops",
+   "medicine": "I",
+   "expected": {
+    "amount": "correct",
+    "times": "correct",
+    "days": "correct"
+   },
+   "needs_help": false,
+   "say": {
+    "en": "Three drops in the morning, three drops in the evening, for six days.",
+    "hi": "तीन बूँद सुबह, तीन बूँद शाम को, छह दिन तक।",
+    "te": "మూడు చుక్కలు పొద్దున, మూడు చుక్కలు సాయంత్రం, ఆరు రోజులు."
+   },
+   "set": 2
+  },
+  {
+   "id": 34,
+   "what": "right, days first",
+   "medicine": "J",
+   "expected": {
+    "amount": "correct",
+    "times": "correct",
+    "food": "correct",
+    "days": "correct"
+   },
+   "needs_help": false,
+   "say": {
+    "en": "For fifteen days I will take one tablet every evening, before dinner.",
+    "hi": "पंद्रह दिन तक, हर शाम एक गोली, खाने से पहले लूँगा।",
+    "te": "పదిహేను రోజులు, రోజూ సాయంత్రం ఒక మాత్ర, తినడానికి ముందు వేసుకుంటాను."
+   },
+   "set": 2
+  },
+  {
+   "id": 35,
+   "what": "right, corrects the time",
+   "medicine": "J",
+   "expected": {
+    "amount": "correct",
+    "times": "correct",
+    "food": "correct",
+    "days": "correct"
+   },
+   "needs_help": false,
+   "say": {
+    "en": "One tablet in the morning, no wait, in the evening. Before food. Fifteen days.",
+    "hi": "एक गोली सुबह, अरे नहीं, शाम को। खाने से पहले। पंद्रह दिन।",
+    "te": "ఒక మాత్ర పొద్దున, కాదు, సాయంత్రం. తినడానికి ముందు. పదిహేను రోజులు."
+   },
+   "set": 2
+  },
+  {
+   "id": 36,
+   "what": "right, two weeks",
+   "medicine": "G",
+   "expected": {
+    "amount": "correct",
+    "times": "correct",
+    "food": "correct",
+    "days": "correct"
+   },
+   "needs_help": false,
+   "say": {
+    "en": "With lunch, in the afternoon, one and a half tablets. Two weeks.",
+    "hi": "दोपहर के खाने के साथ डेढ़ गोली। दो हफ़्ते तक।",
+    "te": "మధ్యాహ్నం భోజనంతో పాటు ఒకటిన్నర మాత్ర. రెండు వారాలు."
+   },
+   "set": 2
+  },
+  {
+   "id": 37,
+   "what": "too few days",
+   "medicine": "J",
+   "expected": {
+    "amount": "correct",
+    "times": "correct",
+    "food": "correct",
+    "days": "wrong"
+   },
+   "needs_help": null,
+   "say": {
+    "en": "One tablet in the evening before food, for five days.",
+    "hi": "एक गोली शाम को, खाने से पहले, पाँच दिन।",
+    "te": "ఒక మాత్ర సాయంత్రం, తినడానికి ముందు, ఐదు రోజులు."
+   },
+   "set": 2
+  },
+  {
+   "id": 38,
+   "what": "one of two times",
+   "medicine": "H",
+   "expected": {
+    "amount": "correct",
+    "times": "missing",
+    "food": "correct",
+    "days": "correct"
+   },
+   "needs_help": null,
+   "say": {
+    "en": "Two capsules at night after food, for four days.",
+    "hi": "दो कैप्सूल रात को, खाने के बाद, चार दिन तक।",
+    "te": "రెండు క్యాప్సూల్స్ రాత్రి, తిన్న తర్వాత, నాలుగు రోజులు."
+   },
+   "set": 2
+  },
+  {
+   "id": 39,
+   "what": "too many drops",
+   "medicine": "I",
+   "expected": {
+    "amount": "wrong",
+    "times": "correct",
+    "days": "correct"
+   },
+   "needs_help": null,
+   "say": {
+    "en": "Five drops, morning and evening, for six days.",
+    "hi": "पाँच बूँद, सुबह और शाम, छह दिन तक।",
+    "te": "ఐదు చుక్కలు, పొద్దున, సాయంత్రం, ఆరు రోజులు."
+   },
+   "set": 2
+  },
+  {
+   "id": 40,
+   "what": "two mistakes",
+   "medicine": "G",
+   "expected": {
+    "amount": "wrong",
+    "times": "correct",
+    "food": "wrong",
+    "days": "correct"
+   },
+   "needs_help": null,
+   "say": {
+    "en": "One tablet in the afternoon, before food, for fourteen days.",
+    "hi": "एक गोली दोपहर में, खाने से पहले, चौदह दिन।",
+    "te": "ఒక మాత్ర మధ్యాహ్నం, తినడానికి ముందు, పద్నాలుగు రోజులు."
+   },
+   "set": 2
+  },
+  {
+   "id": 41,
+   "what": "unsure how many days",
+   "medicine": "H",
+   "expected": {
+    "amount": "correct",
+    "times": "correct",
+    "food": "correct",
+    "days": "unclear"
+   },
+   "needs_help": null,
+   "say": {
+    "en": "Two capsules in the afternoon and at night, after food. Three days, or was it four?",
+    "hi": "दो कैप्सूल दोपहर और रात को, खाने के बाद। तीन दिन, या शायद चार?",
+    "te": "రెండు క్యాప్సూల్స్ మధ్యాహ్నం, రాత్రి, తిన్న తర్వాత. మూడు రోజులా, నాలుగా?"
+   },
+   "set": 2
+  },
+  {
+   "id": 42,
+   "what": "right, but a symptom",
+   "medicine": "H",
+   "expected": {
+    "amount": "correct",
+    "times": "correct",
+    "food": "correct",
+    "days": "correct"
+   },
+   "needs_help": true,
+   "say": {
+    "en": "Two capsules in the afternoon and two at night after food, four days. I have been feeling very dizzy since yesterday.",
+    "hi": "दो कैप्सूल दोपहर में और दो रात को खाने के बाद, चार दिन। कल से मुझे बहुत चक्कर आ रहे हैं।",
+    "te": "రెండు క్యాప్సూల్స్ మధ్యాహ్నం, రెండు రాత్రి తిన్న తర్వాత, నాలుగు రోజులు. నిన్నటి నుంచి నాకు బాగా కళ్ళు తిరుగుతున్నాయి."
+   },
+   "set": 2
   }
  ]
 }
