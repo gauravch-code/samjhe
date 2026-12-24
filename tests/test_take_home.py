@@ -30,7 +30,7 @@ def test_reminder_speaks_only_about_its_time():
     words = VOICES[Language.ENGLISH].words
     text = take_home.message(words, TakeHome(medicines=[A, B], only="morning"))
     assert text == (
-        "In the morning. Med B: one tablet. If you are unsure, ask your doctor or pharmacist."
+        "Medicines to take in the morning. Med B: one tablet. If you are unsure, ask your doctor or pharmacist."
     )
 
 

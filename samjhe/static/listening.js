@@ -4,13 +4,16 @@ const SETS = { voice: "What the patient hears", screen: "Words on the screens" }
 const player = new Audio();
 let language = "te", set = "voice", queue = [], total = 0, tally = { right: 0, wrong: 0 }, turn = 0;
 
+// An answer is about one pair, so a sentence is asked again when its wording or its English changes.
+const key = (line) => `${line.english}\n${line.text}`;
+
 // Every phrase in words.js, with sample values where a phrase needs them. Codes and file errors come last.
 function phrases(code) {
   const samples = { days: [5], badKind: ["DOCX"], badSize: [14], leftOut: [3], compare: [1, 3], yourself: [1, 3], count: [1, 3], secondsLeft: [5], readingLong: [15], youSaid: ["…"], told: ["Paracetamol"], openEnded: ["Paracetamol", 30] };
   const partly = { stillUnclear: (words) => [words.parts.times], secondTry: (words) => [words.parts.times] };
   const flat = (value, words, key) => typeof value === "function" ? [value(...(partly[key]?.(words) ?? samples[key] ?? [2]))]
     : typeof value === "object" ? Object.entries(value).flatMap(([k, v]) => flat(v, words, k)) : [value];
-  const keys = Object.keys(WORDS.en).filter((key) => !["language", "title", "errors", "mic"].includes(key));
+  const keys = Object.keys(WORDS.en).filter((key) => !["language", "title", "errors", "mic", "unchecked"].includes(key));
   const lines = (words) => keys.flatMap((key) => flat(words[key], words, key));
   const english = lines(WORDS.en), other = lines(WORDS[code]);
   return english.map((text, i) => ({ english: text, text: other[i] })).filter((line) => /\p{L}/u.test(line.text));
@@ -22,10 +25,10 @@ async function load() {
   const body = await (await fetch(`/api/listening/${language}`)).json();
   if (mine !== turn) return;
   const all = [...new Map((set === "voice" ? body.lines : phrases(language)).map((line) => [line.text, line])).values()];
-  queue = all.filter((line) => !body.marks[line.text]);
+  queue = all.filter((line) => !body.marks[key(line)]);
   total = all.length;
   tally = { right: 0, wrong: 0 };
-  for (const line of all) if (body.marks[line.text]) tally[body.marks[line.text]]++;
+  for (const line of all) if (body.marks[key(line)]) tally[body.marks[key(line)]]++;
   card();
 }
 function buttons() {

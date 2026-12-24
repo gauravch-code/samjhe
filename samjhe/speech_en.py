@@ -126,10 +126,10 @@ def well_done(medicine: Medicine) -> str:
 # The message a patient takes home.
 HELLO = "Hello. This is an AI voice. Here are your medicines."
 HEADINGS = {
-    Slot.MORNING: "In the morning.",
-    Slot.AFTERNOON: "In the afternoon.",
-    Slot.EVENING: "In the evening.",
-    Slot.NIGHT: "At night.",
+    Slot.MORNING: "Medicines to take in the morning.",
+    Slot.AFTERNOON: "Medicines to take in the afternoon.",
+    Slot.EVENING: "Medicines to take in the evening.",
+    Slot.NIGHT: "Medicines to take at night.",
 }
 IF_UNSURE = "If you are unsure, ask your doctor or pharmacist."
 

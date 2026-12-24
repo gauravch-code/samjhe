@@ -34,7 +34,7 @@ class Line(BaseModel):
 
 
 def med(**changes) -> Medicine:
-    facts = {"name": "Paracetamol", "amount": 1, "unit": Unit.TABLET, "times": [Slot.NIGHT]}
+    facts = {"name": "Paracetamol 500 mg", "amount": 1, "unit": Unit.TABLET, "times": [Slot.NIGHT]}
     return Medicine(**facts | {"food": Food.AFTER, "days": 5} | changes)
 
 
@@ -60,7 +60,7 @@ def spoken(words) -> list[str]:
     lines.append(words.repair(med(), {Part.AMOUNT: Verdict.WRONG}, heard(amount=said | {"value": 2})))
     lines.append(words.repair(med(), {Part.DAYS: Verdict.MISSING}, heard()))
     lines += [words.well_done(med()), words.NOT_HEARD, words.ASK_A_PERSON, words.CALL_HELPER]
-    lines += [words.HELLO, *words.HEADINGS.values(), words.as_told("Paracetamol"), words.IF_UNSURE]
+    lines += [words.HELLO, *words.HEADINGS.values(), words.as_told("Paracetamol 500 mg"), words.IF_UNSURE]
     return lines
 
 
@@ -76,13 +76,13 @@ async def lines(language: Language):
     marks = [json.loads(row) for row in file.read_text("utf-8").splitlines()] if file.exists() else []
     return {
         "lines": [{"english": english, "text": text} for english, text in pairs],
-        "marks": {mark["text"]: mark["verdict"] for mark in marks},
+        "marks": {f"{mark['english']}\n{mark['text']}": mark["verdict"] for mark in marks},
     }
 
 
 @router.post("/api/listening/say")
 async def say(request: Request, line: Line):
-    clips = request.app.state.sarvam.speak(VOICES[line.language], line.text)
+    clips = request.app.state.sarvam.speak(VOICES[line.language], line.text, printed=["Paracetamol 500 mg"])
     return {"clips": [clip async for clip in clips]}
 
 

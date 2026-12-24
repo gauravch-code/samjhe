@@ -80,6 +80,8 @@ def sentence(part: Part, medicine: Medicine) -> str:
     if part is Part.AMOUNT:
         return f"ప్రతిసారి {words} తీసుకోవాలి."
     if part is Part.TIMES:
+        if len(medicine.times) == 1:
+            return f"రోజుకు ఒకసారి {words} తీసుకోవాలి."
         return f"{how_often(len(medicine.times))} తీసుకోవాలి: {words}."
     return f"{words} తీసుకోవాలి."
 
@@ -100,9 +102,9 @@ def _heard_words(part: Part, heard: Heard, medicine: Medicine) -> str | None:
         return amount(heard.amount.value, medicine.unit)
     if part is Part.TIMES:
         if heard.times.slots:
-            return times(heard.times.slots)
+            return f"{times(heard.times.slots)} తీసుకోవాలి"
         if heard.times.per_day:
-            return how_often(heard.times.per_day)
+            return f"{how_often(heard.times.per_day)} తీసుకోవాలి"
     if part is Part.FOOD and heard.food.value:
         return FOODS[heard.food.value]
     if part is Part.DAYS and heard.days.value:
@@ -118,7 +120,7 @@ def repair(medicine: Medicine, verdicts: dict[Part, Verdict], heard: Heard) -> s
             continue
         said = _heard_words(part, heard, medicine) if verdict is Verdict.WRONG else None
         if said:
-            lines.append(f"నాకు వినిపించింది: {said}. కానీ మందుల చీటీలో వేరేలా ఉంది.")
+            lines.append(f"నాకు {said} అని వినిపించింది. కానీ మందుల చీటీలో వేరేలా ఉంది.")
         lines.append(sentence(part, medicine))
     return " ".join(lines)
 
