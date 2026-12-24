@@ -1,7 +1,6 @@
 // Draws one day as the sun's path: sunrise, noon, sunset, night. Pills sit where they are taken.
 "use strict";
 const SVG = "http://www.w3.org/2000/svg", INK = "#0d2621", RED = "#b80d19";
-const SLOTS = { morning: ["सुबह", "Morning"], afternoon: ["दोपहर", "Afternoon"], evening: ["शाम", "Evening"], night: ["रात", "Night"] };
 const POINTS = { morning: [75, 114, 132], afternoon: [225, 225, 42], evening: [375, 336, 132], night: [525, 525, 238] };
 const height = (x) => 180 - 100 * Math.cos(((x - 225) / 300) * Math.PI);
 
@@ -12,7 +11,7 @@ function draw(tag, attributes, text) {
   return el;
 }
 
-function pill(m) {
+function pill(m, language) {
   const g = draw("g", {}), edge = { stroke: INK, "stroke-width": 2.5 };
   const solid = m.unit === "tablet" || m.unit === "capsule";
   if (solid && m.amount > 0 && m.amount <= 3) {
@@ -23,7 +22,7 @@ function pill(m) {
       g.append(draw("path", { d: `M${left + 22} -12h-10a12 12 0 0 0 0 24h10z`, fill: RED, ...edge }));
     }
   } else {
-    const words = m.amount > 0 ? `${m.amount} ${m.unit}` : "?";
+    const words = m.amount > 0 ? `${m.amount} ${WORDS[language].units[m.unit][m.amount > 1 ? 1 : 0]}` : "?";
     const width = 34 + words.length * 10;
     g.append(draw("rect", { x: -width / 2, y: -18, width, height: 36, rx: 18, fill: "#fbfaf5", ...edge }));
     g.append(draw("text", { y: 7, class: "dose" }, words));
@@ -31,15 +30,28 @@ function pill(m) {
   return g;
 }
 
-function drawDay(box, m, language, { move = false } = {}) {
+// Pictures of the four times, for people who find them quicker than words.
+const LIGHTS = {
+  morning: [["path", { d: "M41 180a34 34 0 0 1 68 0z", fill: "#f2a900" }]],
+  afternoon: [["circle", { cx: 225, cy: 80, r: 34, fill: "#f2a900" }]],
+  evening: [["path", { d: "M341 180a34 34 0 0 1 68 0z", fill: "#dd6b31" }]],
+  night: [["path", { d: "M574 194a17 17 0 1 0 17 25a14 14 0 0 1-17-25z", fill: "#f6e3a1" }], ...[[466, 214, 2], [496, 203, 1.5], [456, 246, 1.5]].map(([cx, cy, r]) => ["circle", { cx, cy, r, fill: "#f6e3a1" }])],
+};
+
+function drawDay(box, m, language, { move = false, lights = true } = {}) {
   const svg = draw("svg", { viewBox: "0 0 600 320" });
   let path = "";
   for (let x = -900; x <= 1500; x += 6) path += `${path ? "L" : "M"}${x} ${height(x).toFixed(1)}`;
+  if (lights) for (const [slot, shapes] of Object.entries(LIGHTS)) {
+    const g = draw("g", { class: m.times.includes(slot) ? "light" : "light dim" });
+    g.append(...shapes.map(([tag, attributes]) => draw(tag, attributes)));
+    svg.append(g);
+  }
   svg.append(draw("path", { d: path, class: "path" }));
   for (const [slot, [x, labelX, labelY]] of Object.entries(POINTS)) {
     const on = m.times.includes(slot);
-    svg.append(draw("text", { x: labelX, y: labelY, class: `${slot} ${slot === "night" ? "low" : ""} ${on ? "" : "off"}` }, SLOTS[slot][language]));
-    const mark = on ? pill(m) : draw("circle", { r: 9, class: "dot" });
+    svg.append(draw("text", { x: labelX, y: labelY, class: `${slot} ${slot === "night" ? "low" : ""} ${on ? "" : "off"}` }, WORDS[language].slots[slot]));
+    const mark = on ? pill(m, language) : draw("circle", { r: 9, class: "dot" });
     mark.setAttribute("transform", `translate(${x} ${height(x)})`);
     if (on && move) {  // it drops straight onto its own time, never passing another one
       const drop = draw("g", { class: "arrive" });

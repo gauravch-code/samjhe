@@ -13,45 +13,46 @@
 <header>
   <span class="brand" lang="hi">समझे?</span>
   <nav>
-    <button id="stop" class="link" hidden>Stop here</button>
-    <button id="clear" class="link" hidden>Clear everything</button>
+    <div id="languages" role="group" data-t-label="chooseLanguage"></div>
+    <button id="stop" class="link" data-t="stop" hidden></button>
+    <button id="clear" class="link" data-t="clear" hidden></button>
   </nav>
 </header>
 
 <main>
-  <input id="photo" type="file" accept="image/jpeg,image/png,application/pdf" aria-label="Photograph or choose the prescription">
+  <input id="photo" type="file" accept="image/jpeg,image/png,application/pdf" data-t-label="photo">
   <section id="start">
-    <div class="stage" aria-hidden="true"><div class="sunny"></div><div class="ground"></div><div class="track"></div><canvas id="capsule"></canvas></div>
+    <div class="stage" aria-hidden="true"><div class="stars"></div><div class="moon"><svg viewBox="0 0 40 40"><path d="M22 2a18 18 0 1 0 16 25a15 15 0 0 1-16-25z"/></svg></div><div class="sunny"></div><div class="town"></div><div class="ground"></div><div class="track"></div><canvas id="capsule"></canvas></div>
     <div class="lead">
-      <h1 tabindex="-1">“Yes, I understood” is not the same as understanding.</h1>
-      <p>Samjhe? explains each medicine aloud in Hindi, then asks the patient to say it back. You see what they missed.</p>
+      <h1 tabindex="-1" data-t="headline"></h1>
+      <p data-t="intro"></p>
       <div class="actions">
-        <label class="solid big" for="photo">Photograph the prescription</label>
-        <button id="type" class="link">Type it instead</button>
+        <label class="solid big" for="photo" data-t="photo"></label>
+        <button id="type" class="link" data-t="type"></button>
       </div>
       <p class="error" id="startError" role="alert"></p>
-      <p class="fine">Cover the patient’s name and phone number first. Sarvam AI reads the photo. This app does not keep it.</p>
-      <a class="link how" href="#story">See how it works</a>
+      <p class="fine" data-t="privacy"></p>
+      <a class="link how" href="#story" data-t="how"></a>
     </div>
     <ol id="story">
-      <li><div><h2>The paper says: one capsule, at night.</h2><p>The patient nods. “Yes, I understood.”</p></div></li>
-      <li><div><h2>Samjhe? asks them to say it back.</h2><p>“Morning and night,” says the patient. That is double the dose.</p></div></li>
-      <li><div><h2>It explains only that part again.</h2><p>Aloud, in simple Hindi. Then it asks once more.</p></div></li>
-      <li><div><h2>“One capsule, at night.”</h2><p>Now you both know. If something is still unclear, you see what to explain yourself.</p>
-        <div class="actions"><label class="solid big" for="photo">Photograph the prescription</label><button id="example" class="link">Try it with made-up medicines</button></div></div></li>
+      <li><div><h2 data-t="story1"></h2><p data-t="story1b"></p></div></li>
+      <li><div><h2 data-t="story2"></h2><p data-t="story2b"></p></div></li>
+      <li><div><h2 data-t="story3"></h2><p data-t="story3b"></p></div></li>
+      <li><div><h2 data-t="story4"></h2><p data-t="story4b"></p>
+        <div class="actions"><label class="solid big" for="photo" data-t="photo"></label><button id="example" class="link" data-t="tryIt"></button></div></div></li>
     </ol>
   </section>
 
   <section id="reading" hidden>
-    <h1 tabindex="-1">Reading the prescription</h1>
+    <h1 tabindex="-1" data-t="reading"></h1>
     <p id="readingTime" role="status"></p>
-    <button id="cancel" class="link">Cancel</button>
+    <button id="cancel" class="link" data-t="cancel"></button>
   </section>
 
   <section id="desk" hidden>
     <aside id="paper" hidden>
-      <div><img id="preview" alt="The prescription you photographed">
-      <a id="open" class="link" target="_blank">Open it full size</a></div>
+      <div><img id="preview" data-t-label="photoAlt">
+      <a id="open" class="link" target="_blank" data-t="fullSize"></a></div>
     </aside>
     <div class="work">
       <p id="warning" class="error" role="alert"></p>
@@ -59,40 +60,41 @@
         <h1 tabindex="-1" id="manualTitle"></h1>
         <p class="quote" id="manualWritten"></p>
         <p id="manualWhy"></p>
-        <div class="actions"><button id="inPerson" class="solid">Add to the explain-in-person list</button><button id="editManual" class="link">It was read wrongly. Correct it</button></div>
+        <div class="actions"><button id="inPerson" class="solid" data-t="addInPerson"></button><button id="editManual" class="link" data-t="readWrong"></button></div>
       </div>
       <form id="form" autocomplete="off" novalidate>
         <h1 tabindex="-1" id="formTitle"></h1>
         <p class="quote" id="written"></p>
-        <div class="field name"><label for="name">Medicine and strength</label><textarea id="name" rows="1" maxlength="120" aria-describedby="nameError"></textarea><p class="error" id="nameError"></p></div>
-        <fieldset class="when" id="when" aria-describedby="whenError"><legend>When is it taken? Tap the times.</legend>
+        <div class="field name"><label for="name" data-t="name"></label><textarea id="name" rows="1" maxlength="120" aria-describedby="nameError"></textarea><p class="error" id="nameError"></p></div>
+        <fieldset class="when" id="when" aria-describedby="whenError"><legend data-t="when"></legend>
           <div class="tap"><div class="sun" id="path" aria-hidden="true"></div>
-            <label><input type="checkbox" name="times" value="morning"><span>Morning</span></label>
-            <label><input type="checkbox" name="times" value="afternoon"><span>Afternoon</span></label>
-            <label><input type="checkbox" name="times" value="evening"><span>Evening</span></label>
-            <label><input type="checkbox" name="times" value="night"><span>Night</span></label></div>
+            <label><input type="checkbox" name="times" value="morning"><span data-t-slot="morning"></span></label>
+            <label><input type="checkbox" name="times" value="afternoon"><span data-t-slot="afternoon"></span></label>
+            <label><input type="checkbox" name="times" value="evening"><span data-t-slot="evening"></span></label>
+            <label><input type="checkbox" name="times" value="night"><span data-t-slot="night"></span></label></div>
           <p class="error" id="whenError"></p></fieldset>
         <div class="row">
-          <div class="field"><label for="amount">Each time</label><div class="two"><input id="amount" type="number" inputmode="decimal" min="0.5" max="100" step="0.5" aria-describedby="amountError">
-            <select id="unit" aria-label="Form of the medicine"><option value="tablet">tablet</option><option value="capsule">capsule</option><option value="ml">ml</option><option value="drop">drops</option></select></div><p class="error" id="amountError"></p></div>
-          <div class="field"><label for="food">Food</label><select id="food"><option value="">Not on the paper</option><option value="before">Before food</option><option value="after">After food</option><option value="with">With food</option></select></div>
-          <div class="field"><label for="days">Days</label><input id="days" type="number" inputmode="numeric" min="1" max="365" placeholder="Not on the paper" aria-describedby="daysError"><p class="error" id="daysError"></p></div>
+          <div class="field"><label for="amount" data-t="each"></label><div class="two"><input id="amount" type="number" inputmode="decimal" min="0.5" max="100" step="0.5" aria-describedby="amountError">
+            <select id="unit" data-t-label="form"><option value="tablet" data-t-unit="tablet"></option><option value="capsule" data-t-unit="capsule"></option><option value="ml" data-t-unit="ml"></option><option value="drop" data-t-unit="drop"></option></select></div><p class="error" id="amountError"></p></div>
+          <div class="field"><label for="food" data-t="food"></label><select id="food"><option value="" data-t="notOnPaper"></option><option value="before" data-t-food="before"></option><option value="after" data-t-food="after"></option><option value="with" data-t-food="with"></option></select></div>
+          <div class="field"><label for="days" data-t="daysLabel"></label><input id="days" type="number" inputmode="numeric" min="1" max="365" data-t-hint="notOnPaper" aria-describedby="daysError"><p class="error" id="daysError"></p></div>
         </div>
-        <div class="actions"><button class="solid" id="add"></button><button type="button" id="skip" class="link">Not a medicine. Skip</button></div>
+        <div class="actions"><button class="solid" id="add"></button><button type="button" id="skip" class="link"></button></div>
       </form>
     </div>
     <div class="ready">
       <h2 id="listTitle"></h2>
-      <p id="empty">Each medicine you add appears here, ready to check once more before the patient hears it. <button id="example2" class="link inline">Fill in two made-up medicines</button></p>
+      <p id="empty"><span data-t="empty"></span> <button id="example2" class="link inline" data-t="fillExample"></button></p>
       <ul id="list"></ul>
       <div class="actions" id="handover">
+        <fieldset id="speaks"><legend data-t="whichLanguage"></legend></fieldset>
         <label class="check"><input type="checkbox" id="confirm"><span id="confirmText"></span></label>
-        <button id="begin" class="solid big" disabled>Hand over to the patient</button>
+        <button id="begin" class="solid big" data-t="begin" disabled></button>
       </div>
     </div>
   </section>
 
-  <section id="talk" lang="hi" hidden>
+  <section id="talk" class="patient" hidden>
     <div class="sun" id="day" aria-hidden="true"></div>
     <div class="sheet">
       <div>
@@ -103,16 +105,16 @@
       <div class="voice">
         <div aria-live="polite"><p id="note"></p><p id="words"></p></div>
         <p id="said"></p>
-        <p class="error" id="talkError" role="alert" lang="en"></p>
-        <button id="retry" class="link" lang="en" hidden>Try again</button>
+        <p class="error helper" id="talkError" role="alert"></p>
+        <button id="retry" class="link helper" data-t="tryAgain" hidden></button>
         <div class="speak">
           <button id="mic" aria-describedby="status"><svg viewBox="0 0 48 48" aria-hidden="true"><g class="m"><rect x="18" y="6" width="12" height="23" rx="6"/><path d="M11 23a13 13 0 0 0 26 0M24 36v7"/></g><rect class="s" x="14" y="14" width="20" height="20"/></svg></button>
           <div class="now"><b id="micText"></b><span id="status"></span></div>
-          <button id="next" class="solid big" hidden>आगे</button>
+          <button id="next" class="solid big" hidden></button>
         </div>
-        <button id="again" class="link">फिर से सुनिए</button>
-        <details id="typing"><summary>बोल नहीं सकते? लिखकर बताइए</summary>
-          <form id="typed"><label for="answer">आपका जवाब</label><textarea id="answer" rows="2" maxlength="1000"></textarea><button class="solid">भेजिए</button></form>
+        <button id="again" class="link" data-p="listenAgain"></button>
+        <details id="typing"><summary data-p="cannotSpeak"></summary>
+          <form id="typed"><label for="answer" data-p="yourAnswer"></label><textarea id="answer" rows="2" maxlength="1000"></textarea><button class="solid" data-p="send"></button></form>
         </details>
       </div>
     </div>
@@ -121,18 +123,19 @@
   <section id="end" hidden>
     <h1 tabindex="-1" id="endTitle"></h1>
     <div id="attention"></div>
-    <div id="daily"></div>
+    <div id="daily" class="patient"></div>
     <div id="fine"></div>
-    <div class="actions noprint"><button id="print" class="solid big">Print the sheet</button></div>
+    <div class="actions noprint"><button id="print" class="solid big" data-t="print"></button></div>
   </section>
 </main>
 
 <dialog id="sure">
-  <h2>Clear everything?</h2>
+  <h2 data-t="sure"></h2>
   <p id="sureText"></p>
-  <div class="actions"><button id="sureYes" class="solid">Clear everything</button><button id="sureNo" class="link">Keep it</button></div>
+  <div class="actions"><button id="sureYes" class="solid" data-t="clear"></button><button id="sureNo" class="link" data-t="keep"></button></div>
 </dialog>
-<footer>AI voice. Samjhe? repeats only what you confirm and never gives medical advice. Recordings go to Sarvam AI to be understood; this app does not keep them. In an emergency, call 112.</footer>
+<footer data-t="footer"></footer>
+<script src="/static/words.js"></script>
 <script src="/static/day.js"></script>
 <script src="/static/story.js"></script>
 <script src="/static/app.js"></script>

@@ -1,0 +1,54 @@
+"""Every language must have every word, or someone sees a blank button."""
+
+import json
+import re
+import shutil
+import subprocess
+
+import pytest
+
+from samjhe import config, sarvam
+from samjhe.languages import Language
+
+STATIC = config.ROOT / "samjhe" / "static"
+SHAPE = """
+const shape = (o, at = "") => Object.entries(o).flatMap(([key, value]) =>
+  value && typeof value === "object" ? shape(value, `${at}${key}.`) : [`${at}${key}:${typeof value}`]);
+console.log(JSON.stringify(Object.fromEntries(Object.entries(WORDS).map(([code, words]) => [code, shape(words)]))));
+"""
+
+
+@pytest.fixture(scope="module")
+def words():
+    if not shutil.which("node"):
+        pytest.skip("Node.js is needed to read words.js")
+    script = (STATIC / "words.js").read_text(encoding="utf-8") + SHAPE
+    done = subprocess.run(["node", "-"], input=script.encode(), capture_output=True, check=True)
+    return json.loads(done.stdout)
+
+
+def test_page_and_server_know_the_same_languages(words):
+    assert set(words) == {language.value for language in Language}
+
+
+def test_no_language_is_missing_a_word(words):
+    def screen(code):
+        return {word for word in words[code] if not word.startswith("errors.")}
+
+    for code in words:
+        assert screen(code) == screen("en"), code
+
+
+def test_every_word_the_page_asks_for_exists(words):
+    page = (STATIC / "index.html").read_text(encoding="utf-8")
+    known = {word.split(":")[0].split(".")[0] for word in words["en"]}
+    assert set(re.findall(r'data-(?:t|p|t-label|t-hint)="(\w+)"', page)) <= known
+
+
+def test_every_error_is_translated(words):
+    server = (STATIC.parent / "main.py").read_text(encoding="utf-8")
+    sent = {code for code, _ in sarvam.FRIENDLY.values()} | set(re.findall(r'\(4\d\d, \("(\w+)"', server))
+    sent |= set(re.findall(r'SarvamError\(\s*"(\w+)"', (STATIC.parent / "sarvam.py").read_text(encoding="utf-8")))
+    assert {"credits", "kind", "unreachable"} <= sent
+    for code in set(words) - {"en"}:  # the server already writes English
+        assert {f"errors.{name}:string" for name in sent} <= set(words[code]), code
