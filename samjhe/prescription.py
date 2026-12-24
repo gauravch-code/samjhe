@@ -10,7 +10,8 @@ from pydantic import BaseModel
 from .check import quote_is_real
 from .models import Food, Slot, Unit
 
-MAX_MEDICINES = 15
+MAX_MEDICINES = 30
+MAX_NAME = 120
 
 # "1-0-1" means morning, afternoon, night. A fourth number adds the evening.
 _ONE = r"(\d|½|1/2)"
@@ -63,7 +64,7 @@ class Draft(BaseModel):
     times: list[Slot] = []
     food: Food | None = None
     days: int | None = None
-    note: str = ""
+    in_person: str = ""  # why this app cannot check it, if it cannot
 
 
 def clean(text: str) -> str:
@@ -81,7 +82,7 @@ def _doses(line: str) -> list[float] | None:
 
 
 def _draft(found: Found, page: str) -> Draft | None:
-    if not quote_is_real(found.name, page):
+    if len(found.name) > MAX_NAME or not quote_is_real(found.name, page):
         return None
     line = found.written if quote_is_real(found.written, page) else ""
     source = line or page
@@ -92,7 +93,7 @@ def _draft(found: Found, page: str) -> Draft | None:
     amount, days = real(found.amount), real(found.days)
     draft = Draft(
         written=line,
-        name=" ".join(found.name.split())[:60],
+        name=" ".join(found.name.split()),
         amount=amount if amount and 0 < amount <= 100 else None,
         unit=real(found.unit),
         times=real(found.slots) or [],
@@ -108,13 +109,15 @@ def _draft(found: Found, page: str) -> Draft | None:
         sizes = {dose for dose in doses if dose}
         draft.amount = sizes.pop() if len(sizes) == 1 else None
         if sizes:
-            draft.note = "The dose changes during the day. This app cannot check that yet, so explain it in person."
+            draft.in_person = "The dose changes during the day."
     if found.as_needed:
         draft.times = []
-        draft.note = "Taken only when needed. This app cannot check that yet, so explain it in person."
+        draft.in_person = "Taken only when needed."
     return draft
 
 
-def make_drafts(found: list[Found], page: str) -> list[Draft]:
+def make_drafts(found: list[Found], page: str) -> tuple[list[Draft], int]:
+    """Return the drafts, and how many entries were left out so the helper can be told."""
     drafts = (_draft(item, page) for item in found[:MAX_MEDICINES])
-    return [draft for draft in drafts if draft]
+    kept = [draft for draft in drafts if draft]
+    return kept, len(found) - len(kept)

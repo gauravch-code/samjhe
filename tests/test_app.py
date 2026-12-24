@@ -55,25 +55,32 @@ def server(monkeypatch):
         yield fake
 
 
+def merge(response):
+    """Join the streamed lines into one answer."""
+    first, *rest = [json.loads(line) for line in response.text.splitlines()]
+    first["audio"] = [line["clip"] for line in rest if "clip" in line]
+    return first | next((line for line in rest if "voice_error" in line), {})
+
+
 def answer(server, **changes):
     return server.client.post("/api/check", data={"medicine": FACTS, "text": SAID, **changes})
 
 
 def test_right_answer_finishes(server):
-    assert answer(server).json()["next"] == "done"
+    assert merge(answer(server))["next"] == "done"
 
 
 def test_wrong_answer_is_explained_then_goes_to_helper(server):
     server.heard = heard(days=dict(value=7))
-    first = answer(server).json()
+    first = merge(answer(server))
     assert first["next"] == "retry" and "पाँच दिन तक" in first["text"]
     assert "पाँच" not in first["ask"]  # shown while answering, so it must not give the answer
-    assert answer(server, attempt=2).json()["next"] == "helper"
+    assert merge(answer(server, attempt=2))["next"] == "helper"
 
 
 def test_question_goes_to_a_person_even_if_all_correct(server):
     server.heard = server.heard.model_copy(update={"needs_help": True})
-    body = answer(server).json()
+    body = merge(answer(server))
     assert body["next"] == "helper" and body["text"] == speech_hi.ASK_A_PERSON
 
 
@@ -89,7 +96,7 @@ def test_model_is_never_shown_the_right_answer(server):
 def test_silence_does_not_use_a_try(server):
     server.transcript = ""
     files = {"audio": ("a.webm", b"x", "audio/webm;codecs=opus")}
-    body = server.client.post("/api/check", data={"medicine": FACTS}, files=files).json()
+    body = merge(server.client.post("/api/check", data={"medicine": FACTS}, files=files))
     assert body["next"] == "again"
     assert not any("chat" in path for path, _ in server.calls)
 
@@ -102,9 +109,15 @@ def test_no_credits_is_friendly_and_leaks_nothing(server, capsys):
     assert SAID not in printed and "SECRET BODY" not in response.text + printed
 
 
+def test_answer_is_sent_before_the_voice(server):
+    lines = server.client.post("/api/explain", json=json.loads(FACTS)).text.splitlines()
+    assert "facts" in json.loads(lines[0]) and all("clip" in json.loads(line) for line in lines[1:])
+    assert len(lines) == 3
+
+
 def test_text_still_works_when_voice_fails(server):
     server.status = {"/text-to-speech": 422}
-    body = server.client.post("/api/explain", json=json.loads(FACTS)).json()
+    body = merge(server.client.post("/api/explain", json=json.loads(FACTS)))
     assert body["audio"] == [] and "एक गोली" in body["text"]
 
 
@@ -130,6 +143,6 @@ def test_photo_becomes_drafts_without_passing_on_the_file_name(server):
 def test_unreadable_photo_and_wrong_file_type_are_friendly(server):
     server.job = "failed"
     files = {"photo": ("a.png", b"x", "image/png")}
-    assert "clearer" in server.client.post("/api/read", files=files).json()["error"]
+    assert "bright light" in server.client.post("/api/read", files=files).json()["error"]
     files = {"photo": ("a.txt", b"x", "text/plain")}
     assert server.client.post("/api/read", files=files).status_code == 415

@@ -22,7 +22,7 @@ def found(**changes):
 
 
 def draft(page=PAGE_TEXT, **changes):
-    return make_drafts([Found(**found(**changes))], page)[0]
+    return make_drafts([Found(**found(**changes))], page)[0][0]
 
 
 def test_facts_on_the_paper_are_copied():
@@ -41,8 +41,10 @@ def test_values_that_are_not_on_the_paper_are_left_blank():
     assert result.days is None and result.food is None
 
 
-def test_invented_medicine_is_dropped():
-    assert make_drafts([Found(**found(name="Invented B"))], PAGE_TEXT) == []
+def test_left_out_medicines_are_counted_so_the_helper_is_told():
+    entries = [Found(**found()), Found(**found(name="Invented B"))]
+    drafts, left_out = make_drafts(entries, PAGE_TEXT)
+    assert len(drafts) == 1 and left_out == 1
 
 
 @pytest.mark.parametrize(
@@ -64,5 +66,10 @@ def test_dose_patterns(pattern, amount, times):
 
 def test_changing_dose_and_as_needed_warn_the_helper():
     line = "Tab. Example A 500 mg 1-0-2"
-    assert "changes" in draft(page=line, written=line).note
-    assert draft(as_needed=True).times == [] and draft(as_needed=True).note
+    assert "changes" in draft(page=line, written=line).in_person
+    assert draft(as_needed=True).times == [] and "needed" in draft(as_needed=True).in_person
+
+
+def test_long_names_are_never_cut():
+    name = "Example A 500 mg " + "with clavulanate " * 5
+    assert draft(page=f"{name} 5 days", name=name, written="").name == name.strip()

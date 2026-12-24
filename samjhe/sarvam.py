@@ -3,6 +3,7 @@
 import asyncio
 import hashlib
 import json
+from collections.abc import AsyncIterator
 
 import httpx
 from pydantic import BaseModel, ValidationError
@@ -20,6 +21,7 @@ STT_MINUTE = 0.49
 TTS_CHAR = 2 / 1_000
 PAGE = 0.50
 
+MAX_PAGE_CHARS = 12_000
 READ_SECONDS = 75
 POLL_SECONDS = 1.5
 
@@ -34,12 +36,12 @@ class SarvamError(Exception):
 
 
 FRIENDLY = {
-    400: "Sarvam could not use that input. Please try again.",
+    400: "Sarvam could not use that file or recording. Try a different one.",
     401: "The Sarvam API key was not accepted. Check SARVAM_API_KEY in .env.",
-    402: "The Sarvam credits have run out. Add credits, then try again.",
+    402: "The Sarvam credits have run out. Nothing here is lost. Add credits, then try again.",
     403: "The Sarvam API key was not accepted. Check SARVAM_API_KEY in .env.",
     422: "This Sarvam account cannot use that model. Check TTS_MODEL in .env.",
-    429: "Sarvam is busy right now. Wait a few seconds and try again.",
+    429: "Too many requests at once. Wait ten seconds, then try again.",
 }
 
 
@@ -136,7 +138,7 @@ class Sarvam:
             try:
                 response = await self.http.request(method, path, headers=headers, **request)
             except httpx.HTTPError:
-                raise SarvamError("Could not reach Sarvam. Check the internet and try again.") from None
+                raise SarvamError("Could not reach Sarvam. Check the internet connection, then try again.") from None
             if response.status_code not in (429, 503) or attempt == 2:
                 break
             await asyncio.sleep(1.5 * 2**attempt)
@@ -145,17 +147,16 @@ class Sarvam:
             # Never include the reply body: it can repeat the patient's words.
             code = response.status_code
             print(f"[sarvam] {path.split('/job/')[0]} returned {code}")
-            raise SarvamError(FRIENDLY.get(code, "Sarvam had a problem. Please try again."))
+            raise SarvamError(FRIENDLY.get(code, "Sarvam had a problem on its side. Try again in a moment."))
         reply = response.json()
         if saved:
             config.CACHE_DIR.mkdir(exist_ok=True)
             saved.write_text(json.dumps(reply, ensure_ascii=False), "utf-8")
         return reply
 
-    async def speak(self, text: str) -> list[str]:
-        """Return base64 WAV clips, to be played in order."""
-        clips = []
-        for piece in split_speech(text):
+    async def speak(self, *texts: str) -> AsyncIterator[str]:
+        """Give base64 WAV clips in order, each as soon as it is ready."""
+        for piece in (piece for text in texts for piece in split_speech(text)):
             reply = await self._call(
                 "POST",
                 "/text-to-speech",
@@ -169,8 +170,8 @@ class Sarvam:
             )
             if not reply.get("_cached"):
                 self._cost("speech out", len(piece) * TTS_CHAR)
-            clips.extend(reply["audios"])
-        return clips
+            for clip in reply["audios"]:
+                yield clip
 
     async def listen(self, audio: bytes, filename: str, content_type: str, seconds: float) -> str:
         """Turn the patient's voice into text. Never cached or saved."""
@@ -221,7 +222,7 @@ class Sarvam:
         words = json.dumps(question, ensure_ascii=False)
         return await self._ask("heard.md", words, HEARD_SCHEMA, Heard, "understanding")
 
-    async def read_prescription(self, photo: bytes, filename: str, content_type: str) -> list[Draft]:
+    async def read_prescription(self, photo: bytes, filename: str, content_type: str) -> tuple[list[Draft], int]:
         """Read a photo or PDF into drafts for the helper to check. The photo is never saved here."""
         job = await self._call(
             "POST",
@@ -236,9 +237,9 @@ class Sarvam:
                 break
             await asyncio.sleep(POLL_SECONDS)
         else:
-            raise SarvamError("Reading the photo took too long. Try again, or type the medicines.")
+            raise SarvamError("Reading took longer than a minute, so it was stopped. Try again, or type the medicines.")
         if status not in ("completed", "partially_completed"):
-            raise SarvamError("That photo could not be read. Try a clearer one, or type the medicines.")
+            raise SarvamError("The text in that photo is not clear enough. Try again in bright light with the page flat, or type the medicines.")
 
         results = await self._call("GET", f"{path}/results")
         pages = [page for doc in results.get("documents", []) for page in doc.get("pages", [])]
@@ -250,9 +251,10 @@ class Sarvam:
         ]
         text = clean("\n".join(blocks))
         if not text:
-            return []
-        found = await self._ask("prescription.md", text[:12_000], PAGE_SCHEMA, Page, "finding medicines")
-        return make_drafts(found.medicines, text)
+            return [], 0
+        found = await self._ask("prescription.md", text[:MAX_PAGE_CHARS], PAGE_SCHEMA, Page, "finding medicines")
+        drafts, left_out = make_drafts(found.medicines, text)
+        return drafts, left_out + (len(text) > MAX_PAGE_CHARS)
 
 
 def split_speech(text: str, limit: int = MAX_SPEECH_CHARS) -> list[str]:

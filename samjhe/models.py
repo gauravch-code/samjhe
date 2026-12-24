@@ -43,7 +43,7 @@ class Medicine(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    name: str = Field(min_length=1, max_length=60)
+    name: str = Field(min_length=1, max_length=120)
     amount: float = Field(gt=0, le=100)
     unit: Unit
     times: list[Slot] = Field(min_length=1, max_length=4)
