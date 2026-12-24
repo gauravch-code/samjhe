@@ -81,6 +81,7 @@ async def run(data: dict) -> list[dict]:
     before = float(LEDGER.read_text()) if LEDGER.exists() else 0.0
     sarvam = Sarvam()
     sarvam.limits.per_day = MOST_RUPEES - before  # the client itself refuses to go past this
+    sarvam._turns = asyncio.Semaphore(2)  # Sarvam allows only so many requests a minute
     try:
         with contextlib.redirect_stdout(io.StringIO()):
             jobs = [one(sarvam, data, answer, language) for language in SPEAKERS for answer in data["answers"]]
@@ -128,6 +129,9 @@ def main() -> None:
     else:
         rows = asyncio.run(run(data))
         results.write_text(json.dumps(rows, ensure_ascii=False, indent=1) + "\n", "utf-8")
+    unfinished = sum("samjhe" not in row or "chatbot" not in row for row in rows)
+    if unfinished:
+        print(f"NOT A RESULT YET: {unfinished} answers are unfinished. Run it again; finished ones are free.")
     score(data, rows)
 
 
