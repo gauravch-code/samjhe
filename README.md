@@ -95,11 +95,11 @@ _No results yet._
 
 ## Known limits
 
-- One Telugu speaker checked 35 example sentences by ear, corrected some, and approved the final versions. The words on the Telugu screens have not been checked. No wording has been reviewed by a health worker yet.
+- One Telugu speaker checked 35 example sentences by ear, corrected some, and approved the final versions, including the Telugu lines on the front page. The words on the Telugu screens have not been checked. No wording has been reviewed by a health worker yet.
 - The name check compares consonants only, so a rewritten name with a wrong vowel can pass.
 - The spending limits start again if the server restarts. While a limit is on, visitor addresses are kept in memory for up to an hour, and never saved.
 - Checked medicine words are kept in memory until the server restarts, without any link to a patient.
-- On Android, a link cannot set when the alert sounds, so the page asks the person to set it. Some other calendar apps ignore the alarm in a calendar file. Reminders and sharing the voice note worked on one real iPhone. Android has not been tested on a real phone yet.
+- On Android, a link cannot set when the alert sounds, so the page asks the person to set it. Some other calendar apps ignore the alarm in a calendar file. On one real iPhone, reminders, sharing the voice note, opening the camera and the front page all worked. Android has not been tested on a real phone yet.
 - A home link is not signed, so a changed link would show changed medicines. Open only links from someone you trust.
 - The browser remembers the chosen language, and nothing else.
 - "Take when needed" medicines and doses that change during the day are not supported.
