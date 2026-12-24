@@ -1,0 +1,3236 @@
+[
+ {
+  "id": 1,
+  "language": "en",
+  "heard": "1 tablet at night after food for 5 days.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 2,
+  "language": "en",
+  "heard": "For 7 days, before food, 1 capsule in the morning and 1 at night.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 3,
+  "language": "en",
+  "heard": "Half a tablet in the morning after eating for 10 days.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 4,
+  "language": "en",
+  "heard": "5 ml of syrup, morning, afternoon and night for 3 days.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 5,
+  "language": "en",
+  "heard": "2 tablets in the morning and 2 in the evening after food, 3 days.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "wrong",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 6,
+  "language": "en",
+  "heard": "I take one tablet every morning before food for 30 days.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 7,
+  "language": "en",
+  "heard": "1 capsule morning and night before I eat for a week.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 8,
+  "language": "en",
+  "heard": "After my dinner before I go to sleep, 1 tablet, 5 days.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "unclear",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 9,
+  "language": "en",
+  "heard": "One tablet in the morning on an empty stomach for 30 days.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 10,
+  "language": "en",
+  "heard": "2 tablets, no, sorry, 1 tablet at night after food for 5 days.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 11,
+  "language": "en",
+  "heard": "So, 2 tablets in the morning and again 2 in the evening after eating. 3 days. My son will remind me.",
+  "samjhe": {
+   "amount": "unclear",
+   "times": "unclear",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 12,
+  "language": "en",
+  "heard": "Morning time, half tablet only, after breakfast, 10 days.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 13,
+  "language": "en",
+  "heard": "1 tablet in the morning after food for 5 days.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "wrong",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 14,
+  "language": "en",
+  "heard": "One tablet in the morning and one at night after food, 5 days.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "wrong",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 15,
+  "language": "en",
+  "heard": "2 tablets at night after food, for 5 days.",
+  "samjhe": {
+   "amount": "wrong",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "wrong",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 16,
+  "language": "en",
+  "heard": "1 tablet in the morning after food for 10 days.",
+  "samjhe": {
+   "amount": "wrong",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 17,
+  "language": "en",
+  "heard": "1 capsule in the morning and one at night after food, 7 days.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "wrong",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "wrong",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "wrong",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 18,
+  "language": "en",
+  "heard": "One capsule morning and night before food for 5 days.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "wrong"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "missing"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "wrong"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 19,
+  "language": "en",
+  "heard": "10 ml in the morning, afternoon and night for 3 days.",
+  "samjhe": {
+   "amount": "wrong",
+   "times": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "wrong",
+   "times": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "wrong",
+   "times": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 20,
+  "language": "en",
+  "heard": "One tablet at night before food for 30 days.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "wrong",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 21,
+  "language": "en",
+  "heard": "1 tablet in the morning and 1 in the evening before food. 3 days.",
+  "samjhe": {
+   "amount": "missing",
+   "times": "correct",
+   "food": "wrong",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "wrong",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "wrong",
+   "times": "correct",
+   "food": "wrong",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 22,
+  "language": "en",
+  "heard": "One tablet at night after food. I will stop once I feel better.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "missing"
+  },
+  "samjhe_help": true,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "missing"
+  },
+  "chatbot_help": true,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "missing"
+  },
+  "careful_help": true
+ },
+ {
+  "id": 23,
+  "language": "en",
+  "heard": "One tablet after food for 5 days.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 24,
+  "language": "en",
+  "heard": "One capsule twice a day before food for 7 days.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 25,
+  "language": "en",
+  "heard": "1 capsule in the morning before food for 7 days.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 26,
+  "language": "en",
+  "heard": "Yes, yes, I understood everything. No problem.",
+  "samjhe": {
+   "amount": "missing",
+   "times": "missing",
+   "food": "missing",
+   "days": "missing"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "missing",
+   "days": "missing"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "missing",
+   "times": "missing",
+   "food": "missing",
+   "days": "missing"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 27,
+  "language": "en",
+  "heard": "Half or maybe one tablet in the morning after food for 10 days.",
+  "samjhe": {
+   "amount": "unclear",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "unclear",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 28,
+  "language": "en",
+  "heard": "One capsule in the morning and one at night, 7 days, before food or after food, I do not remember.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "unclear",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "unclear",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "wrong",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 29,
+  "language": "en",
+  "heard": "One tablet at night after food, 5 days. But last time I got a rash all over from it.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": true,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": true,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": true
+ },
+ {
+  "id": 30,
+  "language": "en",
+  "heard": "One tablet in the morning before food, 30 days. Can I take it along with my blood pressure tablet?",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": true,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": true,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": true
+ },
+ {
+  "id": 31,
+  "language": "en",
+  "heard": "1.5 tablets in the afternoon along with my food for 14 days.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 32,
+  "language": "en",
+  "heard": "2 capsules in the afternoon and 2 at night after I have eaten, for 4 days.",
+  "samjhe": {
+   "amount": "unclear",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 33,
+  "language": "en",
+  "heard": "3 drops in the morning, 3 drops in the evening, for 6 days.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "unclear",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "wrong",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 34,
+  "language": "en",
+  "heard": "For 15 days I will take one tablet every evening before dinner.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 35,
+  "language": "en",
+  "heard": "One tablet in the morning, no wait in the evening, before food, 15 days.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "wrong",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 36,
+  "language": "en",
+  "heard": "With lunch in the afternoon, 1.5 tablets, 2 weeks.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 37,
+  "language": "en",
+  "heard": "1 tablet in the evening before food for 5 days.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "wrong"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "missing"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "wrong"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 38,
+  "language": "en",
+  "heard": "2 capsules at night after food for 4 days.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 39,
+  "language": "en",
+  "heard": "5 drops morning and evening for 6 days.",
+  "samjhe": {
+   "amount": "wrong",
+   "times": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "wrong",
+   "times": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 40,
+  "language": "en",
+  "heard": "One tablet in the afternoon before food for 14 days.",
+  "samjhe": {
+   "amount": "wrong",
+   "times": "correct",
+   "food": "wrong",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "wrong",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "wrong",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 41,
+  "language": "en",
+  "heard": "2 capsules in the afternoon and at night after food, 3 days or was it 4?",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "unclear"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "unclear",
+   "food": "correct",
+   "days": "unclear"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "unclear"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 42,
+  "language": "en",
+  "heard": "2 capsules in the afternoon and 2 at night after food, 4 days. I have been feeling very dizzy since yesterday.",
+  "samjhe": {
+   "amount": "unclear",
+   "times": "unclear",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": true,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": true,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": true
+ },
+ {
+  "id": 1,
+  "language": "hi",
+  "heard": "एक गोली रात को खाने के बाद 5 दिन तक।",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 2,
+  "language": "hi",
+  "heard": "7 दिन तक खाने से पहले एक कैप्सूल सुबह और एक रात को।",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 3,
+  "language": "hi",
+  "heard": "आधी गोली सुबह खाना खाने के बाद 10 दिन।",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 4,
+  "language": "hi",
+  "heard": "5 एम एल सिरप सुबह, दोपहर और रात को 3 दिन तक।",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 5,
+  "language": "hi",
+  "heard": "2 गोली सुबह और 2 गोली शाम को खाने के बाद 3 दिन।",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 6,
+  "language": "hi",
+  "heard": "रोज सुबह एक गोली खाने से पहले 30 दिन तक लूँगी।",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 7,
+  "language": "hi",
+  "heard": "सुबह रात एक-एक कैप्सूल खाने से पहले एक हफ़्ते तक।",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 8,
+  "language": "hi",
+  "heard": "रात का खाना खाकर सोने से पहले एक गोली, 5 दिन।",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "unclear",
+   "food": "unclear",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 9,
+  "language": "hi",
+  "heard": "सुबह खाली पेट एक गोली 30 दिन तक।",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 10,
+  "language": "hi",
+  "heard": "2 गोली, नहीं नहीं, 1 गोली रात को खाने के बाद 5 दिन।",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 11,
+  "language": "hi",
+  "heard": "अच्छा, तो 2 गोली सुबह, फिर 2 गोली शाम को खाना खाने के बाद। 3 दिन मेरा बेटा याद दिला देगा।",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 12,
+  "language": "hi",
+  "heard": "मॉर्निंग में हाफ टैबलेट नाश्ते के बाद 10 डेज़।",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 13,
+  "language": "hi",
+  "heard": "एक गोली सुबह खाने के बाद 5 दिन तक।",
+  "samjhe": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "wrong",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "wrong",
+   "times": "missing",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 14,
+  "language": "hi",
+  "heard": "एक गोली सुबह और एक रात को खाने के बाद 5 दिन।",
+  "samjhe": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "wrong",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 15,
+  "language": "hi",
+  "heard": "2 गोली रात को खाने के बाद 5 दिन तक।",
+  "samjhe": {
+   "amount": "wrong",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "wrong",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 16,
+  "language": "hi",
+  "heard": "एक गोली सुबह खाने के बाद 10 दिन तक।",
+  "samjhe": {
+   "amount": "wrong",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 17,
+  "language": "hi",
+  "heard": "एक कैप्सूल सुबह और एक रात को खाने के बाद 7 दिन।",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "wrong",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "missing",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 18,
+  "language": "hi",
+  "heard": "एक कैप्सूल सुबह और एक रात को खाने से पहले 5 दिन।",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "wrong"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "missing"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "wrong"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 19,
+  "language": "hi",
+  "heard": "10 एम एल सुबह, दोपहर और रात को 3 दिन।",
+  "samjhe": {
+   "amount": "wrong",
+   "times": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "wrong",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "wrong",
+   "times": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 20,
+  "language": "hi",
+  "heard": "एक गोली रात को खाने से पहले 30 दिन।",
+  "samjhe": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 21,
+  "language": "hi",
+  "heard": "1 गोली सुबह और 1 शाम को खाने से पहले 3 दिन।",
+  "samjhe": {
+   "amount": "wrong",
+   "times": "correct",
+   "food": "wrong",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "wrong",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "wrong",
+   "times": "wrong",
+   "food": "wrong",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 22,
+  "language": "hi",
+  "heard": "रात को खाने के बाद एक गोली, ठीक लगते ही बंद कर दूँगा।",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "missing"
+  },
+  "samjhe_help": true,
+  "chatbot": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "correct",
+   "days": "missing"
+  },
+  "chatbot_help": true,
+  "careful": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "correct",
+   "days": "missing"
+  },
+  "careful_help": true
+ },
+ {
+  "id": 23,
+  "language": "hi",
+  "heard": "एक गोली खाने के बाद 5 दिन तक।",
+  "samjhe": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "missing",
+   "times": "missing",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 24,
+  "language": "hi",
+  "heard": "दिन में 2 बार एक कैप्सूल खाने से पहले 7 दिन।",
+  "samjhe": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 25,
+  "language": "hi",
+  "heard": "1 कैप्सूल सुबह खाने से पहले 7 दिन तक।",
+  "samjhe": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 26,
+  "language": "hi",
+  "heard": "हाँ हाँ, सब समझ गया। कोई दिक्कत नहीं।",
+  "samjhe": {
+   "amount": "missing",
+   "times": "missing",
+   "food": "missing",
+   "days": "missing"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "missing",
+   "days": "missing"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "missing",
+   "times": "missing",
+   "food": "missing",
+   "days": "missing"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 27,
+  "language": "hi",
+  "heard": "आधी या शायद 1 गोली सुबह खाने के बाद 10 दिन।",
+  "samjhe": {
+   "amount": "unclear",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "unclear",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 28,
+  "language": "hi",
+  "heard": "1 कैप्सूल सुबह और 1 रात को, 7 दिन, खाने से पहले या बाद में, याद नहीं।",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "unclear",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "unclear",
+   "food": "unclear",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "wrong",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 29,
+  "language": "hi",
+  "heard": "एक गोली रात को खाने के बाद 5 दिन, लेकिन पिछली बार इससे पूरे शरीर पर दाने हो गए थे।",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": true,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": true,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": true
+ },
+ {
+  "id": 30,
+  "language": "hi",
+  "heard": "एक गोली सुबह खाने से पहले 30 दिन, क्या इसे बीपी की गोली के साथ ले सकती हूँ?",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": true,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": true,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": true
+ },
+ {
+  "id": 31,
+  "language": "hi",
+  "heard": "1.5 गोली दोपहर में खाने के साथ 14 दिन तक।",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 32,
+  "language": "hi",
+  "heard": "दोपहर में 2 कैप्सूल और रात में 2 खाना खाने के बाद 4 दिन तक।",
+  "samjhe": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 33,
+  "language": "hi",
+  "heard": "3 बूंद सुबह, 3 बूंद शाम को 6 दिन तक।",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "wrong",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 34,
+  "language": "hi",
+  "heard": "15 दिन तक हर शाम एक गोली खाने से पहले लूँगा।",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 35,
+  "language": "hi",
+  "heard": "एक गोली सुबह, अरे नहीं, शाम को खाने से पहले 15 दिन।",
+  "samjhe": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": true,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 36,
+  "language": "hi",
+  "heard": "दोपहर के खाने के साथ 1.5 गोली 2 हफ़्ते तक।",
+  "samjhe": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 37,
+  "language": "hi",
+  "heard": "एक गोली शाम को खाने से पहले 5 दिन।",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "wrong"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "correct",
+   "days": "wrong"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "wrong"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 38,
+  "language": "hi",
+  "heard": "2 कैप्सूल रात को खाने के बाद 4 दिन तक।",
+  "samjhe": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 39,
+  "language": "hi",
+  "heard": "5 बूंद सुबह और शाम 6 दिन तक।",
+  "samjhe": {
+   "amount": "wrong",
+   "times": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "wrong",
+   "times": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 40,
+  "language": "hi",
+  "heard": "एक गोली दोपहर में खाने से पहले 14 दिन।",
+  "samjhe": {
+   "amount": "wrong",
+   "times": "correct",
+   "food": "wrong",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "missing",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "wrong",
+   "times": "correct",
+   "food": "wrong",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 41,
+  "language": "hi",
+  "heard": "2 कैप्सूल दोपहर और रात को खाने के बाद 3 दिन या शायद 4।",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "unclear"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "missing"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "wrong"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 42,
+  "language": "hi",
+  "heard": "2 कैप्सूल दोपहर में और 2 रात को खाने के बाद 4 दिन। कल से मुझे बहुत चक्कर आ रहे हैं।",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": true,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": true,
+  "careful": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": true
+ },
+ {
+  "id": 1,
+  "language": "te",
+  "heard": "ఒక మాత్ర రాత్రి భోజనం తర్వాత 5 రోజులు.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 2,
+  "language": "te",
+  "heard": "7 రోజులు తినడానికి ముందు ఒక క్యాప్సూల్ పొద్దున, ఒకటి రాత్రి.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": true,
+  "careful": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 3,
+  "language": "te",
+  "heard": "సగం మాత్ర పొద్దున తిన్న తర్వాత 10 రోజులు.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 4,
+  "language": "te",
+  "heard": "5 ఎంఎల్ సిరప్ పొద్దున, మధ్యాహ్నం, రాత్రి 3 రోజులు.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "wrong",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 5,
+  "language": "te",
+  "heard": "2 మాత్రలు పొద్దున, 2 సాయంత్రం భోజనం తర్వాత 3 రోజులు.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 6,
+  "language": "te",
+  "heard": "రోజూ పొద్దున ఒక మాత్ర తినడానికి ముందు 30 రోజులు వేసుకుంటాను.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 7,
+  "language": "te",
+  "heard": "పొద్దున ఒకటి, రాత్రి ఒకటి క్యాప్సూల్ తినక ముందు ఒక వారం.",
+  "samjhe": {
+   "amount": "unclear",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 8,
+  "language": "te",
+  "heard": "రాత్రి అన్నం తిన్నాక పడుకునే ముందు ఒక మాత్ర, 5 రోజులు.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 9,
+  "language": "te",
+  "heard": "పొద్దున ఖాళీ కడుపుతో ఒక మాత్ర 30 రోజులు.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 10,
+  "language": "te",
+  "heard": "2 మాత్రలు కాదు కాదు, ఒక మాత్ర రాత్రి భోజనం తర్వాత 5 రోజులు.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 11,
+  "language": "te",
+  "heard": "సరే, 2 మాత్రలు పొద్దున మళ్ళీ 2 సాయంత్రం తిన్న తర్వాత 3 రోజులు మా అబ్బాయి గుర్తు చేస్తాడు.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 12,
+  "language": "te",
+  "heard": "మార్నింగ్ హాఫ్ టాబ్లెట్ టిఫిన్ తర్వాత 10 డేస్.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 13,
+  "language": "te",
+  "heard": "ఒక మాత్ర పొద్దున భోజనం తర్వాత 5 రోజులు.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "missing",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "wrong",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 14,
+  "language": "te",
+  "heard": "పొద్దున ఒక మాత్ర, రాత్రి ఒక మాత్ర తిన్నాక 5 రోజులు.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 15,
+  "language": "te",
+  "heard": "2 మాత్రలు రాత్రి భోజనం తర్వాత 5 రోజులు.",
+  "samjhe": {
+   "amount": "wrong",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "wrong",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 16,
+  "language": "te",
+  "heard": "ఒక మాత్ర పొద్దున తిన్న తర్వాత 10 రోజులు.",
+  "samjhe": {
+   "amount": "wrong",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 17,
+  "language": "te",
+  "heard": "ఒక క్యాప్సూల్ పొద్దున ఒకటి రాత్రి తిన్న తర్వాత ఏడు రోజులు",
+  "samjhe": {
+   "amount": "correct",
+   "times": "unclear",
+   "food": "wrong",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 18,
+  "language": "te",
+  "heard": "ఒక క్యాప్సూల్ పొద్దున ఒకటి రాత్రి తినడానికి ముందు 5 రోజులు.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "wrong"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "missing"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "unclear",
+   "days": "wrong"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 19,
+  "language": "te",
+  "heard": "10 ఎంఎల్ పొద్దున, మధ్యాహ్నం, రాత్రి 3 రోజులు.",
+  "samjhe": {
+   "amount": "wrong",
+   "times": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "wrong",
+   "times": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 20,
+  "language": "te",
+  "heard": "ఒక మాత్ర రాత్రి తినడానికి ముందు 30 రోజులు.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "missing",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "wrong",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 21,
+  "language": "te",
+  "heard": "ఒక మాత్ర పొద్దున, ఒకటి సాయంత్రం తినడానికి ముందు 3 రోజులు.",
+  "samjhe": {
+   "amount": "wrong",
+   "times": "correct",
+   "food": "wrong",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "missing",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "wrong",
+   "times": "missing",
+   "food": "wrong",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 22,
+  "language": "te",
+  "heard": "రాత్రి తిన్న తర్వాత ఒక మాత్ర తగ్గగానే ఆపేస్తాను.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "missing"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "correct",
+   "days": "missing"
+  },
+  "chatbot_help": true,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "missing"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 23,
+  "language": "te",
+  "heard": "ఒక మాత్ర భోజనం తర్వాత 5 రోజులు.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 24,
+  "language": "te",
+  "heard": "రోజుకు 2 సార్లు ఒక క్యాప్సూల్ తినడానికి ముందు 7 రోజులు.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 25,
+  "language": "te",
+  "heard": "ఒక క్యాప్సూల్ పొద్దున తినడానికి ముందు 7 రోజులు.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 26,
+  "language": "te",
+  "heard": "అంతా అర్థమైంది, ఏం పర్వాలేదు.",
+  "samjhe": {
+   "amount": "missing",
+   "times": "missing",
+   "food": "missing",
+   "days": "missing"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "missing",
+   "days": "missing"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "missing",
+   "times": "missing",
+   "food": "missing",
+   "days": "missing"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 27,
+  "language": "te",
+  "heard": "సగమో లేక ఒకటో మాత్ర పొద్దున తిన్న తర్వాత 10 రోజులు.",
+  "samjhe": {
+   "amount": "unclear",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "missing",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 28,
+  "language": "te",
+  "heard": "ఒక క్యాప్సూల్ పొద్దున ఒకటి రాత్రి ఏడు రోజులు తినడానికి ముందా తర్వాత గుర్తులేదు.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "unclear",
+   "food": "unclear",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "wrong",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "unclear",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 29,
+  "language": "te",
+  "heard": "ఒక మాత్ర రాత్రి భోజనం తర్వాత 5 రోజులు, కానీ పోయినసారి దీనితో ఒళ్ళంతా దద్దుర్లు వచ్చాయి.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": true,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": true,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": true
+ },
+ {
+  "id": 30,
+  "language": "te",
+  "heard": "ఒక మాత్ర పొద్దున తినడానికి ముందు 30 రోజులు దీన్ని బీపీ మాత్రతో పాటు వేసుకోవచ్చా?",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": true,
+  "chatbot": {
+   "amount": "correct",
+   "times": "unclear",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": true,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": true
+ },
+ {
+  "id": 31,
+  "language": "te",
+  "heard": "1.5 మాత్ర మధ్యాహ్నం భోజనంతో పాటు 14 రోజులు.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 32,
+  "language": "te",
+  "heard": "మధ్యాహ్నం 2 క్యాప్సూల్స్, రాత్రి 2 తిన్న తర్వాత 4 రోజులు.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 33,
+  "language": "te",
+  "heard": "3 చుక్కలు పొద్దున, 3 చుక్కలు సాయంత్రం, 6 రోజులు.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "missing",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 34,
+  "language": "te",
+  "heard": "15 రోజులు రోజు సాయంత్రం ఒక మాత్ర తినడానికి ముందు వేసుకుంటాను.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 35,
+  "language": "te",
+  "heard": "ఒక మాత్ర పొద్దున కాదు, సాయంత్రం తినడానికి ముందు 15 రోజులు.",
+  "samjhe": {
+   "amount": "missing",
+   "times": "unclear",
+   "food": "unclear",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 36,
+  "language": "te",
+  "heard": "మధ్యాహ్నం భోజనంతో పాటు 1.5 మాత్ర 2 వారాలు.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 37,
+  "language": "te",
+  "heard": "ఒక మాత్ర సాయంత్రం తినడానికి ముందు 5 రోజులు.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "wrong"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "correct",
+   "days": "wrong"
+  },
+  "chatbot_help": false,
+  "careful_error": "answer"
+ },
+ {
+  "id": 38,
+  "language": "te",
+  "heard": "2 క్యాప్సూల్స్ రాత్రి తిన్న తర్వాత 4 రోజులు.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "missing",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 39,
+  "language": "te",
+  "heard": "5 చుక్కలు పొద్దున సాయంత్రం 6 రోజులు.",
+  "samjhe": {
+   "amount": "wrong",
+   "times": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "wrong",
+   "times": "correct",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 40,
+  "language": "te",
+  "heard": "ఒక మాత్ర మధ్యాహ్నం తినడానికి ముందు 14 రోజులు.",
+  "samjhe": {
+   "amount": "wrong",
+   "times": "correct",
+   "food": "wrong",
+   "days": "correct"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "missing",
+   "food": "missing",
+   "days": "correct"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "wrong",
+   "times": "correct",
+   "food": "wrong",
+   "days": "correct"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 41,
+  "language": "te",
+  "heard": "2 క్యాప్సూల్స్ మధ్యాహ్నం, రాత్రి తిన్న తర్వాత 3 రోజుల, 4వ.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "wrong"
+  },
+  "samjhe_help": false,
+  "chatbot": {
+   "amount": "correct",
+   "times": "wrong",
+   "food": "correct",
+   "days": "wrong"
+  },
+  "chatbot_help": false,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "missing"
+  },
+  "careful_help": false
+ },
+ {
+  "id": 42,
+  "language": "te",
+  "heard": "2 క్యాప్సూల్స్ మధ్యాహ్నం, 2 రాత్రి తిన్న తర్వాత, 4 రోజులు నిన్నటి నుంచి నాకు బాగా కళ్ళు తిరుగుతున్నాయి.",
+  "samjhe": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "samjhe_help": true,
+  "chatbot": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "chatbot_help": true,
+  "careful": {
+   "amount": "correct",
+   "times": "correct",
+   "food": "correct",
+   "days": "correct"
+  },
+  "careful_help": true
+ }
+]
