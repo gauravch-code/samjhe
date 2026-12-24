@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Samjhe?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Mukta:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <p class="brand">समझे? <span>Samjhe?</span></p>
+  <button id="restart" class="quiet" hidden>Start again</button>
+</header>
+<p id="problem" role="alert" hidden></p>
+
+<main>
+  <section id="setup">
+    <div class="intro">
+      <h1>Did they really understand their medicine?</h1>
+      <p>Enter the instructions as written. Samjhe? explains them in Hindi, asks the patient to say them back, and explains again only what was missed.</p>
+      <ul id="list"></ul>
+      <label class="check" id="confirmRow" hidden>
+        <input type="checkbox" id="confirm">
+        <span>I checked every medicine against the prescription.</span>
+      </label>
+      <button id="start" class="main" disabled hidden>Hand over to the patient</button>
+    </div>
+    <form id="form" autocomplete="off">
+      <h2>Add a medicine</h2>
+      <label for="name">Name on the prescription</label>
+      <input id="name" maxlength="60" required>
+      <div class="pair">
+        <div><label for="amount">How much each time</label><input id="amount" type="number" min="0.5" max="100" step="0.5" value="1" required></div>
+        <div><label for="unit">Form</label>
+          <select id="unit"><option value="tablet">Tablet</option><option value="capsule">Capsule</option><option value="ml">ml</option><option value="drop">Drops</option></select></div>
+      </div>
+      <fieldset><legend>When</legend>
+        <label><input type="checkbox" name="times" value="morning"><span>Morning</span></label>
+        <label><input type="checkbox" name="times" value="afternoon"><span>Afternoon</span></label>
+        <label><input type="checkbox" name="times" value="evening"><span>Evening</span></label>
+        <label><input type="checkbox" name="times" value="night"><span>Night</span></label>
+      </fieldset>
+      <div class="pair">
+        <div><label for="food">Food</label>
+          <select id="food"><option value="">Not written</option><option value="before">Before food</option><option value="after">After food</option><option value="with">With food</option></select></div>
+        <div><label for="days">Number of days</label><input id="days" type="number" min="1" max="365" placeholder="Not written"></div>
+      </div>
+      <button class="main">Add medicine</button>
+      <button type="button" id="example" class="quiet">Use a made-up example</button>
+    </form>
+  </section>
+
+  <section id="talk" lang="hi" hidden>
+    <div id="day"></div>
+    <div class="stage">
+      <p id="count"></p>
+      <h1 id="medicine"></h1>
+      <ul id="parts"></ul>
+      <p id="words" aria-live="polite"></p>
+      <p id="said"></p>
+      <button id="mic"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="17" y="5" width="14" height="25" rx="7"/><path d="M10 23a14 14 0 0 0 28 0M24 37v7"/></svg><span id="micText">बोलिए</span></button>
+      <div class="row">
+        <button id="again" class="quiet">फिर से सुनिए</button>
+        <button id="next" class="main" hidden>आगे</button>
+      </div>
+      <details id="typing"><summary>लिखकर बताइए</summary>
+        <form id="typed"><label for="answer">आपका जवाब</label><textarea id="answer" rows="2" maxlength="1000"></textarea><button class="main">भेजिए</button></form>
+      </details>
+    </div>
+  </section>
+
+  <section id="end" hidden>
+    <h1 id="endTitle"></h1>
+    <p>For the helper. This shows what the patient said back today. It does not replace advice from a doctor or pharmacist.</p>
+    <div id="results"></div>
+    <button id="print" class="main">Print this sheet</button>
+  </section>
+</main>
+<footer>AI voice. Samjhe? repeats confirmed instructions and never gives medical advice. Recordings go to Sarvam AI to be understood; this app does not save them. In an emergency, call 112.</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
