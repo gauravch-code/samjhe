@@ -10,12 +10,12 @@ let turn = 0, state = null, busy = false;   // the conversation
 const chosen = () => [...document.querySelectorAll("[name=times]:checked")].map((box) => box.value);
 function show(id) {
   for (const section of document.querySelectorAll("main > section")) section.hidden = section.id !== id;
-  $("clear").hidden = id === "start" || id === "reading";
+  $("clear").hidden = ["start", "reading", "talk"].includes(id);  // while talking there is one way out: stop
   $("stop").hidden = id !== "talk";
   $("languages").hidden = id !== "start";
   document.body.dataset.screen = id;
   scrollTo(0, 0);
-  if (id === "start") drawStory();
+  if (id === "start") drawStory(); else patientVoice.pause();
   $(id).querySelector("h1:not([hidden] h1)")?.focus({ preventScroll: true });
 }
 /* ---------- Language ---------- */
@@ -27,6 +27,7 @@ function setHelper(code) {
   fillWords();
   setPatient(code);
   labelStory();
+  fillGame();
 }
 // The writing starts in the helper's language, which someone in the room can surely read.
 function setPatient(code, written = helper) {
@@ -82,7 +83,7 @@ async function readPhoto(file) {
     if (!mine.signal.aborted) $("startError").textContent = explainFailure(error);
   } finally { clearInterval(timer); if (reading === mine) reading = null; }
 }
-$("photo").onchange = () => { const file = $("photo").files[0]; $("photo").value = ""; if (file) readPhoto(file); };
+for (const input of [$("camera"), $("photo")]) input.onchange = () => { const file = input.files[0]; input.value = ""; if (file) readPhoto(file); };
 $("cancel").onclick = () => reading?.abort();
 
 /* ---------- Form ---------- */
@@ -160,7 +161,7 @@ $("editManual").onclick = () => { correcting = true; fillForm(); $("name").focus
 
 function drawList() {
   const row = (item, text, buttons) => { const li = make("li"), right = make("span", "", "tools"); right.append(...buttons); li.append(make("b", item.name), make("span", text), right); return li; };
-  const button = (label, name, act) => { const b = make("button", label, "link"); b.setAttribute("aria-label", `${label} ${name}`); b.onclick = act; return b; };
+  const button = (label, name, act) => { const b = make("button", label, "second small"); b.setAttribute("aria-label", `${label} ${name}`); b.onclick = act; return b; };
   $("list").replaceChildren(
     ...medicines.map((m) => row(m, describe(m, t), [
       button(t("correct"), m.name, () => { editing = m; fillForm(); $("form").scrollIntoView({ block: "start" }); $("name").focus({ preventScroll: true }); }),
@@ -454,7 +455,7 @@ $("makeNote").onclick = async () => {
     $("noteSound").src = $("saveNote").href = URL.createObjectURL(noteFile);
     // A phone opens its share menu only right after a tap, so sending is a second button.
     $("sendNote").hidden = !navigator.canShare?.({ files: [noteFile] });
-    $("saveNote").className = $("sendNote").hidden ? "solid big" : "link";
+    $("saveNote").className = $("sendNote").hidden ? "solid big" : "second";
     $("makeNote").hidden = true;
     $("noteReady").hidden = false;
     $("noteSound").focus();

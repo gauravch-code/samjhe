@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width">
+<meta name="viewport" content="width=device-width,viewport-fit=cover">
 <title>Samjhe?</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23cde1d2'/%3E%3Crect x='13' width='6' height='32' fill='%23b80d19'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@400;500;600&family=Anek+Telugu:wght@400;500;600&family=Anek+Tamil:wght@400;500;600&family=Tiro+Devanagari+Hindi&family=Tiro+Telugu&family=Tiro+Tamil&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@400..700&family=Anek+Telugu:wght@400..700&family=Anek+Tamil:wght@400..700&family=Tiro+Devanagari+Hindi&family=Tiro+Telugu&family=Tiro+Tamil&display=swap">
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
@@ -14,45 +14,62 @@
   <span class="brand" lang="hi">समझे?</span>
   <nav>
     <div id="languages" role="group" data-t-label="chooseLanguage"></div>
-    <button id="stop" class="link" data-t="stop" hidden></button>
-    <button id="clear" class="link" data-t="clear" hidden></button>
+    <button id="stop" class="second small" data-t="stop" hidden></button>
+    <button id="clear" class="second small" data-t="clear" hidden></button>
   </nav>
 </header>
 
 <main>
-  <input id="photo" type="file" accept="image/jpeg,image/png,application/pdf" data-t-label="photo">
+  <input id="camera" type="file" accept="image/jpeg,image/png" capture="environment" data-t-label="photo">
+  <input id="photo" type="file" accept="image/jpeg,image/png,application/pdf" data-t-label="choosePhoto">
   <section id="start">
     <div class="stage" aria-hidden="true"><div class="stars"></div><div class="moon"><svg viewBox="0 0 40 40"><path d="M22 2a18 18 0 1 0 16 25a15 15 0 0 1-16-25z"/></svg></div><div class="sunny"></div><div class="town"></div><div class="ground"></div><div class="track"></div><canvas id="capsule"></canvas></div>
     <div class="lead">
       <h1 tabindex="-1" data-t="headline"></h1>
       <p data-t="intro"></p>
-      <div class="actions">
-        <label class="solid big" for="photo" data-t="photo"></label>
-        <button id="type" class="link" data-t="type"></button>
+      <div class="actions starts">
+        <label class="solid big on-touch" for="camera" data-t="photo"></label>
+        <label class="solid big on-mouse" for="photo" data-t="choosePhoto"></label>
+        <label class="second on-touch" for="photo" data-t="choosePhoto"></label>
+        <button id="type" class="second" data-t="type"></button>
       </div>
       <p class="error" id="startError" role="alert"></p>
       <p class="fine" data-t="privacy"></p>
-      <a class="link how" href="#story" data-t="how"></a>
+      <a class="how" href="#game"><span data-t="gameTitle"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 13l7 7 7-7"/></svg></a>
     </div>
-    <ol id="story">
-      <li><div><h2 data-t="story1"></h2><p data-t="story1b"></p></div></li>
-      <li><div><h2 data-t="story2"></h2><p data-t="story2b"></p></div></li>
-      <li><div><h2 data-t="story3"></h2><p data-t="story3b"></p></div></li>
-      <li><div><h2 data-t="story4"></h2><p data-t="story4b"></p>
-        <div class="actions"><label class="solid big" for="photo" data-t="photo"></label><button id="example" class="link" data-t="tryIt"></button></div></div></li>
-    </ol>
+    <div id="game">
+      <div id="gameRound">
+        <p id="gameStep"></p>
+        <h2 id="gameTitle" tabindex="-1" data-t="gameTitle"></h2>
+        <div id="gameSide">
+        <div class="slip"><span data-t="paperSays"></span><b id="gamePaper"></b></div>
+        <div class="bubble"><button id="gamePlay"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M8 5l12 7-12 7z"/><path class="pause" d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg></button><p id="gameSaid"></p></div>
+        <div id="gameAsk"><button id="sayYes" class="solid big" data-t="understood"></button><button id="sayNo" class="solid big" data-t="notRight"></button></div>
+        <div id="gameTold" role="status"></div>
+        <button id="gameNext" class="solid big" hidden></button>
+        </div>
+      </div>
+      <div id="gameEnd" hidden>
+        <h2 id="score" tabindex="-1"></h2>
+        <p data-t="scoreAbout"></p>
+        <div class="actions starts">
+          <button id="example" class="solid big" data-t="tryIt"></button>
+          <button id="playAgain" class="second" data-t="playAgain"></button>
+        </div>
+      </div>
+    </div>
   </section>
 
   <section id="reading" hidden>
     <h1 tabindex="-1" data-t="reading"></h1>
     <p id="readingTime" role="status"></p>
-    <button id="cancel" class="link" data-t="cancel"></button>
+    <button id="cancel" class="second" data-t="cancel"></button>
   </section>
 
   <section id="desk" hidden>
     <aside id="paper" hidden>
       <div><img id="preview" data-t-label="photoAlt">
-      <a id="open" class="link" target="_blank" data-t="fullSize"></a></div>
+      <a id="open" class="second small" target="_blank" data-t="fullSize"></a></div>
     </aside>
     <div class="work">
       <p id="warning" class="error" role="alert"></p>
@@ -60,7 +77,7 @@
         <h1 tabindex="-1" id="manualTitle"></h1>
         <p class="quote" id="manualWritten"></p>
         <p id="manualWhy"></p>
-        <div class="actions"><button id="inPerson" class="solid" data-t="addInPerson"></button><button id="editManual" class="link" data-t="readWrong"></button></div>
+        <div class="actions"><button id="inPerson" class="solid" data-t="addInPerson"></button><button id="editManual" class="second" data-t="readWrong"></button></div>
       </div>
       <form id="form" autocomplete="off" novalidate>
         <h1 tabindex="-1" id="formTitle"></h1>
@@ -79,12 +96,12 @@
           <div class="field"><label for="food" data-t="food"></label><select id="food"><option value="" data-t="notOnPaper"></option><option value="before" data-t-food="before"></option><option value="after" data-t-food="after"></option><option value="with" data-t-food="with"></option></select></div>
           <div class="field"><label for="days" data-t="daysLabel"></label><input id="days" type="number" inputmode="numeric" min="1" max="365" data-t-hint="notOnPaper" aria-describedby="daysError"><p class="error" id="daysError"></p></div>
         </div>
-        <div class="actions"><button class="solid" id="add"></button><button type="button" id="skip" class="link"></button></div>
+        <div class="actions"><button class="solid" id="add"></button><button type="button" id="skip" class="second"></button></div>
       </form>
     </div>
     <div class="ready">
       <h2 id="listTitle"></h2>
-      <p id="empty"><span data-t="empty"></span> <button id="example2" class="link inline" data-t="fillExample"></button></p>
+      <p id="empty"><span data-t="empty"></span> <button id="example2" class="second" data-t="fillExample"></button></p>
       <ul id="list"></ul>
       <div class="actions" id="handover">
         <fieldset id="speaks"><legend data-t="whichLanguage"></legend></fieldset>
@@ -107,13 +124,13 @@
         <div aria-live="polite"><p id="note"></p><p id="words"></p></div>
         <p id="said"></p>
         <p class="error helper" id="talkError" role="alert"></p>
-        <button id="retry" class="link helper" data-t="tryAgain" hidden></button>
+        <button id="retry" class="second helper" data-t="tryAgain" hidden></button>
         <div class="speak">
           <button id="mic" aria-describedby="status"><svg viewBox="0 0 48 48" aria-hidden="true"><g class="m"><rect x="18" y="6" width="12" height="23" rx="6"/><path d="M11 23a13 13 0 0 0 26 0M24 36v7"/></g><rect class="s" x="14" y="14" width="20" height="20"/></svg></button>
           <div class="now"><b id="micText"></b><span id="status"></span></div>
           <button id="next" class="solid big" hidden></button>
         </div>
-        <button id="again" class="link" data-p="listenAgain"></button>
+        <button id="again" class="second small" data-p="listenAgain"></button>
         <details id="typing"><summary data-p="cannotSpeak"></summary>
           <form id="typed"><label for="answer" data-p="yourAnswer"></label><textarea id="answer" rows="2" maxlength="1000"></textarea><button class="solid" data-p="send"></button></form>
         </details>
@@ -131,10 +148,10 @@
       <p data-t="noteAbout"></p>
       <div id="noteReady" hidden>
         <audio id="noteSound" controls preload="metadata"></audio>
-        <div class="actions"><button id="sendNote" class="solid big" data-t="sendNote"></button><a id="saveNote" class="link" download="medicines.mp3" data-t="saveNote"></a></div>
+        <div class="actions"><button id="sendNote" class="solid big" data-t="sendNote"></button><a id="saveNote" class="second" download="medicines.mp3" data-t="saveNote"></a></div>
       </div>
       <p class="error" id="noteError" role="alert"></p>
-      <div class="actions"><button id="makeNote" class="solid big"></button><a id="remind" class="link" target="_blank" rel="noopener" data-t="setReminders"></a><button id="print" class="link" data-t="print"></button></div>
+      <div class="actions"><button id="makeNote" class="solid big"></button><a id="remind" class="second" target="_blank" rel="noopener" data-t="setReminders"></a><button id="print" class="second" data-t="print"></button></div>
     </div>
   </section>
 </main>
@@ -142,7 +159,7 @@
 <dialog id="sure">
   <h2 data-t="sure"></h2>
   <p id="sureText"></p>
-  <div class="actions"><button id="sureYes" class="solid" data-t="clear"></button><button id="sureNo" class="link" data-t="keep"></button></div>
+  <div class="actions"><button id="sureYes" class="solid" data-t="clear"></button><button id="sureNo" class="second" data-t="keep"></button></div>
 </dialog>
 <footer data-t="footer"></footer>
 <script src="/static/words.js"></script>
@@ -150,6 +167,7 @@
 <script src="/static/calendar.js"></script>
 <script src="/static/day.js"></script>
 <script src="/static/story.js"></script>
+<script src="/static/game.js"></script>
 <script src="/static/app.js"></script>
 </body>
 </html>

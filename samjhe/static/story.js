@@ -1,5 +1,5 @@
-// Front page only. Scrolling moves the sun through one day while a 3D capsule shows the mistake:
-// one capsule at night, then two, then one again. Nothing here is needed to use the app.
+// Front page only: a 3D capsule over a small town. Each patient in the game moves the sun on to the
+// next time of day, and the capsules land where that patient takes them. Nothing here is needed to use the app.
 "use strict";
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -133,10 +133,26 @@ function town(seed, tallest, windows) {
 }
 
 let drawStory = () => {}, labelStory = () => {};
+// Where the scene stands: the time of day (0 morning to 3 night), and the capsule in the morning.
+// A ghost capsule is one that the paper does not ask for.
+const scene = { day: 0, extra: 0, ghost: 0 };
+let sceneMove = 0, spin = 0, spinning = 0, capsuleAt = [0, 0, 0];
+function moveScene(to) {
+  cancelAnimationFrame(sceneMove);
+  const from = { ...scene }, began = performance.now();
+  const length = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1100;
+  const step = (now) => {
+    const at = length ? smooth(0, 1, (now - began) / length) : 1;
+    for (const key of Object.keys(to)) scene[key] = lerp(from[key], to[key], at);
+    drawStory();
+    if (at < 1) sceneMove = requestAnimationFrame(step);
+  };
+  step(began);
+}
 function startStory() {
   const find = (selector) => document.querySelector(selector);
   const start = find("#start"), stage = find(".stage"), track = find(".track"), sun = find(".sunny"), ground = find(".ground");
-  const story = find("#story"), how = find(".how"), moon = find(".moon"), texts = [...document.querySelectorAll("#story li>div")];
+  const game = find("#game"), how = find(".how"), moon = find(".moon");
   const still = matchMedia("(prefers-reduced-motion: reduce)"), canvas = find("#capsule");
   const mixed = (a, b, amount) => a.map((c, i) => Math.round(lerp(c, b[i], amount)));
   let paint = capsulePainter(canvas), svg, flat, flatExtra;
@@ -167,17 +183,17 @@ function startStory() {
 
   drawStory = () => {
     if (start.hidden) return;
-    const W = stage.clientWidth, H = stage.clientHeight, step = story.offsetHeight / 4, top = story.offsetTop;
+    const W = stage.clientWidth, H = stage.clientHeight, top = game.offsetTop;
     const y = scrollY - start.offsetTop, stageTop = stage.getBoundingClientRect().top;
-    const enter = smooth(0.1, 0.95, (y - top + H) / H);             // 0 on the first screen, 1 once the story begins
-    let q = clamp((y - top) / step, 0, 3);                           // 0 morning, 1 noon, 2 evening, 3 night
-    if (still.matches) q = Math.round(q);
-    const size = Math.min(W, H * 0.98, 860), scale = size / 600;
+    const enter = smooth(0.1, 0.95, (y - top + H) / H);  // 0 on the first screen, 1 once the game begins
+    const q = scene.day * enter;
+    const size = Math.min(W, H * 0.8, 820), scale = size / 600;
     // The ground rises with the page until it reaches its place, then holds still.
     const link = how.getBoundingClientRect().top - stageTop - 14, rest = H - 140 * scale, horizon = Math.max(link, rest);
     const trackTop = horizon - 180 * scale;
     for (const [box, picture] of [[track, svg], [find(".town"), roofs]]) { picture.setAttribute("width", size); box.style.top = `${trackTop}px`; }
     track.style.opacity = smooth(0.45, 0.9, enter);
+    game.style.paddingBottom = `${H - rest + 152 * scale}px`;  // the game's words end above the picture
     ground.style.top = `${horizon}px`;
     how.style.opacity = clamp((link - rest + 20) / 20);  // gone before it would leave the ground
     const on = (x) => [(W - size) / 2 + x * scale, trackTop + height(x) * scale];
@@ -187,45 +203,57 @@ function startStory() {
     const colors = { sky, haze, far: mixed(haze, [13, 38, 33], 0.2 + night * 0.25), near: mixed(haze, [13, 38, 33], 0.36 + night * 0.3) };
     for (const [name, color] of Object.entries(colors)) stage.style.setProperty(`--${name}`, `rgb(${color})`);
     stage.style.setProperty("--night", night);
-    stage.classList.toggle("dark", sky[1] < 130);
+    start.classList.toggle("dark", sky[1] < 130);
     // Near things move more than far things, so the town has depth.
     const drift = still.matches ? 0 : enter + q;
     far.setAttribute("transform", `translate(${-drift * 9} 0)`);
     near.setAttribute("transform", `translate(${-drift * 26} 0)`);
 
-    const [sunX, sunY] = on(lerp(75, 525, q / 3)), disc = 84 * scale;
+    const [sunX, sunY] = on(lerp(75, 525, q / 3)), disc = 84 * scale, lift = 36 * scale * Math.cos(Math.PI * q / 2) ** 2;  // low suns still clear the roofs
     sun.style.setProperty("--sun", `${disc}px`);
     sun.style.background = `rgb(${mixed([242, 169, 0], [217, 98, 43], smooth(1.2, 2, q))})`;
-    sun.style.transform = `translate(${sunX - disc / 2}px,${sunY - disc / 2}px)`;
+    sun.style.transform = `translate(${sunX - disc / 2}px,${sunY - disc / 2 - lift}px)`;
     const wide = W > 900;
-    moon.style.transform = `translate(${W * (wide ? 0.8 : 0.76)}px,${H * (wide ? 0.2 : 0.52) + (1 - night) * 90}px)`;
-    texts.forEach((text, i) => {
-      const at = (y - top) / step - i, seen = i === 3 ? smooth(2.62, 2.9, q) : 1 - smooth(0.24, 0.5, Math.abs(at - 0.08));
-      text.style.opacity = seen;
-      if (!still.matches) text.style.transform = `translateY(${(1 - seen) * (at < 0 ? 26 : -26)}px)`;
-      text.style.pointerEvents = seen < 0.5 ? "none" : "";  // still readable by screen readers
-    });
-
-    const extra = smooth(0.4, 0.75, q) * (1 - smooth(1.75, 2.1, q));  // the capsule nobody prescribed
+    moon.style.transform = `translate(${W * (wide ? 0.8 : 0.76)}px,${H * (wide ? 0.2 : 0.5) + (1 - night) * 90}px)`;
+    const extra = scene.extra * enter;
     canvas.hidden = !paint;
     flat.style.opacity = paint ? 0 : 1;
     flatExtra.style.opacity = paint ? 0 : extra;
     if (!paint) return;
     // On the first screen the capsule keeps clear of the words: beside them, or below them on a phone.
     const below = find(".fine").getBoundingClientRect().bottom - stageTop;
-    const big = wide ? Math.min(W * 0.2, H * 0.34) : clamp((H - below) * 0.5, 40, Math.min(W * 0.25, 150));
-    const home = wide ? [W * 0.77, H * 0.46] : [W - Math.max(big * 1.05, W * 0.26), Math.max(below, H * 0.6) + big * 0.85];
+    const big = wide ? Math.min(W * 0.2, H * 0.34) : clamp((link - below) * 0.66, 40, Math.min(W * 0.25, 130));
+    const home = wide ? [W * 0.77, H * 0.46] : [W - Math.max(big * 1.05, W * 0.24), (below + link) / 2];
     const [nightX, nightY] = on(525), [morningX, morningY] = on(75), small = 58 * scale, swing = still.matches ? 0 : 1 - enter;
+    capsuleAt = [lerp(home[0], nightX, enter), lerp(home[1], nightY, enter), Math.max(lerp(big, small, enter), 36)];
     paint([
-      { x: lerp(home[0], nightX, enter), y: lerp(home[1], nightY, enter), size: lerp(big, small, enter), lean: 0.62 * (1 - enter), turn: 0.42 * (1 - enter) + swing * enter * 7, ghost: 0, alpha: 1 },
-      { x: morningX, y: morningY - (1 - smooth(0.4, 0.8, q)) * 60 * scale, size: small, lean: 0, turn: 0, ghost: smooth(1.3, 1.6, q), alpha: extra },
+      { x: lerp(home[0], nightX, enter), y: lerp(home[1], nightY, enter), size: lerp(big, small, enter), lean: 0.62 * (1 - enter), turn: 0.42 * (1 - enter) + swing * enter * 7 + spin * 6.283, ghost: 0, alpha: 1 },
+      { x: morningX, y: morningY - (1 - scene.extra) * 60 * scale, size: small, lean: 0, turn: 0, ghost: scene.ghost, alpha: extra },
     ], W, H, sky);
   };
+  // It tumbles in once when the page opens, and again for anyone who taps it.
+  function tumble() {
+    if (still.matches || !paint) return;
+    cancelAnimationFrame(spinning);
+    const began = performance.now();
+    const step = (now) => {
+      spin = (1 - clamp((now - began) / 1700)) ** 3;
+      drawStory();
+      if (spin) spinning = requestAnimationFrame(step);
+    };
+    step(began);
+  }
+  start.addEventListener("click", (event) => {
+    if (event.target.closest("a,button,label")) return;
+    const box = canvas.getBoundingClientRect(), [x, y, size] = capsuleAt;
+    if (Math.hypot(event.clientX - box.left - x, event.clientY - box.top - y) < size) tumble();
+  });
+  requestAnimationFrame(tumble);  // after the first drawing
   let waiting = false;
   const soon = () => { if (!waiting) { waiting = true; requestAnimationFrame(() => { waiting = false; drawStory(); }); } };
   addEventListener("scroll", soon, { passive: true });
   addEventListener("resize", soon);
   still.addEventListener("change", soon);
   document.fonts?.ready.then(soon);
-  how.onclick = (event) => { event.preventDefault(); story.scrollIntoView({ behavior: still.matches ? "auto" : "smooth" }); };
+  how.onclick = (event) => { event.preventDefault(); game.scrollIntoView({ behavior: still.matches ? "auto" : "smooth" }); find("#gameTitle").focus({ preventScroll: true }); };
 }
