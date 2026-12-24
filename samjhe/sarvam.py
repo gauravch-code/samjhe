@@ -10,6 +10,7 @@ from pydantic import BaseModel, ValidationError
 
 from . import config, names
 from .languages import Voice
+from .limits import Limits
 from .models import Food, Heard, Part, Slot, Unit
 from .prescription import Draft, Found, clean, make_drafts
 
@@ -22,6 +23,7 @@ STT_MINUTE = 0.49
 TRANSLITERATE_CHAR = 20 / 10_000
 TTS_CHAR = 2 / 1_000
 PAGE = 0.50
+MOST_PAGES = 20  # the most Sarvam reads from one file
 
 MAX_PAGE_CHARS = 12_000
 READ_SECONDS = 75
@@ -46,6 +48,13 @@ FRIENDLY = {
     422: ("model", "This Sarvam account cannot use that model. Check TTS_MODEL in .env."),
     429: ("busy", "Too many requests at once. Wait ten seconds, then try again."),
 }
+
+
+LIMITS = {
+    "today": "This free site has reached its limit for today. It starts again at midnight, India time.",
+    "visitor": "This connection has used its share for this hour. Try again in the next hour.",
+}
+AT_ONCE = 8  # requests to Sarvam at the same time, so that a sudden rush cannot run past the limits
 
 
 def _nullable(kind: str, **extra) -> dict:
@@ -117,6 +126,8 @@ class Sarvam:
     def __init__(self, http: httpx.AsyncClient | None = None):
         self.http = http or httpx.AsyncClient(base_url=BASE_URL, timeout=90)
         self.spent = 0.0
+        self.limits = Limits(config.DAILY_LIMIT, config.VISITOR_LIMIT)
+        self._turns = asyncio.Semaphore(AT_ONCE)
         self._checked_names: dict[tuple[str, str], str] = {}  # medicine words only, until restart
 
     async def close(self) -> None:
@@ -124,9 +135,11 @@ class Sarvam:
 
     def _cost(self, label: str, rupees: float) -> None:
         self.spent += rupees
+        self.limits.add(rupees)
         print(f"[cost] {label}: about ₹{rupees:.3f} (this run: ₹{self.spent:.3f})")
 
-    async def _call(self, method: str, path: str, **request) -> dict:
+    async def _call(self, method: str, path: str, *, booked: bool = False, **request) -> dict:
+        """Send one request. Checking on a job is free, and `booked` means it is already counted."""
         if not config.API_KEY:
             raise SarvamError("key", "Add SARVAM_API_KEY to the .env file, then restart.", 503)
 
@@ -140,7 +153,10 @@ class Sarvam:
         headers = {"api-subscription-key": config.API_KEY}
         for attempt in range(3):
             try:
-                response = await self.http.request(method, path, headers=headers, **request)
+                async with self._turns:
+                    if method != "GET" and not booked and (limit := self.limits.reached()):
+                        raise SarvamError(limit, LIMITS[limit], 429)
+                    response = await self.http.request(method, path, headers=headers, **request)
             except httpx.HTTPError:
                 raise SarvamError("unreachable", "Could not reach Sarvam. Check the internet connection, then try again.") from None
             if response.status_code not in (429, 503) or attempt == 2:
@@ -165,6 +181,7 @@ class Sarvam:
         async def rewrite(word: str) -> str:
             if known := self._checked_names.get((voice.code, word)):
                 return known
+
             async def turn(text: str, source: str, target: str) -> str:
                 reply = await self._call(
                     "POST",
@@ -270,9 +287,15 @@ class Sarvam:
 
     async def read_prescription(self, photo: bytes, filename: str, content_type: str) -> tuple[list[Draft], int]:
         """Read a photo or PDF into drafts for the helper to check. The photo is never saved here."""
+        # Count the most this file can cost now, so that many files at once cannot run past the limits.
+        most = (MOST_PAGES if content_type == "application/pdf" else 1) * PAGE
+        if limit := self.limits.reached():
+            raise SarvamError(limit, LIMITS[limit], 429)
+        self.limits.add(most)
         job = await self._call(
             "POST",
             "/doc-ai/v1/job/parse",
+            booked=True,
             files={"file": (filename, photo, content_type)},
             data={"language": "hi-IN", "output_format": "md", "content_type": "mixed"},
         )
@@ -289,6 +312,7 @@ class Sarvam:
 
         results = await self._call("GET", f"{path}/results")
         pages = [page for doc in results.get("documents", []) for page in doc.get("pages", [])]
+        self.limits.add(-most)
         self._cost("reading the photo", len(pages) * PAGE)
         blocks = [
             block.get("text") or ""

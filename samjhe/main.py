@@ -13,6 +13,7 @@ from pydantic import ValidationError
 from . import config, listening, take_home
 from .check import check, only_spoken_times
 from .languages import VOICES, Language
+from .limits import KnowVisitor
 from .models import Medicine, Part, TakeHome, Verdict
 from .sarvam import Sarvam, SarvamError
 
@@ -33,6 +34,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Samjhe?", lifespan=lifespan, docs_url=None, redoc_url=None)
+app.add_middleware(KnowVisitor, header=config.VISITOR_HEADER)
 if config.CACHE_TEST_DATA:
     app.include_router(listening.router)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
