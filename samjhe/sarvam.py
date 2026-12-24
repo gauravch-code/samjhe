@@ -8,7 +8,7 @@ from collections.abc import AsyncIterator
 import httpx
 from pydantic import BaseModel, ValidationError
 
-from . import config
+from . import config, names
 from .languages import Voice
 from .models import Food, Heard, Part, Slot, Unit
 from .prescription import Draft, Found, clean, make_drafts
@@ -19,6 +19,7 @@ MAX_SPEECH_CHARS = 500
 # List prices in rupees, December 2026.
 CHAT_IN, CHAT_OUT = 10 / 1_000_000, 25 / 1_000_000
 STT_MINUTE = 0.49
+TRANSLITERATE_CHAR = 20 / 10_000
 TTS_CHAR = 2 / 1_000
 PAGE = 0.50
 
@@ -116,6 +117,7 @@ class Sarvam:
     def __init__(self, http: httpx.AsyncClient | None = None):
         self.http = http or httpx.AsyncClient(base_url=BASE_URL, timeout=90)
         self.spent = 0.0
+        self._checked_names: dict[tuple[str, str], str] = {}  # medicine words only, until restart
 
     async def close(self) -> None:
         await self.http.aclose()
@@ -156,8 +158,47 @@ class Sarvam:
             saved.write_text(json.dumps(reply, ensure_ascii=False), "utf-8")
         return reply
 
-    async def speak(self, voice: Voice, *texts: str, codec: str = "wav") -> AsyncIterator[str]:
-        """Give base64 sound clips in order, each as soon as it is ready."""
+    async def _spoken_names(self, voice: Voice, printed: list[str]) -> dict[str, str]:
+        """Medicine names in the voice's own script. Any doubt or failure keeps the printed word."""
+        words = {word for name in printed for word in names.words_to_rewrite(name, voice.units)}
+
+        async def rewrite(word: str) -> str:
+            if known := self._checked_names.get((voice.code, word)):
+                return known
+            async def turn(text: str, source: str, target: str) -> str:
+                reply = await self._call(
+                    "POST",
+                    "/transliterate",
+                    json={"input": text, "source_language_code": source, "target_language_code": target},
+                )
+                if not reply.get("_cached"):
+                    self._cost("names", len(text) * TRANSLITERATE_CHAR)
+                return reply.get("transliterated_text") or ""
+
+            try:
+                local = await turn(word, "en-IN", voice.code)
+                back = await turn(local, voice.code, "en-IN") if local else ""
+            except SarvamError:
+                return word
+            if not names.same_sound(word, back):
+                return word
+            if len(self._checked_names) < 1000:
+                self._checked_names[voice.code, word] = local
+            return local
+
+        rewritten = dict(zip(words, await asyncio.gather(*map(rewrite, words)), strict=True))
+        return {name: names.spoken(name, rewritten, voice.units) for name in printed}
+
+    async def speak(
+        self, voice: Voice, *texts: str, codec: str = "wav", printed: list[str] | None = None
+    ) -> AsyncIterator[str]:
+        """Give base64 sound clips in order, each as soon as it is ready.
+
+        `printed` lists the medicine names in the texts, so that they can be said properly.
+        """
+        if printed and voice.units:
+            said = await self._spoken_names(voice, printed)
+            texts = [names.put_in(text, said) for text in texts]
         for piece in (piece for text in texts for piece in split_speech(text)):
             reply = await self._call(
                 "POST",

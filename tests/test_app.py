@@ -20,13 +20,17 @@ def server(monkeypatch):
     monkeypatch.setattr(config, "CACHE_TEST_DATA", False)
 
     class Fake:
-        heard, transcript, status, calls = heard(), SAID, {}, []
+        heard, transcript, status, calls, names = heard(), SAID, {}, [], {}
 
         def reply(self, request):
             path = request.url.path
             self.calls.append((path, request.content))
             if path in self.status:
                 return httpx.Response(self.status[path], json={"error": "SECRET BODY"})
+            if path == "/transliterate":
+                asked = json.loads(request.content)
+                word = self.names.get(asked["input"], asked["input"])
+                return httpx.Response(200, json={"transliterated_text": word})
             if path == "/text-to-speech":
                 return httpx.Response(200, json={"audios": ["UklGRg=="]})
             if path == "/speech-to-text":
@@ -199,3 +203,18 @@ def test_listening_page_has_every_sentence_once(words):
     lines = listening.spoken(words)
     assert len(lines) == len(set(lines)) == len(listening.spoken(speech_en))
     assert not any("None" in line for line in lines)
+
+
+@pytest.mark.parametrize("back, said", [("Metformin", "మెట్ఫార్మిన్"), ("Metaformal", "Metformin")])
+def test_name_is_rewritten_for_the_voice_only_if_it_comes_back_the_same(server, back, said):
+    server.names = {"Metformin": "మెట్ఫార్మిన్", "మెట్ఫార్మిన్": back}
+    facts = json.loads(FACTS) | {"name": "Metformin 500 mg"}
+    body = merge(server.client.post("/api/explain?language=te", json=facts))
+    assert "Metformin 500 mg" in body["text"]  # the screen always shows what is printed
+    sent = " ".join(json.loads(content)["text"] for path, content in server.calls if path == "/text-to-speech")
+    assert f"{said} 500 మిల్లీగ్రాములు" in sent
+
+
+def test_voice_still_speaks_if_names_cannot_be_rewritten(server):
+    server.status = {"/transliterate": 500}
+    assert merge(server.client.post("/api/explain?language=te", json=json.loads(FACTS)))["audio"]

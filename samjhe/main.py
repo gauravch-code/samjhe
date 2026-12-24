@@ -56,7 +56,12 @@ async def plain_problem(request: Request, error: HTTPException):
 
 
 def say(
-    request: Request, language: Language, answer: dict, *texts: str, codec: str = "wav"
+    request: Request,
+    language: Language,
+    answer: dict,
+    *texts: str,
+    codec: str = "wav",
+    printed: list[str] | None = None,
 ) -> StreamingResponse:
     """Send the answer at once, then each voice clip as it is ready, one JSON object a line.
 
@@ -66,7 +71,9 @@ def say(
     async def lines():
         yield json.dumps({**answer, "text": " ".join(texts)}, ensure_ascii=False) + "\n"
         try:
-            async for clip in request.app.state.sarvam.speak(VOICES[language], *texts, codec=codec):
+            async for clip in request.app.state.sarvam.speak(
+                VOICES[language], *texts, codec=codec, printed=printed
+            ):
                 yield json.dumps({"clip": clip}) + "\n"
         except SarvamError as error:
             yield json.dumps({"voice_error": error.message, "code": error.code}) + "\n"
@@ -85,7 +92,10 @@ async def explain(request: Request, medicine: Medicine, language: Language = Lan
     parts = medicine.parts()
     question = words.ask(parts)
     facts = [{"part": part, "value": words.value(part, medicine)} for part in parts]
-    return say(request, language, {"ask": question, "facts": facts}, words.explain(medicine), question)
+    answer = {"ask": question, "facts": facts}
+    return say(
+        request, language, answer, words.explain(medicine), question, printed=[medicine.name]
+    )
 
 
 @app.get("/home")
@@ -97,7 +107,9 @@ async def at_home():
 @app.post("/api/note")
 async def note(request: Request, wanted: TakeHome, language: Language = Language.HINDI):
     """The confirmed medicines as one spoken message, in MP3 so that phones and WhatsApp can play it."""
-    return say(request, language, {}, take_home.message(VOICES[language].words, wanted), codec="mp3")
+    text = take_home.message(VOICES[language].words, wanted)
+    printed = [medicine.name for medicine in wanted.medicines] + wanted.in_person
+    return say(request, language, {}, text, codec="mp3", printed=printed)
 
 
 @app.post("/api/read")
@@ -171,4 +183,4 @@ async def check_answer(
         "ask": question,
         "needs_help": heard.needs_help,
     }
-    return say(request, language, answer, *spoken)
+    return say(request, language, answer, *spoken, printed=[facts.name])
