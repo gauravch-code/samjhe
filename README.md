@@ -42,7 +42,7 @@ flowchart LR
     C -->|two tries or a question| X[Call the helper]
 ```
 
-The person holding the phone and the patient can use different languages. A nurse can work in English while the patient hears and sees Telugu. Each language is one block in `samjhe/static/words.js` and one file of spoken sentences, such as `samjhe/speech_hi.py`. A test fails if a language is missing a word.
+The person holding the phone and the patient can use different languages. A nurse can work in English while the patient hears Telugu. Many people speak a language that they cannot read, so the voice and the writing are chosen separately. The writing starts in the helper's language. The page and reminders taken home keep both choices. Each language is one block in `samjhe/static/words.js` and one file of spoken sentences, such as `samjhe/speech_hi.py`. A test fails if a language is missing a word.
 
 Tamil is written but not offered, because no fluent speaker has checked it. It is marked `unchecked` in `words.js`; removing that line turns it on.
 

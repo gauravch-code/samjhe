@@ -54,6 +54,7 @@ const WORDS = {
     empty: "जो दवा आप जोड़ेंगे, वह यहाँ दिखेगी। मरीज़ को सुनाने से पहले आप उसे एक बार और जाँच सकेंगे।", fillExample: "दो नकली दवाएँ भरिए",
     correct: "सुधारिए", remove: "हटाइए", inPerson: "ख़ुद समझाइए।",
     whichLanguage: "मरीज़ कौन-सी भाषा बोलते हैं?",
+    writtenIn: "लिखा हुआ किस भाषा में दिखे?", voiceIn: "आवाज़ किस भाषा में हो?",
     confirm: (n) => (n === 1 ? "पर्चे पर 1 दवा है, और मैंने उसे जाँच लिया है।" : `पर्चे पर ${n} दवाएँ हैं, और मैंने हर एक जाँच ली है।`),
     begin: "अब मरीज़ को दीजिए",
 
@@ -168,6 +169,7 @@ const WORDS = {
     empty: "Each medicine you add appears here, ready to check once more before the patient hears it.", fillExample: "Fill in two made-up medicines",
     correct: "Correct", remove: "Remove", inPerson: "Explain in person.",
     whichLanguage: "Which language does the patient speak?",
+    writtenIn: "Which language should the writing be in?", voiceIn: "Which language should the voice speak?",
     confirm: (n) => (n === 1 ? "There is 1 medicine on the paper, and I checked it." : `There are ${n} medicines on the paper, and I checked each one.`),
     begin: "Hand over to the patient",
 
@@ -272,6 +274,7 @@ const WORDS = {
     empty: "మీరు చేర్చే ప్రతి మందు ఇక్కడ కనిపిస్తుంది. రోగికి వినిపించే ముందు ఇంకోసారి సరిచూడవచ్చు.", fillExample: "రెండు ఉదాహరణ మందులు నింపండి",
     correct: "సరిచేయండి", remove: "తీసేయండి", inPerson: "మీరే వివరించండి.",
     whichLanguage: "రోగి ఏ భాష మాట్లాడతారు?",
+    writtenIn: "రాసినది ఏ భాషలో కనిపించాలి?", voiceIn: "గొంతు ఏ భాషలో మాట్లాడాలి?",
     confirm: (n) => (n === 1 ? "చీటీలో 1 మందు ఉంది, దాన్ని నేను సరిచూశాను." : `చీటీలో ${n} మందులు ఉన్నాయి, ప్రతి ఒక్కటీ నేను సరిచూశాను.`),
     begin: "ఇప్పుడు రోగికి ఇవ్వండి",
 
@@ -386,6 +389,7 @@ const WORDS = {
     empty: "நீங்கள் சேர்க்கும் ஒவ்வொரு மருந்தும் இங்கே தெரியும். நோயாளி கேட்பதற்கு முன் இன்னொரு முறை சரிபார்க்கலாம்.", fillExample: "இரண்டு மாதிரி மருந்துகளை நிரப்புங்கள்",
     correct: "திருத்துங்கள்", remove: "நீக்குங்கள்", inPerson: "நீங்களே விளக்குங்கள்.",
     whichLanguage: "நோயாளி எந்த மொழி பேசுகிறார்?",
+    writtenIn: "எழுத்து எந்த மொழியில் இருக்க வேண்டும்?", voiceIn: "குரல் எந்த மொழியில் பேச வேண்டும்?",
     confirm: (n) => (n === 1 ? "சீட்டில் 1 மருந்து உள்ளது, அதை நான் சரிபார்த்தேன்." : `சீட்டில் ${n} மருந்துகள் உள்ளன, ஒவ்வொன்றையும் நான் சரிபார்த்தேன்.`),
     begin: "இப்போது நோயாளியிடம் கொடுங்கள்",
 
@@ -451,11 +455,13 @@ const WORDS = {
 
 const OFFERED = Object.keys(WORDS).filter((code) => !WORDS[code].unchecked);
 
-let helper = "en", patient = "en";  // the person holding the phone, and the person taking the medicine
+// What the helper reads, what the patient hears, and what the patient's screens are written in.
+// Many people speak a language that they cannot read, so the last two are separate.
+let helper = "en", patient = "en", reads = "en";
 const t = (key, ...values) => { const words = WORDS[helper][key]; return typeof words === "function" ? words(...values) : words; };
-const p = (key, ...values) => { const words = WORDS[patient][key]; return typeof words === "function" ? words(...values) : words; };
+const p = (key, ...values) => { const words = WORDS[reads][key]; return typeof words === "function" ? words(...values) : words; };
 
-// data-t is for the helper and data-p for the patient. data-t-label and data-t-hint fill in attributes.
+// data-t is for the helper and data-p for the patient's screens. data-t-label and data-t-hint fill in attributes.
 function fillWords() {
   document.documentElement.lang = helper;
   document.title = t("title");
@@ -467,7 +473,7 @@ function fillWords() {
   for (const el of document.querySelectorAll("[data-t-slot]")) el.textContent = t("slots")[el.dataset.tSlot];
   for (const el of document.querySelectorAll("[data-t-unit]")) el.textContent = t("units")[el.dataset.tUnit][0];
   for (const el of document.querySelectorAll("[data-t-food]")) el.textContent = t("foods")[el.dataset.tFood];
-  for (const el of document.querySelectorAll(".patient")) el.lang = patient;
+  for (const el of document.querySelectorAll(".patient")) el.lang = reads;
   for (const el of document.querySelectorAll(".helper")) el.lang = helper;
 }
 

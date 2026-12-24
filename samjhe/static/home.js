@@ -47,8 +47,8 @@ $("addCalendar").onclick = () => {
   if (Object.values(clocks).some((clock) => !clock)) return void ($("homeDone").textContent = p("needTime"));
   const now = new Date();
   const events = due.flatMap((slot) => stretches(plan.medicines, slot).map(({ from, count, medicines }) => {
-    // Each reminder opens a page that says only this dose, in the patient's language.
-    const url = `${location.origin}/home${packLink({ language: patient, medicines, only: slot })}`;
+    // Each reminder opens a page that says only this dose, with the same voice and writing.
+    const url = `${location.origin}/home${packLink({ language: patient, reads, medicines, only: slot })}`;
     const lines = medicines.map((m) => `${m.name}: ${describe({ ...m, days: null }, p, false)}`);
     return { start: firstTime(clocks[slot], from, now), count, title: p("dueNow")[slot], text: [...lines, "", p("tapToHear"), url].join("\n"), url };
   }));
@@ -60,15 +60,22 @@ $("addCalendar").onclick = () => {
   $("homeDone").textContent = p("calendarAdded");
 };
 $("sendPage").onclick = async () => {
-  const url = `${location.origin}/home${packLink({ ...plan, language: patient })}`;
+  const url = `${location.origin}/home${packLink({ ...plan, language: patient, reads })}`;
   if (navigator.share) return void navigator.share({ title: p("daily"), url }).catch(() => {});
   await navigator.clipboard.writeText(url);
   $("homeDone").textContent = p("linkCopied");
 };
 
 /* ---------- The page ---------- */
+function setVoice(code) {
+  patient = code;
+  stopListening();
+  const row = $("speaks");
+  row.replaceChildren(row.querySelector("legend"), ...OFFERED.map((other) => choice(other, other === code, () => { setVoice(other); row.querySelector("[aria-pressed=true]").focus(); })));
+}
+// The buttons at the top change only the writing. The voice stays as it was.
 function setLanguage(code) {
-  helper = patient = code;
+  helper = reads = code;
   if (plan) stopListening();
   $("languages").replaceChildren(...OFFERED.map((other) => choice(other, other === code, () => { setLanguage(other); $("languages").querySelector("[aria-pressed=true]").focus(); })));
   fillWords();
@@ -91,5 +98,6 @@ if (plan) {
     return label;
   }));
 } else $("homeWork").hidden = true;
-setLanguage(plan && OFFERED.includes(plan.language) ? plan.language : firstLanguage());
+setLanguage(plan && OFFERED.includes(plan.reads) ? plan.reads : firstLanguage());
+if (plan) setVoice(OFFERED.includes(plan.language) ? plan.language : reads);
 addEventListener("hashchange", () => location.reload());

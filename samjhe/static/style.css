@@ -40,10 +40,10 @@ a.link{display:inline-flex;align-items:center}
 .language{min-height:48px;padding:4px 18px;font-size:18px;font-weight:500;text-align:center;border:1px solid var(--ink)}
 .language+.language{border-left:0}
 .language[aria-pressed=true]{background:var(--ink);color:var(--light)}
-#speaks{display:flex;flex-wrap:wrap;width:100%;margin:0 0 6px;padding:0;border:0}
-#speaks legend{margin-bottom:8px;color:#cfe0d4;font-size:17px}
-#speaks .language{border-color:var(--bg)}
-#speaks .language[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+#speaks,#reads{display:flex;flex-wrap:wrap;width:100%;margin:0 0 6px;padding:0;border:0}
+#speaks legend,#reads legend{margin-bottom:8px;font-size:17px}#handover legend{color:#cfe0d4}
+#handover .language{border-color:var(--bg)}
+#handover .language[aria-pressed=true]{background:var(--bg);color:var(--ink)}
 /* Hindi letters carry marks above and below the line, so they need more room. */
 :lang(hi,te,ta) :is(h1,h2){line-height:1.32;letter-spacing:0}
 :lang(te) :is(h1,h2){line-height:1.5}
@@ -196,7 +196,7 @@ summary{padding:12px 0;cursor:pointer;color:var(--grey)}
 #takeHome>p,#home p{max-width:62ch;margin-top:8px}
 #noteReady{margin-top:18px}audio{display:block;width:min(100%,460px)}
 #home{padding:28px var(--edge) 48px}#home h1{font-size:clamp(32px,4.4vw,56px)}
-#listen{min-width:220px}#homeList{margin-top:32px}
+#listen{min-width:220px}#home #speaks{margin-top:24px}#homeList{margin-top:32px}
 #clocks{margin-top:16px;max-width:420px}
 #clocks label{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:20px}
 #clocks input{width:auto;min-width:130px;border:0;font-size:22px}
@@ -229,7 +229,7 @@ dialog p{margin-top:10px}
   body:is([data-screen=start],[data-screen=home]) header{flex-wrap:wrap;gap:0;padding-top:8px}
   body:is([data-screen=start],[data-screen=home]) header nav{width:100%}
   #languages{width:100%}.language{flex:1;padding:4px 2px;font-size:17px}
-  #speaks .language{flex:1 1 0}
+  :is(#speaks,#reads) .language{flex:1 1 0}
   body[data-screen=start] #start{margin-top:-116px}
   .lead{padding-top:138px}
   :lang(te,ta) .lead h1{font-size:28px}

@@ -63,14 +63,17 @@ def say(
     answer: dict,
     *texts: str,
     printed: list[str] | None = None,
+    shown: str = "",
 ) -> StreamingResponse:
     """Send the answer at once, then each voice clip as it is ready, one JSON object a line.
+
+    `shown` is what the screen says, if it is not in the same language as the voice.
 
     The screen never waits for the voice, and still works if the voice fails.
     """
 
     async def lines():
-        yield json.dumps({**answer, "text": " ".join(texts)}, ensure_ascii=False) + "\n"
+        yield json.dumps({**answer, "text": shown or " ".join(texts)}, ensure_ascii=False) + "\n"
         try:
             async for clip in request.app.state.sarvam.speak(
                 VOICES[language], *texts, printed=printed
@@ -88,14 +91,29 @@ async def home():
 
 
 @app.post("/api/explain")
-async def explain(request: Request, medicine: Medicine, language: Language = Language.HINDI):
-    words = VOICES[language].words
+async def explain(
+    request: Request,
+    medicine: Medicine,
+    language: Language = Language.HINDI,
+    reading: Language | None = None,
+):
+    """`language` is what the patient hears. `reading` is what the screen shows."""
     parts = medicine.parts()
-    question = words.ask(parts)
-    facts = [{"part": part, "value": words.value(part, medicine)} for part in parts]
+
+    def say_it(words) -> list[str]:
+        return [words.explain(medicine), words.ask(parts)]
+
+    screen = VOICES[reading or language].words
+    question = screen.ask(parts)
+    facts = [{"part": part, "value": screen.value(part, medicine)} for part in parts]
     answer = {"ask": question, "facts": facts}
     return say(
-        request, language, answer, words.explain(medicine), question, printed=[medicine.name]
+        request,
+        language,
+        answer,
+        *say_it(VOICES[language].words),
+        printed=[medicine.name],
+        shown=" ".join(say_it(screen)),
     )
 
 
@@ -132,6 +150,7 @@ async def check_answer(
     request: Request,
     medicine: Annotated[str, Form(max_length=2_000)],
     language: Language = Language.HINDI,
+    reading: Language | None = None,
     attempt: Annotated[int, Form(ge=1, le=MAX_TRIES)] = 1,
     already_correct: Annotated[str, Form(max_length=100)] = "",
     seconds: Annotated[float, Form(ge=0, le=60)] = 10,
@@ -145,7 +164,7 @@ async def check_answer(
         raise HTTPException(422, BAD_DETAILS) from None
 
     sarvam, voice = request.app.state.sarvam, VOICES[language]
-    words = voice.words
+    words, screen = voice.words, VOICES[reading or language].words
     said = text.strip()
     if audio is not None:
         sound = await audio.read(MAX_AUDIO_BYTES + 1)
@@ -160,28 +179,41 @@ async def check_answer(
     if not said:
         # Silence is not a wrong answer, so it does not use up a try.
         answer = {"next": "again", "verdicts": {}, "said": "", "ask": "", "needs_help": False}
-        return say(request, language, answer, words.NOT_HEARD)
+        return say(request, language, answer, words.NOT_HEARD, shown=screen.NOT_HEARD)
 
     asked = [part for part in facts.parts() if part not in correct]
     heard = await sarvam.understand(said, asked)
     verdicts = check(facts, heard, said, correct)
     missed = [part for part, verdict in verdicts.items() if verdict is not Verdict.CORRECT]
 
-    question = ""
     if heard.needs_help:
-        step, spoken = "helper", [words.ASK_A_PERSON]
+        step = "helper"
     elif not missed:
-        step, spoken = "done", [words.well_done(facts)]
-    elif attempt >= MAX_TRIES:
-        step, spoken = "helper", [words.CALL_HELPER]
+        step = "done"
     else:
-        step, question = "retry", words.ask(missed)
-        spoken = [words.repair(facts, verdicts, only_spoken_times(heard, said)), question]
+        step = "helper" if attempt >= MAX_TRIES else "retry"
+
+    def reply(words) -> list[str]:
+        if heard.needs_help:
+            return [words.ASK_A_PERSON]
+        if step == "done":
+            return [words.well_done(facts)]
+        if step == "helper":
+            return [words.CALL_HELPER]
+        return [words.repair(facts, verdicts, only_spoken_times(heard, said)), words.ask(missed)]
+
     answer = {
         "next": step,
         "verdicts": verdicts,
         "said": said,
-        "ask": question,
+        "ask": screen.ask(missed) if step == "retry" else "",
         "needs_help": heard.needs_help,
     }
-    return say(request, language, answer, *spoken, printed=[facts.name])
+    return say(
+        request,
+        language,
+        answer,
+        *reply(words),
+        printed=[facts.name],
+        shown=" ".join(reply(screen)),
+    )

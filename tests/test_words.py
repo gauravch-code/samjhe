@@ -56,3 +56,9 @@ def test_every_error_is_translated(words):
 
 def test_a_language_nobody_has_checked_is_not_offered(words):
     assert {code for code in words if "unchecked:boolean" in words[code]} == {"ta"}
+
+
+@pytest.mark.parametrize("name", ["index.html", "home.html", "listening.html"])
+def test_no_two_parts_of_a_page_share_a_name(name):
+    ids = re.findall(r'\bid="([^"]+)"', (STATIC / name).read_text(encoding="utf-8"))
+    assert len(ids) == len(set(ids))

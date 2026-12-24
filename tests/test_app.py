@@ -218,3 +218,16 @@ def test_name_is_rewritten_for_the_voice_only_if_it_comes_back_the_same(server, 
 def test_voice_still_speaks_if_names_cannot_be_rewritten(server):
     server.status = {"/transliterate": 500}
     assert merge(server.client.post("/api/explain?language=te", json=json.loads(FACTS)))["audio"]
+
+
+def test_screen_can_be_written_in_another_language_than_the_voice(server):
+    body = merge(server.client.post("/api/explain?language=te&reading=en", json=json.loads(FACTS)))
+    assert "Take one tablet each time." in body["text"] and body["facts"][1]["value"] == "at night"
+    assert body["ask"].startswith("I want to check")
+    server.heard = heard(days=dict(status="said", value=7, quote="पाँच दिन"))
+    url = "/api/check?language=te&reading=en"
+    body = merge(server.client.post(url, data={"medicine": FACTS, "text": SAID}))
+    assert body["next"] == "retry" and "I heard: seven days." in body["text"]
+    assert body["text"].endswith(body["ask"])
+    sent = [json.loads(content)["text"] for path, content in server.calls if path == "/text-to-speech"]
+    assert sent and not any("Take" in text or "I heard" in text for text in sent)

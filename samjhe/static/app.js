@@ -20,7 +20,7 @@ function show(id) {
 }
 /* ---------- Language ---------- */
 function setHelper(code) {
-  helper = patient = code;
+  helper = code;
   try { localStorage.setItem("language", code); } catch { /* the choice still works for now */ }
   $("startError").textContent = "";
   $("languages").replaceChildren(...OFFERED.map((other) => choice(other, other === code, () => { setHelper(other); $("languages").querySelector("[aria-pressed=true]").focus(); })));
@@ -28,10 +28,15 @@ function setHelper(code) {
   setPatient(code);
   labelStory();
 }
-function setPatient(code) {
+// The writing starts in the helper's language, which someone in the room can surely read.
+function setPatient(code, written = helper) {
   patient = code;
-  const buttons = OFFERED.map((other) => choice(other, other === code, () => { setPatient(other); $("speaks").querySelector("[aria-pressed=true]").focus(); }));
-  $("speaks").replaceChildren($("speaks").querySelector("legend"), ...buttons);
+  reads = written;
+  const row = (id, codes, chosen, act) => $(id).replaceChildren($(id).querySelector("legend"), ...codes.map((other) =>
+    choice(other, other === chosen, () => { act(other); $(id).querySelector("[aria-pressed=true]").focus(); })));
+  row("speaks", OFFERED, code, (other) => setPatient(other));
+  row("reads", [...new Set([helper, code])], written, (other) => setPatient(code, other));
+  $("reads").hidden = code === helper;
   fillWords();
 }
 
@@ -265,7 +270,7 @@ function drawFacts() {
 function hideAnswers(on) {  // no peeking while the patient answers
   $("talk").classList.toggle("secret", on);
   if (on) { $("note").textContent = ""; $("words").textContent = state.ask; }  // the explanation contains the answer
-  drawDay($("day"), on ? { ...state.medicine, times: [] } : state.medicine, patient, { move: !on });
+  drawDay($("day"), on ? { ...state.medicine, times: [] } : state.medicine, reads, { move: !on });
 }
 const factsOf = ({ result, ...facts }) => facts;
 
@@ -281,7 +286,7 @@ function introduce() {
   hideAnswers(false);
   setStatus("thinking");
   $("micText").textContent = p("status").loading[0];
-  converse(`/api/explain?language=${patient}`, { headers: { "Content-Type": "application/json" }, body: JSON.stringify(factsOf(medicine)) }, (body) => {
+  converse(`/api/explain?language=${patient}&reading=${reads}`, { headers: { "Content-Type": "application/json" }, body: JSON.stringify(factsOf(medicine)) }, (body) => {
     state.facts = body.facts;
     state.ask = $("words").textContent = body.ask;
     drawFacts();
@@ -298,7 +303,7 @@ function answer(fields) {
   form.set("attempt", state.attempt);
   form.set("already_correct", state.correct.join(","));
   for (const [key, value] of Object.entries(fields)) form.set(key, value);
-  converse(`/api/check?language=${patient}`, { body: form }, (body) => {
+  converse(`/api/check?language=${patient}&reading=${reads}`, { body: form }, (body) => {
     // The question is what the patient must act on, so it stands apart from the explanation.
     const split = body.ask && body.text.endsWith(body.ask);
     $("note").textContent = split ? body.text.slice(0, -body.ask.length).trim() : "";
@@ -328,7 +333,7 @@ function answer(fields) {
     }
   });
 }
-function showAnswers() { $("talk").classList.remove("secret"); drawDay($("day"), state.medicine, patient, { move: true }); }
+function showAnswers() { $("talk").classList.remove("secret"); drawDay($("day"), state.medicine, reads, { move: true }); }
 
 /* ---------- Microphone ---------- */
 let recorder = null;
@@ -425,7 +430,7 @@ $("print").onclick = () => print();
 
 /* ---------- To take home ---------- */
 let noteFile = null, noteWork = null;
-const takeHome = () => ({ language: patient, medicines, inPerson: inPerson.map((m) => m.name) });
+const takeHome = () => ({ language: patient, reads, medicines, inPerson: inPerson.map((m) => m.name) });
 function forgetNote() {
   noteWork?.abort();
   noteFile = noteWork = null;
