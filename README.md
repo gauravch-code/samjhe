@@ -4,7 +4,7 @@
 
 Built for the Sarvam Year-End Hackathon, Dec 25 to 30, 2026.
 
-> Status: in progress. Hindi and English work from a photo or typed instructions. Telugu, Tamil and evals are next.
+> Status: in progress. Hindi, English, Telugu and Tamil work from a photo or typed instructions. Checks by ear and evals are next.
 
 ## Problem
 
@@ -19,6 +19,7 @@ Nurses use a method called teach-back: ask the patient to explain the instructio
 3. The patient says it back in their own words.
 4. The app finds what was missing, wrong or unclear, and explains only that part again.
 5. After two tries, or if the patient asks a medical question, it calls the helper.
+6. The patient takes home a voice note of every medicine by time of day, and reminders for their own calendar.
 
 ## Architecture
 
@@ -39,11 +40,19 @@ flowchart LR
     C -->|two tries or a question| X[Call the helper]
 ```
 
-The person holding the phone and the patient can use different languages. A Hindi-speaking nurse can work in Hindi while the patient hears and sees English. Each language is one block in `samjhe/static/words.js` and one file of spoken sentences, such as `samjhe/speech_hi.py`. A test fails if a language is missing a word.
+The person holding the phone and the patient can use different languages. A nurse can work in English while the patient hears and sees Telugu. Each language is one block in `samjhe/static/words.js` and one file of spoken sentences, such as `samjhe/speech_hi.py`. A test fails if a language is missing a word.
 
 The language model never sees the correct answer, so it cannot fill gaps with it. It must quote the patient's exact words. If the quote is not in the transcript, that part is marked unclear.
 
+A time of day counts only if the patient used a word for it. In testing, the model once turned "once a day" into "morning", so plain code now looks for the word itself.
+
 Prescriptions follow the same rule. A field that cannot be traced to words on the paper is left blank for the helper. Codes such as "BD" (twice a day) do not say which times, so the app does not guess them. Patterns such as "1-0-1" are read by plain code. If an entry does not match the paper, it is left out and the helper is told to count the medicines. Medicines taken only when needed, or with a changing dose, go on the final sheet to be explained in person.
+
+### At home
+
+- **Voice note.** One MP3 in the patient's language, made only from confirmed facts. It can be sent on WhatsApp and plays without this app. Medicines that were explained in person are named, so the note never sounds complete when it is not.
+- **Reminders.** A calendar file for the patient's own phone, with times they choose. Each reminder links to a page that says only that dose. When a medicine's days are over, its name leaves the reminders.
+- **Nothing is stored.** The medicines are inside the link, after the `#`, which browsers do not send when a page opens. They are sent to make the voice when someone presses Listen. Anyone with the link can read it.
 
 ## How to run
 
@@ -58,6 +67,8 @@ You need [uv](https://docs.astral.sh/uv/) and a [Sarvam API key](https://dashboa
 
 3. Open http://localhost:8000 and choose "Try it with made-up medicines", at the end of the page.
 
+To check a language by ear, set `CACHE_TEST_DATA=1` in `.env` and open http://localhost:8000/listening. You hear each sentence, compare it with the English, and mark it right or wrong. This uses credits, about ₹3 to ₹5 for each language.
+
 Run the tests, which use no credits:
 
 ```
@@ -70,7 +81,9 @@ _No results yet._
 
 ## Known limits
 
-- Hindi and English only for now. The Hindi wording has not yet been reviewed by a health worker.
+- The Telugu and Tamil wording is still being checked by ear. No wording has been reviewed by a health worker yet.
+- Some calendar apps ignore the alarm in a calendar file and use their own default alert. This has not been tested on real phones yet.
+- A home link is not signed, so a changed link would show changed medicines. Open only links from someone you trust.
 - The browser remembers the chosen language, and nothing else.
 - "Take when needed" medicines and doses that change during the day are not supported.
 - Tested only with a clear, printed, made-up prescription. Handwriting has not been tested.
