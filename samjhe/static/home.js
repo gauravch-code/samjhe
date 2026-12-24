@@ -70,7 +70,7 @@ $("sendPage").onclick = async () => {
 function setLanguage(code) {
   helper = patient = code;
   if (plan) stopListening();
-  $("languages").replaceChildren(...Object.keys(WORDS).map((other) => choice(other, other === code, () => { setLanguage(other); $("languages").querySelector("[aria-pressed=true]").focus(); })));
+  $("languages").replaceChildren(...OFFERED.map((other) => choice(other, other === code, () => { setLanguage(other); $("languages").querySelector("[aria-pressed=true]").focus(); })));
   fillWords();
   document.title = $("homeTitle").textContent = plan ? (plan.only ? p("dueNow")[plan.only] : p("daily")) : p("badLink");
   $("homeDone").textContent = $("homeError").textContent = "";
@@ -91,5 +91,5 @@ if (plan) {
     return label;
   }));
 } else $("homeWork").hidden = true;
-setLanguage(plan && Object.hasOwn(WORDS, plan.language) ? plan.language : firstLanguage());
+setLanguage(plan && OFFERED.includes(plan.language) ? plan.language : firstLanguage());
 addEventListener("hashchange", () => location.reload());

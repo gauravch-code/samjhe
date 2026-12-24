@@ -331,6 +331,7 @@ const WORDS = {
   },
 
   ta: {
+    unchecked: true,  // no fluent speaker has checked it yet, so it is not offered
     language: "தமிழ்",
     title: "Samjhe? மருந்து பற்றிப் புரிந்ததா?",
     chooseLanguage: "மொழியைத் தேர்ந்தெடுங்கள்",
@@ -442,6 +443,8 @@ const WORDS = {
   },
 };
 
+const OFFERED = Object.keys(WORDS).filter((code) => !WORDS[code].unchecked);
+
 let helper = "en", patient = "en";  // the person holding the phone, and the person taking the medicine
 const t = (key, ...values) => { const words = WORDS[helper][key]; return typeof words === "function" ? words(...values) : words; };
 const p = (key, ...values) => { const words = WORDS[patient][key]; return typeof words === "function" ? words(...values) : words; };
@@ -467,5 +470,5 @@ function firstLanguage() {
   let saved = null;
   try { saved = localStorage.getItem("language"); } catch { /* storage can be blocked */ }
   const wanted = [saved, ...(navigator.languages ?? [])].map((code) => (code ?? "").slice(0, 2));
-  return wanted.find((code) => Object.hasOwn(WORDS, code)) ?? "en";
+  return wanted.find((code) => OFFERED.includes(code)) ?? "en";
 }

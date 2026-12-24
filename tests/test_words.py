@@ -33,7 +33,7 @@ def test_page_and_server_know_the_same_languages(words):
 
 def test_no_language_is_missing_a_word(words):
     def screen(code):
-        return {word for word in words[code] if not word.startswith("errors.")}
+        return {word for word in words[code] if not word.startswith(("errors.", "unchecked:"))}
 
     for code in words:
         assert screen(code) == screen("en"), code
@@ -52,3 +52,7 @@ def test_every_error_is_translated(words):
     assert {"credits", "kind", "unreachable"} <= sent
     for code in set(words) - {"en"}:  # the server already writes English
         assert {f"errors.{name}:string" for name in sent} <= set(words[code]), code
+
+
+def test_a_language_nobody_has_checked_is_not_offered(words):
+    assert {code for code in words if "unchecked:boolean" in words[code]} == {"ta"}

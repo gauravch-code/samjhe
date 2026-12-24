@@ -23,14 +23,14 @@ function setHelper(code) {
   helper = patient = code;
   try { localStorage.setItem("language", code); } catch { /* the choice still works for now */ }
   $("startError").textContent = "";
-  $("languages").replaceChildren(...Object.keys(WORDS).map((other) => choice(other, other === code, () => { setHelper(other); $("languages").querySelector("[aria-pressed=true]").focus(); })));
+  $("languages").replaceChildren(...OFFERED.map((other) => choice(other, other === code, () => { setHelper(other); $("languages").querySelector("[aria-pressed=true]").focus(); })));
   fillWords();
   setPatient(code);
   labelStory();
 }
 function setPatient(code) {
   patient = code;
-  const buttons = Object.keys(WORDS).map((other) => choice(other, other === code, () => { setPatient(other); $("speaks").querySelector("[aria-pressed=true]").focus(); }));
+  const buttons = OFFERED.map((other) => choice(other, other === code, () => { setPatient(other); $("speaks").querySelector("[aria-pressed=true]").focus(); }));
   $("speaks").replaceChildren($("speaks").querySelector("legend"), ...buttons);
   fillWords();
 }

@@ -4,7 +4,7 @@
 
 Built for the Sarvam Year-End Hackathon, Dec 25 to 30, 2026.
 
-> Status: in progress. Hindi, English, Telugu and Tamil work from a photo or typed instructions. Checks by ear and evals are next.
+> Status: in progress. Hindi, English and Telugu work from a photo or typed instructions. Evals are next.
 
 ## Problem
 
@@ -41,6 +41,10 @@ flowchart LR
 ```
 
 The person holding the phone and the patient can use different languages. A nurse can work in English while the patient hears and sees Telugu. Each language is one block in `samjhe/static/words.js` and one file of spoken sentences, such as `samjhe/speech_hi.py`. A test fails if a language is missing a word.
+
+Tamil is written but not offered, because no fluent speaker has checked it. It is marked `unchecked` in `words.js`; removing that line turns it on.
+
+A Telugu voice reads English letters badly, so medicine names are rewritten in Telugu script for the voice. The rewriting makes mistakes: it once turned Metformin into "Metaformal". Each word is therefore turned back into English letters, and used only if its consonants still match. If not, the voice reads the printed name. The screen always shows the printed name.
 
 The language model never sees the correct answer, so it cannot fill gaps with it. It must quote the patient's exact words. If the quote is not in the transcript, that part is marked unclear.
 
@@ -81,7 +85,9 @@ _No results yet._
 
 ## Known limits
 
-- The Telugu and Tamil wording is still being checked by ear. No wording has been reviewed by a health worker yet.
+- One Telugu speaker checked the Telugu sentences by ear, and the ones they corrected are being checked again. No wording has been reviewed by a health worker yet.
+- The name check compares consonants only, so a rewritten name with a wrong vowel can pass.
+- Checked medicine words are kept in memory until the server restarts, without any link to a patient.
 - Some calendar apps ignore the alarm in a calendar file and use their own default alert. This has not been tested on real phones yet.
 - A home link is not signed, so a changed link would show changed medicines. Open only links from someone you trust.
 - The browser remembers the chosen language, and nothing else.
