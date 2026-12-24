@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 
-from . import config, listening, take_home
+from . import config, handover, listening, take_home
 from .check import check, only_spoken_times
 from .languages import VOICES, Language
 from .limits import KnowVisitor
@@ -33,11 +33,21 @@ async def lifespan(app: FastAPI):
     await app.state.sarvam.close()
 
 
+class FreshFiles(StaticFiles):
+    """Browsers must ask for changes, or an update could mix old and new files."""
+
+    def file_response(self, *args, **kwargs):
+        response = super().file_response(*args, **kwargs)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
 app = FastAPI(title="Samjhe?", lifespan=lifespan, docs_url=None, redoc_url=None)
 app.add_middleware(KnowVisitor, header=config.VISITOR_HEADER)
 if config.CACHE_TEST_DATA:
     app.include_router(listening.router)
-app.mount("/static", StaticFiles(directory=STATIC), name="static")
+app.include_router(handover.router)
+app.mount("/static", FreshFiles(directory=STATIC), name="static")
 
 
 @app.exception_handler(SarvamError)

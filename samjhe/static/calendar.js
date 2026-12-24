@@ -60,3 +60,11 @@ function calendarFile(events, made = new Date()) {
     "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${safe(e.title)}`, "TRIGGER:PT0S", "END:VALARM", "END:VEVENT"]);
   return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Samjhe//Reminders//EN", "CALSCALE:GREGORIAN", ...rows, "END:VCALENDAR", ""].map(fold).join("\r\n");
 }
+
+// Android cannot open a calendar file, so there each reminder is a link that fills in Google Calendar.
+function googleLink({ start, count, title, text }) {
+  const two = (n) => String(n).padStart(2, "0");
+  const when = (d) => `${d.getFullYear()}${two(d.getMonth() + 1)}${two(d.getDate())}T${two(d.getHours())}${two(d.getMinutes())}00`;
+  const parts = { action: "TEMPLATE", text: title, details: text, dates: `${when(start)}/${when(new Date(start.getTime() + 600_000))}`, ctz: Intl.DateTimeFormat().resolvedOptions().timeZone, recur: `RRULE:FREQ=DAILY;COUNT=${count}` };
+  return `https://calendar.google.com/calendar/render?${new URLSearchParams(parts)}`;
+}

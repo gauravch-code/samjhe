@@ -197,6 +197,7 @@ summary{padding:12px 0;cursor:pointer;color:var(--grey)}
 #noteReady{margin-top:18px}audio{display:block;width:min(100%,460px)}
 #home{padding:28px var(--edge) 48px}#home h1{font-size:clamp(32px,4.4vw,56px)}
 #listen{min-width:220px}#home #speaks{margin-top:24px}#homeList{margin-top:32px}
+#google{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin-top:16px}
 #clocks{margin-top:16px;max-width:420px}
 #clocks label{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:20px}
 #clocks input{width:auto;min-width:130px;border:0;font-size:22px}

@@ -57,8 +57,8 @@ Prescriptions follow the same rule. A field that cannot be traced to words on th
 ### At home
 
 - **Voice note.** One MP3 in the patient's language, made only from confirmed facts. It can be sent on WhatsApp and plays without this app. Medicines that were explained in person are named, so the note never sounds complete when it is not.
-- **Reminders.** A calendar file for the patient's own phone, with times they choose. Each reminder links to a page that says only that dose. When a medicine's days are over, its name leaves the reminders.
-- **Nothing is stored.** The medicines are inside the link, after the `#`, which browsers do not send when a page opens. They are sent to make the voice when someone presses Listen. Anyone with the link can read it.
+- **Reminders.** They go into the phone's own calendar, at times the patient chooses. An iPhone opens its calendar with all of them. Android opens Google Calendar once for each. Each reminder links to a page that says only that dose. When a medicine's days are over, its name leaves the reminders.
+- **Nothing is saved.** The medicines are inside the link, after the `#`, which browsers do not send when a page opens. They are sent to make the voice when someone presses Listen. For an iPhone, the calendar file waits in the server's memory for ten minutes at an address nobody can guess, because iPhones open calendar files only from a website. Anyone with the link can read it.
 
 ## How to run
 
@@ -97,7 +97,7 @@ _No results yet._
 - The name check compares consonants only, so a rewritten name with a wrong vowel can pass.
 - The spending limits start again if the server restarts. While a limit is on, visitor addresses are kept in memory for up to an hour, and never saved.
 - Checked medicine words are kept in memory until the server restarts, without any link to a patient.
-- Some calendar apps ignore the alarm in a calendar file and use their own default alert. This has not been tested on real phones yet.
+- On Android, a link cannot set when the alert sounds, so the page asks the person to set it. Some other calendar apps ignore the alarm in a calendar file. The new reminder steps have not been tested on real phones yet.
 - A home link is not signed, so a changed link would show changed medicines. Open only links from someone you trust.
 - The browser remembers the chosen language, and nothing else.
 - "Take when needed" medicines and doses that change during the day are not supported.

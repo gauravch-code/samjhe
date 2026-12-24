@@ -3,6 +3,7 @@
 import json
 import shutil
 import subprocess
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
@@ -88,3 +89,13 @@ def test_first_reminder_is_never_in_the_past(run):
     code = "[firstTime('21:00', 0, now), firstTime('08:00', 0, now), firstTime('08:00', 5, now)]"
     times = run(f"((now) => {code}.map((d) => [d.getDate(), d.getHours()]))(new Date(2026, 11, 25, 20, 0))")
     assert times == [[25, 21], [26, 8], [31, 8]]
+
+
+def test_android_link_fills_in_google_calendar(run):
+    link = run(
+        "googleLink({ start: new Date(2026, 11, 25, 21, 0), count: 5, title: 'रात', text: 'a & b\\nhttps://x.test/home#a=b' })"
+    )
+    parts = {key: value for key, (value,) in parse_qs(urlsplit(link).query).items()}
+    assert parts["dates"] == "20261225T210000/20261225T211000" and parts["ctz"]
+    assert parts["recur"] == "RRULE:FREQ=DAILY;COUNT=5" and parts["text"] == "रात"
+    assert parts["details"].endswith("https://x.test/home#a=b")
