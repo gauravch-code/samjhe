@@ -1,7 +1,7 @@
 import pytest
 
-from samjhe import speech_hi
-from samjhe.check import check, quote_is_real
+from samjhe import speech_en, speech_hi, speech_ta, speech_te
+from samjhe.check import SLOT_WORDS, check, only_spoken_times, quote_is_real
 from samjhe.models import Heard, Medicine, Part, Verdict
 
 SAID = "रात को एक गोली खाने के बाद पाँच दिन"
@@ -42,7 +42,8 @@ def test_everything_right():
     ],
 )
 def test_wrong_answers_are_caught(part, change):
-    assert check(medicine(), heard(**{part: change}), SAID)[Part(part)] is Verdict.WRONG
+    said = SAID + " सुबह"
+    assert check(medicine(), heard(**{part: change}), said)[Part(part)] is Verdict.WRONG
 
 
 def test_half_of_the_times_is_missing_not_correct():
@@ -97,3 +98,23 @@ def test_repair_mentions_only_what_was_missed():
 def test_incomplete_medicine_is_refused(bad):
     with pytest.raises(ValueError):
         medicine(**bad)
+
+
+@pytest.mark.parametrize("said", ["दिन में एक बार", "once a day", "రోజుకు ఒకసారి", "ஒரு நாளைக்கு ஒரு முறை"])
+def test_a_time_the_patient_never_said_does_not_count(said):
+    invented = heard(times=dict(status="said", slots=["night"], per_day=1, quote=said))
+    assert check(medicine(), invented, said)[Part.TIMES] is Verdict.MISSING
+    assert only_spoken_times(invented, said).times.slots == []
+
+
+@pytest.mark.parametrize("words", [speech_hi, speech_en, speech_te, speech_ta])
+def test_the_apps_own_words_for_each_time_are_recognised(words):
+    for slot in SLOT_WORDS:
+        said = words.times([slot])
+        answer = heard(times=dict(status="said", slots=list(SLOT_WORDS), per_day=None, quote=said))
+        assert only_spoken_times(answer, said).times.slots == [slot]
+
+
+def test_an_unknown_word_for_an_extra_time_is_never_correct():
+    answer = heard(times=dict(status="said", slots=["evening", "night"], per_day=None, quote="गोधूलि और रात को"))
+    assert check(medicine(), answer, SAID + " गोधूलि और रात को")[Part.TIMES] is Verdict.UNCLEAR
