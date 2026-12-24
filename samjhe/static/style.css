@@ -39,6 +39,8 @@ a.link{display:inline-flex;align-items:center}
 .sun .morning{text-anchor:end}.sun .evening{text-anchor:start}
 .sun .low{fill:#fff}.sun .off{opacity:.6}.sun .start{text-anchor:start;font-size:22px}
 .sun .dose{font:500 20px "Anek Devanagari",sans-serif;fill:var(--ink)}
+.arrive{animation:arrive .45s cubic-bezier(.2,.8,.3,1)}
+@keyframes arrive{from{transform:translateY(-34px);opacity:0}}
 .dot{fill:#fff;stroke:var(--red);stroke-width:3}
 
 /* Start */

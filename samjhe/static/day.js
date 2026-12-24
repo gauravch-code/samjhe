@@ -2,7 +2,7 @@
 "use strict";
 const SVG = "http://www.w3.org/2000/svg", INK = "#111318", RED = "#d4111f";
 const SLOTS = { morning: ["सुबह", "Morning"], afternoon: ["दोपहर", "Afternoon"], evening: ["शाम", "Evening"], night: ["रात", "Night"] };
-const POINTS = { morning: [75, 106, 132], afternoon: [225, 225, 42], evening: [375, 344, 132], night: [525, 525, 238] };
+const POINTS = { morning: [75, 114, 132], afternoon: [225, 225, 42], evening: [375, 336, 132], night: [525, 525, 238] };
 const height = (x) => 180 - 100 * Math.cos(((x - 225) / 300) * Math.PI);
 
 function draw(tag, attributes, text) {
@@ -31,17 +31,6 @@ function pill(m) {
   return g;
 }
 
-// A pill arrives along the path, so the eye follows it to its time of day.
-function arrive(g, x) {
-  const begin = performance.now();
-  const step = (now) => {
-    const t = Math.min((now - begin) / 650, 1), at = x - 150 * (1 - t) ** 3;
-    g.setAttribute("transform", `translate(${at} ${height(at)})`);
-    if (t < 1 && g.isConnected) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
-}
-
 function drawDay(box, m, language, { move = false } = {}) {
   const svg = draw("svg", { viewBox: "0 0 600 320" });
   let path = "";
@@ -52,8 +41,12 @@ function drawDay(box, m, language, { move = false } = {}) {
     svg.append(draw("text", { x: labelX, y: labelY, class: `${slot} ${slot === "night" ? "low" : ""} ${on ? "" : "off"}` }, SLOTS[slot][language]));
     const mark = on ? pill(m) : draw("circle", { r: 9, class: "dot" });
     mark.setAttribute("transform", `translate(${x} ${height(x)})`);
+    if (on && move) {  // it drops straight onto its own time, never passing another one
+      const drop = draw("g", { class: "arrive" });
+      drop.append(...mark.childNodes);
+      mark.append(drop);
+    }
     svg.append(mark);
-    if (on && move && !matchMedia("(prefers-reduced-motion: reduce)").matches) arrive(mark, x);
   }
   box.replaceChildren(svg);
   return svg;
