@@ -231,3 +231,14 @@ def test_screen_can_be_written_in_another_language_than_the_voice(server):
     assert body["text"].endswith(body["ask"])
     sent = [json.loads(content)["text"] for path, content in server.calls if path == "/text-to-speech"]
     assert sent and not any("Take" in text or "I heard" in text for text in sent)
+
+
+def test_an_empty_form_for_a_full_answer_is_asked_once_more(server):
+    nothing = {"status": "not_said", "quote": ""}
+    blank = {part: {**getattr(server.heard, part).model_dump(), **nothing} for part in ("amount", "times", "food", "days")}
+    full, server.heard = server.heard, type(server.heard)(**blank, needs_help=False)
+    before = len(server.calls)
+    assert merge(answer(server))["next"] != "done"
+    chats = [call for call in server.calls[before:] if "chat" in str(call)]
+    assert len(chats) == 2
+    server.heard = full

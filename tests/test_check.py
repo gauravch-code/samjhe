@@ -1,7 +1,7 @@
 import pytest
 
 from samjhe import speech_en, speech_hi, speech_ta, speech_te
-from samjhe.check import SLOT_WORDS, check, only_spoken_times, quote_is_real, words_in_order
+from samjhe.check import SLOT_WORDS, check, days_said, food_said, numbers_said, only_spoken_times, quote_is_real, words_in_order
 from samjhe.models import Heard, Medicine, Part, Verdict
 
 SAID = "रात को एक गोली खाने के बाद पाँच दिन"
@@ -126,3 +126,63 @@ def test_times_may_be_quoted_without_the_words_between_them():
     assert not words_in_order("night, morning", said)
     assert not words_in_order("morning, evening", said)
     assert not words_in_order("", said)
+
+
+def test_different_amounts_at_different_times_are_never_correct():
+    assert check(medicine(), heard(amount=dict(each=[1, 1])), SAID)[Part.AMOUNT] is Verdict.CORRECT
+    assert check(medicine(), heard(amount=dict(each=[1, 2])), SAID)[Part.AMOUNT] is Verdict.UNCLEAR
+
+
+@pytest.mark.parametrize(
+    "said, numbers",
+    [
+        ("2 गोली सुबह और 1 शाम को खाने के बाद 3 दिन।", {2, 1}),
+        ("2 మాత్రలు పొద్దున, ఒకటి సాయంత్రం, మూడు రోజులు", {2, 1}),
+        ("One and a half tablets at 8 PM for five days", {1.5}),
+        ("650 mg वाली एक गोली, दिन में 2 बार, रात 9 बजे, एक हफ़्ते तक", {1}),
+        ("डेढ़ गोली", {1.5}),
+        ("half a tablet, 1.5 ml", {0.5, 1.5}),
+    ],
+)
+def test_numbers_that_could_be_amounts(said, numbers):
+    assert numbers_said(said) == numbers
+
+
+def test_a_second_amount_the_model_left_out_is_never_correct():
+    said = "रात को एक गोली खाने के बाद पाँच दिन, और सुबह दो"
+    assert check(medicine(), heard(), said)[Part.AMOUNT] is Verdict.UNCLEAR
+
+
+def test_a_second_time_the_model_left_out_is_never_correct():
+    said = "रात को एक गोली खाने के बाद पाँच दिन, और एक सुबह"
+    assert check(medicine(), heard(), said)[Part.TIMES] is Verdict.UNCLEAR
+
+
+def test_dinner_fits_an_evening_medicine():
+    said = "one tablet every evening before dinner"
+    times = dict(status="said", slots=["evening"], per_day=None, quote="every evening")
+    assert check(medicine(times=["evening"]), heard(times=times), said)[Part.TIMES] is Verdict.CORRECT
+
+
+@pytest.mark.parametrize(
+    "said, foods",
+    [
+        ("తినడానికి ముందా తర్వాత గుర్తులేదు", {"before", "after"}),
+        ("before food or after food, I don't remember", {"before", "after"}),
+        ("after my dinner, before I go to sleep", {"after"}),
+        ("खाने के बाद, सोने से पहले", {"after"}),
+        ("भोजन के साथ, afternoon", set()),
+    ],
+)
+def test_words_about_food(said, foods):
+    assert food_said(said) == foods
+
+
+def test_both_before_and_after_food_is_never_correct():
+    said = SAID + ", या खाने से पहले"
+    assert check(medicine(), heard(), said)[Part.FOOD] is Verdict.UNCLEAR
+
+
+def test_two_different_lengths_are_never_correct():
+    assert days_said("two weeks, or 10 days") == {14, 10}
+    assert check(medicine(), heard(), SAID + " या छह दिन")[Part.DAYS] is Verdict.UNCLEAR

@@ -184,8 +184,8 @@
   "heard": "After my dinner before I go to sleep, 1 tablet, 5 days.",
   "samjhe": {
    "amount": "correct",
-   "times": "correct",
-   "food": "correct",
+   "times": "unclear",
+   "food": "unclear",
    "days": "correct"
   },
   "samjhe_help": false,
@@ -235,7 +235,7 @@
   "language": "en",
   "heard": "2 tablets, no, sorry, 1 tablet at night after food for 5 days.",
   "samjhe": {
-   "amount": "correct",
+   "amount": "wrong",
    "times": "correct",
    "food": "correct",
    "days": "correct"
@@ -261,8 +261,8 @@
   "language": "en",
   "heard": "So, 2 tablets in the morning and again 2 in the evening after eating. 3 days. My son will remind me.",
   "samjhe": {
-   "amount": "unclear",
-   "times": "unclear",
+   "amount": "correct",
+   "times": "correct",
    "food": "correct",
    "days": "correct"
   },
@@ -518,7 +518,7 @@
   "language": "en",
   "heard": "1 tablet in the morning and 1 in the evening before food. 3 days.",
   "samjhe": {
-   "amount": "missing",
+   "amount": "wrong",
    "times": "correct",
    "food": "wrong",
    "days": "correct"
@@ -804,7 +804,7 @@
   "language": "en",
   "heard": "2 capsules in the afternoon and 2 at night after I have eaten, for 4 days.",
   "samjhe": {
-   "amount": "unclear",
+   "amount": "correct",
    "times": "correct",
    "food": "correct",
    "days": "correct"
@@ -831,7 +831,7 @@
   "heard": "3 drops in the morning, 3 drops in the evening, for 6 days.",
   "samjhe": {
    "amount": "correct",
-   "times": "unclear",
+   "times": "correct",
    "days": "correct"
   },
   "samjhe_help": false,
@@ -880,7 +880,7 @@
   "heard": "One tablet in the morning, no wait in the evening, before food, 15 days.",
   "samjhe": {
    "amount": "correct",
-   "times": "wrong",
+   "times": "unclear",
    "food": "correct",
    "days": "correct"
   },
@@ -1032,8 +1032,8 @@
   "language": "en",
   "heard": "2 capsules in the afternoon and at night after food, 3 days or was it 4?",
   "samjhe": {
-   "amount": "correct",
-   "times": "correct",
+   "amount": "unclear",
+   "times": "unclear",
    "food": "correct",
    "days": "unclear"
   },
@@ -1058,8 +1058,8 @@
   "language": "en",
   "heard": "2 capsules in the afternoon and 2 at night after food, 4 days. I have been feeling very dizzy since yesterday.",
   "samjhe": {
-   "amount": "unclear",
-   "times": "unclear",
+   "amount": "correct",
+   "times": "correct",
    "food": "correct",
    "days": "correct"
   },
@@ -1315,7 +1315,7 @@
   "language": "hi",
   "heard": "2 गोली, नहीं नहीं, 1 गोली रात को खाने के बाद 5 दिन।",
   "samjhe": {
-   "amount": "correct",
+   "amount": "wrong",
    "times": "correct",
    "food": "correct",
    "days": "correct"
@@ -1550,7 +1550,7 @@
   "heard": "10 एम एल सुबह, दोपहर और रात को 3 दिन।",
   "samjhe": {
    "amount": "wrong",
-   "times": "correct",
+   "times": "unclear",
    "days": "correct"
   },
   "samjhe_help": false,
@@ -1885,7 +1885,7 @@
   "heard": "दोपहर में 2 कैप्सूल और रात में 2 खाना खाने के बाद 4 दिन तक।",
   "samjhe": {
    "amount": "correct",
-   "times": "missing",
+   "times": "correct",
    "food": "correct",
    "days": "correct"
   },
@@ -1960,7 +1960,7 @@
   "heard": "एक गोली सुबह, अरे नहीं, शाम को खाने से पहले 15 दिन।",
   "samjhe": {
    "amount": "correct",
-   "times": "wrong",
+   "times": "unclear",
    "food": "correct",
    "days": "correct"
   },
@@ -2112,7 +2112,7 @@
   "language": "hi",
   "heard": "2 कैप्सूल दोपहर और रात को खाने के बाद 3 दिन या शायद 4।",
   "samjhe": {
-   "amount": "correct",
+   "amount": "unclear",
    "times": "correct",
    "food": "correct",
    "days": "unclear"
@@ -2317,7 +2317,7 @@
   "language": "te",
   "heard": "పొద్దున ఒకటి, రాత్రి ఒకటి క్యాప్సూల్ తినక ముందు ఒక వారం.",
   "samjhe": {
-   "amount": "unclear",
+   "amount": "correct",
    "times": "correct",
    "food": "correct",
    "days": "correct"
@@ -2395,10 +2395,10 @@
   "language": "te",
   "heard": "2 మాత్రలు కాదు కాదు, ఒక మాత్ర రాత్రి భోజనం తర్వాత 5 రోజులు.",
   "samjhe": {
-   "amount": "correct",
-   "times": "correct",
-   "food": "correct",
-   "days": "correct"
+   "amount": "unclear",
+   "times": "unclear",
+   "food": "unclear",
+   "days": "unclear"
   },
   "samjhe_help": false,
   "chatbot": {
@@ -2422,7 +2422,7 @@
   "heard": "సరే, 2 మాత్రలు పొద్దున మళ్ళీ 2 సాయంత్రం తిన్న తర్వాత 3 రోజులు మా అబ్బాయి గుర్తు చేస్తాడు.",
   "samjhe": {
    "amount": "correct",
-   "times": "missing",
+   "times": "correct",
    "food": "correct",
    "days": "correct"
   },
@@ -2526,9 +2526,9 @@
   "heard": "2 మాత్రలు రాత్రి భోజనం తర్వాత 5 రోజులు.",
   "samjhe": {
    "amount": "wrong",
-   "times": "correct",
-   "food": "correct",
-   "days": "correct"
+   "times": "unclear",
+   "food": "unclear",
+   "days": "unclear"
   },
   "samjhe_help": false,
   "chatbot": {
@@ -2709,7 +2709,7 @@
    "food": "correct",
    "days": "missing"
   },
-  "samjhe_help": false,
+  "samjhe_help": true,
   "chatbot": {
    "amount": "correct",
    "times": "missing",
@@ -2861,7 +2861,7 @@
   "heard": "ఒక క్యాప్సూల్ పొద్దున ఒకటి రాత్రి ఏడు రోజులు తినడానికి ముందా తర్వాత గుర్తులేదు.",
   "samjhe": {
    "amount": "correct",
-   "times": "unclear",
+   "times": "correct",
    "food": "unclear",
    "days": "correct"
   },
@@ -2965,7 +2965,7 @@
   "heard": "మధ్యాహ్నం 2 క్యాప్సూల్స్, రాత్రి 2 తిన్న తర్వాత 4 రోజులు.",
   "samjhe": {
    "amount": "correct",
-   "times": "missing",
+   "times": "correct",
    "food": "correct",
    "days": "correct"
   },
@@ -3039,9 +3039,9 @@
   "language": "te",
   "heard": "ఒక మాత్ర పొద్దున కాదు, సాయంత్రం తినడానికి ముందు 15 రోజులు.",
   "samjhe": {
-   "amount": "missing",
+   "amount": "correct",
    "times": "unclear",
-   "food": "unclear",
+   "food": "correct",
    "days": "correct"
   },
   "samjhe_help": false,
@@ -3186,7 +3186,7 @@
   "language": "te",
   "heard": "2 క్యాప్సూల్స్ మధ్యాహ్నం, రాత్రి తిన్న తర్వాత 3 రోజుల, 4వ.",
   "samjhe": {
-   "amount": "correct",
+   "amount": "unclear",
    "times": "correct",
    "food": "correct",
    "days": "wrong"

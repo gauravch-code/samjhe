@@ -95,6 +95,7 @@ Status = Literal["said", "not_said", "unclear"]
 
 class HeardAmount(BaseModel):
     status: Status
+    each: list[float] = []  # every amount they gave, such as two in the morning and one at night
     value: float | None
     quote: str
 

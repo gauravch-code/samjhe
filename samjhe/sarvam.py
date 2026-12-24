@@ -9,6 +9,7 @@ import httpx
 from pydantic import BaseModel, ValidationError
 
 from . import config, names
+from .check import numbers_said, times_said
 from .languages import Voice
 from .limits import Limits
 from .models import Food, Heard, Part, Slot, Unit
@@ -77,7 +78,7 @@ def _part(**fields) -> dict:
 
 
 _PARTS = {
-    "amount": _part(value=_nullable("number")),
+    "amount": _part(each={"type": "array", "items": {"type": "number"}}, value=_nullable("number")),
     "times": _part(
         slots={"type": "array", "items": {"type": "string", "enum": [s.value for s in Slot]}},
         per_day=_nullable("integer"),
@@ -248,7 +249,7 @@ class Sarvam:
         self._cost("speech in", min(max(seconds, 1), 30) / 60 * STT_MINUTE)
         return (reply.get("transcript") or "").strip()
 
-    async def _ask(self, prompt: str, question: str, schema: dict, shape: type[BaseModel], what: str):
+    async def _ask(self, prompt: str, question: str, schema: dict, shape: type[BaseModel], what: str, effort: str = "medium"):
         """Ask the chat model for an answer that must match the schema."""
         reply = await self._call(
             "POST",
@@ -260,7 +261,7 @@ class Sarvam:
                     {"role": "user", "content": question},
                 ],
                 "temperature": 0,
-                "reasoning_effort": "medium",
+                "reasoning_effort": effort,
                 "max_tokens": 4000,
                 "response_format": {
                     "type": "json_schema",
@@ -284,7 +285,13 @@ class Sarvam:
         """Pull out what the patient said. The confirmed answer is never sent."""
         question = {"asked_about": [part.value for part in asked], "patient_said": transcript}
         words = json.dumps(question, ensure_ascii=False)
-        return await self._ask("heard.md", words, HEARD_SCHEMA, Heard, "understanding")
+        heard = await self._ask("heard.md", words, HEARD_SCHEMA, Heard, "understanding")
+        blank = all(getattr(heard, part.value).status == "not_said" for part in Part)
+        if blank and (numbers_said(transcript) or times_said(transcript, set())):
+            # Now and then the model hands back an empty form for a full answer. Ask once more.
+            again = await self._ask("heard.md", words, HEARD_SCHEMA, Heard, "understanding again", "low")
+            return again.model_copy(update={"needs_help": heard.needs_help or again.needs_help})
+        return heard
 
     async def read_prescription(self, photo: bytes, filename: str, content_type: str) -> tuple[list[Draft], int]:
         """Read a photo or PDF into drafts for the helper to check. The photo is never saved here."""

@@ -5,7 +5,7 @@ Plain code makes every decision here. When in doubt the answer is UNCLEAR, never
 
 import re
 
-from .models import Heard, Medicine, Part, Slot, Verdict
+from .models import Food, Heard, Medicine, Part, Slot, Verdict
 
 # Beginnings of the words people use for each time of day, in every language the app speaks.
 SLOT_WORDS = {
@@ -15,6 +15,38 @@ SLOT_WORDS = {
     Slot.NIGHT: "रात नाइट सोने सोते डिनर night bed sleep dinner రాత్రి నైట్ పడుకు డిన్నర్ "
     "இரவ இரவி ராத்திரி நைட் தூங்க படுக்க டின்னர்",
 }
+
+DINNER = tuple("dinner डिनर డిన్నర్ டின்னர்".split())  # can be in the evening or at night
+
+NUMBER_WORDS = {
+    0.5: "half हाफ हाफ़ आधा आधी आधे సగం అర హాఫ్ அரை ஹாஃப்",
+    1: "one एक वन ఒక ఒకటి వన్ ஒரு ஒன்று ஒன்னு",
+    1.5: "डेढ़ डेढ़ ఒకటిన్నర ஒன்றரை",
+    2: "two दो टू రెండు టూ இரண்டு ரெண்டு",
+    2.5: "ढाई ढ़ाई రెండున్నర இரண்டரை",
+    3: "three तीन थ्री మూడు త్రీ மூன்று மூணு",
+    4: "four चार फोर నాలుగు ఫోర్ நான்கு நாலு",
+    5: "five पाँच पांच फाइव ఐదు ఫైవ్ ஐந்து அஞ்சு",
+    6: "six छह छः छे सिक्स ఆరు సిక్స్ ஆறு",
+    7: "seven सात सेवन ఏడు సెవెన్ ஏழு",
+    8: "eight आठ एट ఎనిమిది ఎయిట్ எட்டு",
+    9: "nine नौ नाइन తొమ్మిది నైన్ ஒன்பது",
+    10: "ten दस टेन పది టెన్ பத்து",
+}
+NUMBERS = {word: number for number, words in NUMBER_WORDS.items() for word in words.split()}
+# After these words a number is a length of time, a clock time, a count or a strength, not an amount.
+NOT_AMOUNTS = tuple(
+    "month hour minute o'clock am pm time mg mcg महीन घंट मिनट बजे बार एमजी "
+    "నెల గంట నిమిష సార్లు సారి ఎంజీ மாத மணி நிமிட முறை தடவை".split()
+)
+DAYS = tuple("day दिन डेज़ डेज రోజు డేస్ நாள் நாட்க".split())
+WEEKS = tuple("week हफ़्त हफ्त सप्ताह వార வார".split())
+
+FOOD_WORDS = {
+    Food.BEFORE: "before पहले ముందు ముందా ముందే முன் முன்பு முன்னாடி".split(),
+    Food.AFTER: "after बाद తర్వాత తర్వాతా తరువాత తరవాత பிறகு பின் அப்புறம்".split(),
+}
+SLEEP_WORDS = tuple("bed sleep सोने పడుకు నిద్ర தூங்க படுக்க".split())
 
 
 def _plain(text: str) -> str:
@@ -53,6 +85,42 @@ def only_spoken_times(heard: Heard, transcript: str) -> Heard:
     return heard.model_copy(update={"times": heard.times.model_copy(update={"slots": slots})})
 
 
+def _numbers(transcript: str) -> list[tuple[float, str]]:
+    """Every number in the patient's own words, with the word that follows it."""
+    text = re.sub(r"(\d+|one|two) and (?:a )?half", lambda m: f"{NUMBERS.get(m[1]) or int(m[1])}.5", transcript.lower())
+    words = re.findall(r"\d+(?:\.\d+)?|[^\s\d।॥.,!?;:\"“”‘()\-–—…]+", text)
+    pairs = zip(words, [*words[1:], ""], strict=True)
+    numbers = [(float(word) if word[0].isdigit() else NUMBERS.get(word), after) for word, after in pairs]
+    return [(number, after) for number, after in numbers if number is not None]
+
+
+def numbers_said(transcript: str) -> set[float]:
+    """Every number that could be an amount."""
+    return {number for number, after in _numbers(transcript) if not after.startswith(NOT_AMOUNTS + DAYS + WEEKS)}
+
+
+def days_said(transcript: str) -> set[float]:
+    """Every number of days, with a week as seven."""
+    said = _numbers(transcript)
+    return {n for n, after in said if after.startswith(DAYS)} | {n * 7 for n, after in said if after.startswith(WEEKS)}
+
+
+def food_said(transcript: str) -> set[Food]:
+    """Whether they said before, after, or both. "Before I go to sleep" is not about food."""
+    words, found = _plain(transcript).split(), set()
+    for at, word in enumerate(words):
+        near = words[at + 1 : at + 6] if word == "before" else words[max(at - 2, 0) : at]
+        if not any(other.startswith(SLEEP_WORDS) for other in near):
+            found |= {food for food, options in FOOD_WORDS.items() if word in options}
+    return found
+
+
+def times_said(transcript: str, already: set[Slot]) -> set[Slot]:
+    """Every time of day in the patient's own words. Dinner fits an evening already found."""
+    words = [w for w in _plain(transcript).split() if not (Slot.EVENING in already and w.startswith(DINNER))]
+    return {slot for slot in Slot if any(w.startswith(tuple(SLOT_WORDS[slot].split())) for w in words)}
+
+
 def _check_part(part: Part, medicine: Medicine, heard: Heard, transcript: str) -> Verdict:
     said = getattr(heard, part.value)
     if said.status == "not_said":
@@ -73,11 +141,23 @@ def _check_part(part: Part, medicine: Medicine, heard: Heard, transcript: str) -
         if got != set(said.slots):
             # A time was reported that we cannot find in their words. Never call that correct.
             return Verdict.UNCLEAR
+        if times_said(transcript, got) - got:
+            # They named another time that the model left out, such as "and one at night".
+            return Verdict.UNCLEAR
         return Verdict.CORRECT if got == wanted else Verdict.MISSING
 
     if said.value is None:
         return Verdict.UNCLEAR
-    return Verdict.CORRECT if said.value == getattr(medicine, part.value) else Verdict.WRONG
+    if said.value != getattr(medicine, part.value):
+        return Verdict.WRONG
+    if part is Part.AMOUNT and {*said.each, *numbers_said(transcript)} - {said.value}:
+        # "Two in the morning and one at night" is not one amount, whatever the model made of it.
+        return Verdict.UNCLEAR
+    if part is Part.FOOD and food_said(transcript) - {said.value}:
+        return Verdict.UNCLEAR  # "before or after, I don't remember"
+    if part is Part.DAYS and days_said(transcript) - {said.value}:
+        return Verdict.UNCLEAR  # "five days, or six days"
+    return Verdict.CORRECT
 
 
 def check(

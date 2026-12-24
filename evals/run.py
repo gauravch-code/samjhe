@@ -140,7 +140,7 @@ def main() -> None:
     else:
         rows = asyncio.run(run(data))
         results.write_text(json.dumps(rows, ensure_ascii=False, indent=1) + "\n", "utf-8")
-    unfinished = sum(any(system not in row for system in SYSTEMS) for row in rows)
+    unfinished = sum(row.get(f"{system}_error", "answer") != "answer" for row in rows for system in SYSTEMS)
     if unfinished:
         print(f"NOT A RESULT YET: {unfinished} answers are unfinished. Run it again; finished ones are free.")
     for group in (1, 2):
