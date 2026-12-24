@@ -41,7 +41,7 @@ flowchart LR
 
 The language model never sees the correct answer, so it cannot fill gaps with it. It must quote the patient's exact words. If the quote is not in the transcript, that part is marked unclear.
 
-Prescriptions follow the same rule. A field that cannot be traced to words on the paper is left blank for the helper. Codes such as "BD" (twice a day) do not say which times, so the app does not guess them. Patterns such as "1-0-1" are read by plain code.
+Prescriptions follow the same rule. A field that cannot be traced to words on the paper is left blank for the helper. Codes such as "BD" (twice a day) do not say which times, so the app does not guess them. Patterns such as "1-0-1" are read by plain code. If an entry does not match the paper, it is left out and the helper is told to count the medicines. Medicines taken only when needed, or with a changing dose, go on the final sheet to be explained in person.
 
 ## How to run
 
