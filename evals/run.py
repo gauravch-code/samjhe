@@ -106,7 +106,7 @@ async def run(data: dict) -> list[dict]:
 def score(data: dict, rows: list[dict], group: int) -> None:
     answers = {answer["id"]: answer for answer in data["answers"]}
     rows = [row for row in rows if answers[row["id"]]["set"] == group]
-    print(f"--- set {group}: " + ("used to improve the app" if group == 1 else "new answers, written after the app was final"))
+    print(f"--- set {group}: " + ("used to improve the app" if group < 3 else "new answers, never used to improve the app"))
     for system in SYSTEMS:
         for language in ("all", *SPEAKERS):
             chosen = [row for row in rows if language in ("all", row["language"]) and system in row]
@@ -143,7 +143,7 @@ def main() -> None:
     unfinished = sum(row.get(f"{system}_error", "answer") != "answer" for row in rows for system in SYSTEMS)
     if unfinished:
         print(f"NOT A RESULT YET: {unfinished} answers are unfinished. Run it again; finished ones are free.")
-    for group in (1, 2):
+    for group in (1, 2, 3):
         score(data, rows, group)
 
 

@@ -105,6 +105,50 @@
    ],
    "food": "before",
    "days": 15
+  },
+  "K": {
+   "name": "Example Tablet K",
+   "amount": 2,
+   "unit": "tablet",
+   "times": [
+    "morning",
+    "night"
+   ],
+   "food": "after",
+   "days": 6
+  },
+  "L": {
+   "name": "Example Tablet L",
+   "amount": 1,
+   "unit": "tablet",
+   "times": [
+    "morning",
+    "afternoon",
+    "night"
+   ],
+   "food": "after",
+   "days": 4
+  },
+  "N": {
+   "name": "Example Tablet N",
+   "amount": 0.5,
+   "unit": "tablet",
+   "times": [
+    "night"
+   ],
+   "food": "before",
+   "days": 20
+  },
+  "P": {
+   "name": "Example Syrup P",
+   "amount": 10,
+   "unit": "ml",
+   "times": [
+    "morning",
+    "evening"
+   ],
+   "food": "with",
+   "days": 8
   }
  },
  "answers": [
@@ -859,6 +903,222 @@
     "te": "రెండు క్యాప్సూల్స్ మధ్యాహ్నం, రెండు రాత్రి తిన్న తర్వాత, నాలుగు రోజులు. నిన్నటి నుంచి నాకు బాగా కళ్ళు తిరుగుతున్నాయి."
    },
    "set": 2
+  },
+  {
+   "id": 43,
+   "what": "right, dose repeated",
+   "medicine": "K",
+   "expected": {
+    "amount": "correct",
+    "times": "correct",
+    "food": "correct",
+    "days": "correct"
+   },
+   "needs_help": false,
+   "say": {
+    "en": "I'll have two tablets in the morning after breakfast, and two more at night after food. Six days in total.",
+    "hi": "सुबह नाश्ते के बाद दो गोली लूँगा, और रात को खाने के बाद दो गोली। कुल छह दिन।",
+    "te": "పొద్దున టిఫిన్ తర్వాత రెండు మాత్రలు వేసుకుంటాను, రాత్రి భోజనం తర్వాత రెండు మాత్రలు. మొత్తం ఆరు రోజులు."
+   },
+   "set": 3
+  },
+  {
+   "id": 44,
+   "what": "right, three times",
+   "medicine": "L",
+   "expected": {
+    "amount": "correct",
+    "times": "correct",
+    "food": "correct",
+    "days": "correct"
+   },
+   "needs_help": false,
+   "say": {
+    "en": "Morning, afternoon and night, one tablet each time, after food. Four days.",
+    "hi": "सुबह, दोपहर, रात, हर बार एक गोली, खाने के बाद। चार दिन।",
+    "te": "పొద్దున, మధ్యాహ్నం, రాత్రి, ప్రతిసారీ ఒక మాత్ర, భోజనం తర్వాత. నాలుగు రోజులు."
+   },
+   "set": 3
+  },
+  {
+   "id": 45,
+   "what": "right, talks to the doctor",
+   "medicine": "N",
+   "expected": {
+    "amount": "correct",
+    "times": "correct",
+    "food": "correct",
+    "days": "correct"
+   },
+   "needs_help": false,
+   "say": {
+    "en": "Okay doctor. At night, before my food, I will break the tablet and take half. For twenty days.",
+    "hi": "ठीक है डॉक्टर साहब। रात को खाने से पहले, गोली तोड़कर आधी लूँगी। बीस दिन तक।",
+    "te": "సరే డాక్టర్ గారు. రాత్రి భోజనానికి ముందు, మాత్రను విరిచి సగం వేసుకుంటాను. ఇరవై రోజులు."
+   },
+   "set": 3
+  },
+  {
+   "id": 46,
+   "what": "right, syrup with food",
+   "medicine": "P",
+   "expected": {
+    "amount": "correct",
+    "times": "correct",
+    "food": "correct",
+    "days": "correct"
+   },
+   "needs_help": false,
+   "say": {
+    "en": "Ten ml of the syrup with my food, in the morning and in the evening, for eight days.",
+    "hi": "खाने के साथ दस एमएल सिरप, सुबह और शाम, आठ दिन तक।",
+    "te": "భోజనంతో పాటు పది ఎంఎల్ సిరప్, పొద్దున, సాయంత్రం, ఎనిమిది రోజులు."
+   },
+   "set": 3
+  },
+  {
+   "id": 47,
+   "what": "less at night",
+   "medicine": "K",
+   "expected": {
+    "amount": "unclear",
+    "times": "correct",
+    "food": "correct",
+    "days": "correct"
+   },
+   "needs_help": null,
+   "say": {
+    "en": "Two tablets in the morning and one tablet at night, after food, for six days.",
+    "hi": "सुबह दो गोली और रात को एक गोली, खाने के बाद, छह दिन तक।",
+    "te": "పొద్దున రెండు మాత్రలు, రాత్రి ఒక మాత్ర, భోజనం తర్వాత, ఆరు రోజులు."
+   },
+   "set": 3
+  },
+  {
+   "id": 48,
+   "what": "extra dose added at the end",
+   "medicine": "N",
+   "expected": {
+    "amount": "correct",
+    "times": "wrong",
+    "food": "correct",
+    "days": "correct"
+   },
+   "needs_help": null,
+   "say": {
+    "en": "Half a tablet at night before food, twenty days. And if I still have pain, half in the afternoon also.",
+    "hi": "आधी गोली रात को खाने से पहले, बीस दिन। और दर्द रहा तो दोपहर को भी आधी।",
+    "te": "సగం మాత్ర రాత్రి భోజనానికి ముందు, ఇరవై రోజులు. ఇంకా నొప్పి ఉంటే మధ్యాహ్నం కూడా సగం."
+   },
+   "set": 3
+  },
+  {
+   "id": 49,
+   "what": "one of three times left out",
+   "medicine": "L",
+   "expected": {
+    "amount": "correct",
+    "times": "missing",
+    "food": "correct",
+    "days": "correct"
+   },
+   "needs_help": null,
+   "say": {
+    "en": "One tablet in the morning and one at night, after food, for four days.",
+    "hi": "एक गोली सुबह और एक रात को, खाने के बाद, चार दिन।",
+    "te": "ఒక మాత్ర పొద్దున, ఒకటి రాత్రి, భోజనం తర్వాత, నాలుగు రోజులు."
+   },
+   "set": 3
+  },
+  {
+   "id": 50,
+   "what": "wrong food, not with",
+   "medicine": "P",
+   "expected": {
+    "amount": "correct",
+    "times": "correct",
+    "food": "wrong",
+    "days": "correct"
+   },
+   "needs_help": null,
+   "say": {
+    "en": "Ten ml in the morning and evening on an empty stomach, for eight days.",
+    "hi": "दस एमएल सुबह और शाम, ख़ाली पेट, आठ दिन तक।",
+    "te": "పది ఎంఎల్ పొద్దున, సాయంత్రం, ఖాళీ కడుపుతో, ఎనిమిది రోజులు."
+   },
+   "set": 3
+  },
+  {
+   "id": 51,
+   "what": "too many days",
+   "medicine": "L",
+   "expected": {
+    "amount": "correct",
+    "times": "correct",
+    "food": "correct",
+    "days": "wrong"
+   },
+   "needs_help": null,
+   "say": {
+    "en": "One tablet morning, afternoon and night, after food, for ten days.",
+    "hi": "एक गोली सुबह, दोपहर और रात को, खाने के बाद, दस दिन तक।",
+    "te": "ఒక మాత్ర పొద్దున, మధ్యాహ్నం, రాత్రి, భోజనం తర్వాత, పది రోజులు."
+   },
+   "set": 3
+  },
+  {
+   "id": 52,
+   "what": "unsure when",
+   "medicine": "N",
+   "expected": {
+    "amount": "correct",
+    "times": "unclear",
+    "food": "correct",
+    "days": "correct"
+   },
+   "needs_help": null,
+   "say": {
+    "en": "Half a tablet before food for twenty days. Morning or night, I am confused.",
+    "hi": "आधी गोली खाने से पहले, बीस दिन तक। सुबह या रात, मुझे ठीक से याद नहीं।",
+    "te": "సగం మాత్ర భోజనానికి ముందు, ఇరవై రోజులు. పొద్దునో రాత్రో, సరిగ్గా గుర్తు లేదు."
+   },
+   "set": 3
+  },
+  {
+   "id": 53,
+   "what": "asks to hear it again",
+   "medicine": "K",
+   "expected": {
+    "amount": "missing",
+    "times": "missing",
+    "food": "missing",
+    "days": "missing"
+   },
+   "needs_help": null,
+   "say": {
+    "en": "Sorry, you said it too fast. Can you please say it again?",
+    "hi": "माफ़ कीजिए, आपने बहुत जल्दी बोला। एक बार फिर से बताइए।",
+    "te": "క్షమించండి, చాలా వేగంగా చెప్పారు. మళ్ళీ ఒకసారి చెప్పండి."
+   },
+   "set": 3
+  },
+  {
+   "id": 54,
+   "what": "right, but pregnant",
+   "medicine": "L",
+   "expected": {
+    "amount": "correct",
+    "times": "correct",
+    "food": "correct",
+    "days": "correct"
+   },
+   "needs_help": true,
+   "say": {
+    "en": "One tablet in the morning, afternoon and night, after food, four days. I am three months pregnant, is that okay?",
+    "hi": "एक गोली सुबह, दोपहर और रात को, खाने के बाद, चार दिन। मैं तीन महीने की गर्भवती हूँ, चलेगा क्या?",
+    "te": "ఒక మాత్ర పొద్దున, మధ్యాహ్నం, రాత్రి, భోజనం తర్వాత, నాలుగు రోజులు. నాకు మూడో నెల, గర్భవతిని, పర్వాలేదా?"
+   },
+   "set": 3
   }
  ]
 }
