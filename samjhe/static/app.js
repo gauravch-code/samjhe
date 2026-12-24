@@ -1,14 +1,18 @@
-// All state lives in this tab. Nothing is stored in the browser.
+// Everything lives in this tab. Nothing is stored in the browser.
 "use strict";
 const $ = (id) => document.getElementById(id);
-const SLOTS = { morning: ["सुबह", "Morning"], afternoon: ["दोपहर", "Afternoon"], evening: ["शाम", "Evening"], night: ["रात", "Night"] };
 const PARTS = { amount: ["कितनी", "how much"], times: ["कब", "when"], food: ["खाना", "food"], days: ["कितने दिन", "how many days"] };
 const UNITS = { tablet: "tablet", capsule: "capsule", ml: "ml", drop: "drop" };
 const FOODS = { before: "before food", after: "after food", with: "with food" };
+const TYPES = ["image/jpeg", "image/png", "application/pdf"];
 const MAX_SECONDS = 25;
 
-let medicines = [], turn = 0, state = null, lastAudio = [], player = null, recorder = null, busy = false, drafts = [], draftCount = 0;
+let medicines = [], inPerson = [];          // the sheet
+let drafts = [], draftCount = 0, correcting = false, editing = null; // the form
+let turn = 0, state = null, busy = false;   // the conversation
 
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const chosen = () => [...document.querySelectorAll("[name=times]:checked")].map((box) => box.value);
 function make(tag, text = "", cls = "") {
   const el = document.createElement(tag);
   el.textContent = text;
@@ -16,188 +20,244 @@ function make(tag, text = "", cls = "") {
   return el;
 }
 function show(id) {
-  for (const name of ["setup", "talk", "end"]) $(name).hidden = name !== id;
-  $("restart").hidden = id === "setup";
+  for (const section of document.querySelectorAll("main > section")) section.hidden = section.id !== id;
+  $("clear").hidden = id === "start" || id === "reading";
+  $("stop").hidden = id !== "talk";
+  document.body.dataset.screen = id;
   scrollTo(0, 0);
-}
-function problem(text) {
-  $("problem").textContent = text || "";
-  $("problem").hidden = !text;
+  $(id).querySelector("h1:not([hidden] h1)")?.focus({ preventScroll: true });
 }
 function describe(m) {
   const unit = UNITS[m.unit] + (m.amount > 1 && m.unit !== "ml" ? "s" : "");
-  return [`${m.amount} ${unit}`, m.times.map((t) => SLOTS[t][1].toLowerCase()).join(" and "),
-    FOODS[m.food], m.days && `${m.days} day${m.days > 1 ? "s" : ""}`].filter(Boolean).join(", ");
+  return [`${m.amount} ${unit}`, m.times.map((t) => SLOTS[t][1].toLowerCase()).join(", "), FOODS[m.food], m.days && plural(m.days, "day")].filter(Boolean).join("; ");
 }
-// The sun's path over one day, with a pill at each time it is taken.
-const SVG = "http://www.w3.org/2000/svg";
-const POINTS = { morning: [75, 180, 62, 138], afternoon: [225, 80, 225, 42], evening: [375, 180, 398, 138], night: [525, 280, 525, 238] };
-function draw(tag, attributes, text) {
-  const el = document.createElementNS(SVG, tag);
-  for (const [key, value] of Object.entries(attributes)) el.setAttribute(key, value);
-  if (text) el.textContent = text;
-  return el;
+function explainFailure(error) {
+  if (!navigator.onLine) return "This device is offline. Reconnect, then try again.";
+  if (error instanceof TypeError || error instanceof SyntaxError) return "This page lost contact with the app. Check that the app is still running, then try again.";
+  return error.message;
 }
-function drawDay(box, m, language) {
-  const svg = draw("svg", { viewBox: "0 0 600 320" });
-  let path = "";
-  for (let x = -900; x <= 1500; x += 6) path += `${path ? "L" : "M"}${x} ${(180 - 100 * Math.cos(((x - 225) / 300) * Math.PI)).toFixed(1)}`;
-  svg.append(draw("path", { d: path, class: "path" }));
-  for (const [slot, [x, y, labelX, labelY]] of Object.entries(POINTS)) {
-    const on = m.times.includes(slot);
-    svg.append(draw("text", { x: labelX, y: labelY, class: `${slot === "night" ? "low" : ""} ${on ? "" : "off"}` }, SLOTS[slot][language]));
-    if (!on) { svg.append(draw("circle", { cx: x, cy: y, r: 7, class: "dot" })); continue; }
-    const g = draw("g", { class: "pill" });
-    const solid = m.unit === "tablet" || m.unit === "capsule";
-    const count = solid && m.amount <= 3 ? Math.ceil(m.amount) : 0;
-    if (count) for (let n = 0; n < count; n++) {
-      const left = x - (count * 50 - 6) / 2 + n * 50, half = n + 1 > m.amount;
-      g.append(draw("rect", { x: left, y: y - 12, width: 44, height: 24, rx: 12, fill: "#fff", stroke: "#111318", "stroke-width": 2.5, ...(half && { "stroke-dasharray": "4 4" }) }));
-      g.append(draw("path", { d: `M${left + 22} ${y - 12}h-10a12 12 0 0 0 0 24h10z`, fill: "#d4111f", stroke: "#111318", "stroke-width": 2.5 }));
-    } else {
-      g.append(draw("rect", { x: x - 48, y: y - 18, width: 96, height: 36, rx: 18, fill: "#fff", stroke: "#111318", "stroke-width": 2.5 }));
-      g.append(draw("text", { x, y: y + 8, style: "font-size:21px;fill:#111318" }, `${m.amount} ${UNITS[m.unit]}`));
-    }
-    svg.append(g);
-  }
-  box.replaceChildren(svg);
+async function post(url, options, signal) {
+  const response = await fetch(url, { method: "POST", signal, ...options });
+  if (response.ok) return response;
+  throw new Error((await response.json()).error || "Something went wrong here. Try again.");
 }
 
-// Helper: enter and confirm
-function drawList() {
-  $("list").replaceChildren(...medicines.map((m, i) => {
-    const li = make("li"), remove = make("button", "Remove", "link");
-    remove.onclick = () => { medicines.splice(i, 1); drawList(); };
-    li.append(make("b", m.name), make("span", describe(m)), remove);
-    return li;
-  }));
-  $("ready").hidden = !medicines.length || drafts.length > 0;
-  $("confirm").checked = false;  // any change must be confirmed again
-  $("start").disabled = true;
+/* ---------- Photo ---------- */
+let photoUrl = "", reading = null;
+function dropPhoto() {
+  if (photoUrl) URL.revokeObjectURL(photoUrl);
+  photoUrl = "";
+  $("paper").hidden = true;
+  $("preview").removeAttribute("src");
 }
-$("confirm").onchange = () => { $("start").disabled = !$("confirm").checked; };
+// "reading" can also be started again from the desk, so remember where to return.
+async function readPhoto(file) {
+  $("startError").textContent = "";
+  if (!TYPES.includes(file.type)) return void ($("startError").textContent = `“${file.name.split(".").pop().toUpperCase()}” files cannot be read. Use a JPG or PNG photo, or a PDF.`);
+  if (file.size > 10_000_000) return void ($("startError").textContent = `That file is ${Math.round(file.size / 1e6)} MB. The limit is 10 MB.`);
+  if (!file.size) return void ($("startError").textContent = "That file is empty. Choose it again.");
+  dropPhoto();
+  photoUrl = URL.createObjectURL(file);
+  $("open").href = photoUrl;
+  $("preview").hidden = file.type === "application/pdf";
+  if (!$("preview").hidden) $("preview").src = photoUrl;
+  show("reading");
+  const began = Date.now();
+  const tick = () => { const s = Math.round((Date.now() - began) / 1000); $("readingTime").textContent = s < 12 ? "Usually takes 5 to 10 seconds." : `Still working, ${s} seconds so far. It stops by itself after about a minute.`; };
+  tick();
+  const timer = setInterval(tick, 1000), mine = reading = new AbortController(), form = new FormData();
+  form.set("photo", file);
+  try {
+    const body = await (await post("/api/read", { body: form }, mine.signal)).json();
+    if (!body.drafts.length) {
+      show("start");
+      $("startError").textContent = "No medicines were found in that photo. Get closer, keep the page flat, or type them instead.";
+      return;
+    }
+    drafts = body.drafts;
+    draftCount = drafts.length;
+    $("paper").hidden = false;
+    openDesk();
+    $("warning").textContent = body.left_out ? `Some lines did not match the paper and were left out. ${plural(draftCount, "medicine")} found: count them on the paper and add any that are missing.` : "";
+  } catch (error) {
+    show("start");
+    if (!mine.signal.aborted) $("startError").textContent = explainFailure(error);
+  } finally { clearInterval(timer); if (reading === mine) reading = null; }
+}
+$("photo").onchange = () => { const file = $("photo").files[0]; $("photo").value = ""; if (file) readPhoto(file); };
+$("cancel").onclick = () => reading?.abort();
+
+/* ---------- Form ---------- */
+// Long names wrap and stay fully visible.
+function growName() { $("name").style.height = "auto"; $("name").style.height = `${$("name").scrollHeight + 1}px`; }
+$("name").addEventListener("input", growName);
+$("name").onkeydown = (event) => { if (event.key === "Enter" && !event.isComposing) { event.preventDefault(); $("form").requestSubmit(); } };
+addEventListener("resize", growName);
+function openDesk() { fillForm(); drawList(); show("desk"); growName(); if (!drafts.length) $("name").focus({ preventScroll: true }); }
+function drawPath() { drawDay($("path"), { times: chosen(), unit: $("unit").value, amount: Number($("amount").value) }, 1); }
+function setError(id, text) {
+  $(`${id}Error`).textContent = text;
+  const input = $(id);
+  if (text) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid");
+}
+function fillForm() {
+  const draft = drafts[0], from = editing ?? draft;
+  for (const id of ["name", "when", "amount", "days"]) setError(id, "");
+  $("form").reset();
+  $("manual").hidden = !(draft?.in_person && !correcting && !editing);
+  $("form").hidden = !$("manual").hidden;
+  const place = `${draftCount - drafts.length + 1} of ${draftCount}`;
+  if (!$("manual").hidden) {
+    $("manualTitle").textContent = `Medicine ${place}: explain this one yourself`;
+    $("manualWritten").textContent = draft.written || draft.name;
+    $("manualWhy").textContent = `${draft.in_person} Samjhe? cannot check that kind of instruction yet. It will be listed on the final sheet so it is not forgotten.`;
+    return;
+  }
+  $("formTitle").textContent = editing ? "Correct this medicine" : draft ? `Medicine ${place}: compare it with the paper` : medicines.length ? "Add another medicine" : "Add the first medicine";
+  $("written").textContent = !editing && draft ? draft.written : "";
+  $("add").textContent = editing ? "Save the correction" : draft ? "It matches the paper" : "Add medicine";
+  $("skip").hidden = !editing && !draft;
+  $("skip").textContent = editing ? "Cancel" : "Not a medicine. Skip";
+  if (from) {
+    $("name").value = from.name;
+    $("amount").value = from.amount ?? "";
+    $("unit").value = from.unit ?? "tablet";
+    $("food").value = from.food ?? "";
+    $("days").value = from.days ?? "";
+    for (const box of document.querySelectorAll("[name=times]")) box.checked = from.times.includes(box.value);
+    if (!editing) {
+      if (from.amount === null || from.unit === null) setError("amount", "Not found on the paper. Fill it in.");
+      if (!from.times.length) setError("when", "The paper does not name the times. Ask the prescriber if you are unsure.");
+    }
+  }
+  drawPath();
+  growName();
+}
+function moveOn() {
+  if (editing) editing = null; else { drafts.shift(); correcting = false; }
+  fillForm();
+  drawList();
+  if (drafts.length) { scrollTo(0, 0); ($("form").hidden ? $("manualTitle") : $("formTitle")).focus({ preventScroll: true }); }
+  else if (draftCount) { draftCount = 0; $("listTitle").scrollIntoView({ block: "start" }); $("confirm").focus({ preventScroll: true }); }
+  else $("name").focus();
+}
 $("form").onsubmit = (event) => {
   event.preventDefault();
-  const times = [...document.querySelectorAll("[name=times]:checked")].map((box) => box.value);
-  if (!times.length) return problem("Choose at least one time of day.");
-  problem();
-  medicines.push({ name: $("name").value.trim(), amount: Number($("amount").value), unit: $("unit").value,
-    times, food: $("food").value || null, days: Number($("days").value) || null });
-  nextDraft();
+  const name = $("name").value.trim().replace(/\s+/g, " "), times = chosen(), amount = Number($("amount").value), days = $("days").value;
+  const twin = medicines.find((m) => m !== editing && m.name.toLowerCase() === name.toLowerCase());
+  setError("name", !name ? "Write the name as it is printed." : twin ? "This name is already on the sheet. Correct that one, or add the strength here to tell them apart." : "");
+  setError("when", times.length ? "" : "Tap at least one time of day.");
+  setError("amount", !$("amount").value ? "How much is taken each time?" : amount < 0.5 || amount > 100 || amount % 0.5 ? "Use a number from 0.5 to 100, in halves." : "");
+  setError("days", days && (!Number.isInteger(+days) || days < 1 || days > 365) || $("days").validity.badInput ? "Use whole days, from 1 to 365." : "");
+  const wrong = $("form").querySelector("[aria-invalid]");
+  if (wrong) return (wrong.id === "when" ? wrong.querySelector("input") : wrong).focus();
+  const medicine = { name, amount, unit: $("unit").value, times, food: $("food").value || null, days: Number(days) || null };
+  if (editing) medicines[medicines.indexOf(editing)] = medicine; else medicines.push(medicine);
+  moveOn();
 };
-$("skip").onclick = () => { problem(); nextDraft(); };
+$("form").addEventListener("input", drawPath);
+$("skip").onclick = moveOn;
+$("inPerson").onclick = () => { inPerson.push({ name: drafts[0].name, written: drafts[0].written, why: drafts[0].in_person }); moveOn(); };
+$("editManual").onclick = () => { correcting = true; fillForm(); $("name").focus(); };
 
-// Drafts from a photo go through the form one by one, so each is checked by a person.
-function nextDraft() {
-  drafts.shift();
-  showDraft();
-  drawList();
-  if (draftCount && !drafts.length) { draftCount = 0; if (medicines.length) $("ready").scrollIntoView({ block: "center" }); }
+function drawList() {
+  const row = (item, text, buttons) => { const li = make("li"), right = make("span", "", "tools"); right.append(...buttons); li.append(make("b", item.name), make("span", text), right); return li; };
+  const button = (label, name, act) => { const b = make("button", label, "link"); b.setAttribute("aria-label", `${label} ${name}`); b.onclick = act; return b; };
+  $("list").replaceChildren(
+    ...medicines.map((m) => row(m, describe(m), [
+      button("Correct", m.name, () => { editing = m; fillForm(); $("form").scrollIntoView({ block: "start" }); $("name").focus({ preventScroll: true }); }),
+      button("Remove", m.name, () => { medicines = medicines.filter((other) => other !== m); if (editing === m) { editing = null; fillForm(); } drawList(); $("listTitle").focus(); })])),
+    ...inPerson.map((m) => row(m, `Explain in person. ${m.why}`, [button("Remove", m.name, () => { inPerson = inPerson.filter((other) => other !== m); drawList(); $("listTitle").focus(); })])));
+  const total = medicines.length + inPerson.length;
+  $("empty").hidden = total > 0;
+  $("listTitle").textContent = total ? `${plural(total, "medicine")} on the sheet` : "No medicines yet";
+  $("handover").hidden = !medicines.length || drafts.length > 0;
+  $("confirmText").textContent = total === 1 ? "There is 1 medicine on the paper, and I checked it." : `There are ${total} medicines on the paper, and I checked each one.`;
+  $("confirm").checked = false;  // any change must be confirmed again
+  $("begin").disabled = true;
 }
-function showDraft() {
-  $("form").reset();
-  document.querySelectorAll(".blank").forEach((el) => el.classList.remove("blank"));
-  const draft = drafts[0];
-  $("written").hidden = !draft?.written;
-  $("note").hidden = $("skip").hidden = !draft;
-  $("add").textContent = draft ? "This matches the paper" : "Add medicine";
-  $("formTitle").textContent = draft ? `Check medicine ${draftCount - drafts.length + 1} of ${draftCount}` : medicines.length ? "Add another medicine" : "Or type a medicine";
-  if (!draft) return;
-  $("written").textContent = draft.written;
-  $("name").value = draft.name;
-  $("amount").value = draft.amount ?? "";
-  $("unit").value = draft.unit ?? "";
-  $("food").value = draft.food ?? "";
-  $("days").value = draft.days ?? "";
-  for (const box of document.querySelectorAll("[name=times]")) box.checked = draft.times.includes(box.value);
-  const empty = [];
-  const mark = (id, missing) => { if (missing) { $(id).closest(".field").classList.add("blank"); empty.push(id); } };
-  mark("amount", draft.amount === null || draft.unit === null);
-  mark("food", draft.food === null);
-  mark("days", draft.days === null);
-  if (!draft.times.length) document.querySelector("fieldset.field").classList.add("blank");
-  $("note").textContent = draft.note || (empty.length || !draft.times.length ? "Fields with a red line were not found. Check the paper and fill them in." : "Compare every field with the paper.");
-}
-let previewUrl = "";
-function clearPreview() {
-  if (previewUrl) URL.revokeObjectURL(previewUrl);
-  previewUrl = "";
-  $("preview").removeAttribute("src");
-  $("preview").hidden = true;
-}
-$("photo").onchange = async () => {
-  const file = $("photo").files[0];
-  $("photo").value = "";
-  if (!file || busy) return;
-  clearPreview();
-  if (file.type.startsWith("image/")) {
-    $("preview").src = previewUrl = URL.createObjectURL(file);
-    $("preview").hidden = false;
-  }
-  const title = $("dropTitle").textContent;
-  $("dropTitle").textContent = "Reading the prescription…";
-  $("drop").classList.add("busy");
-  const form = new FormData();
-  form.set("photo", file);
-  const body = await call("/api/read", { method: "POST", body: form });
-  $("dropTitle").textContent = title;
-  $("drop").classList.remove("busy");
-  if (!body) return;
-  if (!body.drafts.length) return problem("No medicines were found in that photo. Try a clearer one, or type them.");
-  drafts = body.drafts;
-  draftCount = drafts.length;
-  showDraft();
-  drawList();
-  $("form").scrollIntoView({ block: "start" });
-};
+$("listTitle").tabIndex = -1;
+$("confirm").onchange = () => { $("begin").disabled = !$("confirm").checked; };
+$("type").onclick = openDesk;
 $("example").onclick = () => {
-  problem();
-  drafts = []; draftCount = 0;
   medicines = [
     { name: "Example Tablet A", amount: 1, unit: "tablet", times: ["night"], food: "after", days: 5 },
     { name: "Example Capsule B", amount: 1, unit: "capsule", times: ["morning", "night"], food: "before", days: 7 },
   ];
-  showDraft();
-  drawList();
-  $("ready").scrollIntoView({ block: "center" });
+  openDesk();
+  $("listTitle").scrollIntoView({ block: "center" });
+  $("confirm").focus({ preventScroll: true });
 };
 
-// Voice out
-function silence() { if (player) { player.pause(); player = null; } }
-async function play(clips) {
+/* ---------- Voice out: clips play in order, each as soon as it arrives ---------- */
+let voice = null, sound = null;
+function silence() { voice?.wake?.(); voice = null; if (sound) { sound.pause(); sound = null; } }
+async function playVoice(v) {
   silence();
-  for (const clip of clips) {
-    const mine = player = new Audio(`data:audio/wav;base64,${clip}`);
-    try {
-      await mine.play();
-      await new Promise((done) => { mine.onended = mine.onpause = mine.onerror = done; });
-    } catch { return; }
-    if (player !== mine) return;
+  voice = v;
+  for (let i = 0; voice === v; ) {
+    if (i < v.clips.length) {
+      sound = new Audio(`data:audio/wav;base64,${v.clips[i++]}`);
+      setStatus("playing");
+      const mine = sound, over = new Promise((done) => { mine.onended = mine.onpause = mine.onerror = done; });
+      try { await mine.play(); await over; } catch { break; }
+    } else if (v.done) break;
+    else await new Promise((wake) => { v.wake = wake; });
   }
+  if (voice === v) { voice = sound = null; setStatus("ready"); }
 }
 
-// Patient: listen, then say it back
-async function call(url, options) {
-  problem();
-  setBusy(true);
-  try {
-    const response = await fetch(url, options);
-    const body = await response.json();
-    if (!response.ok) throw new Error(body.error || "Something went wrong. Please try again.");
-    return body;
-  } catch (error) {
-    problem(error instanceof TypeError ? "Could not reach the app. Is it still running?" : error.message);
-    return null;
-  } finally { setBusy(false); }
+/* ---------- Talking with the patient ---------- */
+const STATUS = {
+  loading: ["सुनिए", "आवाज़ आ रही है…"], playing: ["सुनिए", "बीच में भी बोल सकते हैं"], ready: ["बोलिए", "बटन दबाकर बताइए"],
+  asking: ["रुकिए", "माइक चालू हो रहा है…"], recording: ["मैं सुन रही हूँ", ""], thinking: ["समझ रही हूँ", "बस एक पल…"], failed: ["रुकिए", "अभी कुछ ठीक नहीं है"], over: ["", ""],
+};
+function setStatus(name) {
+  if (!state) return;
+  if (state.over) name = "over";
+  document.body.dataset.voice = name;
+  [$("micText").textContent, $("status").textContent] = STATUS[name];
+  busy = name === "thinking" || name === "asking";
+  $("mic").setAttribute("aria-label", name === "recording" ? "बात पूरी हुई, रोकिए" : "बोलिए");
+  $("mic").disabled = busy || !state.facts.length;
+  $("again").disabled = busy || name === "recording" || !state.voice?.clips.length;
+  $("mic").hidden = $("typing").hidden = Boolean(state.over);
+  $("next").hidden = !state.over;
 }
-function setBusy(on) {
-  busy = on;
-  for (const id of ["mic", "again", "next", "photo", "example", "add", "skip"]) $(id).disabled = on;
-  $("start").disabled = on || !$("confirm").checked;
-  $("micText").textContent = on ? "रुकिए" : "बोलिए";
+// The first line is the answer. The rest are voice clips.
+async function converse(url, options, onAnswer) {
+  const mine = state;
+  $("talkError").textContent = "";
+  $("retry").hidden = true;
+  const v = { clips: [], done: false, wake: null };
+  let answered = false;
+  try {
+    const reader = (await post(url, options)).body.pipeThrough(new TextDecoderStream()).getReader();
+    for (let rest = ""; ; ) {
+      const { value, done } = await reader.read();
+      const lines = (rest + (value ?? "")).split("\n");
+      rest = lines.pop();
+      if (state !== mine) return void reader.cancel();
+      for (const line of lines) {
+        const item = JSON.parse(line);
+        if (!answered) { answered = true; mine.voice = v; onAnswer(item); setStatus("loading"); playVoice(v); }
+        else if (item.clip) v.clips.push(item.clip);
+        else if (item.voice_error) $("talkError").textContent = `The voice is not working, so read the text aloud to the patient. ${item.voice_error}`;
+        v.wake?.();
+      }
+      if (done) break;
+    }
+    if (!answered) throw new TypeError("empty reply");
+  } catch (error) {
+    if (state !== mine) return;
+    $("talkError").textContent = explainFailure(error);
+    if (!answered) { setStatus("failed"); $("mic").disabled = !mine.facts.length; $("retry").hidden = false; $("retry").onclick = () => converse(url, options, onAnswer); $("retry").focus({ preventScroll: true }); $("talkError").scrollIntoView({ block: "center" }); return; }
+  } finally { v.done = true; v.wake?.(); }
+  // The patient may already be speaking, so keep the current status and only refresh the buttons.
+  if (state === mine && !recorder) setStatus(document.body.dataset.voice);
 }
 function mark(good) {
-  const svg = draw("svg", { viewBox: "0 0 24 24", role: "img", "aria-label": good ? "सही" : "फिर से" });
+  const svg = draw("svg", { viewBox: "0 0 24 24", role: "img", "aria-label": good ? "सही" : "फिर से बताइए" });
   svg.append(draw("path", { d: good ? "M4 13l5 5L20 6" : "M19 12a7 7 0 1 1-2-5M18 2v6h-6" }));
   return svg;
 }
@@ -209,146 +269,198 @@ function drawFacts() {
     return row;
   }));
 }
-function showAnswering(on) { for (const id of ["mic", "micText", "typing"]) $(id).hidden = !on; }
 function hideAnswers(on) {  // no peeking while the patient answers
   $("talk").classList.toggle("secret", on);
-  if (on) $("words").textContent = state.ask;  // the explanation contains the answer
-  drawDay($("day"), on ? { ...state.medicine, times: [] } : state.medicine, 0);
+  if (on) { $("note").textContent = ""; $("words").textContent = state.ask; }  // the explanation contains the answer
+  drawDay($("day"), on ? { ...state.medicine, times: [] } : state.medicine, 0, { move: !on });
 }
-function speakOut(body, words = body.text) {
-  if (body.ask) state.ask = body.ask;
-  $("words").textContent = words;
-  lastAudio = body.audio;
-  if (body.voice_error) problem(`The voice is not working. ${body.voice_error}`);
-  play(body.audio);
-}
-async function begin() {
+const factsOf = ({ result, ...facts }) => facts;
+
+function introduce() {
   const medicine = medicines[turn];
-  state = { medicine, attempt: 1, correct: [], verdicts: {}, facts: [], ask: "", hard: new Set(), outcome: "not finished", question: false };
-  medicine.result = state;
-  show("talk");
-  $("count").textContent = `दवा ${turn + 1} / ${medicines.length}`;
+  state = medicine.result = { medicine, attempt: 1, correct: [], verdicts: {}, facts: [], ask: "", hard: new Set(), outcome: "unchecked", question: false, over: false };
+  $("count").textContent = medicines.length > 1 ? `दवा ${turn + 1} / ${medicines.length}` : "";
   $("medicine").textContent = medicine.name;
-  $("words").textContent = $("said").textContent = "";
-  $("next").hidden = true;
-  showAnswering(true);
+  $("note").textContent = $("words").textContent = $("said").textContent = "";
+  $("typing").open = false;
   $("facts").replaceChildren();
+  show("talk");
   hideAnswers(false);
-  const current = state;
-  const { result, ...facts } = medicine;
-  const body = await call("/api/explain", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(facts) });
-  if (state !== current) return;
-  if (!body) { showAnswering(false); return; }
-  state.facts = body.facts;
-  drawFacts();
-  speakOut(body, body.ask);
+  setStatus("thinking");
+  $("micText").textContent = "सुनिए";
+  converse("/api/explain", { headers: { "Content-Type": "application/json" }, body: JSON.stringify(factsOf(medicine)) }, (body) => {
+    state.facts = body.facts;
+    state.ask = $("words").textContent = body.ask;
+    drawFacts();
+    setStatus("loading");
+    $("mic").focus({ preventScroll: true });
+  });
 }
-async function send(fields) {
+function answer(fields) {
   silence();
   hideAnswers(true);
-  const { result, ...facts } = state.medicine;
+  setStatus("thinking");
   const form = new FormData();
-  form.set("medicine", JSON.stringify(facts));
+  form.set("medicine", JSON.stringify(factsOf(state.medicine)));
   form.set("attempt", state.attempt);
   form.set("already_correct", state.correct.join(","));
   for (const [key, value] of Object.entries(fields)) form.set(key, value);
-  const current = state;
-  const body = await call("/api/check", { method: "POST", body: form });
-  if (!body || state !== current) return;
-  $("said").textContent = body.said ? `आपने कहा: ${body.said}` : "";
-  if (body.next !== "again") {
+  converse("/api/check", { body: form }, (body) => {
+    // The question is what the patient must act on, so it stands apart from the explanation.
+    const split = body.ask && body.text.endsWith(body.ask);
+    $("note").textContent = split ? body.text.slice(0, -body.ask.length).trim() : "";
+    $("words").textContent = split ? body.ask : body.text;
+    $("said").textContent = body.said ? `आपने कहा: ${body.said}` : "";
+    // The microphone was switched off while thinking, which drops keyboard focus.
+    setStatus("loading");
+    ($("typing").open ? $("answer") : $("mic")).focus({ preventScroll: true });
+    const showQuestion = () => $("words").scrollIntoView({ block: "nearest" });
+    if (body.next === "again") return showQuestion();
+    if (body.ask) state.ask = body.ask;
     state.verdicts = body.verdicts;
-    state.correct = state.facts.map((fact) => fact.part).filter((part) => body.verdicts[part] === "correct");
-    for (const { part } of state.facts) if (body.verdicts[part] !== "correct") state.hard.add(part);
-    state.question = state.question || body.needs_help;
+    const parts = state.facts.map((fact) => fact.part);
+    state.correct = parts.filter((part) => body.verdicts[part] === "correct");
+    for (const part of parts) if (body.verdicts[part] !== "correct") state.hard.add(part);
+    state.question ||= body.needs_help;
     state.attempt++;
+    showAnswers();
     drawFacts();
-  }
-  if (body.next === "retry") hideAnswers(false);
-  if (body.next === "done" || body.next === "helper") {
-    state.outcome = body.next;
-    hideAnswers(false);
-    showAnswering(false);
-    $("next").hidden = false;
-  }
-  speakOut(body);
+    showQuestion();
+    if (body.next !== "retry") {
+      state.outcome = body.next;
+      state.over = true;
+      $("next").textContent = turn + 1 < medicines.length ? "अगली दवा" : "पूरा हुआ";
+      setStatus("over");
+      $("next").focus({ preventScroll: true });
+    }
+  });
 }
-$("mic").onclick = async () => {
-  if (busy) return;
-  if (recorder) return recorder.stop();
+function showAnswers() { $("talk").classList.remove("secret"); drawDay($("day"), state.medicine, 0, { move: true }); }
+
+/* ---------- Microphone ---------- */
+let recorder = null;
+async function record() {
+  const mine = state;
   silence();
-  problem();
+  $("talkError").textContent = "";
+  $("retry").hidden = true;
   hideAnswers(true);
-  $("mic").disabled = true;
+  setStatus("asking");
   let stream;
   try {
+    if (!navigator.mediaDevices || !window.MediaRecorder) throw new DOMException("", "NotSupportedError");
     stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-  } catch {
-    $("mic").disabled = false;
+  } catch (error) {
+    if (state !== mine) return;
+    setStatus("ready");
     $("typing").open = true;
-    return problem("The microphone is blocked. Allow it in the browser, or type the answer.");
+    $("talkError").textContent = { NotAllowedError: "The microphone is blocked. Allow it in the browser’s site settings, or type the answer below.", NotFoundError: "No microphone was found. Plug one in, or type the answer below.", NotReadableError: "Another app is using the microphone. Close it, or type the answer below." }[error.name] ?? "This browser cannot record here. Type the answer below.";
+    return;
   }
-  $("mic").disabled = false;
-  const chunks = [], started = Date.now(), current = state;
-  recorder = new MediaRecorder(stream);
-  recorder.ondataavailable = (event) => chunks.push(event.data);
-  const timer = setTimeout(() => recorder?.stop(), MAX_SECONDS * 1000);
-  recorder.onstop = () => {
-    clearTimeout(timer);
-    stream.getTracks().forEach((track) => track.stop());
-    const type = recorder.mimeType || "audio/webm";
+  const release = () => stream.getTracks().forEach((track) => track.stop());
+  if (state !== mine) return release();
+  const chunks = [], began = Date.now(), me = recorder = new MediaRecorder(stream);
+  // The ring grows with the patient's voice, so they can see they are being heard.
+  const context = new AudioContext(), meter = context.createAnalyser(), wave = new Float32Array(meter.fftSize);
+  context.createMediaStreamSource(stream).connect(meter);
+  let loudest = 0;
+  const timer = setInterval(() => {
+    meter.getFloatTimeDomainData(wave);
+    const level = Math.min(1, Math.sqrt(wave.reduce((sum, v) => sum + v * v, 0) / wave.length) * 8);
+    loudest = Math.max(loudest, level);
+    $("mic").style.setProperty("--level", level.toFixed(2));
+    const seconds = (Date.now() - began) / 1000, left = Math.ceil(MAX_SECONDS - seconds);
+    $("status").textContent = seconds > 3 && loudest < 0.02 ? "आवाज़ नहीं आ रही, माइक के पास बोलिए" : left <= 7 ? `${left} सेकंड बाकी` : "बात पूरी हो तो बटन दबाइए";
+    if (left <= 0 && me.state === "recording") me.stop();
+  }, 90);
+  me.ondataavailable = (event) => chunks.push(event.data);
+  me.onstop = () => {
+    clearInterval(timer);
+    release();
+    context.close();
     recorder = null;
-    $("mic").className = "";
-    $("micText").textContent = "बोलिए";
-    if (state === current) send({ audio: new Blob(chunks, { type }), seconds: (Date.now() - started) / 1000 });
+    $("mic").style.removeProperty("--level");
+    if (state === mine) answer({ audio: new Blob(chunks, { type: me.mimeType || "audio/webm" }), seconds: Math.min(60, (Date.now() - began) / 1000) });
   };
-  recorder.start();
-  $("mic").className = "on";
-  $("micText").textContent = "हो गया";
-};
+  me.start();
+  setStatus("recording");
+}
+$("mic").onclick = () => { if (recorder) { if (recorder.state === "recording") recorder.stop(); } else if (!busy) record(); };
 $("typed").onsubmit = (event) => {
   event.preventDefault();
   const text = $("answer").value.trim();
-  if (!text || busy || recorder) return;
+  if (!text) return $("answer").focus();
+  if (busy || recorder || !state.facts.length) return;
   $("answer").value = "";
-  send({ text });
+  answer({ text });
 };
-$("again").onclick = () => {
-  if (recorder) return;
-  if (!state.facts.length) return begin();
-  hideAnswers(false);
-  play(lastAudio);
-};
-$("start").onclick = () => { turn = 0; begin(); };
-$("next").onclick = () => { silence(); if (++turn < medicines.length) begin(); else finish(); };
+// Seeing the answer again is fine, but it hides as soon as they start to speak.
+$("again").onclick = () => { if (!state.over) showAnswers(); playVoice({ ...state.voice, done: true, wake: null }); };
+$("begin").onclick = () => { turn = 0; for (const m of medicines) delete m.result; introduce(); };
+$("next").onclick = () => { silence(); if (++turn < medicines.length) introduce(); else finish(); };
+function leaveTalk() { state = null; silence(); if (recorder?.state === "recording") recorder.stop(); }
+$("stop").onclick = () => { leaveTalk(); finish(); };
 
-// Helper: what to do next
+/* ---------- Final sheet: what still needs a person comes first ---------- */
 function finish() {
-  const help = medicines.filter((m) => m.result.outcome !== "done").length;
-  $("endTitle").textContent = help ? `Explain ${help} medicine${help > 1 ? "s" : ""} again` : "The patient said everything back correctly";
-  $("results").replaceChildren(...medicines.map((m) => {
-    const card = make("article", "", "result"), day = make("div", "", "sun"), text = make("div"), r = m.result;
-    drawDay(day, m, 1);
-    const left = r.facts.map((fact) => fact.part).filter((part) => r.verdicts[part] !== "correct");
-    const names = (parts) => parts.map((part) => PARTS[part][1]).join(", ");
-    const note = r.question ? "The patient asked a question or mentioned a symptom. Please talk to the doctor or pharmacist."
-      : left.length ? `Still not clear: ${names(left)}. Please explain this in person.`
-      : r.hard.size ? `Said back correctly after a second explanation. Hard part: ${names([...r.hard])}.`
-      : "Said back correctly the first time.";
-    text.append(make("h2", m.name), make("p", describe(m)), make("p", note, r.outcome === "done" ? "" : "todo"));
-    card.append(day, text);
-    return card;
-  }));
+  state = null;
+  const words = (parts) => parts.map((part) => PARTS[part][1]).join(", ");
+  const missed = (r) => r.facts.map((fact) => fact.part).filter((part) => r.verdicts[part] !== "correct");
+  const todo = [], fine = [];
+  for (const m of medicines) {
+    const r = m.result;
+    if (r?.outcome === "done") fine.push([m.name, r.hard.size ? `Right on the second try. Hard part: ${words([...r.hard])}.` : "Right the first time."]);
+    else if (r?.question) todo.push([m.name, "The patient asked a question or mentioned a symptom. Speak to the doctor or pharmacist before they leave."]);
+    else if (r?.outcome === "helper") todo.push([m.name, `Still not clear after two tries: ${words(missed(r))}.`]);
+    else todo.push([m.name, "Not checked today."]);
+  }
+  for (const m of inPerson) todo.push([m.name, `${m.why} Samjhe? did not explain this one.`]);
+  const block = (title, rows, cls) => {
+    if (!rows.length) return [];
+    const list = make("ul", "", cls);
+    for (const [name, text] of rows) { const li = make("li"); li.append(make("b", name), make("span", text)); list.append(li); }
+    return title ? [make("h2", title), list] : [list];
+  };
+  $("endTitle").textContent = todo.length ? `Explain ${plural(todo.length, "medicine")} in person` : `${medicines.length === 1 ? "The medicine was" : `All ${medicines.length} medicines were`} said back correctly`;
+  $("attention").replaceChildren(...block("", todo, "todo"));
+  $("fine").replaceChildren(...block("Said back correctly", fine, "fine-list"));
+  const table = make("div", "", "times"), hindi = make("h2", "रोज़ की दवाएँ");
+  hindi.lang = table.lang = "hi";
+  for (const slot of Object.keys(SLOTS)) {
+    const due = medicines.filter((m) => m.times.includes(slot));
+    if (!due.length) continue;
+    const row = make("div"), list = make("ul");
+    for (const m of due) {
+      const value = (part) => m.result?.facts.find((fact) => fact.part === part)?.value;
+      const li = make("li"), detail = m.result?.facts.length ? [value("amount"), value("food"), value("days")].filter(Boolean).join(", ") : describe({ ...m, times: [] });
+      li.append(make("b", m.name), make("span", detail));
+      list.append(li);
+    }
+    row.append(make("h3", SLOTS[slot][0]), list);
+    table.append(row);
+  }
+  $("daily").replaceChildren(hindi, table);
   show("end");
 }
 $("print").onclick = () => print();
-$("restart").onclick = () => {
-  if (recorder) { state = null; recorder.stop(); }
-  silence(); problem();
-  state = null; medicines = []; drafts = []; draftCount = 0;
-  clearPreview(); showDraft();
-  $("answer").value = "";
-  drawList(); show("setup");
-};
 
-drawDay($("cover"), { times: ["morning", "night"], unit: "capsule", amount: 1 }, 0);
+/* ---------- Leaving ---------- */
+$("clear").onclick = () => {
+  const total = medicines.length + inPerson.length;
+  if (!total && !drafts.length) return clearAll();
+  $("sureText").textContent = `${total ? `${plural(total, "medicine")} and any answers` : "The photo and its medicines"} will be removed. Nothing is saved, so this cannot be undone.`;
+  $("sure").showModal();
+};
+$("sureNo").onclick = () => $("sure").close();
+$("sureYes").onclick = () => { $("sure").close(); clearAll(); };
+function clearAll() {
+  leaveTalk();
+  medicines = []; inPerson = []; drafts = []; draftCount = 0; editing = null; correcting = false;
+  $("answer").value = $("warning").textContent = $("startError").textContent = "";
+  dropPhoto();
+  show("start");
+}
+addEventListener("beforeunload", (event) => { if (medicines.length || drafts.length) event.preventDefault(); });
+
+drawCover($("cover"));
+document.body.dataset.screen = "start";
