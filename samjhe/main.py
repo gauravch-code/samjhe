@@ -17,6 +17,8 @@ from .sarvam import Sarvam, SarvamError
 MAX_TRIES = 2
 MAX_AUDIO_BYTES = 5_000_000
 MAX_TEXT = 1_000
+MAX_PHOTO_BYTES = 10_000_000
+PHOTO_TYPES = {"image/jpeg": "jpg", "image/png": "png", "application/pdf": "pdf"}
 STATIC = config.ROOT / "samjhe" / "static"
 
 
@@ -63,8 +65,23 @@ async def home():
 @app.post("/api/explain")
 async def explain(request: Request, medicine: Medicine):
     parts = medicine.parts()
-    reply = await say(request, f"{speech_hi.explain(medicine)} {speech_hi.ask(parts)}")
-    return {**reply, "parts": parts}
+    question = speech_hi.ask(parts)
+    reply = await say(request, f"{speech_hi.explain(medicine)} {question}")
+    facts = [{"part": part, "value": speech_hi.value(part, medicine)} for part in parts]
+    return {**reply, "question": question, "facts": facts}
+
+
+@app.post("/api/read")
+async def read(request: Request, photo: Annotated[UploadFile, File()]):
+    kind = (photo.content_type or "").split(";")[0]
+    if kind not in PHOTO_TYPES:
+        raise HTTPException(415, "Please use a JPG, PNG or PDF file.")
+    data = await photo.read(MAX_PHOTO_BYTES + 1)
+    if len(data) > MAX_PHOTO_BYTES:
+        raise HTTPException(413, "That file is too large. Please use one under 10 MB.")
+    # The original file name can contain a patient's name, so it is not passed on.
+    name = f"prescription.{PHOTO_TYPES[kind]}"
+    return {"drafts": await request.app.state.sarvam.read_prescription(data, name, kind)}
 
 
 @app.post("/api/check")

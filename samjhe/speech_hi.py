@@ -57,15 +57,27 @@ def times(slots: list[Slot]) -> str:
     return words[0] if len(words) == 1 else f"{', '.join(words[:-1])} और {words[-1]}"
 
 
-def sentence(part: Part, medicine: Medicine) -> str:
-    """The confirmed instruction for one part."""
+def value(part: Part, medicine: Medicine) -> str:
+    """The confirmed answer for one part, in a few words."""
     if part is Part.AMOUNT:
-        return f"एक बार में {amount(medicine.amount, medicine.unit)} लेनी है।"
+        return amount(medicine.amount, medicine.unit)
     if part is Part.TIMES:
-        return f"दिन में {number(len(medicine.times))} बार लेनी है, {times(medicine.times)}।"
+        return times(medicine.times)
     if part is Part.FOOD:
-        return f"{FOODS[medicine.food]} लेनी है।"
-    return f"{number(medicine.days)} दिन तक लेनी है।"
+        return FOODS[medicine.food]
+    return f"{number(medicine.days)} दिन"
+
+
+def sentence(part: Part, medicine: Medicine) -> str:
+    """The confirmed instruction for one part, as something to say aloud."""
+    words = value(part, medicine)
+    if part is Part.AMOUNT:
+        return f"एक बार में {words} लेनी है।"
+    if part is Part.TIMES:
+        return f"दिन में {number(len(medicine.times))} बार लेनी है, {words}।"
+    if part is Part.FOOD:
+        return f"{words} लेनी है।"
+    return f"{words} तक लेनी है।"
 
 
 def explain(medicine: Medicine) -> str:

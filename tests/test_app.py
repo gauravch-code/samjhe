@@ -8,6 +8,7 @@ from samjhe import config, main, speech_hi
 from samjhe.models import Part
 from samjhe.sarvam import Sarvam, split_speech
 from tests.test_check import SAID, heard, medicine
+from tests.test_prescription import PAGE_TEXT, found
 
 FACTS = medicine().model_dump_json()
 
@@ -30,11 +31,21 @@ def server(monkeypatch):
                 return httpx.Response(200, json={"audios": ["UklGRg=="]})
             if path == "/speech-to-text":
                 return httpx.Response(200, json={"transcript": self.transcript})
+            if path.endswith("/parse"):
+                return httpx.Response(201, json={"job_id": "j1", "status": "pending"})
+            if path.endswith("/status"):
+                return httpx.Response(200, json={"status": self.job})
+            if path.endswith("/results"):
+                pages = [{"blocks": [{"text": PAGE_TEXT, "reading_order": 1}]}]
+                return httpx.Response(200, json={"documents": [{"pages": pages}]})
+            if b"copy medicines" in request.content:
+                message = {"content": json.dumps({"medicines": [found()]})}
+                return httpx.Response(200, json={"choices": [{"message": message}]})
             message = {"content": self.heard.model_dump_json()}
             return httpx.Response(200, json={"choices": [{"message": message}], "usage": {}})
 
     fake = Fake()
-    fake.status, fake.calls = {}, []
+    fake.status, fake.calls, fake.job = {}, [], "completed"
     with TestClient(main.app) as client:
         transport = httpx.MockTransport(fake.reply)
         main.app.state.sarvam = Sarvam(
@@ -106,3 +117,18 @@ def test_long_speech_is_split_without_losing_words():
     pieces = split_speech(text * 4, 200)
     assert all(len(piece) <= 200 for piece in pieces)
     assert "".join(pieces).replace(" ", "") == (text * 4).replace(" ", "")
+
+
+def test_photo_becomes_drafts_without_passing_on_the_file_name(server):
+    files = {"photo": ("ramesh-kumar.png", b"x", "image/png")}
+    body = server.client.post("/api/read", files=files).json()
+    assert body["drafts"][0]["times"] == ["morning", "night"]
+    assert not any(b"ramesh" in sent for _, sent in server.calls)
+
+
+def test_unreadable_photo_and_wrong_file_type_are_friendly(server):
+    server.job = "failed"
+    files = {"photo": ("a.png", b"x", "image/png")}
+    assert "clearer" in server.client.post("/api/read", files=files).json()["error"]
+    files = {"photo": ("a.txt", b"x", "text/plain")}
+    assert server.client.post("/api/read", files=files).status_code == 415

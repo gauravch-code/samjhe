@@ -5,10 +5,11 @@ import hashlib
 import json
 
 import httpx
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
 from . import config
-from .models import Heard, Part, Slot
+from .models import Food, Heard, Part, Slot, Unit
+from .prescription import Draft, Found, clean, make_drafts
 
 BASE_URL = "https://api.sarvam.ai"
 MAX_SPEECH_CHARS = 500
@@ -17,6 +18,10 @@ MAX_SPEECH_CHARS = 500
 CHAT_IN, CHAT_OUT = 10 / 1_000_000, 25 / 1_000_000
 STT_MINUTE = 0.49
 TTS_CHAR = 2 / 1_000
+PAGE = 0.50
+
+READ_SECONDS = 75
+POLL_SECONDS = 1.5
 
 
 class SarvamError(Exception):
@@ -67,12 +72,40 @@ _PARTS = {
     "days": _part(value=_nullable("integer")),
     "needs_help": {"type": "boolean"},
 }
-HEARD_SCHEMA = {
-    "type": "object",
-    "properties": _PARTS,
-    "required": list(_PARTS),
-    "additionalProperties": False,
-}
+
+
+def _object(properties: dict) -> dict:
+    return {
+        "type": "object",
+        "properties": properties,
+        "required": list(properties),
+        "additionalProperties": False,
+    }
+
+
+def _field(value: dict) -> dict:
+    return _object({"quote": {"type": "string"}, "value": value})
+
+
+HEARD_SCHEMA = _object(_PARTS)
+_SLOTS = {"type": "array", "items": {"type": "string", "enum": [slot.value for slot in Slot]}}
+_FOUND = _object(
+    {
+        "written": {"type": "string"},
+        "name": {"type": "string"},
+        "amount": _field(_nullable("number")),
+        "unit": _field(_nullable("string", enum=[unit.value for unit in Unit])),
+        "slots": _field(_SLOTS),
+        "food": _field(_nullable("string", enum=[food.value for food in Food])),
+        "days": _field(_nullable("number")),
+        "as_needed": {"type": "boolean"},
+    }
+)
+PAGE_SCHEMA = _object({"medicines": {"type": "array", "items": _FOUND}})
+
+
+class Page(BaseModel):
+    medicines: list[Found]
 
 
 class Sarvam:
@@ -87,7 +120,7 @@ class Sarvam:
         self.spent += rupees
         print(f"[cost] {label}: about ₹{rupees:.3f} (this run: ₹{self.spent:.3f})")
 
-    async def _post(self, path: str, **request) -> dict:
+    async def _call(self, method: str, path: str, **request) -> dict:
         if not config.API_KEY:
             raise SarvamError("Add SARVAM_API_KEY to the .env file, then restart.", 503)
 
@@ -101,17 +134,17 @@ class Sarvam:
         headers = {"api-subscription-key": config.API_KEY}
         for attempt in range(3):
             try:
-                response = await self.http.post(path, headers=headers, **request)
+                response = await self.http.request(method, path, headers=headers, **request)
             except httpx.HTTPError:
                 raise SarvamError("Could not reach Sarvam. Check the internet and try again.") from None
             if response.status_code not in (429, 503) or attempt == 2:
                 break
             await asyncio.sleep(1.5 * 2**attempt)
 
-        if response.status_code != 200:
+        if response.status_code not in (200, 201):
             # Never include the reply body: it can repeat the patient's words.
             code = response.status_code
-            print(f"[sarvam] {path} returned {code}")
+            print(f"[sarvam] {path.split('/job/')[0]} returned {code}")
             raise SarvamError(FRIENDLY.get(code, "Sarvam had a problem. Please try again."))
         reply = response.json()
         if saved:
@@ -123,7 +156,8 @@ class Sarvam:
         """Return base64 WAV clips, to be played in order."""
         clips = []
         for piece in split_speech(text):
-            reply = await self._post(
+            reply = await self._call(
+                "POST",
                 "/text-to-speech",
                 json={
                     "text": piece,
@@ -140,7 +174,8 @@ class Sarvam:
 
     async def listen(self, audio: bytes, filename: str, content_type: str, seconds: float) -> str:
         """Turn the patient's voice into text. Never cached or saved."""
-        reply = await self._post(
+        reply = await self._call(
+            "POST",
             "/speech-to-text",
             files={"file": (filename, audio, content_type)},
             data={"model": config.STT_MODEL, "mode": "transcribe", "language_code": "hi-IN"},
@@ -148,38 +183,76 @@ class Sarvam:
         self._cost("speech in", min(max(seconds, 1), 30) / 60 * STT_MINUTE)
         return (reply.get("transcript") or "").strip()
 
-    async def understand(self, transcript: str, asked: list[Part]) -> Heard:
-        """Pull out what the patient said. The confirmed answer is never sent."""
-        prompt = (config.ROOT / "prompts" / "heard.md").read_text("utf-8")
-        question = {"asked_about": [part.value for part in asked], "patient_said": transcript}
-        reply = await self._post(
+    async def _ask(self, prompt: str, question: str, schema: dict, shape: type[BaseModel], what: str):
+        """Ask the chat model for an answer that must match the schema."""
+        reply = await self._call(
+            "POST",
             "/v2/chat/completions",
             json={
                 "model": config.CHAT_MODEL,
                 "messages": [
-                    {"role": "system", "content": prompt},
-                    {"role": "user", "content": json.dumps(question, ensure_ascii=False)},
+                    {"role": "system", "content": (config.ROOT / "prompts" / prompt).read_text("utf-8")},
+                    {"role": "user", "content": question},
                 ],
                 "temperature": 0,
                 "reasoning_effort": "medium",
                 "max_tokens": 4000,
                 "response_format": {
                     "type": "json_schema",
-                    "json_schema": {"name": "heard", "strict": True, "schema": HEARD_SCHEMA},
+                    "json_schema": {"name": "answer", "strict": True, "schema": schema},
                 },
             },
         )
         usage = reply.get("usage") or {}
         if not reply.get("_cached"):
             self._cost(
-                "understanding",
+                what,
                 usage.get("prompt_tokens", 0) * CHAT_IN
                 + usage.get("completion_tokens", 0) * CHAT_OUT,
             )
         try:
-            return Heard.model_validate_json(reply["choices"][0]["message"]["content"] or "")
+            return shape.model_validate_json(reply["choices"][0]["message"]["content"] or "")
         except (KeyError, IndexError, ValidationError):
             raise SarvamError("I could not work out that answer. Please try again.") from None
+
+    async def understand(self, transcript: str, asked: list[Part]) -> Heard:
+        """Pull out what the patient said. The confirmed answer is never sent."""
+        question = {"asked_about": [part.value for part in asked], "patient_said": transcript}
+        words = json.dumps(question, ensure_ascii=False)
+        return await self._ask("heard.md", words, HEARD_SCHEMA, Heard, "understanding")
+
+    async def read_prescription(self, photo: bytes, filename: str, content_type: str) -> list[Draft]:
+        """Read a photo or PDF into drafts for the helper to check. The photo is never saved here."""
+        job = await self._call(
+            "POST",
+            "/doc-ai/v1/job/parse",
+            files={"file": (filename, photo, content_type)},
+            data={"language": "hi-IN", "output_format": "md", "content_type": "mixed"},
+        )
+        path = f"/doc-ai/v1/job/{job['job_id']}"
+        for _ in range(int(READ_SECONDS / POLL_SECONDS)):
+            status = (await self._call("GET", f"{path}/status")).get("status")
+            if status not in ("pending", "running"):
+                break
+            await asyncio.sleep(POLL_SECONDS)
+        else:
+            raise SarvamError("Reading the photo took too long. Try again, or type the medicines.")
+        if status not in ("completed", "partially_completed"):
+            raise SarvamError("That photo could not be read. Try a clearer one, or type the medicines.")
+
+        results = await self._call("GET", f"{path}/results")
+        pages = [page for doc in results.get("documents", []) for page in doc.get("pages", [])]
+        self._cost("reading the photo", len(pages) * PAGE)
+        blocks = [
+            block.get("text") or ""
+            for page in pages
+            for block in sorted(page.get("blocks", []), key=lambda b: b.get("reading_order") or 0)
+        ]
+        text = clean("\n".join(blocks))
+        if not text:
+            return []
+        found = await self._ask("prescription.md", text[:12_000], PAGE_SCHEMA, Page, "finding medicines")
+        return make_drafts(found.medicines, text)
 
 
 def split_speech(text: str, limit: int = MAX_SPEECH_CHARS) -> list[str]:
