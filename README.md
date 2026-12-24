@@ -4,7 +4,7 @@
 
 Built for the Sarvam Year-End Hackathon, Dec 25 to 30, 2026.
 
-> Status: in progress. Hindi works from a photo or typed instructions. Telugu, Tamil and evals are next.
+> Status: in progress. Hindi and English work from a photo or typed instructions. Telugu, Tamil and evals are next.
 
 ## Problem
 
@@ -15,7 +15,7 @@ Nurses use a method called teach-back: ask the patient to explain the instructio
 ## How it works
 
 1. A helper photographs the prescription or types the medicines, then checks every field against the paper.
-2. The app explains one medicine aloud in Hindi.
+2. The helper picks the patient's language, and the app explains one medicine aloud in it.
 3. The patient says it back in their own words.
 4. The app finds what was missing, wrong or unclear, and explains only that part again.
 5. After two tries, or if the patient asks a medical question, it calls the helper.
@@ -39,6 +39,8 @@ flowchart LR
     C -->|two tries or a question| X[Call the helper]
 ```
 
+The person holding the phone and the patient can use different languages. A Hindi-speaking nurse can work in Hindi while the patient hears and sees English. Each language is one block in `samjhe/static/words.js` and one file of spoken sentences, such as `samjhe/speech_hi.py`. A test fails if a language is missing a word.
+
 The language model never sees the correct answer, so it cannot fill gaps with it. It must quote the patient's exact words. If the quote is not in the transcript, that part is marked unclear.
 
 Prescriptions follow the same rule. A field that cannot be traced to words on the paper is left blank for the helper. Codes such as "BD" (twice a day) do not say which times, so the app does not guess them. Patterns such as "1-0-1" are read by plain code. If an entry does not match the paper, it is left out and the helper is told to count the medicines. Medicines taken only when needed, or with a changing dose, go on the final sheet to be explained in person.
@@ -54,7 +56,7 @@ You need [uv](https://docs.astral.sh/uv/) and a [Sarvam API key](https://dashboa
    uv run uvicorn samjhe.main:app
    ```
 
-3. Open http://localhost:8000 and choose "Use a made-up example".
+3. Open http://localhost:8000 and choose "Try it with made-up medicines", at the end of the page.
 
 Run the tests, which use no credits:
 
@@ -68,7 +70,8 @@ _No results yet._
 
 ## Known limits
 
-- Hindi only for now.
+- Hindi and English only for now. The Hindi wording has not yet been reviewed by a health worker.
+- The browser remembers the chosen language, and nothing else.
 - "Take when needed" medicines and doses that change during the day are not supported.
 - Tested only with a clear, printed, made-up prescription. Handwriting has not been tested.
 - Speech recognition can mishear. The helper should stay with the patient.
