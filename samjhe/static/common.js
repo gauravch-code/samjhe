@@ -11,7 +11,7 @@ const amountText = (n) => (n === 0.5 ? "Â½" : n % 1 === 0.5 ? `${Math.floor(n)}Â
 function describe(m, say, withTimes = true) {
   const unit = say("units")[m.unit][m.amount > 1 ? 1 : 0];
   const times = withTimes && m.times.map((slot) => say("slots")[slot].toLowerCase()).join(", ");
-  return [`${amountText(m.amount)} ${unit}`, times, m.food && say("foods")[m.food], m.days && say("days", m.days)].filter(Boolean).join("; ");
+  return [`${amountText(m.amount)} ${unit}`, times, m.food && say("foods")[m.food].replace(" ", "\u00a0"), m.days && say("days", m.days).replace(" ", "\u00a0")].filter(Boolean).join("; ");
 }
 const translated = (code, message) => t("errors")[code] ?? message;
 function explainFailure(error) {
@@ -47,7 +47,9 @@ function dailyList(medicines, only = null) {
       li.append(make("b", m.name), make("span", describe(only ? { ...m, days: null } : m, p, false)));
       list.append(li);
     }
-    row.append(make("h3", name), list);
+    const title = make("h3");
+    title.append(timePicture(slot), name);
+    row.append(title, list);
     table.append(row);
   }
   return table;

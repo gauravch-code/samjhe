@@ -56,7 +56,7 @@ function googleButtons(events) {
   $("google").replaceChildren(...events.map((event) => {
     const link = make("a", `${p("slots")[event.slot]}: ${day.format(event.start)}, ${p("days", event.count)}`, "solid");
     Object.assign(link, { href: googleLink(event), target: "_blank", rel: "noopener" });
-    link.onclick = () => { link.className = "link"; };
+    link.onclick = () => { link.className = "second"; };
     return link;
   }));
 }

@@ -38,6 +38,16 @@ const LIGHTS = {
   night: [["path", { d: "M574 194a17 17 0 1 0 17 25a14 14 0 0 1-17-25z", fill: "#f6e3a1" }], ...[[466, 214, 2], [496, 203, 1.5], [456, 246, 1.5]].map(([cx, cy, r]) => ["circle", { cx, cy, r, fill: "#f6e3a1" }])],
 };
 
+// The same times as small pictures: the sky, the ground, and where the sun is.
+const TILES = { morning: ["#bcdcc4", "30 134 90 90"], afternoon: ["#f6d680", "180 35 90 90"], evening: ["#f0b592", "330 134 90 90"], night: [INK, "544 181 60 60"] };
+function timePicture(slot) {
+  const [sky, viewBox] = TILES[slot], [x, y, size] = viewBox.split(" "), svg = draw("svg", { viewBox, "aria-hidden": "true" });
+  svg.append(draw("rect", { x, y, width: size, height: size, fill: sky }));
+  for (const [tag, attributes] of LIGHTS[slot].slice(0, 1)) svg.append(draw(tag, attributes));
+  if (slot === "morning" || slot === "evening") svg.append(draw("rect", { x, y: 180, width: size, height: size, fill: INK }));
+  return svg;
+}
+
 function drawDay(box, m, language, { move = false, lights = true } = {}) {
   const svg = draw("svg", { viewBox: "0 0 600 320" });
   let path = "";
