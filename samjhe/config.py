@@ -1,0 +1,19 @@
+"""Settings, read from .env. Secrets never leave this file except as request headers."""
+
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+ROOT = Path(__file__).resolve().parent.parent
+load_dotenv(ROOT / ".env", encoding="utf-8-sig")
+
+API_KEY = os.getenv("SARVAM_API_KEY", "").strip()
+TTS_MODEL = os.getenv("TTS_MODEL", "").strip() or "bulbul:v4-flash"
+TTS_SPEAKER = os.getenv("TTS_SPEAKER", "").strip() or "ritu_hi_medical"
+STT_MODEL = "saaras:v4"
+CHAT_MODEL = "sarvam-105b"
+
+# Saves replies on disk to save credits. For made-up test data only.
+CACHE_TEST_DATA = os.getenv("CACHE_TEST_DATA", "0").strip() == "1"
+CACHE_DIR = ROOT / ".cache"

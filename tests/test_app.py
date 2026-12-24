@@ -1,0 +1,108 @@
+import json
+
+import httpx
+import pytest
+from fastapi.testclient import TestClient
+
+from samjhe import config, main, speech_hi
+from samjhe.models import Part
+from samjhe.sarvam import Sarvam, split_speech
+from tests.test_check import SAID, heard, medicine
+
+FACTS = medicine().model_dump_json()
+
+
+@pytest.fixture
+def server(monkeypatch):
+    """The real app and client, with Sarvam's side of the network faked."""
+    monkeypatch.setattr(config, "API_KEY", "test-key")
+    monkeypatch.setattr(config, "CACHE_TEST_DATA", False)
+
+    class Fake:
+        heard, transcript, status, calls = heard(), SAID, {}, []
+
+        def reply(self, request):
+            path = request.url.path
+            self.calls.append((path, request.content))
+            if path in self.status:
+                return httpx.Response(self.status[path], json={"error": "SECRET BODY"})
+            if path == "/text-to-speech":
+                return httpx.Response(200, json={"audios": ["UklGRg=="]})
+            if path == "/speech-to-text":
+                return httpx.Response(200, json={"transcript": self.transcript})
+            message = {"content": self.heard.model_dump_json()}
+            return httpx.Response(200, json={"choices": [{"message": message}], "usage": {}})
+
+    fake = Fake()
+    fake.status, fake.calls = {}, []
+    with TestClient(main.app) as client:
+        transport = httpx.MockTransport(fake.reply)
+        main.app.state.sarvam = Sarvam(
+            httpx.AsyncClient(transport=transport, base_url="https://sarvam.test")
+        )
+        fake.client = client
+        yield fake
+
+
+def answer(server, **changes):
+    return server.client.post("/api/check", data={"medicine": FACTS, "text": SAID, **changes})
+
+
+def test_right_answer_finishes(server):
+    assert answer(server).json()["next"] == "done"
+
+
+def test_wrong_answer_is_explained_then_goes_to_helper(server):
+    server.heard = heard(days=dict(value=7))
+    first = answer(server).json()
+    assert first["next"] == "retry" and "पाँच दिन तक" in first["text"]
+    assert answer(server, attempt=2).json()["next"] == "helper"
+
+
+def test_question_goes_to_a_person_even_if_all_correct(server):
+    server.heard = server.heard.model_copy(update={"needs_help": True})
+    body = answer(server).json()
+    assert body["next"] == "helper" and body["text"] == speech_hi.ASK_A_PERSON
+
+
+def test_model_is_never_shown_the_right_answer(server):
+    secret = medicine(name="Zzyx", days=93).model_dump_json()
+    answer(server, medicine=secret)
+    sent = next(body for path, body in server.calls if "chat" in path)
+    user = json.loads(json.loads(sent)["messages"][1]["content"])
+    assert set(user) == {"asked_about", "patient_said"}
+    assert b"Zzyx" not in sent and b"93" not in sent
+
+
+def test_silence_does_not_use_a_try(server):
+    server.transcript = ""
+    files = {"audio": ("a.webm", b"x", "audio/webm;codecs=opus")}
+    body = server.client.post("/api/check", data={"medicine": FACTS}, files=files).json()
+    assert body["next"] == "again"
+    assert not any("chat" in path for path, _ in server.calls)
+
+
+def test_no_credits_is_friendly_and_leaks_nothing(server, capsys):
+    server.status = {"/v2/chat/completions": 402}
+    response = answer(server)
+    assert response.status_code == 502 and "credits" in response.json()["error"]
+    printed = capsys.readouterr().out
+    assert SAID not in printed and "SECRET BODY" not in response.text + printed
+
+
+def test_text_still_works_when_voice_fails(server):
+    server.status = {"/text-to-speech": 422}
+    body = server.client.post("/api/explain", json=json.loads(FACTS)).json()
+    assert body["audio"] == [] and "एक गोली" in body["text"]
+
+
+def test_bad_input_is_not_repeated_back(server):
+    response = server.client.post("/api/explain", json={"name": "PRIVATE"})
+    assert response.status_code == 422 and "PRIVATE" not in response.text
+
+
+def test_long_speech_is_split_without_losing_words():
+    text = speech_hi.explain(medicine()) + " " + speech_hi.ask(list(Part))
+    pieces = split_speech(text * 4, 200)
+    assert all(len(piece) <= 200 for piece in pieces)
+    assert "".join(pieces).replace(" ", "") == (text * 4).replace(" ", "")
