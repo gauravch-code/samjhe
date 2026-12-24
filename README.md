@@ -4,7 +4,7 @@
 
 Built for the Sarvam Year-End Hackathon, Dec 25 to 30, 2026.
 
-> Status: in progress. Hindi works from typed instructions. Document photos, Telugu, Tamil and evals are next.
+> Status: in progress. Hindi works from a photo or typed instructions. Telugu, Tamil and evals are next.
 
 ## Problem
 
@@ -14,7 +14,7 @@ Nurses use a method called teach-back: ask the patient to explain the instructio
 
 ## How it works
 
-1. A helper enters each medicine and confirms it matches the prescription.
+1. A helper photographs the prescription or types the medicines, then checks every field against the paper.
 2. The app explains one medicine aloud in Hindi.
 3. The patient says it back in their own words.
 4. The app finds what was missing, wrong or unclear, and explains only that part again.
@@ -24,6 +24,9 @@ Nurses use a method called teach-back: ask the patient to explain the instructio
 
 ```mermaid
 flowchart LR
+    F[Photo of prescription] --> V[Document AI reads it]
+    V --> M[Sarvam 105B fills in drafts]
+    M --> H
     H[Helper confirms facts] --> S[Code writes the script]
     S --> T[Bulbul speaks]
     T --> P[Patient says it back]
@@ -37,6 +40,8 @@ flowchart LR
 ```
 
 The language model never sees the correct answer, so it cannot fill gaps with it. It must quote the patient's exact words. If the quote is not in the transcript, that part is marked unclear.
+
+Prescriptions follow the same rule. A field that cannot be traced to words on the paper is left blank for the helper. Codes such as "BD" (twice a day) do not say which times, so the app does not guess them. Patterns such as "1-0-1" are read by plain code.
 
 ## How to run
 
@@ -65,6 +70,7 @@ _No results yet._
 
 - Hindi only for now.
 - "Take when needed" medicines and doses that change during the day are not supported.
+- Tested only with a clear, printed, made-up prescription. Handwriting has not been tested.
 - Speech recognition can mishear. The helper should stay with the patient.
 - It has not been tested with real patients.
 
@@ -72,5 +78,5 @@ _No results yet._
 
 - It never gives medical advice. It only repeats instructions a helper has confirmed.
 - An unclear answer is never counted as correct.
-- Patient audio and text are not saved by this app. They are sent to Sarvam AI, whose own retention rules apply.
+- Patient photos, audio and text are not saved by this app. They are sent to Sarvam AI, whose own retention rules apply.
 - Voices are AI-generated.
