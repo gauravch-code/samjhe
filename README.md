@@ -4,6 +4,8 @@
 
 Built for the Sarvam Year-End Hackathon, Dec 25 to 30, 2026.
 
+**Try it:** https://samjhe.onrender.com. If nobody has used it for a while, it takes about a minute to wake up.
+
 > Status: in progress. Hindi, English and Telugu work from a photo or typed instructions. Evals are next.
 
 ## Problem
