@@ -6,6 +6,10 @@
 
 **Try both sides in two minutes: https://samjhe.onrender.com/try**. You are the patient on the left and the doctor on the right, with made-up patients and reports. A line at the top says what to press next. If nobody has used the site for a while, it takes about a minute to wake up.
 
+[![Watch the film: Samjhe? It means "Understood?"](docs/film.jpg)](https://x.com/Ginzer23/status/2136602668097511889)
+
+**[Watch the film](https://x.com/Ginzer23/status/2136602668097511889)** (under two minutes, with sound). The people are made up, the app screens are real, and all voices are made by Sarvam AI.
+
 ![Left: the patient has asked in Telugu whether she can take a pain tablet. Right: her doctor sees the question in English, beside her age, illness and two made-up reports.](docs/both-sides.png)
 
 ## The problem
@@ -176,6 +180,8 @@ The storage tests run in memory. To run them on Postgres too, put the address of
 ## Put it online
 
 `render.yaml` sets the app up on [Render](https://render.com), which has a free plan. In Render, choose New, then Blueprint, pick this repository, and enter the values it asks for. It also makes a free database for the clinic's patients. Render deletes free databases about 30 days after they are made, so a real clinic needs a paid one. Without a database, everything is kept in memory and lost at each restart. Without `DOCTOR_SECRET`, every link stops working at each restart.
+
+If `render.yaml` changes later, press **Manual sync** on the Blueprint's page. **Manual Deploy** only updates the code: it does not add new settings or the database, and nothing on the site tells you that they are missing. To check, look for `DOCTOR_SECRET` and `DATABASE_URL` under Environment.
 
 Anyone can open the site, so it has two spending limits: ₹150 a day in total and ₹40 an hour for each visitor. Change them with `DAILY_LIMIT_RUPEES` and `VISITOR_LIMIT_RUPEES`. The amounts are estimates from list prices.
 
