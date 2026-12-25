@@ -42,7 +42,7 @@ def number(value: float) -> str:
     if value == int(value):
         value = int(value)
         return NUMBERS[value] if value < len(NUMBERS) else str(value)
-    return str(value)
+    return f"साढ़े {number(int(value))}" if value % 1 == 0.5 and value > 3 else str(value)
 
 
 def amount(value: float, unit: Unit) -> str:
@@ -72,12 +72,12 @@ def sentence(part: Part, medicine: Medicine) -> str:
     """The confirmed instruction for one part, as something to say aloud."""
     words = value(part, medicine)
     if part is Part.AMOUNT:
-        return f"एक बार में {words} लेनी है।"
+        return f"एक बार में {words} लीजिए।"
     if part is Part.TIMES:
         return f"दिन में {number(len(medicine.times))} बार लेनी है, {words}।"
     if part is Part.FOOD:
         return f"{words} लेनी है।"
-    return f"{words} तक लेनी है।"
+    return f"{for_days(medicine.days)} लेनी है।"
 
 
 def explain(medicine: Medicine) -> str:
@@ -153,28 +153,28 @@ SAY_BACK = "अब अपने शब्दों में बताइए, �
 
 def doctor_says(name: str) -> str:
     """A pretend doctor has no name, and is never made to sound real."""
-    return f"{name} का जवाब है:" if name else "यह सिर्फ़ आज़माने के लिए है, असली डॉक्टर नहीं हैं। उनका जवाब है:"
+    return f"{name} का जवाब है:" if name else "यह जवाब असली डॉक्टर का नहीं है। यह सिर्फ़ आज़माने के लिए है। जवाब है:"
 
 
 ICON = "डॉक्टर से पूछिए"  # under the icon on their home screen
 WILL_CALL = {
-    "clinic family": "आपके क्लिनिक और घरवालों से कहा गया है कि आपको फ़ोन करें।",
-    "clinic": "आपके क्लिनिक से कहा गया है कि आपको फ़ोन करें।",
-    "family": "आपके घरवालों से कहा गया है कि आपको फ़ोन करें।",
+    "clinic family": "हमने आपके क्लिनिक और घरवालों को बता दिया है कि वे आपको फ़ोन करें।",
+    "clinic": "हमने आपके क्लिनिक को बता दिया है कि वे आपको फ़ोन करें।",
+    "family": "हमने आपके घरवालों को बता दिया है कि वे आपको फ़ोन करें।",
     "": "क्लिनिक को फ़ोन कीजिए, या घर में किसी से मदद लीजिए।",
 }
 
 
 def nobody(told: list[str]) -> str:
     """Promises only what really happened: `told` has the clinic, the family, both or nobody."""
-    return f"अभी कोई डॉक्टर ख़ाली नहीं है। {WILL_CALL[' '.join(told)]} जवाब आएगा तो यहीं दिखेगा। इमरजेंसी में 112 पर फ़ोन कीजिए।"
+    return f"अभी कोई डॉक्टर ख़ाली नहीं है। {WILL_CALL[' '.join(told)]} अगर जवाब आया, तो यहीं दिखेगा। इमरजेंसी में 112 पर फ़ोन कीजिए।"
 
 
 # Alerts: a title and a line. Never a name, a question or an answer.
-ALERT_QUESTION = ("एक मरीज़ को आपकी मदद चाहिए", "सवाल और रिपोर्ट देखने के लिए छुइए।")
-ALERT_BACK = ("मरीज़ ने आपका जवाब दोहराया", "सही समझा या नहीं, देखने के लिए छुइए।")
+ALERT_QUESTION = ("एक मरीज़ को आपकी मदद चाहिए", "सवाल और रिपोर्ट देखने के लिए दबाइए।")
+ALERT_BACK = ("मरीज़ ने आपका जवाब दोहराया", "सही समझा या नहीं, देखने के लिए दबाइए।")
 ALERT_ON = ("सूचनाएँ चालू हैं", "जब आपकी ज़रूरत होगी, यहाँ बताया जाएगा।")
-ALERT_OFFER = ("एक मरीज़ को डॉक्टर चाहिए", "उनके अपने डॉक्टर व्यस्त हैं। मदद के लिए छुइए।")
-ALERT_CALL = ("एक मरीज़ को फ़ोन कीजिए", "अभी किसी डॉक्टर ने जवाब नहीं दिया। किसे, यह देखने के लिए छुइए।")
-ALERT_FAMILY = ("अपने घर के मरीज़ को फ़ोन कीजिए", "उन्होंने डॉक्टर से कुछ पूछा है, और अभी जवाब नहीं मिला।")
-ALERT_ANSWER = ("आपके डॉक्टर का जवाब आ गया", "सुनने के लिए छुइए।")
+ALERT_OFFER = ("एक मरीज़ को डॉक्टर चाहिए", "उनके अपने डॉक्टर व्यस्त हैं। मदद करने के लिए दबाइए।")
+ALERT_CALL = ("एक मरीज़ को फ़ोन कीजिए", "अभी तक किसी डॉक्टर ने जवाब नहीं दिया। किसे फ़ोन करना है, यह देखने के लिए दबाइए।")
+ALERT_FAMILY = ("अपने घर के मरीज़ को फ़ोन कीजिए", "उन्होंने डॉक्टर से कुछ पूछा है, और अभी तक जवाब नहीं मिला।")
+ALERT_ANSWER = ("आपके डॉक्टर का जवाब आ गया", "सुनने के लिए दबाइए।")

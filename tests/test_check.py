@@ -186,3 +186,9 @@ def test_both_before_and_after_food_is_never_correct():
 def test_two_different_lengths_are_never_correct():
     assert days_said("two weeks, or 10 days") == {14, 10}
     assert check(medicine(), heard(), SAID + " या छह दिन")[Part.DAYS] is Verdict.UNCLEAR
+
+
+@pytest.mark.parametrize("said, number", [("साढ़े सात मिलीलीटर", 7.5), ("साढ़े 7 मिलीलीटर", 7.5), ("सवा दो गोली", 2.25), ("पौने दो गोली", 1.75)])
+def test_hindi_halves_and_quarters_are_not_heard_as_whole_numbers(said, number):
+    """"सवा दो" is two and a quarter. Hearing only "दो" would pass a wrong amount."""
+    assert numbers_said(said) == {number}

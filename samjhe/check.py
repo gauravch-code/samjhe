@@ -34,6 +34,9 @@ NUMBER_WORDS = {
     10: "ten दस टेन పది టెన్ பத்து",
 }
 NUMBERS = {word: number for number, words in NUMBER_WORDS.items() for word in words.split()}
+# Hindi puts these before a number: "साढ़े सात" is seven and a half, "पौने दो" is one and three quarters.
+QUARTER_WORDS = {"\u0938\u093e\u095d\u0947": 0.5, "\u0938\u093e\u0922\u093c\u0947": 0.5, "साढे": 0.5, "सवा": 0.25, "पौने": -0.25}  # the first word has two spellings that look the same
+QUARTERS = rf"({'|'.join(QUARTER_WORDS)})\s+(\d+|{'|'.join(sorted(NUMBERS, key=len, reverse=True))})(?!\S*[\u0900-\u097f])"
 # After these words a number is a length of time, a clock time, a count or a strength, not an amount.
 NOT_AMOUNTS = tuple(
     "month hour minute o'clock am pm time mg mcg महीन घंट मिनट बजे बार एमजी "
@@ -88,6 +91,7 @@ def only_spoken_times(heard: Heard, transcript: str) -> Heard:
 def _numbers(transcript: str) -> list[tuple[float, str]]:
     """Every number in the patient's own words, with the word that follows it."""
     text = re.sub(r"(\d+|one|two) and (?:a )?half", lambda m: f"{NUMBERS.get(m[1]) or int(m[1])}.5", transcript.lower())
+    text = re.sub(QUARTERS, lambda m: f"{(NUMBERS.get(m[2]) or float(m[2])) + QUARTER_WORDS[m[1]]} ", text)
     words = re.findall(r"\d+(?:\.\d+)?|[^\s\d।॥.,!?;:\"“”‘()\-–—…]+", text)
     pairs = zip(words, [*words[1:], ""], strict=True)
     numbers = [(float(word) if word[0].isdigit() else NUMBERS.get(word), after) for word, after in pairs]
