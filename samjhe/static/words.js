@@ -78,7 +78,7 @@ const WORDS = {
 
     tryAgain: "फिर कोशिश कीजिए",
     offline: "इंटरनेट नहीं चल रहा। इंटरनेट चालू करके फिर कोशिश कीजिए।",
-    lost: "ऐप से संपर्क टूट गया। देखिए कि ऐप चल रहा है, फिर कोशिश कीजिए।",
+    lost: "संपर्क टूट गया। अपना इंटरनेट देखिए, फिर कोशिश कीजिए।",
     unknown: "यहाँ कुछ गड़बड़ हुई। फिर कोशिश कीजिए।",
     noVoice: "आवाज़ नहीं चल रही, इसलिए मरीज़ को पढ़कर सुनाइए।",
     mic: {
@@ -90,7 +90,7 @@ const WORDS = {
     errors: {
       taken: "दूसरे डॉक्टर इसका जवाब पहले से दे रहे हैं।",
       agree: "मरीज़ का नाम लिखिए, और पूछिए कि वे राज़ी हैं या नहीं।", patient: "यह मरीज़ अब यहाँ नहीं है।", big_report: "एक फ़ाइल 5 MB से बड़ी है। उसकी फ़ोटो लीजिए।", many_reports: "एक मरीज़ की ज़्यादा से ज़्यादा 12 फ़ाइलें हो सकती हैं।", no_space: "रिपोर्ट के लिए जगह नहीं बची। जिनकी ज़रूरत नहीं, उन मरीज़ों को हटाइए।", store: "सेव की हुई जानकारी अभी नहीं खुल रही। एक मिनट बाद कोशिश कीजिए।", alerts: "इस ब्राउज़र में सूचना नहीं आ सकती। Chrome या iPhone पर Safari आज़माइए।", phones: "5 जगह सूचनाएँ पहले से चालू हैं। पहले एक जगह बंद कीजिए।", alerts_failed: "पहली सूचना नहीं पहुँची। फिर से कोशिश कीजिए।",
-      pass: "यह लिंक नहीं चलता। नया लिंक माँगिए।", gone: "यह सवाल अब यहाँ नहीं है। फिर से पूछिए।", nothing: "कुछ सुनाई नहीं दिया। फिर से बोलिए।", full: "आपके कई सवालों के जवाब अभी बाकी हैं, इसलिए यह सवाल नहीं भेजा गया। अब डॉक्टर को फ़ोन कीजिए।", translate: "इसका अनुवाद नहीं हो पाया। दूसरे शब्दों में कहिए।",
+      pass: "यह लिंक नहीं चलता। नया लिंक माँगिए।", gone: "यह सवाल अब यहाँ नहीं है। फिर से पूछिए।", again: "किसी और ने इसे अभी-अभी बदला है। फिर से कोशिश कीजिए।", done: "यह सवाल पूरा हो चुका है।", nothing: "कुछ सुनाई नहीं दिया। फिर से बोलिए।", full: "आपके कई सवालों के जवाब अभी बाकी हैं, इसलिए यह सवाल नहीं भेजा गया। अब डॉक्टर को फ़ोन कीजिए।", translate: "इसका अनुवाद नहीं हो पाया। दूसरे शब्दों में कहिए।",
       today: "आज की मुफ़्त सीमा पूरी हो गई। यह रात 12 बजे (भारत के समय से) फिर चालू होगा।",
       visitor: "इस कनेक्शन की इस घंटे की सीमा पूरी हो गई। अगले घंटे फिर कोशिश कीजिए।",
       file: "यह फ़ाइल या रिकॉर्डिंग नहीं चली। दूसरी आज़माइए।", key: "Sarvam की API key सही नहीं है। .env फ़ाइल में SARVAM_API_KEY देखिए।",
@@ -140,7 +140,7 @@ const WORDS = {
     docSpeak: "बोलकर जवाब दीजिए", docStop: "बात पूरी हुई", docType: "या यहाँ लिखिए", docCheck: "अनुवाद देखिए", docWorking: "अनुवाद हो रहा है…",
     docYou: "आपका जवाब", docTheyHear: (language) => `मरीज़ यह सुनेंगे, ${language} में`, docMeans: "आपकी भाषा में इसका मतलब", docDiffers: "हो सकता है कि कोई संख्या, समय, “पहले” या “बाद” बदल गया हो। भेजने से पहले दोनों मिलाइए।",
     docSendAnswer: "मरीज़ को भेजिए", docChange: "बदलिए", docSentWaiting: "भेज दिया। अब मरीज़ इसे अपने शब्दों में बताएँगे।", docUnderstood: "मरीज़ ने यह समझा",
-    docRight: "हाँ, यह सही है", docAgain: "फिर से समझाइए", docDone: "सही समझा",
+    docBack: "वापस", docRight: "हाँ, यह सही है", docAgain: "फिर से समझाइए", docDone: "सही समझा",
     askAlerted: "डॉक्टर के फ़ोन पर सूचना भेज दी है। जवाब यहीं दिखेगा।", forPatient: (name) => `${name} के लिए`, askEarlier: "आपके पहले के सवाल", askTitle: "अपने डॉक्टर से पूछिए",
 
     // The assistant's page.
@@ -157,7 +157,7 @@ const WORDS = {
 
     // Reports and alerts on the doctor's page.
     docPapers: "उनके काग़ज़", docNoPapers: "क्लिनिक ने कोई काग़ज़ नहीं जोड़ा।", docBefore: "पहले पूछा था", docPdf: "PDF फ़ाइल", docBig: "नए टैब में खोलिए",
-    docAssistant: "आपके सहायक का पेज", docAssistantAbout: "सहायक वहाँ मरीज़ और उनके काग़ज़ जोड़ते हैं। वे सवाल नहीं देख सकते और जवाब नहीं दे सकते।", docAssistantOpen: "खोलिए", docAssistantSend: "लिंक भेजिए",
+    docAssistant: "आपके सहायक का पेज", docAssistantAbout: "सहायक वहाँ मरीज़ और उनके काग़ज़ जोड़ते हैं। उनके पेज पर सवाल और जवाब नहीं दिखते।", docAssistantOpen: "खोलिए", docAssistantSend: "लिंक भेजिए",
     docTry: "मरीज़ की तरफ़ से देखिए", docTryAbout: "डेमो मरीज़ बनकर कुछ पूछिए, और यहाँ जवाब दीजिए।",
     alertsAsk: "इस फ़ोन या कंप्यूटर पर सूचना दीजिए", alertsWhy: "मरीज़ के पूछने पर यहाँ सूचना आएगी, पेज बंद हो तब भी। सूचना में नाम या सवाल कभी नहीं दिखता।", alertsOn: "यहाँ सूचनाएँ चालू हैं।", alertsOff: "सूचनाएँ बंद कीजिए",
     alertsBlocked: "इस साइट की सूचनाएँ बंद हैं। ब्राउज़र की सेटिंग में इजाज़त दीजिए, फिर कोशिश कीजिए।", alertsIphone: "iPhone पर पहले Share दबाइए, फिर “Add to Home Screen”। वहाँ से Samjhe? खोलकर सूचनाएँ चालू कीजिए।", alertsNo: "इस ब्राउज़र में सूचना नहीं आ सकती। Chrome या iPhone पर Safari आज़माइए।",
@@ -192,13 +192,14 @@ const WORDS = {
     tryOpen: (name) => `“${name}” खोलिए।`,
     tryNow: {
       say: (name) => `आप ${name} हैं। मरीज़ की स्क्रीन पर “${t("askUseExample")}” दबाइए, फिर “${t("send")}”।`,
-      own: () => `अब आप डॉक्टर हैं। “${t("docUseExample")}” दबाइए, या अपना जवाब लिखिए। फिर “${t("docCheck")}” दबाइए और भेजिए। या “${t("docBusy")}” दबाइए।`,
+      own: (name) => `अब आप डॉक्टर हैं। ${name} के सवाल का जवाब दीजिए: “${t("docUseExample")}” दबाइए, या अपना जवाब लिखिए। फिर “${t("docCheck")}” दबाइए और भेजिए। या “${t("docBusy")}” दबाइए।`,
       looking: () => `पहले डॉक्टर व्यस्त हैं। “${t("docAccept")}” दबाइए। उससे पहले दूसरे डॉक्टर को न नाम दिखता है, न सवाल।`,
       taken: () => `अब आप दूसरे डॉक्टर हैं, और सवाल और रिपोर्ट खुल गए हैं। “${t("docUseExample")}” दबाइए, फिर “${t("docCheck")}”, और भेजिए।`,
       nobody: () => "कोई डॉक्टर ख़ाली नहीं है, इसलिए अब ज़रूरी है कि क्लिनिक मरीज़ को फ़ोन करे। क्लिनिक को सिर्फ़ यही दिखता है, सवाल कभी नहीं। डॉक्टर अब भी जवाब दे सकते हैं।",
       called: () => `क्लिनिक ने फ़ोन कर लिया। सवाल खुला रहता है, इसलिए डॉक्टर अब भी जवाब दे सकते हैं। फिर से शुरू करने के लिए मरीज़ की स्क्रीन पर “${t("askAnother")}” दबाइए।`,
       answered: () => `मरीज़ जवाब सुनते हैं और दोहराते हैं। ग़लती कैसे पकड़ी जाती है, यह देखने के लिए “${t("askUseWrong")}” दबाइए, फिर “${t("send")}”।`,
-      said_back: () => `डॉक्टर पढ़ते हैं कि मरीज़ ने क्या समझा। ग़लत हो, तो “${t("docAgain")}” दबाइए। सही हो, तो “${t("docRight")}”।`,
+      said_back: (name) => `डॉक्टर पढ़ते हैं कि ${name} ने क्या समझा। ग़लत हो, तो “${t("docAgain")}” दबाइए। सही हो, तो “${t("docRight")}”।`,
+      again: () => `फिर से समझाइए, और आसान शब्दों में। फिर “${t("docCheck")}” दबाइए और भेजिए।`,
       understood: () => `पूरा हुआ। डॉक्टर को पता है कि मरीज़ समझ गए। डॉक्टर व्यस्त हों तो क्या होता है, यह देखने के लिए “${t("askAnother")}” दबाइए, फिर से पूछिए, और डॉक्टर बनकर “${t("docBusy")}” दबाइए।`,
     },
 
@@ -304,7 +305,7 @@ const WORDS = {
 
     tryAgain: "Try again",
     offline: "This device is offline. Reconnect, then try again.",
-    lost: "This page lost contact with the app. Check that the app is still running, then try again.",
+    lost: "The connection was lost. Check your internet, then try again.",
     unknown: "Something went wrong here. Try again.",
     noVoice: "The voice is not working, so read the text aloud to the patient.",
     mic: {
@@ -353,7 +354,7 @@ const WORDS = {
     docSpeak: "Speak your answer", docStop: "Finish", docType: "Or type it here", docCheck: "Check the translation", docWorking: "Translating…",
     docYou: "Your answer", docTheyHear: (language) => `The patient will hear this, in ${language}`, docMeans: "In your language, that means", docDiffers: "A number, a time, or “before” or “after” may have changed. Compare the two before sending.",
     docSendAnswer: "Send to the patient", docChange: "Change it", docSentWaiting: "Sent. The patient will now say it back in their own words.", docUnderstood: "The patient understood it as",
-    docRight: "Yes, that is right", docAgain: "Explain again", docDone: "Understood correctly",
+    docBack: "Back", docRight: "Yes, that is right", docAgain: "Explain again", docDone: "Understood correctly",
     askAlerted: "The doctor has been alerted on their phone. The answer will appear here.", forPatient: (name) => `For ${name}`, askEarlier: "Your earlier questions", askTitle: "Ask your doctor",
 
     // The assistant's page.
@@ -370,7 +371,7 @@ const WORDS = {
 
     // Reports and alerts on the doctor's page.
     docPapers: "Their papers", docNoPapers: "The clinic added no papers.", docBefore: "Asked before", docPdf: "PDF file", docBig: "Open in a new tab",
-    docAssistant: "Your assistant’s page", docAssistantAbout: "Your assistant adds patients and their papers there. They cannot see the questions or answer them.", docAssistantOpen: "Open it", docAssistantSend: "Send the link",
+    docAssistant: "Your assistant’s page", docAssistantAbout: "Your assistant adds patients and their papers there. Their page does not show the questions or answers.", docAssistantOpen: "Open it", docAssistantSend: "Send the link",
     docTry: "See the patient’s side", docTryAbout: "Ask something as a made-up patient, and answer it here.",
     alertsAsk: "Alert me on this device", alertsWhy: "When a patient asks, this device tells you, even when the page is closed. The alert never shows a name or the question.", alertsOn: "Alerts are on for this device.", alertsOff: "Turn alerts off",
     alertsBlocked: "Alerts are blocked for this site. Allow notifications in the browser’s settings, then try again.", alertsIphone: "On an iPhone, first tap Share, then “Add to Home Screen”. Open Samjhe? from there and turn alerts on.", alertsNo: "This browser cannot receive alerts. Try Chrome, or Safari on an iPhone.",
@@ -405,13 +406,14 @@ const WORDS = {
     tryOpen: (name) => `Open “${name}”.`,
     tryNow: {
       say: (name) => `You are ${name}. On the patient’s screen, press “${t("askUseExample")}”, then “${t("send")}”.`,
-      own: () => `Now you are the doctor. Press “${t("docUseExample")}” or type one. Then press “${t("docCheck")}” and send it. Or press “${t("docBusy")}”.`,
+      own: (name) => `Now you are the doctor. To answer ${name}, press “${t("docUseExample")}” or type one. Then press “${t("docCheck")}” and send it. Or press “${t("docBusy")}”.`,
       looking: () => `The first doctor is busy. Press “${t("docAccept")}”. Before that, the second doctor sees no name and no question.`,
       taken: () => `Now you are the second doctor, and the question and the reports are open. Press “${t("docUseExample")}”, then “${t("docCheck")}”, and send it.`,
       nobody: () => "No doctor is free, so the clinic has to call the patient. The clinic sees only that, never the question. A doctor can still answer.",
       called: () => `The clinic has called. The question stays open, so a doctor can still answer it. To start again, press “${t("askAnother")}” on the patient’s screen.`,
       answered: () => `The patient hears the answer and says it back. To see a mistake being caught, press “${t("askUseWrong")}”, then “${t("send")}”.`,
-      said_back: () => `The doctor reads what the patient understood. If it is wrong, press “${t("docAgain")}”. If it is right, press “${t("docRight")}”.`,
+      said_back: (name) => `The doctor reads what ${name} understood. If it is wrong, press “${t("docAgain")}”. If it is right, press “${t("docRight")}”.`,
+      again: () => `Now explain it again in simpler words. Then press “${t("docCheck")}” and send it.`,
       understood: () => `Done. The doctor knows that the patient understood. To see what happens when a doctor is busy, press “${t("askAnother")}”, ask again, and then press “${t("docBusy")}” as the doctor.`,
     },
 
@@ -517,7 +519,7 @@ const WORDS = {
 
     tryAgain: "మళ్ళీ ప్రయత్నించండి",
     offline: "ఇంటర్నెట్ లేదు. కనెక్ట్ చేసి మళ్ళీ ప్రయత్నించండి.",
-    lost: "యాప్‌తో సంబంధం తెగిపోయింది. యాప్ నడుస్తోందో చూసి మళ్ళీ ప్రయత్నించండి.",
+    lost: "కనెక్షన్ తెగిపోయింది. మీ ఇంటర్నెట్ చూసి మళ్ళీ ప్రయత్నించండి.",
     unknown: "ఏదో తప్పు జరిగింది. మళ్ళీ ప్రయత్నించండి.",
     noVoice: "వాయిస్ పనిచేయడం లేదు, కాబట్టి పేషెంట్‌కి మీరే చదివి వినిపించండి.",
     mic: {
@@ -529,7 +531,7 @@ const WORDS = {
     errors: {
       taken: "వేరే డాక్టర్ ఇప్పటికే దీనికి జవాబిస్తున్నారు.",
       agree: "పేషెంట్ పేరు రాసి, ఒప్పుకుంటారా అని వారిని అడగండి.", patient: "ఈ పేషెంట్ వివరాలు ఇప్పుడు ఇక్కడ లేవు.", big_report: "ఒక ఫైల్ 5 MB కన్నా పెద్దది. దాని ఫోటో తీయండి.", many_reports: "ఒక పేషెంట్‌కి ఎక్కువలో ఎక్కువ 12 ఫైళ్లు ఉండవచ్చు.", no_space: "రిపోర్టులకు చోటు లేదు. అవసరం లేని పేషెంట్లను తీసేయండి.", store: "సేవ్ చేసిన వివరాలు ఇప్పుడు తెరుచుకోవడం లేదు. ఒక నిమిషం తర్వాత ప్రయత్నించండి.", alerts: "ఈ బ్రౌజర్‌కి అలర్ట్‌లు రావు. Chrome లేదా iPhone లో Safari వాడండి.", phones: "ఇప్పటికే 5 చోట్ల అలర్ట్‌లు ఆన్‌లో ఉన్నాయి. ముందు ఒక చోట ఆపండి.", alerts_failed: "మొదటి అలర్ట్ చేరలేదు. మళ్ళీ ప్రయత్నించండి.",
-      pass: "ఈ లింక్ పనిచేయదు. కొత్త లింక్ అడగండి.", gone: "ఈ ప్రశ్న ఇక్కడ లేదు. మళ్ళీ అడగండి.", nothing: "ఏమీ వినిపించలేదు. మళ్ళీ చెప్పండి.", full: "చాలా ప్రశ్నలు ఉన్నాయి. డాక్టర్‌కి ఫోన్ చేయండి.", translate: "ఇది అనువాదం కాలేదు. వేరే మాటల్లో చెప్పండి.",
+      pass: "ఈ లింక్ పనిచేయదు. కొత్త లింక్ అడగండి.", gone: "ఈ ప్రశ్న ఇక్కడ లేదు. మళ్ళీ అడగండి.", again: "వేరొకరు దీన్ని ఇప్పుడే మార్చారు. మళ్ళీ ప్రయత్నించండి.", done: "ఈ ప్రశ్న ముగిసింది.", nothing: "ఏమీ వినిపించలేదు. మళ్ళీ చెప్పండి.", full: "చాలా ప్రశ్నలు ఉన్నాయి. డాక్టర్‌కి ఫోన్ చేయండి.", translate: "ఇది అనువాదం కాలేదు. వేరే మాటల్లో చెప్పండి.",
       today: "ఈ రోజు ఉచిత పరిమితి అయిపోయింది. రాత్రి 12 గంటలకు (భారత సమయం) మళ్ళీ మొదలవుతుంది.",
       visitor: "ఈ కనెక్షన్‌కి ఈ గంట పరిమితి అయిపోయింది. వచ్చే గంటలో మళ్ళీ ప్రయత్నించండి.",
       file: "ఈ ఫైల్ లేదా రికార్డింగ్ పనిచేయలేదు. వేరేది ప్రయత్నించండి.", key: "Sarvam API key సరిగ్గా లేదు. .env ఫైల్‌లో SARVAM_API_KEY చూడండి.",
@@ -578,7 +580,7 @@ const WORDS = {
     docSpeak: "మాట్లాడి జవాబు ఇవ్వండి", docStop: "పూర్తయింది", docType: "లేదా ఇక్కడ టైప్ చేయండి", docCheck: "అనువాదం చూడండి", docWorking: "అనువాదం అవుతోంది…",
     docYou: "మీ జవాబు", docTheyHear: (language) => `పేషెంట్ వినేది (${language})`, docMeans: "మీ భాషలో దీని అర్థం", docDiffers: "ఏదైనా సంఖ్య, సమయం, లేదా “ముందు”, “తర్వాత” మారి ఉండవచ్చు. పంపే ముందు రెండూ పోల్చి చూడండి.",
     docSendAnswer: "పేషెంట్‌కి పంపండి", docChange: "మార్చండి", docSentWaiting: "పంపాం. ఇప్పుడు పేషెంట్ తమ మాటల్లో చెబుతారు.", docUnderstood: "పేషెంట్‌కి ఇలా అర్థమైంది",
-    docRight: "అవును, ఇది సరైనది", docAgain: "మళ్ళీ వివరించండి", docDone: "సరిగ్గా అర్థమైంది",
+    docBack: "వెనక్కి", docRight: "అవును, ఇది సరైనది", docAgain: "మళ్ళీ వివరించండి", docDone: "సరిగ్గా అర్థమైంది",
     askAlerted: "డాక్టర్ ఫోన్‌కి అలర్ట్ పంపాం. జవాబు ఇక్కడే కనిపిస్తుంది.", forPatient: (name) => `${name} కోసం`, askEarlier: "మీరు ఇంతకు ముందు అడిగినవి", askTitle: "మీ డాక్టర్‌ని అడగండి",
 
     // The assistant's page.
@@ -595,7 +597,7 @@ const WORDS = {
 
     // Reports and alerts on the doctor's page.
     docPapers: "వారి కాగితాలు", docNoPapers: "క్లినిక్ కాగితాలు చేర్చలేదు.", docBefore: "ఇంతకు ముందు అడిగినవి", docPdf: "PDF ఫైల్", docBig: "కొత్త ట్యాబ్‌లో తెరవండి",
-    docAssistant: "మీ అసిస్టెంట్ పేజీ", docAssistantAbout: "మీ అసిస్టెంట్ అక్కడ పేషెంట్ల వివరాలు, కాగితాలు పెడతారు. అసిస్టెంట్ ప్రశ్నలు చూడలేరు, వాటికి జవాబు ఇవ్వలేరు.", docAssistantOpen: "తెరవండి", docAssistantSend: "లింక్ పంపండి",
+    docAssistant: "మీ అసిస్టెంట్ పేజీ", docAssistantAbout: "మీ అసిస్టెంట్ అక్కడ పేషెంట్ల వివరాలు, కాగితాలు పెడతారు. అసిస్టెంట్ పేజీలో ప్రశ్నలు, జవాబులు కనిపించవు.", docAssistantOpen: "తెరవండి", docAssistantSend: "లింక్ పంపండి",
     docTry: "పేషెంట్‌కి ఎలా కనిపిస్తుందో చూడండి", docTryAbout: "కల్పిత పేషెంట్‌లా ఏదైనా అడగండి, ఇక్కడ జవాబివ్వండి.",
     alertsAsk: "ఈ ఫోన్ లేదా కంప్యూటర్‌లో అలర్ట్ ఇవ్వండి", alertsWhy: "పేషెంట్ అడిగినప్పుడు ఇక్కడ అలర్ట్ వస్తుంది, పేజీ మూసి ఉన్నా సరే. అలర్ట్‌లో పేరు గానీ ప్రశ్న గానీ కనిపించదు.", alertsOn: "ఇక్కడ అలర్ట్‌లు ఆన్‌లో ఉన్నాయి.", alertsOff: "అలర్ట్‌లు ఆపేయండి",
     alertsBlocked: "ఈ సైట్ అలర్ట్‌లు బ్లాక్ అయ్యాయి. బ్రౌజర్ సెట్టింగ్స్‌లో అనుమతి ఇచ్చి మళ్ళీ ప్రయత్నించండి.", alertsIphone: "iPhone లో ముందు Share నొక్కి, “Add to Home Screen” నొక్కండి. అక్కడి నుంచి Samjhe? తెరిచి అలర్ట్‌లు ఆన్ చేయండి.", alertsNo: "ఈ బ్రౌజర్‌కి అలర్ట్‌లు రావు. Chrome లేదా iPhone లో Safari వాడండి.",
@@ -630,13 +632,14 @@ const WORDS = {
     tryOpen: (name) => `“${name}” తెరవండి.`,
     tryNow: {
       say: (name) => `మీరు ${name}. పేషెంట్ స్క్రీన్‌లో “${t("askUseExample")}” నొక్కి, తర్వాత “${t("send")}” నొక్కండి.`,
-      own: () => `ఇప్పుడు మీరు డాక్టర్. “${t("docUseExample")}” నొక్కండి, లేదా మీ జవాబు టైప్ చేయండి. తర్వాత “${t("docCheck")}” నొక్కి పంపండి. లేదా “${t("docBusy")}” నొక్కండి.`,
+      own: (name) => `ఇప్పుడు మీరు డాక్టర్. ${name} ప్రశ్నకు జవాబివ్వండి: “${t("docUseExample")}” నొక్కండి, లేదా మీ జవాబు టైప్ చేయండి. తర్వాత “${t("docCheck")}” నొక్కి పంపండి. లేదా “${t("docBusy")}” నొక్కండి.`,
       looking: () => `మొదటి డాక్టర్ బిజీగా ఉన్నారు. “${t("docAccept")}” నొక్కండి. అంతకు ముందు రెండో డాక్టర్‌కి పేరు గానీ ప్రశ్న గానీ కనిపించదు.`,
       taken: () => `ఇప్పుడు మీరు రెండో డాక్టర్. ప్రశ్న, రిపోర్టులు తెరుచుకున్నాయి. “${t("docUseExample")}” నొక్కి, తర్వాత “${t("docCheck")}” నొక్కి పంపండి.`,
       nobody: () => "డాక్టర్లు ఎవరూ ఖాళీగా లేరు, కాబట్టి క్లినిక్ పేషెంట్‌కి ఫోన్ చేయాలి. క్లినిక్‌కి ఇది మాత్రమే కనిపిస్తుంది, ప్రశ్న ఎప్పుడూ కనిపించదు. డాక్టర్ ఇప్పటికీ జవాబివ్వవచ్చు.",
       called: () => `క్లినిక్ ఫోన్ చేసింది. ప్రశ్న అలాగే ఉంటుంది, కాబట్టి డాక్టర్ ఇప్పటికీ జవాబివ్వవచ్చు. మళ్ళీ మొదలుపెట్టడానికి పేషెంట్ స్క్రీన్‌లో “${t("askAnother")}” నొక్కండి.`,
       answered: () => `పేషెంట్ జవాబు విని, తిరిగి చెప్తారు. తప్పు ఎలా పట్టుబడుతుందో చూడటానికి “${t("askUseWrong")}” నొక్కి, తర్వాత “${t("send")}” నొక్కండి.`,
-      said_back: () => `పేషెంట్‌కి ఏం అర్థమైందో డాక్టర్ చదువుతారు. తప్పుగా ఉంటే “${t("docAgain")}” నొక్కండి. సరిగ్గా ఉంటే “${t("docRight")}” నొక్కండి.`,
+      said_back: (name) => `${name} గారికి ఏం అర్థమైందో డాక్టర్ చదువుతారు. తప్పుగా ఉంటే “${t("docAgain")}” నొక్కండి. సరిగ్గా ఉంటే “${t("docRight")}” నొక్కండి.`,
+      again: () => `ఇంకా సులువైన మాటల్లో మళ్ళీ వివరించండి. తర్వాత “${t("docCheck")}” నొక్కి పంపండి.`,
       understood: () => `పూర్తయింది. పేషెంట్‌కి అర్థమైందని డాక్టర్‌కి తెలుసు. డాక్టర్ బిజీగా ఉంటే ఏం జరుగుతుందో చూడటానికి “${t("askAnother")}” నొక్కి, మళ్ళీ అడిగి, డాక్టర్‌గా “${t("docBusy")}” నొక్కండి.`,
     },
 
@@ -743,7 +746,7 @@ const WORDS = {
 
     tryAgain: "மீண்டும் முயற்சி செய்யுங்கள்",
     offline: "இன்டர்நெட் இல்லை. இணைத்துவிட்டு மீண்டும் முயற்சி செய்யுங்கள்.",
-    lost: "ஆப்புடன் தொடர்பு துண்டிக்கப்பட்டது. ஆப் இயங்குகிறதா என்று பார்த்து மீண்டும் முயற்சி செய்யுங்கள்.",
+    lost: "தொடர்பு துண்டிக்கப்பட்டது. உங்கள் இன்டர்நெட்டைப் பார்த்துவிட்டு மீண்டும் முயலுங்கள்.",
     unknown: "ஏதோ தவறு நடந்தது. மீண்டும் முயற்சி செய்யுங்கள்.",
     noVoice: "குரல் வேலை செய்யவில்லை, அதனால் நோயாளிக்கு நீங்களே படித்துக் காட்டுங்கள்.",
     mic: {
@@ -755,7 +758,7 @@ const WORDS = {
     errors: {
       taken: "வேறு டாக்டர் ஏற்கனவே இதற்குப் பதில் சொல்கிறார்.",
       agree: "நோயாளியின் பெயரை எழுதி, சம்மதமா என்று கேளுங்கள்.", patient: "இந்த நோயாளி இப்போது இங்கே இல்லை.", big_report: "ஒரு கோப்பு 5 MB-ஐ விடப் பெரியது. அதைப் படம் எடுங்கள்.", many_reports: "ஒரு நோயாளிக்கு அதிகபட்சம் 12 கோப்புகள்.", no_space: "அறிக்கைகளுக்கு இடமில்லை. தேவையற்ற நோயாளிகளை நீக்குங்கள்.", store: "சேமித்த தகவல் இப்போது திறக்கவில்லை. ஒரு நிமிடம் கழித்து முயலுங்கள்.", alerts: "இந்த உலாவியில் அறிவிப்புகள் வராது. Chrome அல்லது iPhone-ல் Safari பயன்படுத்துங்கள்.", phones: "ஏற்கனவே 5 சாதனங்களில் அறிவிப்புகள் உள்ளன. முதலில் ஒன்றை நிறுத்துங்கள்.", alerts_failed: "முதல் அறிவிப்பு வரவில்லை. மீண்டும் முயலுங்கள்.",
-      pass: "இந்த இணைப்பு வேலை செய்யவில்லை. புதியதைக் கேளுங்கள்.", gone: "இந்தக் கேள்வி இப்போது இங்கே இல்லை. மீண்டும் கேளுங்கள்.", nothing: "எதுவும் கேட்கவில்லை. மீண்டும் சொல்லுங்கள்.", full: "நிறைய கேள்விகள் உள்ளன. டாக்டரை அழையுங்கள்.", translate: "இதை மொழிபெயர்க்க முடியவில்லை. வேறு வார்த்தைகளில் சொல்லுங்கள்.",
+      pass: "இந்த இணைப்பு வேலை செய்யவில்லை. புதியதைக் கேளுங்கள்.", gone: "இந்தக் கேள்வி இப்போது இங்கே இல்லை. மீண்டும் கேளுங்கள்.", again: "வேறொருவர் இதை இப்போதுதான் மாற்றினார். மீண்டும் முயலுங்கள்.", done: "இந்தக் கேள்வி முடிந்தது.", nothing: "எதுவும் கேட்கவில்லை. மீண்டும் சொல்லுங்கள்.", full: "நிறைய கேள்விகள் உள்ளன. டாக்டரை அழையுங்கள்.", translate: "இதை மொழிபெயர்க்க முடியவில்லை. வேறு வார்த்தைகளில் சொல்லுங்கள்.",
       today: "இன்றைய இலவச வரம்பு முடிந்துவிட்டது. இரவு 12 மணிக்கு (இந்திய நேரம்) மீண்டும் தொடங்கும்.",
       visitor: "இந்த இணைப்புக்கான இந்த மணிநேர வரம்பு முடிந்துவிட்டது. அடுத்த மணிநேரத்தில் மீண்டும் முயற்சி செய்யுங்கள்.",
       file: "இந்தக் கோப்பு அல்லது பதிவு வேலை செய்யவில்லை. வேறொன்றை முயற்சி செய்யுங்கள்.", key: "Sarvam API key சரியாக இல்லை. .env கோப்பில் SARVAM_API_KEY பாருங்கள்.",
@@ -804,7 +807,7 @@ const WORDS = {
     docSpeak: "பேசிப் பதில் சொல்லுங்கள்", docStop: "முடிந்தது", docType: "அல்லது இங்கே எழுதுங்கள்", docCheck: "மொழிபெயர்ப்பைப் பாருங்கள்", docWorking: "மொழிபெயர்க்கிறோம்…",
     docYou: "உங்கள் பதில்", docTheyHear: (language) => `நோயாளி இதைக் கேட்பார், ${language}`, docMeans: "உங்கள் மொழியில் இதன் பொருள்", docDiffers: "ஒரு எண், நேரம், அல்லது “முன்”, “பின்” மாறியிருக்கலாம். அனுப்பும் முன் இரண்டையும் ஒப்பிடுங்கள்.",
     docSendAnswer: "நோயாளிக்கு அனுப்புங்கள்", docChange: "மாற்றுங்கள்", docSentWaiting: "அனுப்பினோம். இப்போது நோயாளி தன் வார்த்தைகளில் சொல்வார்.", docUnderstood: "நோயாளி இப்படிப் புரிந்துகொண்டார்",
-    docRight: "ஆம், இது சரி", docAgain: "மீண்டும் விளக்குங்கள்", docDone: "சரியாகப் புரிந்தது",
+    docBack: "பின்செல்", docRight: "ஆம், இது சரி", docAgain: "மீண்டும் விளக்குங்கள்", docDone: "சரியாகப் புரிந்தது",
     askAlerted: "டாக்டரின் போனுக்கு அறிவிப்பு அனுப்பினோம். பதில் இங்கேயே தெரியும்.", forPatient: (name) => `${name} அவர்களுக்காக`, askEarlier: "நீங்கள் முன்பு கேட்டவை", askTitle: "உங்கள் டாக்டரிடம் கேளுங்கள்",
 
     // The assistant's page.
@@ -821,7 +824,7 @@ const WORDS = {
 
     // Reports and alerts on the doctor's page.
     docPapers: "அவர்களின் காகிதங்கள்", docNoPapers: "கிளினிக் காகிதங்களைச் சேர்க்கவில்லை.", docBefore: "முன்பு கேட்டது", docPdf: "PDF கோப்பு", docBig: "புதிய தாவலில் திறங்கள்",
-    docAssistant: "உங்கள் உதவியாளரின் பக்கம்", docAssistantAbout: "உதவியாளர் அங்கே நோயாளிகளையும் காகிதங்களையும் சேர்ப்பார். கேள்விகளைப் பார்க்கவோ பதில் சொல்லவோ முடியாது.", docAssistantOpen: "திறங்கள்", docAssistantSend: "இணைப்பை அனுப்புங்கள்",
+    docAssistant: "உங்கள் உதவியாளரின் பக்கம்", docAssistantAbout: "உதவியாளர் அங்கே நோயாளிகளையும் காகிதங்களையும் சேர்ப்பார். அவர்கள் பக்கத்தில் கேள்விகளும் பதில்களும் தெரியாது.", docAssistantOpen: "திறங்கள்", docAssistantSend: "இணைப்பை அனுப்புங்கள்",
     docTry: "நோயாளியின் பக்கத்தைப் பாருங்கள்", docTryAbout: "கற்பனை நோயாளியாக ஏதாவது கேளுங்கள், இங்கே பதில் சொல்லுங்கள்.",
     alertsAsk: "இந்தச் சாதனத்தில் அறிவியுங்கள்", alertsWhy: "நோயாளி கேட்கும்போது, பக்கம் மூடியிருந்தாலும், இங்கே அறிவிப்பு வரும். அதில் பெயரோ கேள்வியோ தெரியாது.", alertsOn: "இங்கே அறிவிப்புகள் இயங்குகின்றன.", alertsOff: "அறிவிப்புகளை நிறுத்துங்கள்",
     alertsBlocked: "இந்தத் தளத்தின் அறிவிப்புகள் தடுக்கப்பட்டுள்ளன. உலாவி அமைப்புகளில் அனுமதித்து மீண்டும் முயலுங்கள்.", alertsIphone: "iPhone-ல் முதலில் Share, பிறகு “Add to Home Screen” அழுத்துங்கள். அங்கிருந்து Samjhe? திறந்து அறிவிப்புகளை இயக்குங்கள்.", alertsNo: "இந்த உலாவியில் அறிவிப்புகள் வராது. Chrome அல்லது iPhone-ல் Safari பயன்படுத்துங்கள்.",
@@ -856,13 +859,14 @@ const WORDS = {
     tryOpen: (name) => `“${name}” திறக்கவும்.`,
     tryNow: {
       say: (name) => `நீங்கள் ${name}. நோயாளியின் திரையில் “${t("askUseExample")}”, பிறகு “${t("send")}” தொடுங்கள்.`,
-      own: () => `இப்போது நீங்கள் டாக்டர். “${t("docUseExample")}” தொடுங்கள், அல்லது உங்கள் பதிலை எழுதுங்கள். பிறகு “${t("docCheck")}” தொட்டு அனுப்புங்கள். அல்லது “${t("docBusy")}” தொடுங்கள்.`,
+      own: (name) => `இப்போது நீங்கள் டாக்டர். ${name} கேட்ட கேள்விக்குப் பதில் சொல்லுங்கள்: “${t("docUseExample")}” தொடுங்கள், அல்லது உங்கள் பதிலை எழுதுங்கள். பிறகு “${t("docCheck")}” தொட்டு அனுப்புங்கள். அல்லது “${t("docBusy")}” தொடுங்கள்.`,
       looking: () => `முதல் டாக்டர் வேலையாக இருக்கிறார். “${t("docAccept")}” தொடுங்கள். அதற்கு முன் இரண்டாவது டாக்டருக்குப் பெயரோ கேள்வியோ தெரியாது.`,
       taken: () => `இப்போது நீங்கள் இரண்டாவது டாக்டர், கேள்வியும் அறிக்கைகளும் திறந்துள்ளன. “${t("docUseExample")}”, பிறகு “${t("docCheck")}” தொட்டு அனுப்புங்கள்.`,
       nobody: () => "எந்த டாக்டரும் ஓய்வாக இல்லை, அதனால் கிளினிக் நோயாளியை அழைக்க வேண்டும். கிளினிக்குக்கு இது மட்டும் தெரியும், கேள்வி ஒருபோதும் தெரியாது. டாக்டர் இன்னும் பதில் சொல்லலாம்.",
       called: () => `கிளினிக் அழைத்துவிட்டது. கேள்வி திறந்தே இருக்கும், அதனால் டாக்டர் இன்னும் பதில் சொல்லலாம். மீண்டும் தொடங்க நோயாளியின் திரையில் “${t("askAnother")}” தொடுங்கள்.`,
       answered: () => `நோயாளி பதிலைக் கேட்டு, திரும்பச் சொல்கிறார். தவறு எப்படிப் பிடிபடுகிறது என்று பார்க்க “${t("askUseWrong")}”, பிறகு “${t("send")}” தொடுங்கள்.`,
-      said_back: () => `நோயாளிக்கு என்ன புரிந்தது என்று டாக்டர் படிக்கிறார். தவறாக இருந்தால் “${t("docAgain")}” தொடுங்கள். சரியாக இருந்தால் “${t("docRight")}” தொடுங்கள்.`,
+      said_back: (name) => `${name} அவர்களுக்கு என்ன புரிந்தது என்று டாக்டர் படிக்கிறார். தவறாக இருந்தால் “${t("docAgain")}” தொடுங்கள். சரியாக இருந்தால் “${t("docRight")}” தொடுங்கள்.`,
+      again: () => `இன்னும் எளிய சொற்களில் மீண்டும் விளக்குங்கள். பிறகு “${t("docCheck")}” தொட்டு அனுப்புங்கள்.`,
       understood: () => `முடிந்தது. நோயாளி புரிந்துகொண்டது டாக்டருக்குத் தெரியும். டாக்டர் வேலையாக இருந்தால் என்ன நடக்கும் என்று பார்க்க “${t("askAnother")}” தொட்டு, மீண்டும் கேட்டு, டாக்டராக “${t("docBusy")}” தொடுங்கள்.`,
     },
 

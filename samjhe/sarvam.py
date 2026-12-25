@@ -22,6 +22,7 @@ MAX_SPEECH_CHARS = 500
 # List prices in rupees, December 2026.
 CHAT_IN, CHAT_OUT = 10 / 1_000_000, 25 / 1_000_000
 STT_MINUTE = 0.49
+SOUND_BYTES = 16_000
 TRANSLITERATE_CHAR = 20 / 10_000
 TTS_CHAR = 2 / 1_000
 PAGE = 0.50
@@ -139,22 +140,33 @@ ENGLISH_WORDS = set(
     "you your she he her his they what when which how after before take taking tablet tablets doctor's if am was were "
     "feel need go come tomorrow today morning night every day days".split()
 )
+# People also use these inside Telugu, Hindi and Tamil, so they do not show that a sentence is English.
+BORROWED = set("tablet tablets doctor's morning night day days today tomorrow daily".split())
 
 
 def looks_english(text: str) -> bool:
     if re.search("[\u0900-\u0d7f]", text):
         return False
     words = re.findall(r"[a-z']+", text.lower().replace("’", "'"))
-    known = [word for word in words if word in ENGLISH_WORDS]
+    known = [word for word in words if word in ENGLISH_WORDS - BORROWED]
     return len(set(known)) >= 2 and len(known) >= 0.3 * len(words)
 
 
-def already_in(text: str, language: Language) -> bool:
-    """People do not always write in the language they chose. Such words must not be "translated" into themselves."""
-    if language is Language.ENGLISH:
-        return looks_english(text)
+def _share(text: str, language: Language) -> float:
+    """How much of the text is in this language's letters."""
     right = len(re.findall(f"[{SCRIPTS[language][1]}]", text))
-    return right >= 0.6 * max(1, len(re.findall(r"[^\W\d_]|[\u0900-\u0d7f]", text)))
+    return right / max(1, len(re.findall(r"[^\W\d_]|[\u0900-\u0d7f]", text)))
+
+
+def already_in(text: str, language: Language, chosen: Language | None = None) -> bool:
+    """People do not always write in the language they chose. Such words must not be "translated" into themselves.
+
+    `chosen` is the language of their page. If it is this one, fewer signs are enough. But a doctor whose
+    page is in Hindi may still type in English, and a Hindi patient must not get that as it is.
+    """
+    if language is Language.ENGLISH:
+        return looks_english(text) or (chosen is language and _share(text, language) > 0.5)
+    return _share(text, language) >= (0.3 if chosen is language else 0.6)
 
 
 class PassedOn(BaseModel):
@@ -288,7 +300,8 @@ class Sarvam:
             files={"file": (filename, audio, content_type)},
             data={"model": config.STT_MODEL, "mode": "transcribe", "language_code": voice.code},
         )
-        self._cost("speech in", min(max(seconds, 1), 30) / 60 * STT_MINUTE)
+        # The browser says how long it was, so do not simply believe it. A browser records at most this much each second.
+        self._cost("speech in", min(max(seconds, len(audio) / SOUND_BYTES, 1), 30) / 60 * STT_MINUTE)
         return (reply.get("transcript") or "").strip()
 
     async def _ask(self, prompt: str, question: str, schema: dict, shape: type[BaseModel], what: str, effort: str = "medium"):
@@ -337,7 +350,7 @@ class Sarvam:
 
     async def pass_on(self, said: str, source: Language, target: Language) -> str:
         """Say the same thing in another language. Raises an error rather than give back a bad one."""
-        if already_in(said, target) or (source == target and not looks_english(said)):
+        if already_in(said, target, chosen=source):
             return said
         name, letters = SCRIPTS[target]
         words = json.dumps({"said": said, "say_it_in": name}, ensure_ascii=False)

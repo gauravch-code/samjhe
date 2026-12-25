@@ -19,6 +19,13 @@ def post(site, url, doctor, **more):
     return site.post(f"/api/doctor/{url}", json={"doctor": doctor, **more})
 
 
+def on_call(site, *doctors):
+    """These doctors said that they can help, and have their page open."""
+    for doctor in doctors:
+        post(site, "helps", doctor, on=True)
+        inbox(site, doctor)
+
+
 def later(site, minutes):
     """What the site does by itself after some minutes."""
     site.portal.call(relay.look_after, SimpleNamespace(app=main.app), time.time() + minutes * 60)
@@ -34,8 +41,7 @@ def mine(site, link):
 
 
 def test_a_busy_doctor_passes_the_question_to_one_who_accepts(site):
-    post(site, "helps", COLLEAGUE, on=True)
-    post(site, "helps", FAR, on=True)
+    on_call(site, COLLEAGUE, FAR)
     patient, question = asked(site)
     assert inbox(site, COLLEAGUE).json()["offers"] == []  # their own doctor comes first
     assert post(site, "busy", OWN, question=question).json() == {"stage": "clinic"}
@@ -69,8 +75,7 @@ def test_a_busy_doctor_passes_the_question_to_one_who_accepts(site):
 
 
 def test_only_the_first_doctor_to_accept_gets_it(site):
-    for doctor in (COLLEAGUE, FAR):
-        post(site, "helps", doctor, on=True)
+    on_call(site, COLLEAGUE, FAR)
     _, question = asked(site)
     assert post(site, "accept", COLLEAGUE, question=question).json()["code"] == "taken"  # not offered yet
     post(site, "busy", OWN, question=question)
@@ -82,7 +87,7 @@ def test_only_the_first_doctor_to_accept_gets_it(site):
 
 
 def test_a_silent_doctor_is_passed_over_after_the_time_they_chose(site, phone):  # noqa: F811
-    post(site, "helps", COLLEAGUE, on=True)
+    on_call(site, COLLEAGUE)
     turn_on(site, phone[0], OWN)
     patient, _ = asked(site)
     assert post(site, "wait", OWN, minutes=30).status_code == 200
@@ -93,14 +98,14 @@ def test_a_silent_doctor_is_passed_over_after_the_time_they_chose(site, phone): 
 
 
 def test_a_doctor_who_could_not_be_reached_does_not_use_up_the_time(site):
-    post(site, "helps", COLLEAGUE, on=True)
+    on_call(site, COLLEAGUE)
     patient, _ = asked(site)
     later(site, 4)
     assert mine(site, patient["link"])["reach"] == "looking"
 
 
 def test_nobody_else_is_asked_while_the_doctor_is_writing(site, monkeypatch):
-    post(site, "helps", COLLEAGUE, on=True)
+    on_call(site, COLLEAGUE)
     patient, question = asked(site)
     soon = time.time() + 170
     monkeypatch.setattr(relay.time, "time", lambda: soon)
@@ -114,8 +119,7 @@ def test_nobody_else_is_asked_while_the_doctor_is_writing(site, monkeypatch):
 
 
 def test_a_helper_who_gives_it_back_is_not_asked_again(site):
-    for doctor in (COLLEAGUE, FAR):
-        post(site, "helps", doctor, on=True)
+    on_call(site, COLLEAGUE, FAR)
     _, question = asked(site)
     post(site, "busy", OWN, question=question)
     post(site, "accept", COLLEAGUE, question=question)
@@ -126,8 +130,7 @@ def test_a_helper_who_gives_it_back_is_not_asked_again(site):
 
 
 def test_a_doctor_who_accepts_and_goes_quiet_loses_the_question(site):
-    for doctor in (COLLEAGUE, FAR):
-        post(site, "helps", doctor, on=True)
+    on_call(site, COLLEAGUE, FAR)
     patient, question = asked(site)
     post(site, "busy", OWN, question=question)
     post(site, "accept", COLLEAGUE, question=question)
@@ -141,7 +144,7 @@ def test_a_doctor_who_accepts_and_goes_quiet_loses_the_question(site):
 
 
 def test_no_other_doctor_is_asked_without_the_patients_agreement(site):
-    post(site, "helps", COLLEAGUE, on=True)
+    on_call(site, COLLEAGUE)
     patient, question = asked(site, share="false")
     assert post(site, "busy", OWN, question=question).json() == {"stage": "nobody"}
     assert inbox(site, COLLEAGUE).json()["offers"] == []
@@ -203,8 +206,7 @@ def test_practice_and_real_doctors_never_mix(site):
     first = post(site, "practice", "").json()["doctor"]
     seen = inbox(site, first).json()
     second = seen["second_link"]
-    for doctor in (COLLEAGUE, FAR):
-        post(site, "helps", doctor, on=True)
+    on_call(site, COLLEAGUE, FAR)
     question = ask(site, seen["tries"][0]["link"]).json()["id"]
     post(site, "busy", first, question=question)
     assert inbox(site, COLLEAGUE).json()["offers"] == inbox(site, FAR).json()["offers"] == []
@@ -214,7 +216,7 @@ def test_practice_and_real_doctors_never_mix(site):
     later(site, 60)
     assert len(inbox(site, second).json()["offers"]) == 1  # still only the practice one
     another = passes.write(passes.practice()[1])
-    post(site, "helps", another, on=True)
+    on_call(site, another)
     assert inbox(site, another).json()["offers"] == []  # nor another person's practice clinic
 
 

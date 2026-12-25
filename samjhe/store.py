@@ -12,9 +12,11 @@ import hashlib
 import hmac
 import secrets
 import time
+from contextlib import suppress
 from typing import NamedTuple
 
 import asyncpg
+from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 from . import config
@@ -42,6 +44,12 @@ class Memory:
 
     async def put(self, row: Row) -> None:
         self.rows[row.key] = row
+
+    async def replace(self, row: Row, old: bytes) -> bool:
+        if row.key not in self.rows or self.rows[row.key].body != old:
+            return False
+        self.rows[row.key] = row
+        return True
 
     async def get(self, key: str) -> Row | None:
         return self.rows.get(key)
@@ -99,6 +107,10 @@ class Database:
             *row,
         )
 
+    async def replace(self, row: Row, old: bytes) -> bool:
+        wanted = "update kept set body = $2, until = $3 where key = $1 and body = $4"
+        return await (await self._open()).execute(wanted, row.key, row.body, row.until, old) == "UPDATE 1"
+
     async def get(self, key: str) -> Row | None:
         found = await (await self._open()).fetchrow("select * from kept where key = $1", key)
         return Row(*found) if found else None
@@ -136,24 +148,44 @@ class Store:
     def _place(key: str, kind: str, room: str, parent: str) -> bytes:
         return "\n".join((key, kind, room, parent)).encode()
 
-    async def save(self, kind: str, room: str, key: str, data: bytes, *, parent: str = "", made: float, keep: float) -> None:
+    async def save(
+        self, kind: str, room: str, key: str, data: bytes, *, parent: str = "", made: float, keep: float, old: bytes | None = None
+    ) -> bool:
+        """With `old`, save only if nothing has changed since `look` gave it. False if it did, or if it was removed."""
         lock = secrets.token_bytes(12)
         body = lock + self.box.encrypt(lock, data, self._place(key, kind, room, parent))
-        await self.shelf.put(Row(key, kind, room, parent, made, made + keep, body))
+        row = Row(key, kind, room, parent, made, made + keep, body)
+        if old is not None:
+            return await self.shelf.replace(row, old)
+        await self.shelf.put(row)
+        return True
 
     def _open(self, row: Row) -> bytes:
         return self.box.decrypt(row.body[:12], row.body[12:], self._place(row.key, row.kind, row.room, row.parent))
 
-    async def load(self, kind: str, room: str, key: str) -> bytes | None:
-        """Gives None for something that is gone, or that belongs to another doctor."""
+    async def look(self, kind: str, room: str, key: str) -> tuple[bytes, bytes] | None:
+        """What is kept, and how it is written now, for `save`."""
         row = await self.shelf.get(key)
         if not row or (row.kind, row.room) != (kind, room) or row.until <= time.time():
             return None
-        return self._open(row)
+        return self._open(row), row.body
+
+    async def load(self, kind: str, room: str, key: str) -> bytes | None:
+        """Gives None for something that is gone, or that belongs to another doctor."""
+        found = await self.look(kind, room, key)
+        return found[0] if found else None
 
     async def all(self, kind: str, room: str, parent: str = "") -> list[bytes]:
-        """Everything of one kind for one doctor, or only what belongs to one patient."""
-        return [self._open(row) for row in await self.shelf.find(kind, room, parent) if row.until > time.time()]
+        """Everything of one kind for one doctor, or only what belongs to one patient.
+
+        What was written with another DOCTOR_SECRET is left out: one such row must not close a whole page.
+        """
+        found = []
+        for row in await self.shelf.find(kind, room, parent):
+            if row.until > time.time():
+                with suppress(InvalidTag):
+                    found.append(self._open(row))
+        return found
 
     async def remove(self, key: str) -> None:
         """Remove something, and everything that belongs to it."""

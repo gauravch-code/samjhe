@@ -16,12 +16,14 @@ from .languages import Language
 from .models import Medicine
 
 GONE = ("gone", "This question is no longer here. Please ask it again.")
+AGAIN = ("again", "Somebody changed this at the same moment. Please try again.")
 
 
 class Answer(BaseModel):
     said: str  # in the doctor's own words
     language: Language
     answer: str  # what the patient hears
+    by: passes.Pass | None = None  # the other doctor who gave it, if it was not their own
 
 
 class Question(BaseModel):
@@ -31,6 +33,7 @@ class Question(BaseModel):
     language: Language
     said: str
     made: float = Field(default_factory=time.time)
+    ends: float = 0  # it leaves together with the patient's papers
     state: str = "waiting"  # then answered, said_back, understood
     shown: dict[Language, str] = {}  # the question, in the doctor's language
     drafts: dict[str, Answer] = {}  # an answer the doctor has not sent yet
@@ -41,45 +44,79 @@ class Question(BaseModel):
     stage: str = "own"
     since: float = Field(default_factory=time.time)
     reached: bool = False  # their own doctor had the page open, or got an alert
+    alerted: bool = False  # and it was an alert
     shared: bool = False  # the patient agreed that other doctors may see their papers
     helper: passes.Pass | None = None  # the other doctor who accepted
     passed: list[str] = []  # the rooms of doctors who said that they are busy, and are not asked again
     told: list[str] = []  # who knows that nobody has answered: clinic, family
+    tried: int = 0  # how often the clinic and the family were alerted
     called: bool = False
+
+    @property
+    def open(self) -> bool:
+        """Is somebody still needed? A patient who said it back may have misunderstood."""
+        return self.state in ("waiting", "said_back")
+
+    @property
+    def needs_call(self) -> bool:
+        return self.open and self.stage == "nobody" and not self.helper
 
 
 locks: WeakValueDictionary[str, asyncio.Lock] = WeakValueDictionary()
 
 
-async def save(request: Request, owner: passes.Pass, question: Question) -> None:
-    """`owner` says whose patient this is, even while another doctor is answering."""
-    store, rest = request.app.state.store, {"parent": question.patient, "made": question.made, "keep": keep_for(owner)}
-    await store.save("question", owner.room, question.id, question.model_dump_json().encode(), **rest)
-    # Questions without an answer are also listed in one place, so that none is forgotten.
-    if question.state == "waiting":
+def lasting(owner: passes.Pass, question: Question) -> dict:
+    """Everything about a question leaves on the same day, and with its patient."""
+    keep = question.ends - question.made if question.ends else keep_for(owner)
+    return {"parent": question.patient, "made": question.made, "keep": keep}
+
+
+async def save(request: Request, owner: passes.Pass, question: Question, old: bytes | None = None) -> bool:
+    """`owner` says whose patient this is, even while another doctor is answering.
+
+    With `old`, save only if nobody else changed or removed it in the meantime.
+    """
+    store, data = request.app.state.store, question.model_dump_json().encode()
+    rest = lasting(owner, question)
+    if not await store.save("question", owner.room, question.id, data, old=old, **rest):
+        return False
+    # Questions that still need somebody are also listed in one place, so that none is forgotten.
+    if question.open:
         doctor = passes.write(replace(owner, kind="doctor", patient=""))
         await store.save("open", "open", f"open-{question.id}", f"{question.id}\n{doctor}".encode(), **rest)
     else:
         await store.remove(f"open-{question.id}")
+    return True
+
+
+async def _look(request: Request, owner: passes.Pass, key: str) -> tuple[Question, bytes]:
+    found = await request.app.state.store.look("question", owner.room, key)
+    question = Question.model_validate_json(found[0]) if found else None
+    if not question or (owner.kind == "person" and question.patient != owner.patient):
+        raise HTTPException(404, GONE)
+    return question, found[1]
 
 
 async def find(request: Request, owner: passes.Pass, key: str) -> Question:
     """Find a question. A patient reaches only their own."""
-    data = await request.app.state.store.load("question", owner.room, key)
-    question = Question.model_validate_json(data) if data else None
-    if not question or (owner.kind == "person" and question.patient != owner.patient):
-        raise HTTPException(404, GONE)
-    return question
+    return (await _look(request, owner, key))[0]
 
 
 @asynccontextmanager
 async def changing(request: Request, owner: passes.Pass, key: str):
-    """One change at a time, so that two people cannot undo each other's."""
+    """One change at a time, so that two people cannot undo each other's.
+
+    The lock is only for this process. During a deploy two versions of the site run on one database,
+    so a change is also refused if the question is no longer as it was read, or was removed.
+    """
     lock = locks.setdefault(key, asyncio.Lock())
     async with lock:
-        question = await find(request, owner, key)
+        question, old = await _look(request, owner, key)
+        before = question.model_dump_json()
         yield question
-        await save(request, owner, question)
+        if question.model_dump_json() != before and not await save(request, owner, question, old):
+            await _look(request, owner, key)  # says so if it was removed
+            raise HTTPException(409, AGAIN)
 
 
 async def every(request: Request, owner: passes.Pass, patient: str = "") -> list[Question]:
@@ -87,8 +124,8 @@ async def every(request: Request, owner: passes.Pass, patient: str = "") -> list
     return [Question.model_validate_json(data) for data in found]
 
 
-async def waiting(request: Request) -> list[tuple[passes.Pass, Question]]:
-    """Every question on the site that has no answer yet, with the doctor it was meant for."""
+async def unfinished(request: Request) -> list[tuple[passes.Pass, Question]]:
+    """Every question on the site that still needs somebody, with the doctor it was meant for."""
     found = []
     for data in await request.app.state.store.all("open", "open"):
         key, _, doctor = data.decode().partition("\n")
@@ -97,6 +134,6 @@ async def waiting(request: Request) -> list[tuple[passes.Pass, Question]]:
             question = owner and await find(request, owner, key)
         except HTTPException:
             continue
-        if question and question.state == "waiting":
+        if question and question.open:
             found.append((owner, question))
     return found

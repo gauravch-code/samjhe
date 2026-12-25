@@ -142,6 +142,11 @@ def test_different_amounts_at_different_times_are_never_correct():
         ("650 mg वाली एक गोली, दिन में 2 बार, रात 9 बजे, एक हफ़्ते तक", {1}),
         ("डेढ़ गोली", {1.5}),
         ("half a tablet, 1.5 ml", {0.5, 1.5}),
+        ("1/2 tablet, .5 ml, 1½ and 1 1/2 capsules", {0.5, 1.5}),
+        ("60,000 units, 1,50,000 more", {60000, 150000}),
+        ("five hundred, twenty one, पाँच सौ", {500, 21}),
+        ("150 x10³/µL", {150, 10}),
+        ("120/80", {120, 80}),
     ],
 )
 def test_numbers_that_could_be_amounts(said, numbers):

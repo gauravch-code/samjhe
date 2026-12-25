@@ -32,11 +32,36 @@ NUMBER_WORDS = {
     8: "eight आठ एट ఎనిమిది ఎయిట్ எட்டு",
     9: "nine नौ नाइन తొమ్మిది నైన్ ஒன்பது",
     10: "ten दस टेन పది టెన్ பத்து",
+    11: "eleven ग्यारह పదకొండు பதினொன்று",
+    12: "twelve बारह పన్నెండు பன்னிரண்டு",
+    13: "thirteen तेरह పదమూడు பதிமூன்று",
+    14: "fourteen चौदह పద్నాలుగు పధ్నాలుగు பதினான்கு",
+    15: "fifteen पंद्रह पन्द्रह పదిహేను பதினைந்து",
+    16: "sixteen सोलह పదహారు பதினாறு",
+    17: "seventeen सत्रह పదిహేడు பதினேழு",
+    18: "eighteen अठारह పద్దెనిమిది பதினெட்டு",
+    19: "nineteen उन्नीस పంతొమ్మిది பத்தொன்பது",
+    20: "twenty बीस ఇరవై இருபது",
+    21: "इक्कीस",
+    25: "पच्चीस",
+    30: "thirty तीस ముప్పై முப்பது",
+    40: "forty चालीस నలభై நாற்பது",
+    45: "पैंतालीस",
+    50: "fifty पचास యాభై ஐம்பது",
+    60: "sixty साठ అరవై அறுபது",
+    70: "seventy सत्तर డెబ్బై எழுபது",
+    80: "eighty अस्सी ఎనభై எண்பது",
+    90: "ninety नब्बे తొంభై தொண்ணூறு",
+    100: "hundred सौ వంద நூறு",
+    1000: "thousand हज़ार हज़ार हजार వెయ్యి ஆயிரம்",
 }
 NUMBERS = {word: number for number, words in NUMBER_WORDS.items() for word in words.split()}
 # Hindi puts these before a number: "साढ़े सात" is seven and a half, "पौने दो" is one and three quarters.
 QUARTER_WORDS = {"\u0938\u093e\u095d\u0947": 0.5, "\u0938\u093e\u0922\u093c\u0947": 0.5, "साढे": 0.5, "सवा": 0.25, "पौने": -0.25}  # the first word has two spellings that look the same
 QUARTERS = rf"({'|'.join(QUARTER_WORDS)})\s+(\d+|{'|'.join(sorted(NUMBERS, key=len, reverse=True))})(?!\S*[\u0900-\u097f])"
+# "Five hundred" is one number, not two.
+TIMES = {word: size for size, words in {100: "hundred सौ వందల వందలు", 1000: "thousand हज़ार हज़ार हजार వేల వేలు ஆயிரம்"}.items() for word in words.split()}
+FRACTIONS = {"½": "1/2", "¼": "1/4", "¾": "3/4"}
 # After these words a number is a length of time, a clock time, a count or a strength, not an amount.
 NOT_AMOUNTS = tuple(
     "month hour minute o'clock am pm time mg mcg महीन घंट मिनट बजे बार एमजी "
@@ -88,19 +113,41 @@ def only_spoken_times(heard: Heard, transcript: str) -> Heard:
     return heard.model_copy(update={"times": heard.times.model_copy(update={"slots": slots})})
 
 
+def _digits(text: str) -> str:
+    """Write halves, quarters and thousands as plain numbers: "1½", "1/2", ".5" and "60,000"."""
+    for sign, same in FRACTIONS.items():
+        text = text.replace(sign, f" {same} ")
+    text = re.sub(r"(?<=\d),(?=(?:\d\d,)*\d{3}(?!\d))", "", text)
+    text = re.sub(r"(?<![\d./])(?:(\d+) +)?([13])/([24])(?![\d/])", lambda m: f"{int(m[1] or 0) + int(m[2]) / int(m[3])} ", text)
+    return re.sub(r"(?<![\d.])\.(?=\d)", "0.", text)
+
+
 def _numbers(transcript: str) -> list[tuple[float, str]]:
     """Every number in the patient's own words, with the word that follows it."""
-    text = re.sub(r"(\d+|one|two) and (?:a )?half", lambda m: f"{NUMBERS.get(m[1]) or int(m[1])}.5", transcript.lower())
+    text = _digits(transcript.lower())
+    text = re.sub(r"(\d+|one|two) and (?:a )?half", lambda m: f"{NUMBERS.get(m[1]) or int(m[1])}.5", text)
     text = re.sub(QUARTERS, lambda m: f"{(NUMBERS.get(m[2]) or float(m[2])) + QUARTER_WORDS[m[1]]} ", text)
     words = re.findall(r"\d+(?:\.\d+)?|[^\s\d।॥.,!?;:\"“”‘()\-–—…]+", text)
-    pairs = zip(words, [*words[1:], ""], strict=True)
-    numbers = [(float(word) if word[0].isdigit() else NUMBERS.get(word), after) for word, after in pairs]
-    return [(number, after) for number, after in numbers if number is not None]
+    numbers: list[tuple[float, str]] = []
+    at = 0
+    while at < len(words):
+        # Not isdigit(): that is also true for a small raised "³", which is no number here.
+        number = float(words[at]) if re.fullmatch(r"\d+(?:\.\d+)?", words[at]) else NUMBERS.get(words[at], TIMES.get(words[at]))
+        at += 1
+        if number is None:
+            continue
+        if number in range(20, 100, 10) and words[at - 1].isascii() and 0 < NUMBERS.get("".join(words[at : at + 1]), 0) < 10:
+            number, at = number + NUMBERS[words[at]], at + 1  # "twenty one"
+        while at < len(words) and words[at] in TIMES:
+            number, at = number * TIMES[words[at]], at + 1
+        numbers.append((number, words[at] if at < len(words) else ""))
+    return numbers
 
 
-def numbers_said(transcript: str) -> set[float]:
+def numbers_said(transcript: str, in_order: bool = False) -> set[float] | list[float]:
     """Every number that could be an amount."""
-    return {number for number, after in _numbers(transcript) if not after.startswith(NOT_AMOUNTS + DAYS + WEEKS)}
+    found = [number for number, after in _numbers(transcript) if not after.startswith(NOT_AMOUNTS + DAYS + WEEKS)]
+    return found if in_order else set(found)
 
 
 def every_number(transcript: str) -> set[float]:
@@ -128,6 +175,12 @@ def times_said(transcript: str, already: set[Slot]) -> set[Slot]:
     """Every time of day in the patient's own words. Dinner fits an evening already found."""
     words = [w for w in _plain(transcript).split() if not (Slot.EVENING in already and w.startswith(DINNER))]
     return {slot for slot in Slot if any(w.startswith(tuple(SLOT_WORDS[slot].split())) for w in words)}
+
+
+def slots_in_order(text: str) -> list[set[Slot]]:
+    """Each time of day in the text, one after the other."""
+    found = ([slot for slot in Slot if word.startswith(tuple(SLOT_WORDS[slot].split()))] for word in _plain(text).split())
+    return [{slots[0]} for slots in found if slots]
 
 
 def _check_part(part: Part, medicine: Medicine, heard: Heard, transcript: str) -> Verdict:

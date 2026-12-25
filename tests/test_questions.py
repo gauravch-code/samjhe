@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from py_vapid import Vapid02
 
 from samjhe import alerts, config, main, passes, questions
+from samjhe.changes import differs
 from samjhe.languages import VOICES, Language
 from samjhe.sarvam import already_in
 from tests.clinic_site import ASSISTANT, DOCTOR, IN_ENGLISH, IN_TELUGU, OTHER, PNG, add, answer, ask, draft, inbox, phone, report, site, turn_on  # noqa: F401
@@ -226,7 +227,7 @@ def test_one_wrong_answer_from_the_service_loses_no_alert(site, phone):
 
 
 @pytest.mark.parametrize(
-    ("said", "answer", "differs"),
+    ("said", "answer", "changed"),
     [
         ("Stop it tonight. You can take both.", "ఈరోజు రాత్రి ఆపేయండి. రెండింటినీ వేసుకోవచ్చు.", False),
         ("Don't drive after it, it makes you sleepy.", "इसे लेने के बाद गाड़ी न चलाएं, यह आपको नींद लाती है।", False),
@@ -236,10 +237,46 @@ def test_one_wrong_answer_from_the_service_loses_no_alert(site, phone):
         ("Take it before food.", "खाने के बाद लीजिए।", True),
         ("Come back in 3 days.", "कुछ दिन बाद आइए।", True),
         ("Take both.", "ఒకటి వేసుకోండి.", True),
+        # Changed amounts
+        ("Take 1/2 tablet at night.", "रात को 2 गोली लीजिए।", True),
+        ("Give .5 ml.", "5 मिलीलीटर दीजिए।", True),
+        ("Take 1½ tablets.", "1 गोली लीजिए।", True),
+        ("Take 500 mg.", "50 mg लीजिए।", True),
+        ("Take 2 in the morning and 3 at night.", "सुबह 3 और रात को 2 लीजिए।", True),
+        ("Take 1 in the morning and 2 at night.", "ఉదయం 2, రాత్రి 1 వేసుకోండి.", True),
+        ("Take the white one before food and the red one after food.", "सफ़ेद वाली खाने के बाद और लाल वाली खाने से पहले लीजिए।", True),
+        ("Take it at 9 pm.", "सुबह 9 बजे लीजिए।", True),
+        ("Take it at 9 pm.", "9 बजे लीजिए।", True),
+        ("Come back in 3 days.", "5 दिन बाद आइए।", True),
+        ("Take it after food for 3 days.", "3 दिन लीजिए।", True),
+        # The same, said another way
+        ("Take 1/2 tablet at night.", "रात को आधी गोली लीजिए।", False),
+        ("Take 2 in the morning and 3 at night.", "सुबह 2 और रात को 3 लीजिए।", False),
+        ("Take 2 tablets for 5 days.", "5 दिन तक 2 गोली लीजिए।", False),
+        ("Take it at 9 pm.", "रात 9 बजे लीजिए।", False),
+        ("Take it at 7 pm.", "शाम 7 बजे लीजिए।", False),
+        ("Take it at 9 pm at night.", "रात 9 बजे लीजिए।", False),
+        ("Come back in 3 days.", "3 दिन बाद आइए।", False),
+        ("Come back after 3 days.", "3 రోజుల తర్వాత రండి.", False),
+        ("I took it 2 days ago.", "2 दिन पहले ली थी।", False),
+        ("నేను 2 రోజుల క్రితం వేసుకున్నాను.", "I took it 2 days ago.", False),
+        ("Take it for fifteen days.", "15 दिन लीजिए।", False),
+        ("Take 60,000 units once a week.", "हफ़्ते में एक बार 60000 यूनिट लीजिए।", False),
+        ("Take five hundred mg.", "500 mg लीजिए।", False),
+        ("Take twenty five units.", "25 यूनिट लीजिए।", False),
+        ("कोई दवाई लिख दो।", "Please prescribe a medicine.", False),
+        ("रात को दो।", "Two at night.", False),
+        ("పదిహేను రోజులుగా దగ్గు ఉంది.", "I have had a cough for 15 days.", False),
+        ("Take it later.", "बाद में लीजिए।", False),
+        ("No, please do not take a painkiller. I must check you first. Come and see me tomorrow morning.",
+         "नहीं, दर्द की गोली मत लीजिए। पहले मुझे आपको देखना होगा। कल सुबह मुझसे मिलने आइए।", False),
+        ("No, please do not take a painkiller. I must check you first. Come and see me tomorrow morning.",
+         "వద్దు, నొప్పి మాత్ర వేసుకోకండి. ముందు నేను మిమ్మల్ని చూడాలి. రేపు ఉదయం నన్ను కలవండి.", False),
+        ("Your platelets are 150 x10³/µL.", "आपके प्लेटलेट 150 x10³/µL हैं।", False),
     ],
 )
-def test_the_warning_is_for_real_changes(said, answer, differs):
-    assert questions._differs(said, answer) is differs
+def test_the_warning_is_for_real_changes(said, answer, changed):
+    assert differs(said, answer) is changed
 
 
 @pytest.mark.parametrize(

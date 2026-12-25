@@ -96,9 +96,13 @@ def _name(where: str, endpoint: str) -> str:
 
 
 def _is_a_service(endpoint: str) -> bool:
-    parts = urlsplit(endpoint)
+    try:
+        parts = urlsplit(endpoint)
+        port = parts.port
+    except ValueError:  # a port that cannot exist
+        return False
     host = parts.hostname or ""
-    return parts.scheme == "https" and parts.port in (None, 443) and any(
+    return parts.scheme == "https" and port in (None, 443) and any(
         host.endswith(known) if known.startswith(".") else host == known for known in SERVICES
     )
 

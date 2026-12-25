@@ -5,25 +5,25 @@
 3. Then every other checked doctor who said that they can help.
 4. If nobody accepts, the clinic and the family are told to call. The question stays open.
 
+A group counts as asked only if somebody in it got an alert or has the page open. If nobody did, the
+next one is asked at once, so the patient never waits for doctors who do not know about them.
+
 Other doctors are asked only if the patient agreed, and see nothing about them before accepting.
 """
 
 import asyncio
 import os
 import time
-from contextlib import suppress
 from dataclasses import replace
 from types import SimpleNamespace
 from typing import Annotated, Literal
 
-import asyncpg
-import httpx
 from fastapi import APIRouter, FastAPI, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from . import config, passes
 from .alerts import alert, place
-from .asked import GONE, Question, changing, every, save, waiting
+from .asked import GONE, Question, changing, every, lasting, unfinished
 from .clinic import BAD_PASS, NO_PATIENT, PHONE, Given, allowed, find_patient, keep_for
 from .store import DAY
 
@@ -33,6 +33,7 @@ ACCEPTED_SECONDS = 10 * 60  # how long a doctor who accepted has, before others 
 EVERY_SECONDS = 15
 AWAKE_SECONDS = 5 * 60
 ERASE_SECONDS = 60 * 60
+MOST_TRIES = 10  # to alert the clinic and the family: after 1, 2, 4 minutes and so on, for 17 hours
 
 TAKEN = ("taken", "Another doctor is already answering this.")
 
@@ -112,48 +113,95 @@ def offered(owner: passes.Pass, question: Question, who: passes.Pass) -> bool:
     return question.stage in ("all", "nobody") and not owner.practice and not who.practice
 
 
-async def pass_on(request: Request, owner: passes.Pass, key: str, by: passes.Pass | None = None) -> Question:
-    """Ask the next group. `by` is the doctor who said that they are busy, if one did."""
-    asked: list[passes.Pass] = []
+def _next(question: Question, gave_back: bool) -> tuple[str, ...]:
+    """Whom to ask now. If a helping doctor gave it back, the others of that group are asked again."""
+    if question.state == "said_back":
+        return ("own",) if gave_back else ()
+    if not question.shared:
+        return ()
+    return {"own": ("clinic", "all"), "clinic": ("clinic", "all"), "all": ("all",), "nobody": ("clinic", "all")}[question.stage][
+        0 if gave_back or question.stage == "own" else 1 :
+    ]
+
+
+async def _move(request: Request, owner: passes.Pass, key: str, stage: str) -> Question | None:
+    """None if somebody has answered or accepted it in the meantime."""
     async with changing(request, owner, key) as question:
-        answering = question.helper or owner
-        if question.state != "waiting" or (by and by.room != answering.room):
-            raise HTTPException(409, TAKEN if question.helper else GONE)
-        if by and not question.helper and question.stage != "own":
-            return question  # others are being asked already
-        if question.helper:
-            await request.app.state.store.remove(f"taken-{key}")
+        if question.helper or not question.open:
+            return None
+        question.stage, question.since = stage, time.time()
+        question.told, question.tried, question.called = [], 0, False
+    return question
+
+
+async def pass_on(request: Request, owner: passes.Pass, key: str, by: passes.Pass | None = None, now: float = 0) -> Question:
+    """Ask the next group. `by` is the doctor who said that they are busy, if one did.
+
+    `now` comes from the background task. It moves a question on only if that is still late at this moment.
+    """
+    wait = (await settings(request, owner)).wait
+    async with changing(request, owner, key) as question:
+        helper = question.helper
+        if by and (question.state != "waiting" or by.room != (helper or owner).room):
+            raise HTTPException(409, TAKEN if helper else GONE)
+        if not question.open:
+            raise HTTPException(409, GONE)
+        if (now and not _late(question, wait, now)) or (by and not helper and question.stage != "own"):
+            return question  # a doctor acted in the meantime, or others are being asked already
+        if helper:
             question.helper, question.drafts = None, {}
-        if by:
-            question.passed.append(by.room)
+        if gone := helper or by:
+            question.passed.append(gone.room)
         question.since = time.time()
-        left = {"own": ("clinic", "all"), "clinic": ("all",)}.get(question.stage, ()) if question.shared else ()
-        question.stage, question.called = "nobody", False
-        for stage in left:
-            if asked := await _others(request, owner, question, stage):
-                question.stage = stage
-                break
-    if question.stage != "nobody":
-        await asyncio.gather(*(alert(request, doctor, "ALERT_OFFER", key) for doctor in asked))
-        return question
-    # Nobody is left. Tell people who can call the patient, and remember who really was told.
+        stages = _next(question, bool(helper))
+    if helper:
+        await request.app.state.store.remove(f"taken-{key}")
+    for stage in stages:
+        doctors = [owner] if stage == "own" else await _others(request, owner, question, stage)
+        if not doctors:
+            continue
+        # Saved first, so that a doctor who gets the alert can accept at once.
+        if not (moved := await _move(request, owner, key, stage)):
+            return question
+        question = moved
+        what = "ALERT_BACK" if stage == "own" else "ALERT_OFFER"
+        alerted = await asyncio.gather(*(alert(request, doctor, what, key) for doctor in doctors))
+        # Whoever tries the site can always open the second demo doctor.
+        if any(alerted) or any(map(here, doctors)) or owner.practice:
+            return question
+    if moved := await _move(request, owner, key, "nobody"):
+        question = await _tell(request, owner, moved)
+    return question
+
+
+async def _tell(request: Request, owner: passes.Pass, question: Question) -> Question:
+    """Nobody is left. Tell people who can call the patient, and remember who really was told."""
     clinic, family = replace(owner, kind="assistant"), replace(owner, kind="family", patient=question.patient)
-    called, told = await asyncio.gather(alert(request, clinic, "ALERT_CALL", key), alert(request, family, "ALERT_FAMILY", key))
-    async with changing(request, owner, key) as question:
-        question.told = [name for name, yes in (("clinic", called or here(clinic)), ("family", told)) if yes]
+
+    async def tell(name: str, who: passes.Pass, what: str) -> bool:
+        return name in question.told or await alert(request, who, what, question.id) or (name == "clinic" and here(who))
+
+    told = await asyncio.gather(tell("clinic", clinic, "ALERT_CALL"), tell("family", family, "ALERT_FAMILY"))
+    async with changing(request, owner, question.id) as question:
+        if question.needs_call:
+            question.told = [name for name, yes in zip(("clinic", "family"), told, strict=True) if yes]
+            question.tried += 1
     return question
 
 
 async def accept(request: Request, who: passes.Pass, key: str) -> None:
-    for owner, _ in [found for found in await waiting(request) if found[1].id == key]:
-        async with changing(request, owner, key) as question:
-            if not (offered(owner, question, who) and await helps(request, who)):
-                break
-            question.helper, question.since = who, time.time()
-            row = passes.write(owner).encode()
-            rest = {"parent": question.patient, "made": question.made, "keep": keep_for(owner)}
-            await request.app.state.store.save("taken", who.room, f"taken-{key}", row, **rest)
-            return
+    for owner, _ in [found for found in await unfinished(request) if found[1].id == key]:
+        try:
+            async with changing(request, owner, key) as question:
+                if not (offered(owner, question, who) and await helps(request, who)):
+                    break
+                question.helper, question.since = who, time.time()
+        except HTTPException:  # another doctor was a moment faster
+            break
+        # Only now is it certain that this doctor has it.
+        row = passes.write(owner).encode()
+        await request.app.state.store.save("taken", who.room, f"taken-{key}", row, **lasting(owner, question))
+        return
     raise HTTPException(409, TAKEN)
 
 
@@ -168,30 +216,52 @@ async def taken(request: Request, who: passes.Pass) -> list[tuple[passes.Pass, Q
 
 
 def _late(question: Question, wait: int, now: float) -> bool:
+    waited = now - question.since
     if question.helper:
-        return now - question.since > ACCEPTED_SECONDS
+        return waited > ACCEPTED_SECONDS
+    if question.state == "said_back":
+        # After their own doctor's answer, that doctor looks at it when they can. But if a helping doctor
+        # answered and left, nobody may be looking, so the clinic is told in the end.
+        return bool(question.answer and question.answer.by) and question.stage != "nobody" and waited > wait * 60
     if question.stage == "own":
         # A doctor who could not be reached at all does not need the whole time.
-        return now - question.since > (wait * 60 if question.reached else min(wait * 60, HELPERS_SECONDS))
-    return question.stage != "nobody" and now - question.since > HELPERS_SECONDS
+        return waited > (wait * 60 if question.reached else min(wait * 60, HELPERS_SECONDS))
+    return question.stage != "nobody" and waited > HELPERS_SECONDS
+
+
+def _tell_again(question: Question, now: float) -> bool:
+    """An alert can fail, or the site can restart at that moment. So try until both were told."""
+    if not question.needs_call or question.called or len(question.told) == 2 or question.tried > MOST_TRIES:
+        return False
+    return now - question.since > 60 * 2**question.tried
 
 
 async def look_after(request: Request, now: float) -> int:
-    """Pass on every question that has waited too long. Gives back how many are waiting."""
-    found = await waiting(request)
-    for owner, question in found:
-        if _late(question, (await settings(request, owner)).wait, now):
-            with suppress(HTTPException):  # answered or removed in this very moment
-                await pass_on(request, owner, question.id)
-    return len(found)
+    """Pass on every question that has waited too long. Gives back how many the site must stay awake for."""
+
+    async def one(owner: passes.Pass, question: Question) -> None:
+        try:
+            if _tell_again(question, now):
+                await _tell(request, owner, question)
+            elif _late(question, (await settings(request, owner)).wait, now):
+                await pass_on(request, owner, question.id, now=now)
+        except HTTPException:
+            pass  # answered or removed in this very moment
+        except Exception as error:
+            # One question must not stop the others. The message could repeat the patient's words, so only its kind.
+            print(f"[watch] {type(error).__name__}")
+
+    found = await unfinished(request)
+    await asyncio.gather(*(one(owner, question) for owner, question in found))
+    return sum(q.state == "waiting" and (not q.needs_call or q.tried <= MOST_TRIES) for _, q in found)
 
 
 async def watch(app: FastAPI) -> None:
-    """Runs as long as the site does."""
+    """Runs as long as the site does, whatever goes wrong in between."""
     request, awake, erased = SimpleNamespace(app=app), time.monotonic(), -ERASE_SECONDS
     while True:
         await asyncio.sleep(EVERY_SECONDS)
-        with suppress(asyncpg.PostgresError, asyncpg.InterfaceError, OSError, httpx.HTTPError):
+        try:
             if time.monotonic() - erased > ERASE_SECONDS:
                 await app.state.store.forget_old()
                 erased = time.monotonic()
@@ -200,6 +270,8 @@ async def watch(app: FastAPI) -> None:
             if left and os.getenv("RENDER") and time.monotonic() - awake > AWAKE_SECONDS:
                 awake = time.monotonic()
                 await app.state.alerts.get(f"{config.SITE_URL}/api/alerts/key", timeout=20)
+        except Exception as error:
+            print(f"[watch] {type(error).__name__}")
 
 
 # ---------- What the clinic and the family see ----------
@@ -233,7 +305,7 @@ async def calls(request: Request, opened: ByClinic):
         seen(who)
     found = []
     for question in await every(request, who):
-        if question.state == "waiting" and question.stage == "nobody" and not question.called:
+        if question.needs_call and not question.called:
             if patient := await find_patient(request, who.room, question.patient):
                 found.append({"question": question.id, "name": patient.name, "phone": patient.phone, "minutes": _minutes(question)})
     return {"calls": found, "phone": (await settings(request, who)).phone}
@@ -258,7 +330,7 @@ async def open_family(request: Request, opened: ByFamily):
     who = allowed(opened.family, "family")
     if not (patient := await find_patient(request, who.room, who.patient)):
         raise HTTPException(403, BAD_PASS)
-    left = [_minutes(q) for q in await every(request, who, patient.id) if q.state == "waiting" and q.stage == "nobody"]
+    left = [_minutes(q) for q in await every(request, who, patient.id) if q.needs_call]
     return {**who.about(), "patient": patient.name, "phone": patient.phone, "minutes": max(left, default=None)}
 
 
