@@ -493,7 +493,10 @@ async function findDoctor() {
   // Kept for this tab only, because moving around the page changes the address.
   try { if (to) sessionStorage.setItem("doctor", to); else to = sessionStorage.getItem("doctor") ?? ""; } catch { /* it still works until a reload */ }
   if (!to) return;
-  try { await meetDoctor(to, { about: () => medicines.map(factsOf), quiet }); }
+  try {
+    const { language } = await meetDoctor(to, { about: () => medicines.map(factsOf), quiet });
+    if (!medicines.length && OFFERED.includes(language)) setPatient(language);
+  }
   catch (error) {
     if (error.code === "pass") try { sessionStorage.removeItem("doctor"); } catch { /* nothing to remove */ }
     $("startError").textContent = explainFailure(error);

@@ -1,28 +1,25 @@
 // "Ask the doctor": one question at a time, in the patient's own language, answered by a person.
 "use strict";
 let doctor = null;   // whose link this is
-let asked = null;    // the question that was sent, and how far it is
-let askAbout = () => [], askQuiet = () => {}, askKeep = false, askTimer = null, askRecorder = null;
+let asked = null;    // the question on the screen, and how far it is
+let mine = [];       // every question this patient has asked
+let askAbout = () => [], askQuiet = () => {}, askTimer = null, askRecorder = null;
 const doctorName = () => (doctor.practice ? p("practiceName") : doctor.name);
 const inSentence = () => (doctor.practice ? p("practiceInside") : doctor.name);
 const askBox = make("dialog", "", "ask patient");
-document.body.append(askBox);
+// The patient's own page has the box always open. Other pages open it with a button.
+const askInline = Boolean($("askHere"));
+($("askHere") ?? document.body).append(askBox);
 
-// Called once by each page. `about` gives the medicines, `quiet` stops the page's own voice, `keep` is for the patient's own phone.
-async function meetDoctor(to, { about, quiet, keep = false }) {
-  const body = await (await post("/api/ask/doctor", askJson({ to }))).json();
+// Called once by each page. `about` gives the medicines, `quiet` stops the page's own voice.
+async function meetDoctor(to, { about, quiet }) {
+  const { questions, ...body } = await (await post("/api/ask/doctor", json({ to }))).json();
   doctor = { ...body, to };
-  [askAbout, askQuiet, askKeep] = [about, quiet, keep];
-  if (keep) {
-    try { const old = JSON.parse(localStorage.getItem("asked")); if (old?.to === to) { asked = { ...old, state: "waiting", said: "", here: false, answer: null }; askLook(); } } catch { /* nothing was kept */ }
-  }
+  [askAbout, askQuiet, mine] = [about, quiet, questions];
+  asked = mine.findLast((q) => q.state === "answered") ?? mine.findLast((q) => q.state !== "understood") ?? null;
   drawDoctor();
-}
-const askJson = (body) => ({ headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-// Only where to find the question is kept on the phone, never what was said.
-function askRemember() {
-  if (!askKeep) return;
-  try { if (asked) localStorage.setItem("asked", JSON.stringify({ id: asked.id, to: asked.to, language: asked.language })); else localStorage.removeItem("asked"); } catch { /* it still works while the page is open */ }
+  askLook();
+  return doctor;
 }
 
 /* ---------- On the page: who the doctor is, and the button ---------- */
@@ -43,22 +40,21 @@ const doctorIs = () => (doctor.practice ? p("notReal") : p("registration", docto
 /* ---------- The box ---------- */
 function openAsk(words = "") {
   askQuiet();
-  if (words && (!asked || asked.state === "understood")) asked = null;
+  if (words && asked?.state === "understood") asked = null;
   drawAsk(asked ? "" : words);
   if (!askBox.open) askBox.showModal();
+  askBox.querySelector("h2").focus({ preventScroll: true });
   askBox.scrollTop = 0;
 }
 function closeAsk() { askBox.close(); }
-askBox.onclose = () => { dropRecording(); askVoice?.abort(); if (asked?.state === "understood") { asked = null; askRemember(); } drawDoctor(); };
+askBox.onclose = () => { dropRecording(); askVoice?.abort(); if (asked?.state === "understood") asked = null; drawDoctor(); };
 
 function drawAsk(words = "") {
   dropRecording();
   askVoice?.abort();
   askBox.lang = reads;
-  const head = make("div", "", "askHead"), who = make("p"), close = make("button", p("close"), "second small");
+  const head = make("div", "", "askHead"), who = make("p"), close = button(p("close"), "second small", closeAsk);
   who.append(make("b", doctorName()), make("span", doctorIs(), doctor.practice ? "pretend" : ""));
-  close.type = "button";
-  close.onclick = closeAsk;
   head.append(who, close);
   const title = make("h2"), body = [], error = make("p", "", "error"), note = (text, cls = "fine") => { const el = make("p", text, cls); body.push(el); return el; };
   error.id = "askError";
@@ -67,48 +63,48 @@ function drawAsk(words = "") {
   const step = asked?.state ?? "say";
   if (step === "say") {
     title.textContent = p("askWhat");
-    body.push(...speakOrType((fields) => askSend("/api/ask", { to: doctor.to, language: patient, medicines: JSON.stringify(askAbout()), who: askWho, ...fields }), words));
-    const name = make("div", "", "field"), label = make("label", p("whoLabel")), input = make("input");
-    Object.assign(input, { id: "askWho", maxLength: 60, autocomplete: "off", value: askWho });
-    input.oninput = () => { askWho = input.value; };
-    label.htmlFor = "askWho";
-    name.append(label, input);
-    body.push(name);
+    body.push(...speakOrType((fields) => askSend("/api/ask", { to: doctor.to, language: patient, medicines: JSON.stringify(askAbout()), ...fields }), words));
     note(p("askUrgent"), "urgent");
     note(p("askKept"));
   } else if (step === "waiting") {
     title.textContent = p("askSent", inSentence());
-    if (asked.said) note(p("youSaid", asked.said), "mine");
-    note(asked.here ? p("askHere") : p("askAway"), "");
+    note(p("youSaid", asked.said), "mine");
+    note(p({ here: "askHere", alerted: "askAlerted", away: "askAway" }[asked.reach]), "");
     note(p("askUrgent"), "urgent");
+    body.push(askAnother());
   } else if (step === "answered") {
     title.textContent = p("askAnswered", inSentence());
-    body.push(answerText(), hearButton("solid big"));
+    body.push(answerText(asked), hearButton(asked, "solid big"));
     note(p("askBack"), "next");
-    body.push(...speakOrType((fields) => askSend("/api/ask/back", { question: asked.id, ...fields })));
-    const more = make("button", p("askMore"), "second");
-    more.type = "button";
-    more.onclick = () => askSend("/api/ask/back", { question: asked.id, text: WORDS[asked.language].askMore });
-    body.push(more);
+    body.push(...speakOrType((fields) => askSend("/api/ask/back", { to: doctor.to, question: asked.id, ...fields })));
+    body.push(button(p("askMore"), "second", () => askSend("/api/ask/back", { to: doctor.to, question: asked.id, text: WORDS[asked.language].askMore })));
   } else {
     title.textContent = step === "said_back" ? p("askChecking") : p("askDone");
-    body.push(answerText(), hearButton("second"));
-    if (step === "understood") {
-      const another = make("button", p("askAnother"), "second");
-      another.type = "button";
-      another.onclick = () => { asked = null; askRemember(); drawAsk(); };
-      body.push(another);
-    }
+    body.push(answerText(asked), hearButton(asked, "second"), askAnother());
   }
-  askBox.replaceChildren(head, title, error, ...body);
-  title.focus({ preventScroll: true });
+  askBox.replaceChildren(...(askInline ? [] : [head]), title, error, ...body);
+  drawEarlier();
 }
-let askWho = "";
+const askAnother = () => button(p("askAnother"), "second", () => { asked = null; drawAsk(); });
+// The other questions, on the patient's own page only. An answer nobody has listened to yet opens in the box.
+function drawEarlier() {
+  if (!askInline) return;
+  const list = mine.filter((q) => q !== asked).reverse(), items = list.map((q) => {
+    const li = make("li");
+    li.append(make("p", p("youSaid", q.said), "fine"));
+    if (!q.answer) li.append(make("p", p("askSent", inSentence())));
+    else if (q.state === "answered") li.append(button(p("askAnswered", inSentence()), "solid", () => { asked = q; drawAsk(); askBox.scrollIntoView({ block: "start" }); }));
+    else li.append(answerText(q), hearButton(q, "second small"));
+    return li;
+  });
+  $("earlier").hidden = !list.length;
+  $("earlierList").replaceChildren(...items);
+}
 // Written in a language this person reads, if there is one: their own, or the doctor's.
-function answerText() {
-  const a = asked.answer, own = reads !== asked.language && reads === a.language;
+function answerText(q) {
+  const a = q.answer, own = reads !== q.language && reads === a.language;
   const el = make("p", own ? a.said : a.answer, "answerText");
-  el.lang = own ? a.language : asked.language;
+  el.lang = own ? a.language : q.language;
   return el;
 }
 
@@ -156,7 +152,7 @@ function speakOrType(send, words = "") {
 }
 function dropRecording() { const old = askRecorder; askRecorder = null; old?.drop(); }
 async function askSend(url, fields) {
-  const form = new FormData(), language = patient;
+  const form = new FormData();
   for (const [key, value] of Object.entries(fields)) form.set(key, value);
   const held = [...askBox.querySelectorAll("button:not(.askHead button), textarea, input")];
   for (const el of held) el.disabled = true;
@@ -166,9 +162,9 @@ async function askSend(url, fields) {
   $("askError").textContent = "";
   try {
     const body = await (await post(url, { body: form })).json();
-    asked = body.question ? { id: body.question, to: doctor.to, language, state: "waiting", said: body.said, here: body.here, answer: null } : { ...asked, state: body.state };
-    askRemember();
+    if (asked) Object.assign(asked, body); else mine.push(asked = body);
     drawAsk();
+    askBox.querySelector("h2").focus({ preventScroll: true });
     drawDoctor();
     askLook();
   } catch (error) {
@@ -182,23 +178,27 @@ async function askSend(url, fields) {
 /* ---------- Waiting for the doctor ---------- */
 async function askLook() {
   clearTimeout(askTimer);
-  const mine = asked;
-  if (!mine || mine.state === "understood") return;
+  if (!mine.some((q) => q.state !== "understood")) return;
+  const before = JSON.stringify(mine), shown = JSON.stringify(asked);
   try {
-    const body = await (await post("/api/ask/news", askJson({ question: mine.id }))).json();
-    if (asked !== mine) return;
-    const changed = body.state !== mine.state || body.answer?.answer !== mine.answer?.answer || (mine.state === "waiting" && (body.here !== mine.here || body.said !== mine.said));
-    Object.assign(mine, body);
-    if (changed) { askRemember(); drawDoctor(); if (askBox.open) drawAsk(); }
-  } catch (error) {
-    if (asked !== mine) return;
-    if (error.code === "gone") return askLost(error);
-  }
+    const { questions } = await (await post("/api/ask/doctor", json({ to: doctor.to }))).json();
+    // What was sent while this was on its way is newer than this news.
+    if (before === JSON.stringify(mine)) {
+      if (asked && !questions.some((q) => q.id === asked.id)) return askLost({ code: "gone", message: "" });
+      mine = questions.map((q) => Object.assign(mine.find((old) => old.id === q.id) ?? {}, q));
+      if (before !== JSON.stringify(mine)) {
+        drawDoctor();
+        // Only a change in the question on the screen draws it again, so speaking and typing are never interrupted.
+        if (askBox.open && shown !== JSON.stringify(asked)) drawAsk(); else drawEarlier();
+      }
+    }
+  } catch (error) { if (error.code === "pass") return askLost(error); }
+  clearTimeout(askTimer);
   askTimer = setTimeout(askLook, 4000);
 }
 function askLost(error) {
+  mine = mine.filter((q) => q !== asked);
   asked = null;
-  askRemember();
   drawDoctor();
   if (askBox.open) { drawAsk(); $("askError").textContent = explainFailure(error); }
 }
@@ -206,19 +206,18 @@ function askLost(error) {
 /* ---------- Hearing the answer ---------- */
 const askPlayer = new Audio();
 let askVoice = null;
-function hearButton(cls) {
-  const b = make("button", p("askHear"), cls);
-  b.type = "button";
-  b.onclick = async () => {
+function hearButton(q, cls) {
+  const b = button(p("askHear"), cls, async () => {
     if (askVoice) return askVoice.abort();
     dropRecording();
-    const mine = (askVoice = new AbortController());
+    askQuiet();
+    const now = (askVoice = new AbortController());
     $("askError").textContent = "";
     b.textContent = p("gettingVoice");
-    const failure = await playAsTheyCome(askPlayer, (onClip) => fetchClips("/api/ask/hear", askJson({ question: asked.id, to: doctor.to }), onClip, mine.signal), mine.signal, () => { b.textContent = p("stopVoice"); });
-    if (askVoice === mine) askVoice = null;
+    const failure = await playAsTheyCome(askPlayer, (onClip) => fetchClips("/api/ask/hear", json({ question: q.id, to: doctor.to }), onClip, now.signal), now.signal, () => { b.textContent = p("stopVoice"); });
+    if (askVoice === now) askVoice = null;
     b.textContent = p("askHear");
-    if (failure && !mine.signal.aborted) $("askError").textContent = explainFailure(failure);
-  };
+    if (failure && !now.signal.aborted) $("askError").textContent = explainFailure(failure);
+  });
   return b;
 }

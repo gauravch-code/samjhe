@@ -64,12 +64,7 @@ $("addCalendar").onclick = async () => {
   $("addCalendar").disabled = false;
 };
 $("clocks").oninput = forgetReminders;
-$("sendPage").onclick = async () => {
-  const url = `${location.origin}/home${packLink({ ...plan, language: patient, reads })}`;
-  if (navigator.share) return void navigator.share({ title: p("daily"), url }).catch(() => {});
-  await navigator.clipboard.writeText(url);
-  $("homeDone").textContent = p("linkCopied");
-};
+$("sendPage").onclick = () => sendLink(`${location.origin}/home${packLink({ ...plan, language: patient, reads })}`, p("daily"), $("homeDone"));
 
 /* ---------- The page ---------- */
 function setVoice(code) {
@@ -111,6 +106,6 @@ setLanguage(plan && OFFERED.includes(plan.reads) ? plan.reads : firstLanguage())
 if (plan) setVoice(OFFERED.includes(plan.language) ? plan.language : reads);
 if (plan?.doctor) {
   const facts = plan.medicines.map(({ name, amount, unit, times, food, days }) => ({ name, amount, unit, times, food, days }));
-  meetDoctor(plan.doctor, { about: () => facts, quiet: stopListening, keep: true }).catch((error) => { $("homeError").textContent = explainFailure(error); });
+  meetDoctor(plan.doctor, { about: () => facts, quiet: stopListening }).catch((error) => { $("homeError").textContent = explainFailure(error); });
 }
 addEventListener("hashchange", () => location.reload());

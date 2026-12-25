@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Samjhe?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230d2621'/%3E%3Crect x='13' width='6' height='32' fill='%23b80d19'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@400..700&family=Anek+Telugu:wght@400..700&family=Anek+Tamil:wght@400..700&family=Tiro+Devanagari+Hindi&family=Tiro+Telugu&family=Tiro+Tamil&display=swap">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-screen="clinic">
+<header><span class="brand" lang="hi">समझे?</span><nav><div id="languages" role="group" data-t-label="chooseLanguage"></div></nav></header>
+<main>
+  <section id="gate" hidden>
+    <h1 data-t="clinicInvited"></h1>
+    <p data-t="clinicWhy"></p>
+    <p class="error" id="gateError" role="alert"></p>
+    <div class="actions"><a class="second" href="/doctor" data-t="tryDoctor"></a></div>
+  </section>
+  <section id="clinic" hidden>
+    <p id="madeUp" data-t="clinicOnlyMadeUp" hidden></p>
+    <div id="adding">
+      <p id="clinicOf"></p>
+      <form id="newPatient" novalidate>
+        <h1 data-t="clinicTitle"></h1>
+        <div class="field"><label for="name" data-t="clinicName"></label><input id="name" maxlength="80" autocomplete="off"><p class="error" id="nameError"></p></div>
+        <div class="field"><label for="remember" data-t="clinicNote"></label><textarea id="remember" rows="2" maxlength="400" data-t-hint="clinicNoteHint"></textarea></div>
+        <fieldset id="speaks"><legend data-t="clinicLanguage"></legend></fieldset>
+        <div class="field">
+          <span class="label" data-t="clinicFiles"></span>
+          <ul id="picked"></ul>
+          <div class="starts"><label class="second on-touch" for="camera" data-t="clinicPhoto"></label><label class="second" for="files" data-t="clinicChoose"></label></div>
+          <p class="error" id="filesError" role="alert"></p>
+        </div>
+        <label class="check"><input type="checkbox" id="agreed"><span data-t="clinicAgreed"></span></label>
+        <p class="error" id="agreedError"></p>
+        <div class="actions"><button id="save" class="solid big" data-t="clinicSave"></button></div>
+        <p class="error" id="saveError" role="alert"></p>
+      </form>
+      <div id="ready" hidden>
+        <h1 id="readyTitle" tabindex="-1"></h1>
+        <p data-t="clinicReadyAbout"></p>
+        <div class="actions"><button id="readySend" class="solid big" data-t="clinicSend"></button><a id="readyOpen" class="second" target="_blank" data-t="clinicOpen"></a><a id="readyExplain" class="second" target="_blank" data-t="clinicExplain"></a></div>
+        <p id="readyDone" role="status"></p>
+        <div class="actions"><button id="next" class="second" data-t="clinicNext"></button></div>
+      </div>
+    </div>
+    <div id="known">
+      <h2 data-t="clinicPatients"></h2>
+      <p id="knownNone" data-t="clinicNone"></p>
+      <p id="knownDone" role="status"></p>
+      <p class="error" id="knownError" role="alert"></p>
+      <ul id="patients"></ul>
+    </div>
+  </section>
+</main>
+<input type="file" id="camera" accept="image/*" capture="environment" tabindex="-1" data-t-label="clinicPhoto">
+<input type="file" id="files" accept="image/*,application/pdf" multiple tabindex="-1" data-t-label="clinicChoose">
+<dialog id="sure"><h2 id="sureTitle"></h2><p data-t="clinicSureText"></p><div class="actions"><button class="solid" id="sureYes" data-t="clinicRemove"></button><button class="second" id="sureNo" data-t="close"></button></div></dialog>
+<script src="/static/words.js"></script>
+<script src="/static/common.js"></script>
+<script src="/static/clinic.js"></script>
+</body>
+</html>

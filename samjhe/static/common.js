@@ -7,6 +7,14 @@ function make(tag, text = "", cls = "") {
   if (cls) el.className = cls;
   return el;
 }
+function button(label, cls, act) { const b = make("button", label, cls); b.type = "button"; b.onclick = act; return b; }
+const json = (body) => ({ headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+// Phones offer their own list of apps. Elsewhere the link is copied, and `done` says so.
+async function sendLink(url, title, done) {
+  if (navigator.share) return void navigator.share({ title, url }).catch(() => {});  // closing the menu is not a problem
+  try { await navigator.clipboard.writeText(url); done.textContent = t("linkCopied"); }
+  catch { done.textContent = url; }
+}
 const amountText = (n) => (n === 0.5 ? "½" : n % 1 === 0.5 ? `${Math.floor(n)}½` : String(n));
 function describe(m, say, withTimes = true) {
   const unit = say("units")[m.unit][m.amount > 1 ? 1 : 0];
