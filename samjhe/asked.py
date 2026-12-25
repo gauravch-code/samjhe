@@ -20,7 +20,7 @@ AGAIN = ("again", "Somebody changed this at the same moment. Please try again.")
 
 
 class Answer(BaseModel):
-    said: str  # in the doctor's own words
+    said: str  # in the doctor's own words, with shorthand such as "BD" written out
     language: Language
     answer: str  # what the patient hears
     by: passes.Pass | None = None  # the other doctor who gave it, if it was not their own
@@ -31,15 +31,19 @@ class Question(BaseModel):
     patient: str
     medicines: list[Medicine]
     language: Language
-    said: str
+    said: str  # as they said or typed it
+    written: str = ""  # the same in its own script, if they typed Telugu or Hindi in English letters
     made: float = Field(default_factory=time.time)
     ends: float = 0  # it leaves together with the patient's papers
     state: str = "waiting"  # then answered, said_back, understood
     shown: dict[Language, str] = {}  # the question, in the doctor's language
+    unsure: list[Language] = []  # that translation may mean something else
     drafts: dict[str, Answer] = {}  # an answer the doctor has not sent yet
     answer: Answer | None = None
     back: str = ""  # what the patient understood, in their words
+    back_written: str = ""
     back_shown: dict[Language, str] = {}
+    back_unsure: list[Language] = []
     # Who is being asked: their own doctor, then the clinic, then all checked doctors, then nobody is left.
     stage: str = "own"
     since: float = Field(default_factory=time.time)

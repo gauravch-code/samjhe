@@ -5,7 +5,11 @@ import json
 
 import pytest
 
-from samjhe.changes import differs
+from samjhe import sarvam
+from samjhe.aloud import aloud, written_out
+from samjhe.changes import differs, misspoken
+from samjhe.languages import VOICES, Language
+from samjhe.typed import mended, two_meanings
 from tests.clinic_site import DOCTOR, IN_TELUGU, add, answer, ask, draft, inbox, site  # noqa: F401
 
 
@@ -49,6 +53,28 @@ def test_an_answer_in_the_patients_own_language_needs_no_check(site):
     assert draft(site, question, text=IN_TELUGU).json()["meaning"] == "same"
 
 
+def test_the_doctor_is_warned_when_a_question_may_be_translated_wrongly(site, answered):
+    link, question = answered
+    inbox(site)  # the first question was translated well
+    site.sure["same"] = 0.1
+    ask(site, link, text="రేపు రావాలా వద్దా?")
+    site.post("/api/ask/back", data={"to": link, "question": question, "text": "పాలతో వద్దు"})
+    cards = inbox(site).json()["questions"]
+    assert {card["said_unsure"] for card in cards} == {True, False}
+    assert next(card for card in cards if card["id"] == question)["back_unsure"]
+    site.sure["same"] = 0.97
+    site.post("/api/ask/back", data={"to": link, "question": question, "text": "పాలతో తీసుకోను"})
+    assert not next(card for card in inbox(site).json()["questions"] if card["id"] == question)["back_unsure"]
+
+
+def test_a_question_reaches_the_doctor_when_prism_is_down(site):
+    link = add(site).json()["link"]
+    site.sure = {}
+    ask(site, link)
+    card = inbox(site).json()["questions"][0]
+    assert card["shown"] and not card["said_unsure"]
+
+
 # ---------- Did the voice say the right numbers? ----------
 
 
@@ -87,32 +113,233 @@ def test_an_answer_without_numbers_is_not_listened_to(site):
     ("दो हफ़्ते लीजिए। शाम को मत लीजिए।", "2 हफ़्ते लीजिए, शाम को मत लीजिए।"),
 ])
 def test_what_sarvam_really_heard_counts_as_right(text, heard):
-    assert not differs(text, heard)
+    assert not misspoken(text, heard) and misspoken(text, "")
+
+
+@pytest.mark.parametrize("language, text, heard", [
+    ("te", "½ మాత్ర రాత్రి వేసుకోండి.", "సగం మాత్ర రాత్రి వేసుకోండి."),
+    ("te", "1-0-1 లాగా 10 రోజులు వేసుకోండి.", "ఉదయం 1, రాత్రి 1 లాగా 10 రోజులు వేసుకోండి."),
+    ("hi", "बुखार हो, तो ½ गोली लीजिए।", "बुखार हो तो आधी गोली लीजिए।"),
+    ("hi", "क्लिनिक का नंबर 98480 12345 है।", "क्लिनिक का नंबर 9848012345 है।"),
+    ("hi", "रात साढ़े नौ बजे से पहले खा लीजिए, और ढाई घंटे बाद सोइए।", "रात 9:30 बजे से पहले खा लीजिए और 2.5 घंटे बाद सोइए।"),
+    ("en", "Your BP is 150/90. Take the tablet at 8:30 am every day.", "Your BP is one hundred and fifty by ninety. Take the tablet at eight thirty A.M. every day."),
+    ("en", "Take one and a half tablets. Not more than 325 mg.", "Take one and a half tablets, not more than three hundred and twenty five milligram."),
+    ("en", "Eat before 9 pm, and do not walk 10,000 steps after that.", "Eat before nine p.m. and do not walk 10000 steps after that."),
+    ("te", "ఉదయం 7:45 కి ఖాళీ కడుపుతో రండి.", "ఉదయం 7 గంటల 45 నిమిషాలకు ఖాళీ కడుపుతో రండి."),
+    ("en", "Come at 3 pm, or call 040-2345 6789.", "Come at three p.m. Or call zero four zero two three four five six seven eight nine."),
+    ("en", "Your platelets are 150,000.", "Your platelets are one lakh fifty thousand."),
+    ("en", "Take 1½ tablets and ¼ spoon.", "Take 1.5 tablets and 0.25 spoon."),
+])
+def test_awkward_numbers_are_spoken_and_heard_well(language, text, heard):
+    assert not misspoken(aloud(text, VOICES[Language(language)]), heard)
+
+
+@pytest.mark.parametrize("text, heard", [
+    ("Take ½ a tablet.", "Take a tablet."),  # what the voices really did
+    ("జ్వరం ఉంటే ½ మాత్ర వేసుకోండి.", "జ్వరం ఉంటే మాత్ర వేసుకోండి."),
+    ("Take 2 in the morning and 2 at night.", "Take 2 in the morning and at night."),
+    ("Take it at 8 am.", "Take it at 8 pm."),
+    ("Take it before food.", "Take it after food."),
+    ("Not more than 325 mg.", "Not more than three hundred and fifty two milligram."),
+    ("Take it in the morning, not at night.", "Take it at night, not in the morning."),
+])
+def test_a_voice_that_says_it_wrongly_is_noticed(text, heard):
+    assert misspoken(text, heard)
+
+
+def test_a_dose_pattern_is_spoken_as_times_of_day():
+    english, telugu = VOICES[Language.ENGLISH], VOICES[Language.TELUGU]
+    assert aloud("Take it 1-0-½ for 5 days.", english) == "Take it 1 in the morning, half at night for 5 days."
+    assert aloud("1-1-1-1", english) == "1 in the morning, 1 in the afternoon, 1 in the evening, 1 at night"
+    assert aloud("½-0-½", VOICES[Language.HINDI]) == "सुबह आधी और रात को आधी"  # not "आधी रात", midnight
+    assert aloud("1-0-1", telugu) == "ఉదయం 1, రాత్రి 1"
+    for same in ("BP 150/90", "2-3 days", "28-12-2026", "11/2/2026", "0-0-0", "No.", "98480-12345"):
+        assert aloud(same, english) == same
+
+
+@pytest.mark.parametrize("said, answer", [
+    ("Skip tonight's dose, then go back to the usual one tomorrow morning.", "ఈరోజు రాత్రి డోస్ వదలండి, ఆ తర్వాత రేపు ఉదయం మామూలు దానికి తిరిగి వెళ్ళండి."),
+    ("Take it before breakfast, not after.", "नाश्ते से पहले इसे लें, बाद में नहीं।"),
+    ("Come at 8:30 am.", "सुबह साढ़े आठ बजे आइए।"),
+    ("Call 98480 12345.", "9848012345 కి ఫోన్ చేయండి."),
+    ("tablet Dolo 650 1 in the morning, 1 at night for 3 days.", "ఉదయం 1 మాత్ర Dolo 650, రాత్రి 1 మాత్ర 3 రోజుల పాటు."),
+    ("½ tablet at bedtime", "పడుకునే ముందు ½ మాత్ర వేసుకోండి."),
+    ("½ tablet at bedtime", "Take half a tablet before going to sleep."),
+    ("Take it at bedtime.", "सोने से पहले लीजिए।"),
+    ("2 వేసుకోను, రాత్రి 9:00కి ఒకటే వేసుకుంటా.", "I will not take 2, I will take only 1 at 9:00 at night."),
+    ("Take only 2 tablets.", "రెండే మాత్రలు వేసుకోండి."),
+    ("Only for 3 days.", "మూడే రోజులు."),
+    ("Come at 9 at night.", "రాత్రి తొమ్మిదింటికి రండి."),
+    ("Come at 10 in the morning.", "ఉదయం పదికి రండి."),
+    ("Not more than five hundred and fifty mg.", "550 mg కంటే ఎక్కువ వద్దు."),
+])
+def test_a_right_translation_gives_no_false_alarm(said, answer):
+    assert not differs(said, answer)
+
+
+@pytest.mark.parametrize("said, answer", [
+    ("14 units in the morning, 8 at night.", "ఉదయం 8 యూనిట్లు, రాత్రి 14."),
+    ("Take it before food.", "భోజనం తర్వాత వేసుకోండి."),
+    ("Come at 8:30 am.", "सुबह साढ़े नौ बजे आइए।"),
+    ("Not more than five hundred and fifty mg.", "500 mg కంటే ఎక్కువ వద్దు."),
+    ("Call 98480 12345.", "9848012354 కి ఫోన్ చేయండి."),
+    ("Take ½ tablet.", "మాత్ర వేసుకోండి."),
+    ("Come at 9:30 at night.", "రాత్రి 9:00కి రండి."),
+    ("Take only 3 tablets.", "రెండే మాత్రలు వేసుకోండి."),
+])
+def test_a_wrong_translation_is_still_noticed(said, answer):
+    assert differs(said, answer)
+
+
+# ---------- A doctor's shorthand ----------
+
+
+@pytest.mark.parametrize("short, words", [
+    ("Tab Dolo 1-0-1 x 3 days.", "tablet Dolo 1 in the morning, 1 at night for 3 days."),
+    ("BD after food", "twice a day after food"),
+    ("Tab. Crocin 500 mg SOS only, max TDS", "tablet Crocin 500 mg only if needed, max 3 times a day"),
+    ("OD x 5/7, HS", "once a day for 5 days, at bedtime"),
+])
+def test_shorthand_is_written_out(short, words):
+    assert written_out(short) == words
+
+
+def test_ordinary_words_are_left_alone():
+    for same in ("Your BP is 150/90.", "I had a tablet.", "No table salt. Cape gooseberries are fine.", "He was odd.", "BD అన్నం తర్వాత", "Do it 2-3 days."):
+        assert written_out(same) == same
+
+
+def test_the_patient_never_gets_shorthand(site):
+    question = ask(site, add(site).json()["link"]).json()["id"]
+    site.replies["Telugu"] = "భోజనం తర్వాత రోజుకి 2 సార్లు."
+    site.replies["English"] = "Twice a day after food."
+    ready = draft(site, question, text="BD after food").json()
+    assert ready["said"] == "BD after food" and not ready["differs"]
+    assert site.passed_on[-2]["said"] == "twice a day after food"
+    site.post("/api/doctor/send", json={"doctor": DOCTOR, "question": question, "draft": ready["draft"]})
+    assert inbox(site).json()["questions"][0]["answer"] == "twice a day after food"  # she may read English herself
+
+
+# ---------- A check that hangs ----------
+
+
+def test_nobody_waits_long_for_a_check(site, answered, monkeypatch):
+    import asyncio
+
+    async def hangs(*_, **__):
+        await asyncio.sleep(60)
+
+    link, question = answered
+    monkeypatch.setattr(sarvam, "CHECK_SECONDS", 0.05)
+    monkeypatch.setattr(sarvam.Sarvam, "listen", hangs)
+    clips, errors = hear(site, link, question)
+    assert len(clips) == 3 and not errors
+    monkeypatch.setattr(sarvam.Sarvam, "_decide", hangs)
+    assert ask(site, link, text="noppi taggaledu").status_code == 200
+    assert draft(site, question).json()["meaning"] == "unchecked"
 
 
 # ---------- Telugu and Hindi typed in English letters ----------
 
 
-def test_telugu_in_english_letters_is_written_in_telugu(site):
-    site.sure.update(indian=0.97, asking=0.95)
-    site.written = "పాలతో వేసుకోవచ్చు"
+def typed_in(site, language, written, asking=0.03):
+    site.sure.update(words={language: 0.95, "en": 0.05}, asking=asking)
+    site.written = written
+
+
+def test_the_doctor_sees_what_was_typed_and_the_check_reads_telugu(site):
+    typed_in(site, "te", "రెండు మాత్రలు వేసుకోవచ్చు", asking=0.95)
+    site.replies["English"] = "Can I take 2 tablets?"
     link = add(site).json()["link"]
-    # The long vowel that makes it a question is lost, so the question mark has to stay.
-    assert ask(site, link, text="paalatho vesukovacha").json()["said"] == "పాలతో వేసుకోవచ్చు?"
+    assert ask(site, link, text="rendu matralu vesukovacha").json()["said"] == "rendu matralu vesukovacha"
     card = inbox(site).json()["questions"][0]
-    assert card["said"] == "పాలతో వేసుకోవచ్చు?" and not card["said_differs"]
+    assert card["said"] == "rendu matralu vesukovacha" and card["shown"] == "Can I take 2 tablets?" and not card["said_differs"]
+    # The long vowel that makes it a question is lost, so the question mark has to stay.
+    assert site.passed_on[-1]["said"] == "రెండు మాత్రలు వేసుకోవచ్చు?"
+    assert "rendu matralu vesukovacha" in site.passed_on[-1].values()
+
+
+def test_what_a_patient_understood_may_be_typed_that_way_too(site, answered):
+    link, question = answered
+    typed_in(site, "te", "పాలతో వద్దు, 2 గంటలు ఆగాలి")
+    site.replies["English"] = "Not with milk, wait 3 hours"
+    assert site.post("/api/ask/back", data={"to": link, "question": question, "text": "paalatho vaddu, 2 gantalu aagali"}).status_code == 200
+    card = inbox(site).json()["questions"][0]
+    assert card["back"] == "paalatho vaddu, 2 gantalu aagali" and card["back_differs"]
+
+
+def test_few_words_count_as_what_the_patient_speaks(site):
+    site.sure.update(words={"te": 0.51, "hi": 0.13, "ta": 0.15, "en": 0.01, "other": 0.2})
+    site.written = "రేపు రాను"
+    ask(site, add(site).json()["link"], text="repu ranu")
+    inbox(site)
+    assert site.passed_on[-1]["said"] == "రేపు రాను"
+
+
+@pytest.mark.parametrize("typed, written, right", [
+    ("paalatho vesukonu, repu vastanu", "పాలతో వేసుకొను, రేపు వస్తాను", "పాలతో వేసుకోను, రేపు వస్తాను"),
+    ("avunu, paalu taganu.", "అవును, పాలు తాగును.", "అవును, పాలు తాగను."),
+    ("tablet aapanu", "టాబ్లెట్", ""),  # "I will not stop" was lost
+    ("ee roju tala noppi ga undi", "ఈ రోజు తల నొప్పిగా ఉంది", "ఈ రోజు తల నొప్పిగా ఉంది"),
+    ("mandu konukkovala", "మందు కొనుక్కోవాలా", "మందు కొనుక్కోవాలా"),
+    ("kal nahi aa sakta", "कल नहीं आ सकता", "कल नहीं आ सकता"),
+])
+def test_will_not_does_not_become_will(typed, written, right):
+    assert mended(typed, written) == right
+
+
+def test_a_typed_word_with_two_meanings_is_marked(site):
+    for typed in ("doctor daggariki vellanu", "paalu taganu.", "nenu tinanu", "tablet aapanu"):
+        assert two_meanings(typed, "తెలుగు")
+    for typed in ("repu vastanu", "tablet vesukunnanu", "marchipoyanu", "repu ranu", "vesukonu", "avunu"):
+        assert not two_meanings(typed, "తెలుగు")
+    assert not two_meanings("main khana lagwanu", "मैं")
+    typed_in(site, "te", "డాక్టర్ దగ్గరికి వెళ్ళాను")
+    ask(site, add(site).json()["link"], text="doctor daggariki vellanu")
+    assert inbox(site).json()["questions"][0]["said_unsure"]
+
+
+def test_a_translation_is_compared_with_what_was_typed_too(site):
+    link = add(site).json()["link"]
+    typed_in(site, "te", "పాలు వేసుకుంటా")
+    site.sure["same"] = 0.97
+    site.unsure_of = "paalu voddu"  # the wrong letters and the translation agree with each other
+    ask(site, link, text="paalu voddu")
+    assert inbox(site).json()["questions"][0]["said_unsure"]
+
+
+def test_words_that_nobody_translated_are_marked(site):
+    link = add(site).json()["link"]
+    site.replies["English"] = "ranu"
+    site.sure["words"] = {"other": 0.7, "te": 0.2, "en": 0.05}
+    ask(site, link, text="ranu")
+    assert inbox(site).json()["questions"][0]["said_unsure"]
+    site.replies["English"] = "BP high"
+    site.sure["words"] = {"en": 0.74, "te": 0.05}
+    ask(site, link, text="BP high")
+    assert not next(card for card in inbox(site).json()["questions"] if card["said"] == "BP high")["said_unsure"]
 
 
 def test_english_words_stay_english(site):
     site.written = "వాట్ అబౌట్ కాఫీ"
     link = add(site).json()["link"]
     for typed in ("What about coffee?", "Can I take this with milk?", "పాలు ok?"):
-        assert ask(site, link, text=typed).json()["said"] == typed
+        ask(site, link, text=typed)
+    inbox(site)
+    assert all("వాట్" not in str(sent) for sent in site.passed_on)
 
 
-def test_a_question_is_not_lost_when_its_letters_cannot_be_changed(site):
+@pytest.mark.parametrize("words, written", [
+    ({"te": 0.95, "en": 0.05}, ""),  # nothing came back
+    ({"te": 0.95, "en": 0.05}, "ఎన్నా సాపidalం"),  # half in one script and half in another
+    ({"te": 0.3, "hi": 0.35, "en": 0.05}, "నొప్పి"),  # not sure
+    ({"te": 0.5, "en": 0.3}, "నొప్పి"),  # may be English
+    ({"other": 0.95, "en": 0.05}, "నొప్పి"),
+    (None, "నొప్పి"),  # Prism gave no answer
+])
+def test_a_question_is_not_lost_when_its_letters_cannot_be_changed(site, words, written):
     link = add(site).json()["link"]
-    site.sure.update(indian=0.97)
-    assert ask(site, link, text="noppi taggaledu").json()["said"] == "noppi taggaledu"  # nothing came back
-    site.sure = {}
-    assert ask(site, link, text="noppi taggaledu").json()["said"] == "noppi taggaledu"  # Prism is down
+    site.sure, site.written = ({"words": words, "asking": 0.03} if words else {}), written
+    assert ask(site, link, text="noppi taggaledu").json()["said"] == "noppi taggaledu"
+    assert inbox(site).json()["questions"][0]["shown"] == "Can I take it with milk?"
+    assert site.passed_on[-1]["said"] == "noppi taggaledu"

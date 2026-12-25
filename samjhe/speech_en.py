@@ -9,6 +9,7 @@ UNITS = {
     Unit.ML: ("millilitre", "millilitres"),
     Unit.DROP: ("drop", "drops"),
 }
+HALF = "half"  # for "½", which the voice would leave out
 SLOTS = {
     Slot.MORNING: "in the morning",
     Slot.AFTERNOON: "in the afternoon",

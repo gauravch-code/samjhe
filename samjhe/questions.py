@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field, TypeAdapter, ValidationError
 
 from . import passes, relay
 from .alerts import alert
+from .aloud import written_out
 from .asked import GONE, Answer, Question, changing, every, find, locks, save, unfinished
 from .changes import differs
 from .clinic import BAD_PASS, Given, Patient, allowed, find_patient, keep_for, patients_of, show_report
@@ -24,11 +25,13 @@ from .models import Medicine
 from .relay import TAKEN, Key
 from .reply import say, words_from
 from .sarvam import SarvamError
+from .typed import two_meanings
 
 MOST_WAITING = 5  # for one patient
 MOST_QUESTIONS = 60  # for one patient, while they are kept
 MAX_TEXT = 600
 SAME_MEANING = 0.5  # below this, the doctor is told that a translation may have changed the meaning
+SAME_QUESTION = 0.6  # the same for the patient's words. Asking again does no harm.
 TRY_AGAIN_SECONDS = 20  # after a translation failed because Sarvam could not be reached
 
 NOT_HEARD = ("nothing", "Nothing was heard. Please say it again.")
@@ -68,12 +71,23 @@ async def practice_doctor(request: Request):
     return {"doctor": passes.write(first)}
 
 
+async def _may_mean_something_else(request: Request, said: str, written: str, shown: str) -> bool:
+    """Typed words are compared as they were typed too: a mistake in writing them in Telugu is seen only there."""
+    if two_meanings(said, written):
+        return True
+    sarvam = request.app.state.sarvam
+    try:
+        return min(await asyncio.gather(*(sarvam.same_question(words, shown) for words in {said, written or said}))) < SAME_QUESTION
+    except SarvamError:
+        return False  # the doctor always sees the patient's own words too
+
+
 async def _translate(request: Request, owner: passes.Pass, question: Question, language: Language) -> Question:
     """Each text is translated once, however often the page asks."""
 
-    def missing(question: Question) -> list[str]:
-        texts = ((question.said, question.shown), (question.back, question.back_shown))
-        return [text for text, ready in texts if text and language not in ready]
+    def missing(question: Question) -> list[tuple[str, str]]:
+        texts = ((question.said, question.written, question.shown), (question.back, question.back_written, question.back_shown))
+        return [(text, written) for text, written, ready in texts if text and language not in ready]
 
     name = f"{question.id} {language}"
     if not missing(question) or time.monotonic() < not_before.get(name, 0):
@@ -81,12 +95,15 @@ async def _translate(request: Request, owner: passes.Pass, question: Question, l
     # Not `changing`: translating takes seconds, and in that time the clinic may remove the patient.
     lock = locks.setdefault(name, asyncio.Lock())
     async with lock:
-        ready = {}
+        ready, unsure = {}, set()
         try:
             question = await find(request, owner, question.id)
-            for text in missing(question):
+            for text, written in missing(question):
                 try:
-                    ready[text] = await request.app.state.sarvam.pass_on(text, question.language, language)
+                    typed = text if written else ""
+                    ready[text] = await request.app.state.sarvam.pass_on(written or text, question.language, language, typed)
+                    if await _may_mean_something_else(request, text, written, ready[text]):
+                        unsure.add(text)
                 except SarvamError as error:
                     # The doctor sees the patient's own words, and is told.
                     if error.code == "translate":
@@ -96,9 +113,12 @@ async def _translate(request: Request, owner: passes.Pass, question: Question, l
             if ready:
                 not_before.pop(name, None)
                 async with changing(request, owner, question.id) as question:
-                    for text, shown in ((question.said, question.shown), (question.back, question.back_shown)):
+                    both = ((question.said, question.shown, question.unsure), (question.back, question.back_shown, question.back_unsure))
+                    for text, shown, doubts in both:
                         if text in ready:
                             shown[language] = ready[text]
+                            if text in unsure:
+                                doubts.append(language)
         except HTTPException:
             pass  # removed in the meantime
     return question
@@ -146,11 +166,13 @@ async def inbox(request: Request, opened: Opened):
             "language": question.language,
             "said": question.said,
             "shown": question.shown.get(language, ""),
-            "said_differs": _lost(question.said, question.shown.get(language, "")),
+            "said_differs": _lost(question.written or question.said, question.shown.get(language, "")),
+            "said_unsure": language in question.unsure,
             "answer": question.answer.said if question.answer else "",
             "back": question.back,
             "back_shown": question.back_shown.get(language, ""),
-            "back_differs": _lost(question.back, question.back_shown.get(language, "")),
+            "back_differs": _lost(question.back_written or question.back, question.back_shown.get(language, "")),
+            "back_unsure": language in question.back_unsure,
             "of": None if ours else owner.about(),  # whose patient this really is
             "by": question.helper.about() if ours and question.helper else None,  # who is answering instead
             "answered_by": answered.about() if answered and answered.room != who.room else None,
@@ -229,15 +251,17 @@ async def draft(
     if not said:
         raise HTTPException(422, NOT_HEARD)
     sarvam = request.app.state.sarvam
-    answer = await sarvam.pass_on(said, language, asked.language)
-    back, meaning = await asyncio.gather(sarvam.pass_on(answer, asked.language, language), _meaning(request, said, answer))
+    typed, said = said, await sarvam.in_script(said, language)
+    plain = written_out(said)
+    answer = await sarvam.pass_on(plain, language, asked.language, typed if typed != said else "")
+    back, meaning = await asyncio.gather(sarvam.pass_on(answer, asked.language, language), _meaning(request, plain, answer))
     key = secrets.token_urlsafe(9)
     async with changing(request, owner, question) as asked:
         _answering(asked, owner, who)
         asked.since = time.time()  # nobody else is asked while this doctor is writing
-        asked.drafts = {key: Answer(said=said, language=language, answer=answer)}  # only the newest can be sent
+        asked.drafts = {key: Answer(said=plain, language=language, answer=answer)}  # only the newest can be sent
     # Either translation can slip. If only the one back did, the doctor must still look twice.
-    changed = differs(said, answer) or differs(said, back)
+    changed = differs(plain, answer) or differs(plain, back)
     return {"draft": key, "said": said, "answer": answer, "back": back, "differs": changed, "meaning": meaning}
 
 
@@ -251,7 +275,7 @@ async def send(request: Request, chosen: Chosen):
         if chosen.draft not in asked.drafts:
             raise HTTPException(409, GONE)
         asked.answer = asked.drafts.pop(chosen.draft).model_copy(update={"by": asked.helper})
-        asked.state, asked.back, asked.back_shown = "answered", "", {}
+        asked.state, asked.back, asked.back_written, asked.back_shown, asked.back_unsure = "answered", "", "", {}, []
         # Nobody has to call any more.
         asked.stage, asked.since, asked.told, asked.called = "own", time.time(), [], False
     # Only now is the answer saved, so only now can the alert open it.
@@ -288,6 +312,12 @@ async def _asking(request: Request, to: str) -> tuple[passes.Pass, Patient]:
     if not (patient := await find_patient(request, who.room, who.patient)):
         raise HTTPException(403, BAD_PASS)  # the clinic removed them, or their time is over
     return who, patient
+
+
+async def _written(request: Request, said: str, speaks: Language) -> str:
+    """Their words in their own script, if they typed them in English letters. Both kinds are kept."""
+    written = await request.app.state.sarvam.in_script(said, speaks)
+    return written if written != said else ""
 
 
 def _seen(question: Question, who: passes.Pass) -> dict:
@@ -329,7 +359,8 @@ async def ask(
     if not said:
         raise HTTPException(422, NOT_HEARD)
     ends = patient.made + keep_for(who)
-    question = Question(patient=patient.id, medicines=taking, language=language, said=said, shared=patient.share, ends=ends)
+    written = await _written(request, said, language)
+    question = Question(patient=patient.id, medicines=taking, language=language, said=said, written=written, shared=patient.share, ends=ends)
     await save(request, who, question)
     doctor = replace(who, kind="doctor", patient="")
     alerted = await alert(request, doctor, "ALERT_QUESTION", question.id)
@@ -398,11 +429,12 @@ async def say_back(
     said = (await words_from(request, asked.language, text, audio, seconds))[:MAX_TEXT]
     if not said:
         raise HTTPException(422, NOT_HEARD)
+    written = await _written(request, said, asked.language)
     async with changing(request, who, question) as asked:
         if not _may_say_back(asked):
             raise HTTPException(409, GONE)
         first = asked.state == "answered"
-        asked.back, asked.back_shown, asked.state = said, {}, "said_back"
+        asked.back, asked.back_written, asked.back_shown, asked.back_unsure, asked.state = said, written, {}, [], "said_back"
         if first:
             asked.since = time.time()
     if not first:

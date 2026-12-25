@@ -1,0 +1,10 @@
+{
+  "same": {
+    "type": "noul",
+    "instructions": "Does \"doctor_reads\" mean the same as \"patient_said\"?",
+    "criteria": {
+      "true": "Both give the same instructions and the same facts, even if the words are different",
+      "false": "A \"not\" was lost or added, an instruction was reversed, dropped or added, or a condition or fact changed"
+    }
+  }
+}

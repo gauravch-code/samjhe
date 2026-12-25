@@ -45,7 +45,7 @@ async def words_from(
 ) -> str:
     """What the person said or typed. Empty if they said nothing. The sound is never saved."""
     if audio is None:
-        return await request.app.state.sarvam.in_script(VOICES[language], text.strip()) if text.strip() else ""
+        return text.strip()
     sound = await audio.read(MAX_AUDIO_BYTES + 1)
     if len(sound) > MAX_AUDIO_BYTES:
         raise HTTPException(413, ("long", "That recording is too long. Keep the answer under 25 seconds."))

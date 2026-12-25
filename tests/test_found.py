@@ -216,8 +216,12 @@ def app_page():
 def sarvam_that(first):
     """Pretend Sarvam that does something else first, as real time passes while it translates."""
 
+    done = []
+
     async def reply(request):
-        await first()
+        if not done:
+            done.append(True)
+            await first()
         message = {"content": json.dumps({"english": "", "answer": "Can I take it with milk?"})}
         return httpx.Response(200, json={"choices": [{"message": message}], "usage": {}})
 

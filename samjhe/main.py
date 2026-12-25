@@ -209,7 +209,7 @@ async def check_answer(
 
     sarvam, voice = request.app.state.sarvam, VOICES[language]
     words, screen = voice.words, VOICES[reading or language].words
-    said = await words_from(request, language, text, audio, seconds)
+    said = await sarvam.in_script(await words_from(request, language, text, audio, seconds), language)
     if not said:
         # Silence is not a wrong answer, so it does not use up a try.
         answer = {"next": "again", "verdicts": {}, "said": "", "ask": "", "needs_help": False}

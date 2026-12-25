@@ -84,11 +84,13 @@ function drawCard(card) {
   const asks = [];
   if (!q.shown) asks.push(make("p", t("docUntranslated"), "error"));
   else if (q.said !== q.shown) asks.push(said(t("docWords", inWords(q.language)), q.said, q.language));
-  if (q.said_differs) asks.push(make("p", t("docLost"), "error"));
+  if (q.said_unsure) asks.push(make("p", t("docUnsure"), "error"));
+  else if (q.said_differs) asks.push(make("p", t("docLost"), "error"));
   const understood = q.back ? [said(t("docUnderstood"), q.back_shown || q.back, q.back_shown ? helper : q.language, "strong")] : [];
   if (q.back && !q.back_shown) understood.push(make("p", t("docUntranslated"), "error"));
   else if (q.back !== q.back_shown) understood.push(said(t("docWords", inWords(q.language)), q.back, q.language));
-  if (q.back_differs) understood.push(make("p", t("docLost"), "error"));
+  if (q.back_unsure) understood.push(make("p", t("docUnsure"), "error"));
+  else if (q.back_differs) understood.push(make("p", t("docLost"), "error"));
   if (q.state === "understood") {
     const all = make("details"), title = make("summary");
     title.append(top, question, make("span", q.answered_by ? `${t("docDone")}. ${answeredBy(q)}` : t("docDone"), "note"));

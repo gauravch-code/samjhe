@@ -221,9 +221,7 @@ async function arrived({ text }) {
   const known = unsure;
   unsure = null;
   if (asked) return questions.find((q) => q.id === asked.id && q.state !== asked.state);
-  // Telugu typed in English letters comes back in Telugu letters, so then the words cannot be compared.
-  const same = (q) => !text || q.said === text.trim() || !/[\u0900-\u0d7f]/.test(text);
-  return questions.find((q) => !known.includes(q.id) && same(q));
+  return questions.find((q) => !known.includes(q.id) && (!text || q.said === text.trim()));
 }
 async function askSend(url, fields) {
   wakePlayer();

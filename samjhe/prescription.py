@@ -17,7 +17,7 @@ MAX_NAME = 120
 # "1-0-1" means morning, afternoon, night. A fourth number adds the evening.
 _ONE = r"(\d|½|1/2)"
 _GAP = r"\s*[-–—+]\s*"
-_DOSES = re.compile(rf"(?<![\d/–—+-]){_ONE}{_GAP}{_ONE}{_GAP}{_ONE}(?:{_GAP}{_ONE})?(?![\d/–—+-])")
+DOSES = re.compile(rf"(?<![\d/–—+-]){_ONE}{_GAP}{_ONE}{_GAP}{_ONE}(?:{_GAP}{_ONE})?(?![\d/–—+-])")
 # "2 drops" must never become 2 ml.
 _UNIT_WORDS = {
     Unit.TABLET: re.compile(r"\btab", re.I),
@@ -25,8 +25,8 @@ _UNIT_WORDS = {
     Unit.ML: re.compile(r"ml\b|millilit", re.I),
     Unit.DROP: re.compile(r"\b(drop|gtt)", re.I),
 }
-_THREE = [Slot.MORNING, Slot.AFTERNOON, Slot.NIGHT]
-_FOUR = [Slot.MORNING, Slot.AFTERNOON, Slot.EVENING, Slot.NIGHT]
+THREE = [Slot.MORNING, Slot.AFTERNOON, Slot.NIGHT]
+FOUR = [Slot.MORNING, Slot.AFTERNOON, Slot.EVENING, Slot.NIGHT]
 
 
 _STRENGTH = re.compile(r"\d\s*(mg|mcg|µg|g|gm|iu|%)(?!\w)", re.I)
@@ -80,7 +80,7 @@ def clean(text: str) -> str:
 
 
 def _doses(line: str) -> list[float] | None:
-    match = _DOSES.search(line)
+    match = DOSES.search(line)
     if not match:
         return None
     return [0.5 if part in ("½", "1/2") else float(part) for part in match.groups() if part]
@@ -123,7 +123,7 @@ def _draft(found: Found, page: str) -> Draft | None:
     doses = _doses(line)
     if doses:
         # Plain code reads "1-0-1", so the model cannot get it wrong.
-        slots = _FOUR if len(doses) == 4 else _THREE
+        slots = FOUR if len(doses) == 4 else THREE
         draft.times = [slot for slot, dose in zip(slots, doses) if dose]
         sizes = {dose for dose in doses if dose}
         draft.amount = sizes.pop() if len(sizes) == 1 else None

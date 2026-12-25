@@ -11,12 +11,14 @@ import httpx
 from pydantic import BaseModel, ValidationError
 
 from . import config, names
-from .changes import differs
+from .aloud import aloud
+from .changes import misspoken
 from .check import numbers_said, times_said
 from .languages import Language, Voice
 from .limits import Limits
 from .models import Food, Heard, Part, Slot, Unit
 from .prescription import Draft, Found, clean, make_drafts
+from .typed import mended
 
 BASE_URL = "https://api.sarvam.ai"
 MAX_SPEECH_CHARS = 500
@@ -30,7 +32,9 @@ TRANSLITERATE_CHAR = 20 / 10_000
 TTS_CHAR = 2 / 1_000
 PAGE = 0.50
 DECIDE = 4 / 1_000_000
-SURE_INDIAN = 0.7  # Prism must be this sure before typed words are written in another script
+SURE_LANGUAGE = 0.7  # Prism must be this sure before typed words are written in another script
+LIKELY_LANGUAGE = 0.4  # enough if it is also the language that this person speaks
+CHECK_SECONDS = 10  # a check that takes longer is left out, so that nobody waits for it
 MOST_PAGES = 20  # the most Sarvam reads from one file
 
 MAX_PAGE_CHARS = 12_000
@@ -174,6 +178,14 @@ def already_in(text: str, language: Language, chosen: Language | None = None) ->
     return _share(text, language) >= (0.3 if chosen is language else 0.6)
 
 
+async def _soon(check):
+    """Wait for a check, but not for long."""
+    try:
+        return await asyncio.wait_for(check, CHECK_SECONDS)
+    except TimeoutError:
+        raise SarvamError("slow", "The check took too long.") from None
+
+
 class PassedOn(BaseModel):
     english: str
     answer: str
@@ -296,21 +308,21 @@ class Sarvam:
         """
 
         async def sure(piece: str) -> list[str]:
-            if not differs(piece, ""):
+            if not misspoken(piece, ""):
                 return await self._say(voice, piece)  # it has nothing of that kind
             for pace in (0.9, 0.85):
                 clips = await self._say(voice, piece, pace)
                 sound = b"".join(base64.b64decode(clip) for clip in clips)
                 try:
-                    heard = await self.listen(voice, sound, "answer.mp3", "audio/mpeg", len(sound) / SOUND_BYTES)
+                    heard = await _soon(self.listen(voice, sound, "answer.mp3", "audio/mpeg", len(sound) / SOUND_BYTES))
                 except SarvamError as error:
                     print(f"[sarvam] the voice could not be checked: {error.code}")
                     return clips  # the voice itself is fine as far as we know, and the text is on the screen too
-                if not differs(piece, heard):
+                if not misspoken(piece, heard):
                     return clips
             raise SarvamError("garbled", "The voice did not say a number or a time clearly, so it was stopped. Please call the clinic.")
 
-        said = await asyncio.gather(*(sure(piece) for piece in split_speech(text, CHECKED_CHARS)))
+        said = await asyncio.gather(*(sure(piece) for piece in split_speech(aloud(text, voice), CHECKED_CHARS)))
         return [clip for clips in said for clip in clips]
 
     async def listen(
@@ -371,13 +383,18 @@ class Sarvam:
             return again.model_copy(update={"needs_help": heard.needs_help or again.needs_help})
         return heard
 
-    async def pass_on(self, said: str, source: Language, target: Language) -> str:
-        """Say the same thing in another language. Raises an error rather than give back a bad one."""
+    async def pass_on(self, said: str, source: Language, target: Language, typed: str = "") -> str:
+        """Say the same thing in another language. Raises an error rather than give back a bad one.
+
+        `typed` is how they typed it in English letters, if they did. Each spelling can explain the other.
+        """
         if already_in(said, target, chosen=source):
             return said
         name, letters = SCRIPTS[target]
-        words = json.dumps({"said": said, "say_it_in": name}, ensure_ascii=False)
-        for effort in ("medium", "low"):
+        plain = {"said": said, "say_it_in": name}
+        both = {"said": said, "the_same_as_typed_in_english_letters": typed, "say_it_in": name} if typed else plain
+        for effort, question in (("medium", both), ("low", plain)):
+            words = json.dumps(question, ensure_ascii=False)
             try:
                 answer = (await self._ask("pass_on.md", words, PASS_ON_SCHEMA, PassedOn, "passing on", effort)).answer.strip()
             except SarvamError as error:
@@ -397,18 +414,31 @@ class Sarvam:
         """
         if said == heard:
             return 1.0
-        return (await self._decide("same_meaning.json", {"doctor_said": said, "patient_hears": heard}))["same"]
+        return (await _soon(self._decide("same_meaning.json", {"doctor_said": said, "patient_hears": heard})))["same"]
 
-    async def _decide(self, prompt: str, state: str | dict) -> dict[str, float]:
-        """Ask Prism yes-or-no questions. It gives back how likely each "yes" is."""
+    async def same_question(self, said: str, shown: str) -> float:
+        """The same for what a patient said, and what their doctor reads."""
+        if said != shown:
+            return (await _soon(self._decide("same_question.json", {"patient_said": said, "doctor_reads": shown})))["same"]
+        if not re.search("[a-zA-Z]", said) or looks_english(said):
+            return 1.0
+        # Nothing was translated. That is right for English words, and not for Telugu in English letters.
+        return 1.0 if (await _soon(self._decide("typed.json", said)))["words"]["en"] > 0.3 else 0.0
+
+    async def _decide(self, prompt: str, state: str | dict) -> dict:
+        """Ask Prism. It gives back how likely a "yes" is, or how likely each choice is."""
         questions = json.loads((config.ROOT / "prompts" / prompt).read_text("utf-8"))
         request = {"model": config.DECIDE_MODEL, "state": state, "questions": questions}
         reply = await self._call("POST", "/v2/systemone", json=request)
         if not reply.get("_cached"):
             self._cost("deciding", (reply.get("usage") or {}).get("input_tokens", 0) * DECIDE)
         try:
-            return {name: float(reply["answers"][name]["noul"]) for name in questions}
-        except (KeyError, TypeError, ValueError):
+            answers = {name: reply["answers"][name] for name in questions}
+            return {
+                name: {choice: float(sure) for choice, sure in answer["probabilities"].items()} if "probabilities" in answer else float(answer["noul"])
+                for name, answer in answers.items()
+            }
+        except (AttributeError, KeyError, TypeError, ValueError):
             raise SarvamError("answer", "I could not work out that answer. Please try again.") from None
 
     async def _transliterate(self, text: str, source: str, target: str, label: str) -> str:
@@ -418,26 +448,32 @@ class Sarvam:
             self._cost(label, len(text) * TRANSLITERATE_CHAR)
         return (reply.get("transliterated_text") or "").strip()
 
-    async def in_script(self, voice: Voice, typed: str) -> str:
+    async def in_script(self, typed: str, speaks: Language | None = None) -> str:
         """Many people type Telugu or Hindi in English letters: "rendu tablets vesukovacha".
 
-        Written in their own script, the numbers and times can be checked like any other sentence.
+        Written in their own script, the numbers and times can be checked like any other sentence. Which
+        language it is comes from the words: people type Hindi on a Telugu page too. What this person speaks
+        only decides when the words are few, such as "repu ranu".
         English stays as it is, and so does everything if there is any doubt or problem.
         """
-        if voice.code == "en-IN" or not re.search("[a-zA-Z]", typed) or re.search("[\u0900-\u0d7f]", typed) or looks_english(typed):
+        if not re.search("[a-zA-Z]", typed) or re.search("[\u0900-\u0d7f]", typed) or looks_english(typed):
             return typed
         try:
-            sure = await self._decide("typed.json", typed)
-            if sure["indian"] < SURE_INDIAN:
+            sure = await _soon(self._decide("typed.json", typed))
+            language = max(sure["words"], key=sure["words"].get)
+            enough = LIKELY_LANGUAGE if language == speaks and sure["words"]["en"] < 0.1 else SURE_LANGUAGE
+            if sure["words"][language] < enough or language not in SCRIPTS or language == Language.ENGLISH:
                 return typed
-            written = await self._transliterate(typed, "en-IN", voice.code, "their own script")
+            code = f"{language}-IN"
+            written = await _soon(self._transliterate(typed, "en-IN", code, "their own script"))
         except SarvamError as error:
             print(f"[sarvam] typed words were left in English letters: {error.code}")
             return typed
-        if not written:
-            return typed
+        written = mended(typed, written)
+        if not written or re.search("[a-zA-Z][\u0900-\u0d7f]|[\u0900-\u0d7f][a-zA-Z]", written):
+            return typed  # a word that is half in one script and half in another is a mistake
         # In Telugu, "can I take it?" and "you can take it" differ by one long vowel, which people do not type.
-        return written if sure["asking"] < 0.5 or "?" in written else f"{written.rstrip('.।')}?"
+        return written if sure["asking"] < 0.5 or "?" in written else f"{written.rstrip('.। ')}?"
 
     async def read_prescription(self, photo: bytes, filename: str, content_type: str) -> tuple[list[Draft], int]:
         """Read a photo or PDF into drafts for the helper to check. The photo is never saved here."""

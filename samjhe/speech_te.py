@@ -10,6 +10,7 @@ UNITS = {
     Unit.ML: ("మిల్లీలీటర్", "మిల్లీలీటర్లు"),
     Unit.DROP: ("చుక్క", "చుక్కలు"),
 }
+HALF = "సగం"  # for "½", which the voice would leave out
 SLOTS = {
     Slot.MORNING: "ఉదయం",
     Slot.AFTERNOON: "మధ్యాహ్నం",

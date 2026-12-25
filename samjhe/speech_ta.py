@@ -11,6 +11,7 @@ UNITS = {
     Unit.DROP: ("சொட்டு", "சொட்டுகள்"),
 }
 # Each time on its own, and as one of several ("in the morning and at night").
+HALF = "அரை"  # for "½", which the voice would leave out
 SLOTS = {
     Slot.MORNING: ("காலையில்", "காலையிலும்"),
     Slot.AFTERNOON: ("மதியம்", "மதியமும்"),
