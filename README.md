@@ -244,7 +244,7 @@ The same question to Prism gave no false alarm on 30 translations that the app i
 
 **The voice.** We had 96 sentences spoken and written down again, in Telugu, Hindi and English, with awkward numbers such as "½-0-½", "7:45" and phone numbers. This found a real mistake: the voice silently leaves out "½", in all three languages, so "take ½ tablet" was heard as "take tablet". The app now writes "half" before it speaks. It also gave false alarms, such as "eight a.m." for "8 am". Those are fixed on these same sentences, so new ones may still turn up. Then we changed or removed a number or a time in what was heard, 190 times. The check noticed all of them.
 
-**Typing in English letters.** We tried 81 short Telugu and Hindi messages, many of them hard ones with "not". The first version turned "paalu taganu", "I will not drink milk", into "I will drink milk", because one short vowel was written wrongly. That is fixed. In our own reading 13 of the 81 translations are still wrong. The doctor is warned about 11 of them, and also about 5 right ones.
+**Typing in English letters.** We tried 81 short Telugu and Hindi messages, many of them hard ones with "not". The first version turned "paalu taganu", "I will not drink milk", into "I will drink milk", because one short vowel was written wrongly. That is fixed. In our own reading 12 of the 81 translations are still wrong. The doctor is warned about 10 of them, and also about 6 right ones.
 
 ## Known limits
 

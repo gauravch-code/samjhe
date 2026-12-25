@@ -33,7 +33,7 @@ TTS_CHAR = 2 / 1_000
 PAGE = 0.50
 DECIDE = 4 / 1_000_000
 SURE_LANGUAGE = 0.7  # Prism must be this sure before typed words are written in another script
-LIKELY_LANGUAGE = 0.4  # enough if it is also the language that this person speaks
+VERY_SURE_LANGUAGE = 0.9  # below this, words that are not English count as the language that this person speaks
 CHECK_SECONDS = 10  # a check that takes longer is left out, so that nobody waits for it
 MOST_PAGES = 20  # the most Sarvam reads from one file
 
@@ -452,17 +452,20 @@ class Sarvam:
         """Many people type Telugu or Hindi in English letters: "rendu tablets vesukovacha".
 
         Written in their own script, the numbers and times can be checked like any other sentence. Which
-        language it is comes from the words: people type Hindi on a Telugu page too. What this person speaks
-        only decides when the words are few, such as "repu ranu".
+        language it is comes from the words: people type Hindi on a Telugu page too. Few words, such as
+        "udayam sagam", look like Tamil to Prism, so then it is what this person speaks.
         English stays as it is, and so does everything if there is any doubt or problem.
         """
         if not re.search("[a-zA-Z]", typed) or re.search("[\u0900-\u0d7f]", typed) or looks_english(typed):
             return typed
         try:
             sure = await _soon(self._decide("typed.json", typed))
-            language = max(sure["words"], key=sure["words"].get)
-            enough = LIKELY_LANGUAGE if language == speaks and sure["words"]["en"] < 0.1 else SURE_LANGUAGE
-            if sure["words"][language] < enough or language not in SCRIPTS or language == Language.ENGLISH:
+            language, enough = max(sure["words"], key=sure["words"].get), SURE_LANGUAGE
+            indian = sum(sure["words"].get(one, 0) for one in SCRIPTS if one != Language.ENGLISH)
+            not_english = sure["words"]["en"] < 0.1 and indian >= 0.25
+            if speaks in SCRIPTS and speaks != Language.ENGLISH and not_english and sure["words"][language] < VERY_SURE_LANGUAGE:
+                language, enough = speaks, 0
+            if sure["words"].get(language, 0) < enough or language not in SCRIPTS or language == Language.ENGLISH:
                 return typed
             code = f"{language}-IN"
             written = await _soon(self._transliterate(typed, "en-IN", code, "their own script"))

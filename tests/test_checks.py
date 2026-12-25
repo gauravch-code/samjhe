@@ -268,8 +268,12 @@ def test_what_a_patient_understood_may_be_typed_that_way_too(site, answered):
     assert card["back"] == "paalatho vaddu, 2 gantalu aagali" and card["back_differs"]
 
 
-def test_few_words_count_as_what_the_patient_speaks(site):
-    site.sure.update(words={"te": 0.51, "hi": 0.13, "ta": 0.15, "en": 0.01, "other": 0.2})
+@pytest.mark.parametrize("words", [
+    {"te": 0.51, "hi": 0.13, "ta": 0.15, "en": 0.01, "other": 0.2},
+    {"te": 0.07, "ta": 0.85, "en": 0.01, "other": 0.07},  # "udayam sagam" looks like Tamil
+])
+def test_few_words_count_as_what_the_patient_speaks(site, words):
+    site.sure.update(words=words)
     site.written = "రేపు రాను"
     ask(site, add(site).json()["link"], text="repu ranu")
     inbox(site)
@@ -332,7 +336,7 @@ def test_english_words_stay_english(site):
 @pytest.mark.parametrize("words, written", [
     ({"te": 0.95, "en": 0.05}, ""),  # nothing came back
     ({"te": 0.95, "en": 0.05}, "ఎన్నా సాపidalం"),  # half in one script and half in another
-    ({"te": 0.3, "hi": 0.35, "en": 0.05}, "నొప్పి"),  # not sure
+    ({"te": 0.1, "hi": 0.1, "other": 0.75, "en": 0.05}, "నొప్పి"),  # perhaps no words at all
     ({"te": 0.5, "en": 0.3}, "నొప్పి"),  # may be English
     ({"other": 0.95, "en": 0.05}, "నొప్పి"),
     (None, "నొప్పి"),  # Prism gave no answer
