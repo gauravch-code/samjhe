@@ -1,21 +1,24 @@
-"""The web app. It keeps nothing: every request carries what it needs."""
+"""The web app. Explaining medicines keeps nothing. Only a clinic's patients and questions are kept, in store.py."""
 
 from contextlib import asynccontextmanager
 from typing import Annotated
 
+import asyncpg
+import httpx
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 
-from . import config, handover, listening, questions, take_home
+from . import alerts, clinic, config, handover, listening, questions, take_home
 from .check import check, only_spoken_times
 from .languages import VOICES, Language
 from .limits import KnowVisitor
 from .models import Medicine, Part, TakeHome, Verdict
 from .reply import say, words_from
 from .sarvam import Sarvam, SarvamError
+from .store import Store
 
 MAX_TRIES = 2
 MAX_TEXT = 1_000
@@ -27,8 +30,11 @@ STATIC = config.ROOT / "samjhe" / "static"
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    app.state.sarvam = Sarvam()
+    app.state.sarvam, app.state.store = Sarvam(), Store.new()
+    app.state.alerts = httpx.AsyncClient()
     yield
+    await app.state.alerts.aclose()
+    await app.state.store.close()
     await app.state.sarvam.close()
 
 
@@ -46,13 +52,21 @@ app.add_middleware(KnowVisitor, header=config.VISITOR_HEADER)
 if config.CACHE_TEST_DATA:
     app.include_router(listening.router)
 app.include_router(handover.router)
-app.include_router(questions.router)
+for part in (clinic, questions, alerts):
+    app.include_router(part.router)
 app.mount("/static", FreshFiles(directory=STATIC), name="static")
 
 
 @app.exception_handler(SarvamError)
 async def sarvam_problem(request: Request, error: SarvamError):
     return JSONResponse({"error": error.message, "code": error.code}, status_code=error.status)
+
+
+@app.exception_handler(asyncpg.PostgresError)
+@app.exception_handler(asyncpg.InterfaceError)
+@app.exception_handler(OSError)
+async def store_problem(request: Request, error: Exception):
+    return JSONResponse({"error": "Saved information cannot be reached now. Try again in a minute.", "code": "store"}, 503)
 
 
 @app.exception_handler(RequestValidationError)
@@ -109,6 +123,24 @@ async def at_home():
 async def doctor():
     """The doctor's page. Without a sealed invitation after the #, it offers only a practice doctor."""
     return FileResponse(STATIC / "doctor.html")
+
+
+@app.get("/clinic")
+async def clinic_page():
+    """The assistant's page."""
+    return FileResponse(STATIC / "clinic.html")
+
+
+@app.get("/ask")
+async def ask_page():
+    """The patient's page, with one thing to do."""
+    return FileResponse(STATIC / "ask.html")
+
+
+@app.get("/alerts.js")
+async def alert_worker():
+    """A page may receive alerts only through a script served from the top of the site."""
+    return Response((STATIC / "alerts.js").read_text(encoding="utf-8"), media_type="text/javascript", headers={"Cache-Control": "no-cache"})
 
 
 @app.post("/api/note")

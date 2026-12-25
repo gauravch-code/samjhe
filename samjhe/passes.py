@@ -1,10 +1,11 @@
-"""Who is a doctor here. Nobody can sign up: a doctor gets in only with an invitation we made.
+"""Who is who. Nobody can sign up: everyone gets in with a link that somebody gave them.
 
-An invitation is a link with the doctor's name and registration number inside, sealed with a secret
-that only the server knows. Changing one letter breaks the seal, so a patient cannot turn their own
-link into a doctor's. There is no list of doctors to store or to leak.
+- We make a doctor's link by hand, after checking the medical register.
+- The doctor's page makes a link for their assistant, who can add patients but not answer them.
+- The assistant's page makes a link for each patient, who can only ask.
 
-Make one after checking the person against the medical register:
+Each link says who it is for, sealed with a secret that only the server knows. Changing one letter
+breaks the seal, so a patient cannot turn their own link into a doctor's.
 
     uv run python -m samjhe.passes "Dr. Asha Rao" "TSMC 12345"
 """
@@ -15,21 +16,28 @@ import hmac
 import json
 import secrets
 import sys
-from dataclasses import dataclass
+from dataclasses import astuple, dataclass, replace
 
 from . import config
 
 
 @dataclass(frozen=True)
-class Doctor:
-    name: str
+class Pass:
+    kind: str  # doctor, assistant or person
+    name: str  # the doctor's
     registration: str
     practice: bool  # a pretend doctor, for trying the site. Every screen says so.
-    key: str  # makes each invitation different, and names the doctor's room
+    room: str  # everything of one doctor is kept under this
+    patient: str = ""
 
-    @property
-    def room(self) -> str:
-        return hashlib.sha256(self.key.encode()).hexdigest()
+    def about(self) -> dict:
+        return {"name": self.name, "registration": self.registration, "practice": self.practice}
+
+    def for_assistant(self) -> str:
+        return write(replace(self, kind="assistant", patient=""))
+
+    def for_patient(self, patient: str) -> str:
+        return write(replace(self, kind="person", patient=patient))
 
 
 def _seal(body: str) -> str:
@@ -37,44 +45,27 @@ def _seal(body: str) -> str:
     return base64.urlsafe_b64encode(seal).decode().rstrip("=")
 
 
-def _write(kind: str, doctor: Doctor, key: str) -> str:
-    facts = json.dumps([kind, doctor.name, doctor.registration, doctor.practice, key], ensure_ascii=False)
-    body = base64.urlsafe_b64encode(facts.encode()).decode().rstrip("=")
+def write(given: Pass) -> str:
+    body = base64.urlsafe_b64encode(json.dumps(astuple(given), ensure_ascii=False).encode()).decode().rstrip("=")
     return f"{body}.{_seal(body)}"
 
 
-def _read(kind: str, given: str) -> list | None:
-    body, _, seal = given.partition(".")
+def read(text: str, *kinds: str) -> Pass | None:
+    body, _, seal = text.partition(".")
     if not hmac.compare_digest(seal.encode(), _seal(body).encode()):
         return None
-    facts = json.loads(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4)))
-    return facts[1:] if facts[0] == kind else None
+    found = Pass(*json.loads(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4))))
+    return found if found.kind in kinds else None
 
 
 def invite(name: str, registration: str) -> str:
-    """A real doctor's private pass."""
-    return _write("doctor", doctor := Doctor(name, registration, False, secrets.token_urlsafe(12)), doctor.key)
+    """A real doctor's private link."""
+    return write(Pass("doctor", name, registration, False, secrets.token_urlsafe(12)))
 
 
 def practice() -> str:
-    """A pass for a pretend doctor. It has no name, so nobody can choose one."""
-    return _write("doctor", doctor := Doctor("", "", True, secrets.token_urlsafe(12)), doctor.key)
-
-
-def doctor_from(given: str) -> Doctor | None:
-    facts = _read("doctor", given)
-    return Doctor(*facts) if facts else None
-
-
-def patient_pass(doctor: Doctor) -> str:
-    """What the doctor's patients get. It can ask questions, but cannot open the doctor's page."""
-    return _write("patient", doctor, doctor.room)
-
-
-def asked_doctor(given: str) -> tuple[Doctor, str] | None:
-    """Which doctor a patient's link belongs to, and their room."""
-    facts = _read("patient", given)
-    return (Doctor(*facts[:3], ""), facts[3]) if facts else None
+    """A pretend doctor. They have no name, so nobody can choose one."""
+    return write(Pass("doctor", "", "", True, secrets.token_urlsafe(12)))
 
 
 if __name__ == "__main__":

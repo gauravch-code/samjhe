@@ -153,3 +153,9 @@ SAY_BACK = "Now tell me in your own words: what did the doctor say?"
 def doctor_says(name: str) -> str:
     """A pretend doctor has no name, and is never made to sound real."""
     return f"{name} says:" if name else "This is a practice doctor, not a real one. The practice doctor says:"
+
+
+# Alerts on the doctor's phone: a title and a line. Never a name or a question.
+ALERT_QUESTION = ("A patient needs your help", "Tap to see the question and their reports.")
+ALERT_BACK = ("A patient repeated your answer", "Tap to check that they understood.")
+ALERT_ON = ("Alerts are on", "You will be told here when a patient asks a question.")

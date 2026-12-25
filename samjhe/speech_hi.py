@@ -154,3 +154,9 @@ SAY_BACK = "अब अपने शब्दों में बताइए, �
 def doctor_says(name: str) -> str:
     """A pretend doctor has no name, and is never made to sound real."""
     return f"{name} का जवाब है:" if name else "यह सिर्फ़ आज़माने के लिए है, असली डॉक्टर नहीं हैं। उनका जवाब है:"
+
+
+# Alerts on the doctor's phone: a title and a line. Never a name or a question.
+ALERT_QUESTION = ("एक मरीज़ को आपकी मदद चाहिए", "सवाल और रिपोर्ट देखने के लिए छुइए।")
+ALERT_BACK = ("मरीज़ ने आपका जवाब दोहराया", "सही समझा या नहीं, देखने के लिए छुइए।")
+ALERT_ON = ("सूचनाएँ चालू हैं", "मरीज़ के सवाल पूछने पर यहाँ बताया जाएगा।")

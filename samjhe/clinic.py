@@ -1,0 +1,209 @@
+"""The assistant's page: add a patient with their reports, and get a link for that patient.
+
+The doctor's page can do all of this too. A patient's link can do none of it.
+"""
+
+import secrets
+import time
+from typing import Annotated
+
+from fastapi import APIRouter, File, Form, HTTPException, Request, Response, UploadFile
+from pydantic import BaseModel, Field
+
+from . import config, passes
+from .languages import Language
+from .store import DAY, KEEP, KEEP_PRACTICE
+
+MOST_PATIENTS = 500  # for one doctor
+MOST_IN_PRACTICE = 10
+MOST_REPORTS = 12  # for one patient
+MAX_REPORT_BYTES = 5_000_000
+SAMPLES = config.ROOT / "samjhe" / "static" / "practice"
+
+BAD_PASS = ("pass", "This link does not work. Ask for a new one.")
+NO_PATIENT = ("patient", "This patient is no longer here.")
+
+router = APIRouter()
+Given = Annotated[str, Field(min_length=1, max_length=2_000)]
+
+
+class Report(BaseModel):
+    id: str
+    kind: str
+
+
+class Patient(BaseModel):
+    id: str = Field(default_factory=lambda: secrets.token_urlsafe(12))
+    name: str
+    note: str = ""
+    language: Language
+    reports: list[Report] = []
+    made: float = Field(default_factory=time.time)
+
+
+def allowed(given: str, *kinds: str) -> passes.Pass:
+    if not (found := passes.read(given, *kinds)):
+        raise HTTPException(403, BAD_PASS)
+    return found
+
+
+def keep_for(who: passes.Pass) -> float:
+    return KEEP_PRACTICE if who.practice else KEEP
+
+
+async def save_patient(request: Request, who: passes.Pass, patient: Patient) -> None:
+    data = patient.model_dump_json().encode()
+    await request.app.state.store.save("patient", who.room, patient.id, data, made=patient.made, keep=keep_for(who))
+
+
+async def find_patient(request: Request, room: str, key: str) -> Patient | None:
+    data = await request.app.state.store.load("patient", room, key)
+    return Patient.model_validate_json(data) if data else None
+
+
+async def _patient(request: Request, who: passes.Pass, key: str) -> Patient:
+    if not (found := await find_patient(request, who.room, key)):
+        raise HTTPException(404, NO_PATIENT)
+    return found
+
+
+def kind_of(data: bytes) -> str | None:
+    """What a file really is, whatever its name says."""
+    for start, kind in ((b"\xff\xd8\xff", "image/jpeg"), (b"\x89PNG\r\n\x1a\n", "image/png"), (b"%PDF-", "application/pdf")):
+        if data.startswith(start):
+            return kind
+    return None
+
+
+async def _add_reports(request: Request, who: passes.Pass, patient: Patient, files: list[UploadFile]) -> None:
+    ready = []
+    for file in files:
+        data = await file.read(MAX_REPORT_BYTES + 1)
+        if len(data) > MAX_REPORT_BYTES:
+            raise HTTPException(413, ("big_report", "One of the files is over 5 MB. Take a photo of it instead."))
+        if not (kind := kind_of(data)):
+            raise HTTPException(415, ("kind", "That file type cannot be read. Use a JPG or PNG photo, or a PDF."))
+        ready.append((Report(id=secrets.token_urlsafe(12), kind=kind), data))
+    if len(patient.reports) + len(ready) > MOST_REPORTS:
+        raise HTTPException(422, ("many_reports", f"One patient can have {MOST_REPORTS} files at most."))
+    store = request.app.state.store
+    if not await store.has_room(sum(len(data) for _, data in ready), practice=who.practice):
+        raise HTTPException(507, ("no_space", "There is no space left for reports. Remove patients you no longer need."))
+    for report, data in ready:
+        whole = report.kind.encode() + b"\n" + data
+        # A report never outlives its patient.
+        await store.save("report", who.room, report.id, whole, parent=patient.id, made=patient.made, keep=keep_for(who))
+        patient.reports.append(report)
+    await save_patient(request, who, patient)
+
+
+# ---------- A practice clinic starts with three made-up patients ----------
+
+MADE_UP = [
+    ("Lakshmi Amma", "71 years. Diabetes, and her kidneys are weak.", Language.TELUGU, ["lakshmi-prescription", "lakshmi-blood"]),
+    ("Ravi Kumar", "46 years. High blood pressure. Allergic to penicillin.", Language.HINDI, ["ravi-prescription", "ravi-blood"]),
+    ("Farida Begum", "29 years. Five months pregnant. Low iron.", Language.ENGLISH, ["farida-prescription", "farida-blood"]),
+]
+
+
+async def fill_practice(request: Request, who: passes.Pass) -> None:
+    store = request.app.state.store
+    if not who.practice or await store.load("filled", who.room, f"filled-{who.room}"):
+        return
+    now = time.time()
+    await store.save("filled", who.room, f"filled-{who.room}", b"yes", made=now, keep=KEEP_PRACTICE)
+    for at, (name, note, language, samples) in enumerate(MADE_UP):
+        patient = Patient(name=name, note=note, language=language, made=now - at)
+        for sample in samples:
+            report = Report(id=secrets.token_urlsafe(12), kind="image/png")
+            # The picture itself is part of the site, so only its name is kept.
+            await store.save("report", who.room, report.id, f"sample\n{sample}".encode(), parent=patient.id, made=now, keep=KEEP_PRACTICE)
+            patient.reports.append(report)
+        await save_patient(request, who, patient)
+
+
+# ---------- What the page asks for ----------
+
+
+class Opened(BaseModel):
+    clinic: Given
+
+
+class About(Opened):
+    patient: str = Field(max_length=60)
+
+
+class OneReport(Opened):
+    report: str = Field(max_length=60)
+
+
+def _shown(who: passes.Pass, patient: Patient) -> dict:
+    left = (patient.made + keep_for(who) - time.time()) / DAY
+    return {**patient.model_dump(exclude={"made"}), "link": who.for_patient(patient.id), "days_left": max(1, round(left))}
+
+
+async def patients_of(request: Request, who: passes.Pass) -> list[Patient]:
+    await fill_practice(request, who)
+    return [Patient.model_validate_json(data) for data in await request.app.state.store.all("patient", who.room)]
+
+
+@router.post("/api/clinic/open")
+async def open_clinic(request: Request, opened: Opened):
+    who = allowed(opened.clinic, "assistant", "doctor")
+    patients = sorted(await patients_of(request, who), key=lambda patient: -patient.made)
+    return {**who.about(), "patients": [_shown(who, patient) for patient in patients]}
+
+
+@router.post("/api/clinic/patient")
+async def add_patient(
+    request: Request,
+    clinic: Annotated[str, Form(max_length=2_000)],
+    name: Annotated[str, Form(max_length=80)],
+    language: Annotated[Language, Form()],
+    agreed: Annotated[bool, Form()] = False,
+    note: Annotated[str, Form(max_length=400)] = "",
+    files: Annotated[list[UploadFile], File()] = [],  # noqa: B006
+):
+    who = allowed(clinic, "assistant", "doctor")
+    patient = Patient(name=" ".join(name.split()), note=note.strip(), language=language)
+    if not patient.name or not agreed:
+        raise HTTPException(422, ("agree", "Write the patient's name, and ask if they agree."))
+    if len(await request.app.state.store.all("patient", who.room)) >= (MOST_IN_PRACTICE if who.practice else MOST_PATIENTS):
+        raise HTTPException(507, ("no_space", "There is no space left for reports. Remove patients you no longer need."))
+    await _add_reports(request, who, patient, files)
+    return _shown(who, patient)
+
+
+@router.post("/api/clinic/reports")
+async def add_reports(
+    request: Request,
+    clinic: Annotated[str, Form(max_length=2_000)],
+    patient: Annotated[str, Form(max_length=60)],
+    files: Annotated[list[UploadFile], File()],
+):
+    who = allowed(clinic, "assistant", "doctor")
+    found = await _patient(request, who, patient)
+    await _add_reports(request, who, found, files)
+    return _shown(who, found)
+
+
+@router.post("/api/clinic/report")
+async def give_report(request: Request, wanted: OneReport):
+    """The report itself. It has no address of its own, so it cannot be opened without a doctor's or assistant's link."""
+    who = allowed(wanted.clinic, "assistant", "doctor")
+    if not (whole := await request.app.state.store.load("report", who.room, wanted.report)):
+        raise HTTPException(404, NO_PATIENT)
+    kind, _, data = whole.partition(b"\n")
+    if kind == b"sample":
+        kind, data = b"image/png", (SAMPLES / f"{data.decode()}.png").read_bytes()
+    headers = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"}
+    return Response(data, media_type=kind.decode(), headers=headers)
+
+
+@router.post("/api/clinic/remove")
+async def remove_patient(request: Request, about: About):
+    """Removes the patient, their reports and their questions. Their link stops working."""
+    who = allowed(about.clinic, "assistant", "doctor")
+    await _patient(request, who, about.patient)
+    await request.app.state.store.remove(about.patient)
+    return {}

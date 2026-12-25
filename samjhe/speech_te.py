@@ -159,3 +159,9 @@ SAY_BACK = "ఇప్పుడు మీ మాటల్లో చెప్ప�
 def doctor_says(name: str) -> str:
     """A pretend doctor has no name, and is never made to sound real."""
     return f"{name} గారి జవాబు:" if name else "ఇది ప్రయత్నించి చూడటానికి మాత్రమే, నిజమైన డాక్టర్ కాదు. వారి జవాబు:"
+
+
+# Alerts on the doctor's phone: a title and a line. Never a name or a question.
+ALERT_QUESTION = ("ఒక పేషెంట్‌కి మీ సహాయం కావాలి", "ప్రశ్న, రిపోర్టులు చూడటానికి నొక్కండి.")
+ALERT_BACK = ("పేషెంట్ మీ జవాబును తిరిగి చెప్పారు", "సరిగ్గా అర్థమైందో లేదో చూడటానికి నొక్కండి.")
+ALERT_ON = ("అలర్ట్‌లు ఆన్ అయ్యాయి", "పేషెంట్ ప్రశ్న అడిగినప్పుడు ఇక్కడ తెలుస్తుంది.")
