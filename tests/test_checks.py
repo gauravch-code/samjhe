@@ -88,3 +88,31 @@ def test_an_answer_without_numbers_is_not_listened_to(site):
 ])
 def test_what_sarvam_really_heard_counts_as_right(text, heard):
     assert not differs(text, heard)
+
+
+# ---------- Telugu and Hindi typed in English letters ----------
+
+
+def test_telugu_in_english_letters_is_written_in_telugu(site):
+    site.sure.update(indian=0.97, asking=0.95)
+    site.written = "పాలతో వేసుకోవచ్చు"
+    link = add(site).json()["link"]
+    # The long vowel that makes it a question is lost, so the question mark has to stay.
+    assert ask(site, link, text="paalatho vesukovacha").json()["said"] == "పాలతో వేసుకోవచ్చు?"
+    card = inbox(site).json()["questions"][0]
+    assert card["said"] == "పాలతో వేసుకోవచ్చు?" and not card["said_differs"]
+
+
+def test_english_words_stay_english(site):
+    site.written = "వాట్ అబౌట్ కాఫీ"
+    link = add(site).json()["link"]
+    for typed in ("What about coffee?", "Can I take this with milk?", "పాలు ok?"):
+        assert ask(site, link, text=typed).json()["said"] == typed
+
+
+def test_a_question_is_not_lost_when_its_letters_cannot_be_changed(site):
+    link = add(site).json()["link"]
+    site.sure.update(indian=0.97)
+    assert ask(site, link, text="noppi taggaledu").json()["said"] == "noppi taggaledu"  # nothing came back
+    site.sure = {}
+    assert ask(site, link, text="noppi taggaledu").json()["said"] == "noppi taggaledu"  # Prism is down

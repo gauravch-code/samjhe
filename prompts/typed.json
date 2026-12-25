@@ -1,0 +1,18 @@
+{
+  "indian": {
+    "type": "noul",
+    "instructions": "This was typed with English letters. Are the words from an Indian language, such as Hindi or Telugu?",
+    "criteria": {
+      "true": "Words of an Indian language written with English letters. A few English words such as \"tablet\" may be mixed in",
+      "false": "English words"
+    }
+  },
+  "asking": {
+    "type": "noul",
+    "instructions": "Is the person asking a question?",
+    "criteria": {
+      "true": "They ask something, even without a question mark",
+      "false": "They only tell something"
+    }
+  }
+}

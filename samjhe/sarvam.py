@@ -30,6 +30,7 @@ TRANSLITERATE_CHAR = 20 / 10_000
 TTS_CHAR = 2 / 1_000
 PAGE = 0.50
 DECIDE = 4 / 1_000_000
+SURE_INDIAN = 0.7  # Prism must be this sure before typed words are written in another script
 MOST_PAGES = 20  # the most Sarvam reads from one file
 
 MAX_PAGE_CHARS = 12_000
@@ -416,6 +417,27 @@ class Sarvam:
         if not reply.get("_cached"):
             self._cost(label, len(text) * TRANSLITERATE_CHAR)
         return (reply.get("transliterated_text") or "").strip()
+
+    async def in_script(self, voice: Voice, typed: str) -> str:
+        """Many people type Telugu or Hindi in English letters: "rendu tablets vesukovacha".
+
+        Written in their own script, the numbers and times can be checked like any other sentence.
+        English stays as it is, and so does everything if there is any doubt or problem.
+        """
+        if voice.code == "en-IN" or not re.search("[a-zA-Z]", typed) or re.search("[\u0900-\u0d7f]", typed) or looks_english(typed):
+            return typed
+        try:
+            sure = await self._decide("typed.json", typed)
+            if sure["indian"] < SURE_INDIAN:
+                return typed
+            written = await self._transliterate(typed, "en-IN", voice.code, "their own script")
+        except SarvamError as error:
+            print(f"[sarvam] typed words were left in English letters: {error.code}")
+            return typed
+        if not written:
+            return typed
+        # In Telugu, "can I take it?" and "you can take it" differ by one long vowel, which people do not type.
+        return written if sure["asking"] < 0.5 or "?" in written else f"{written.rstrip('.।')}?"
 
     async def read_prescription(self, photo: bytes, filename: str, content_type: str) -> tuple[list[Draft], int]:
         """Read a photo or PDF into drafts for the helper to check. The photo is never saved here."""

@@ -206,7 +206,7 @@ function speakOrType(send, words = "") {
   Object.assign(text, { rows: 2, maxLength: 600, value: words });
   text.setAttribute("aria-label", p("yourAnswer"));
   typing.open = Boolean(words);
-  form.append(text, make("button", p("send"), "solid"));
+  form.append(text, make("p", p("typeHint"), "note"), make("button", p("send"), "solid"));
   form.onsubmit = (event) => { event.preventDefault(); if (text.value.trim()) send({ text: text.value }); else text.focus(); };
   typing.append(make("summary", p("typeInstead")), form);
   now.append(status, drop);
@@ -221,7 +221,9 @@ async function arrived({ text }) {
   const known = unsure;
   unsure = null;
   if (asked) return questions.find((q) => q.id === asked.id && q.state !== asked.state);
-  return questions.find((q) => !known.includes(q.id) && (!text || q.said === text.trim()));
+  // Telugu typed in English letters comes back in Telugu letters, so then the words cannot be compared.
+  const same = (q) => !text || q.said === text.trim() || !/[\u0900-\u0d7f]/.test(text);
+  return questions.find((q) => !known.includes(q.id) && same(q));
 }
 async function askSend(url, fields) {
   wakePlayer();

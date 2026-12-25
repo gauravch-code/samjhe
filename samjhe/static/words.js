@@ -130,7 +130,7 @@ const WORDS = {
     askKept: "डॉक्टर को आपकी बात उनकी अपनी भाषा में, आपके काग़ज़ों के साथ दिखती है। आपका सवाल ज़्यादा से ज़्यादा 30 दिन रखा जाता है।", askUrgent: "इमरजेंसी में यहाँ इंतज़ार मत कीजिए। 112 पर फ़ोन कीजिए।", askTurnOff: "रोकिए, मत भेजिए",
     askSending: "भेज रहे हैं…", askSent: (name) => `${name} को भेज दिया`, askHere: "डॉक्टर के पास यह साइट अभी खुली है। जवाब यहीं दिखेगा।", askAway: "डॉक्टर के पास यह साइट अभी खुली नहीं है। जब वे इसे खोलेंगे, तब उन्हें आपका सवाल दिखेगा। इंतज़ार न कर सकें, तो उन्हें फ़ोन कीजिए।",
     askAnswered: (name) => `${name} का जवाब आ गया`, askHear: "जवाब सुनिए", askBack: "अब अपने शब्दों में बताइए कि डॉक्टर ने क्या कहा", askChecking: "डॉक्टर देख रहे हैं कि आपने क्या कहा",
-    askDone: "डॉक्टर कहते हैं कि आपने सही समझा", askAnother: "कुछ और पूछिए", askMore: "मुझे समझ नहीं आया", close: "बंद कीजिए", typeInstead: "लिखकर बताइए",
+    askDone: "डॉक्टर कहते हैं कि आपने सही समझा", askAnother: "कुछ और पूछिए", askMore: "मुझे समझ नहीं आया", close: "बंद कीजिए", typeInstead: "लिखकर बताइए", typeHint: "आप अंग्रेज़ी अक्षरों में भी लिख सकते हैं, जैसे “doodh ke saath le sakte hain?”",
 
     // The doctor's page.
     tryDoctor: "डॉक्टर वाला पेज देखिए", doctorAnswered: "डॉक्टर ने उनके सवाल का जवाब दे दिया।", askedWaiting: "डॉक्टर ने अभी उनके सवाल का जवाब नहीं दिया।",
@@ -344,7 +344,7 @@ const WORDS = {
     askKept: "The doctor reads your words in their own language, next to your papers. Your question is kept for up to 30 days.", askUrgent: "In an emergency, do not wait here. Call 112.", askTurnOff: "Stop and do not send",
     askSending: "Sending…", askSent: (name) => `Sent to ${name}`, askHere: "The doctor has this site open now. The answer will appear here.", askAway: "The doctor does not have this site open now. They will see your question when they open it. If you cannot wait, call them.",
     askAnswered: (name) => `${start(name)} answered`, askHear: "Hear the answer", askBack: "Now say in your own words what the doctor told you", askChecking: "The doctor is checking what you said",
-    askDone: "The doctor says you understood correctly", askAnother: "Ask something else", askMore: "I did not understand", close: "Close", typeInstead: "Type instead",
+    askDone: "The doctor says you understood correctly", askAnother: "Ask something else", askMore: "I did not understand", close: "Close", typeInstead: "Type instead", typeHint: "You can write in simple words.",
 
     // The doctor's page.
     tryDoctor: "Try the doctor’s page", doctorAnswered: "The doctor answered their question.", askedWaiting: "The doctor has not answered their question yet.",
@@ -570,7 +570,7 @@ const WORDS = {
     askKept: "డాక్టర్ మీ మాటలను తన భాషలో చదువుతారు, పక్కనే మీ కాగితాలు చూస్తారు. మీ ప్రశ్నను 30 రోజుల వరకే ఇక్కడ ఉంచుతాం.", askUrgent: "ఎమర్జెన్సీ అయితే ఇక్కడ జవాబు కోసం ఎదురు చూడకండి. 112కి ఫోన్ చేయండి.", askTurnOff: "ఆపండి, పంపకండి",
     askSending: "పంపుతున్నాం…", askSent: (name) => `${name} గారికి పంపాం`, askHere: "డాక్టర్ ఇప్పుడు ఆన్‌లైన్‌లో ఉన్నారు. జవాబు ఇక్కడే కనిపిస్తుంది.", askAway: "డాక్టర్ ఇప్పుడు ఆన్‌లైన్‌లో లేరు. ఆన్‌లైన్‌లోకి వచ్చినప్పుడు వారికి మీ ప్రశ్న కనిపిస్తుంది. అప్పటి వరకు ఆగలేకపోతే, డాక్టర్‌కి ఫోన్ చేయండి.",
     askAnswered: (name) => `${name} గారు జవాబిచ్చారు`, askHear: "జవాబు వినండి", askBack: "ఇప్పుడు డాక్టర్ ఏం చెప్పారో మీ మాటల్లో చెప్పండి", askChecking: "మీరు చెప్పింది డాక్టర్ చూస్తున్నారు",
-    askDone: "మీరు సరిగ్గా అర్థం చేసుకున్నారని డాక్టర్ చెప్పారు", askAnother: "ఇంకేదైనా అడగండి", askMore: "నాకు అర్థం కాలేదు", close: "మూసేయండి", typeInstead: "టైప్ చేయండి",
+    askDone: "మీరు సరిగ్గా అర్థం చేసుకున్నారని డాక్టర్ చెప్పారు", askAnother: "ఇంకేదైనా అడగండి", askMore: "నాకు అర్థం కాలేదు", close: "మూసేయండి", typeInstead: "టైప్ చేయండి", typeHint: "ఇంగ్లీష్ అక్షరాల్లో కూడా టైప్ చేయవచ్చు. ఉదాహరణ: “paalatho vesukovacha?”",
 
     // The doctor's page.
     tryDoctor: "డాక్టర్ పేజీ చూడండి", doctorAnswered: "వారి ప్రశ్నకు డాక్టర్ జవాబు ఇచ్చారు.", askedWaiting: "వారి ప్రశ్నకు డాక్టర్ ఇంకా జవాబు ఇవ్వలేదు.",
@@ -797,7 +797,7 @@ const WORDS = {
     askKept: "டாக்டர் உங்கள் வார்த்தைகளைத் தங்கள் மொழியில், உங்கள் காகிதங்களுடன் படிப்பார். உங்கள் கேள்வி அதிகபட்சம் 30 நாட்கள் வைக்கப்படும்.", askUrgent: "அவசரம் என்றால் இங்கே காத்திருக்க வேண்டாம். 112-ஐ அழையுங்கள்.", askTurnOff: "நிறுத்துங்கள், அனுப்ப வேண்டாம்",
     askSending: "அனுப்புகிறோம்…", askSent: (name) => `${name} அவர்களுக்கு அனுப்பினோம்`, askHere: "டாக்டரிடம் இந்தத் தளம் இப்போது திறந்திருக்கிறது. பதில் இங்கேயே தெரியும்.", askAway: "டாக்டரிடம் இந்தத் தளம் இப்போது திறந்திருக்கவில்லை. திறக்கும்போது உங்கள் கேள்வி தெரியும். காத்திருக்க முடியாவிட்டால் அவரை அழையுங்கள்.",
     askAnswered: (name) => `${name} பதில் வந்தது`, askHear: "பதிலைக் கேளுங்கள்", askBack: "டாக்டர் என்ன சொன்னார் என்று இப்போது உங்கள் வார்த்தைகளில் சொல்லுங்கள்", askChecking: "நீங்கள் சொன்னதை டாக்டர் பார்க்கிறார்",
-    askDone: "நீங்கள் சரியாகப் புரிந்துகொண்டீர்கள் என்று டாக்டர் சொல்கிறார்", askAnother: "வேறு ஏதாவது கேளுங்கள்", askMore: "எனக்குப் புரியவில்லை", close: "மூடுங்கள்", typeInstead: "எழுதிச் சொல்லுங்கள்",
+    askDone: "நீங்கள் சரியாகப் புரிந்துகொண்டீர்கள் என்று டாக்டர் சொல்கிறார்", askAnother: "வேறு ஏதாவது கேளுங்கள்", askMore: "எனக்குப் புரியவில்லை", close: "மூடுங்கள்", typeInstead: "எழுதிச் சொல்லுங்கள்", typeHint: "ஆங்கில எழுத்துகளிலும் எழுதலாம். உதாரணம்: “paaloda saapidalama?”",
 
     // The doctor's page.
     tryDoctor: "டாக்டர் பக்கத்தைப் பாருங்கள்", doctorAnswered: "அவர்களின் கேள்விக்கு டாக்டர் பதில் சொல்லிவிட்டார்.", askedWaiting: "அவர்களின் கேள்விக்கு டாக்டர் இன்னும் பதில் சொல்லவில்லை.",
