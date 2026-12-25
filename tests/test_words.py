@@ -40,15 +40,15 @@ def test_no_language_is_missing_a_word(words):
 
 
 def test_every_word_the_page_asks_for_exists(words):
-    page = "".join((STATIC / name).read_text(encoding="utf-8") for name in ("index.html", "home.html", "doctor.html", "clinic.html", "ask.html"))
+    page = "".join((STATIC / name).read_text(encoding="utf-8") for name in ("index.html", "home.html", "doctor.html", "clinic.html", "ask.html", "family.html", "try.html"))
     known = {word.split(":")[0].split(".")[0] for word in words["en"]}
     assert set(re.findall(r'data-(?:t|p|t-label|t-hint)="(\w+)"', page)) <= known
 
 
 def test_every_error_is_translated(words):
-    server = "".join((STATIC.parent / f"{name}.py").read_text(encoding="utf-8") for name in ("main", "clinic", "questions", "alerts", "reply"))
+    server = "".join((STATIC.parent / f"{name}.py").read_text(encoding="utf-8") for name in ("main", "clinic", "asked", "relay", "questions", "alerts", "reply"))
     sent = {code for code, _ in sarvam.FRIENDLY.values()} | set(re.findall(r'\([45]\d\d, \("(\w+)"', server))
-    sent |= set(re.findall(r'^[A-Z_]+ = \("(\w+)"', server, re.M)) | set(re.findall(r'"code": "(\w+)"', server))
+    sent |= set(re.findall(r'^[A-Z_]+ = \("(\w+)", "[A-Z]', server, re.M)) | set(re.findall(r'"code": "(\w+)"', server))
     sent |= set(re.findall(r'SarvamError\(\s*"(\w+)"', (STATIC.parent / "sarvam.py").read_text(encoding="utf-8")))
     assert {"pass", "gone", "store", "phones", "no_space", "credits", "kind", "unreachable"} <= sent
     for code in set(words) - {"en"}:  # the server already writes English
@@ -59,7 +59,7 @@ def test_a_language_nobody_has_checked_is_not_offered(words):
     assert {code for code in words if "unchecked:boolean" in words[code]} == {"ta"}
 
 
-@pytest.mark.parametrize("name", ["index.html", "home.html", "doctor.html", "clinic.html", "ask.html", "listening.html"])
+@pytest.mark.parametrize("name", ["index.html", "home.html", "doctor.html", "clinic.html", "ask.html", "family.html", "try.html", "listening.html"])
 def test_no_two_parts_of_a_page_share_a_name(name):
     ids = re.findall(r'\bid="([^"]+)"', (STATIC / name).read_text(encoding="utf-8"))
     assert len(ids) == len(set(ids))

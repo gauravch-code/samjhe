@@ -178,7 +178,7 @@ function drawList() {
 $("listTitle").tabIndex = -1;
 $("confirm").onchange = () => { $("begin").disabled = !$("confirm").checked; };
 $("type").onclick = openDesk;
-$("example").onclick = $("example2").onclick = () => {
+$("example2").onclick = () => {
   medicines = [
     { name: "Example Tablet A", amount: 1, unit: "tablet", times: ["night"], food: "after", days: 5 },
     { name: "Example Capsule B", amount: 1, unit: "capsule", times: ["morning", "night"], food: "before", days: 7 },
@@ -191,7 +191,6 @@ $("example").onclick = $("example2").onclick = () => {
 /* ---------- Voice out: clips play in order, each as soon as it arrives ---------- */
 // iPhones only play sound from a player that was first started by a tap, so there is one player, started by the first tap.
 const speaker = new Audio();
-const SILENCE = "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==";
 document.addEventListener("click", () => { if (!voice) { speaker.src = SILENCE; speaker.play().catch(() => {}); } }, { once: true, capture: true });
 
 let voice = null;
@@ -504,7 +503,13 @@ async function findDoctor() {
 }
 
 document.body.dataset.screen = "start";
+chooseStart();
 startStory();
 setHelper(firstLanguage());
 findDoctor();
-addEventListener("hashchange", () => { if (location.hash.startsWith("#to=")) location.reload(); });
+addEventListener("hashchange", () => {
+  if (location.hash.startsWith("#to=")) return location.reload();
+  if (location.hash === "#demo") return;
+  chooseStart();
+  if (!$("start").hidden) show("start");
+});

@@ -11,7 +11,7 @@
 </head>
 <body>
 <header>
-  <span class="brand" lang="hi">समझे?</span>
+  <span class="brand" lang="hi">समझे?</span><span class="means" data-t="nameMeans"></span>
   <nav>
     <div id="languages" role="group" data-t-label="chooseLanguage"></div>
     <button id="stop" class="second small" data-t="stop" hidden></button>
@@ -24,9 +24,16 @@
   <input id="photo" type="file" accept="image/jpeg,image/png,application/pdf" data-t-label="choosePhoto">
   <section id="start">
     <div class="stage" aria-hidden="true"><div class="stars"></div><div class="moon"><svg viewBox="0 0 40 40"><path d="M22 2a18 18 0 1 0 16 25a15 15 0 0 1-16-25z"/></svg></div><div class="sunny"></div><div class="town"></div><div class="ground"></div><div class="track"></div><canvas id="capsule"></canvas></div>
-    <div class="lead">
+    <div class="lead" id="hello">
       <h1 tabindex="-1" data-t="headline"></h1>
       <p data-t="intro"></p>
+      <div class="actions"><a class="solid big" id="myPage" href="/ask" data-t="askTitle" hidden></a><a class="solid big" id="tryNow" href="/try" data-t="tryIt"></a><a class="second" id="doctorsHere" href="/doctor" data-t="forDoctors"></a></div>
+      <p class="fine" data-t="noSignUp"></p>
+      <div class="foot"><a class="how" href="#demo"><span data-t="how"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 13l7 7 7-7"/></svg></a><a class="aside" href="#explain" data-t="explainLink"></a></div>
+    </div>
+    <div class="lead" id="explain" hidden>
+      <h1 tabindex="-1" data-t="explainTitle"></h1>
+      <p data-t="explainIntro"></p>
       <div class="actions starts">
         <label class="solid big on-touch" for="camera" data-t="photo"></label>
         <label class="solid big on-mouse" for="photo" data-t="choosePhoto"></label>
@@ -36,20 +43,21 @@
       <p class="error" id="startError" role="alert"></p>
       <div class="doctorSlip" hidden></div>
       <p class="fine" data-t="privacy"></p>
-      <div class="foot"><a class="how" href="#demo"><span data-t="how"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 13l7 7 7-7"/></svg></a><a class="forDoctors" href="/doctor" data-t="tryDoctor"></a></div>
+      <div class="foot"><a class="aside" href="/" data-t="explainBack"></a></div>
     </div>
     <div id="demo">
       <div class="pin">
         <div class="thread">
           <h2 id="demoTitle" tabindex="-1" data-t="demoTitle"></h2>
-          <div class="step slip"><span data-t="paperSays"></span><b id="demoPaper"></b></div>
-          <div class="step bubble "><button class="play" data-line="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5l12 7-12 7z"/><path class="wait" d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg></button><p><span data-t="patientName"></span><b></b></p></div>
-          <div class="step bubble app"><button class="play" data-line="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5l12 7-12 7z"/><path class="wait" d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg></button><p><span data-t="appName"></span><b></b></p></div>
-          <div class="step bubble "><button class="play" data-line="2"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5l12 7-12 7z"/><path class="wait" d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg></button><p><span data-t="patientName"></span><b></b></p></div>
-          <div class="step tryIt"><button id="example" class="solid big" data-t="tryIt"></button></div>
+          <div class="step slip"><span data-t="paperSays"></span><b data-t="demoNote"></b></div>
+          <div class="step bubble "><button class="play" hidden data-line="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5l12 7-12 7z"/><path class="wait" d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg></button><p><span data-t="patientName"></span><b></b></p></div>
+          <div class="step bubble app"><button class="play" hidden data-line="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5l12 7-12 7z"/><path class="wait" d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg></button><p><span data-t="appName"></span><b></b></p></div>
+          <div class="step bubble "><button class="play" hidden data-line="2"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5l12 7-12 7z"/><path class="wait" d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg></button><p><span data-t="patientName"></span><b></b></p></div>
+          <div class="step tryIt"><a class="solid big" href="/try" data-t="tryIt"></a></div>
         </div>
       </div>
     </div>
+    <div id="flow"><div><h2 data-t="flowTitle"></h2><p data-t="flowAi"></p></div><ol></ol></div>
   </section>
 
   <section id="reading" hidden>
@@ -160,6 +168,7 @@
 <script src="/static/day.js"></script>
 <script src="/static/story.js"></script>
 <script src="/static/demo.js"></script>
+<script src="/static/phone.js"></script>
 <script src="/static/ask.js"></script>
 <script src="/static/app.js"></script>
 </body>

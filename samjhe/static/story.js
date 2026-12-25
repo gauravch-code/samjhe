@@ -1,5 +1,5 @@
-// Front page only. Scrolling moves the sun through one day while one conversation unfolds: the patient adds a
-// capsule nobody prescribed, Samjhe? explains, and it is gone again. Nothing here is needed to use the app.
+// Front page only. Scrolling moves the sun through one day while one conversation unfolds: the patient asks
+// about a neighbour's painkiller, her doctor says no, and the capsule is gone again. Nothing here is needed to use the app.
 "use strict";
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -137,7 +137,7 @@ let spin = 0, spinning = 0, capsuleAt = [0, 0, 0];
 function startStory() {
   const find = (selector) => document.querySelector(selector);
   const start = find("#start"), stage = find(".stage"), track = find(".track"), sun = find(".sunny"), ground = find(".ground");
-  const demo = find("#demo"), thread = find(".thread"), steps = [...thread.children], how = find(".how"), moon = find(".moon");
+  const demo = find("#demo"), thread = find(".thread"), steps = [...thread.children], how = find(".how"), hello = find("#hello"), moon = find(".moon");
   const still = matchMedia("(prefers-reduced-motion: reduce)"), canvas = find("#capsule");
   const mixed = (a, b, amount) => a.map((c, i) => Math.round(lerp(c, b[i], amount)));
   let paint = capsulePainter(canvas), svg, flat, flatExtra;
@@ -168,7 +168,7 @@ function startStory() {
 
   drawStory = () => {
     if (start.hidden) return;
-    const W = stage.clientWidth, H = stage.clientHeight, top = demo.offsetTop;
+    const W = stage.clientWidth, H = stage.clientHeight, lead = hello.hidden ? find("#explain") : hello, top = demo.hidden ? Infinity : demo.offsetTop;
     const y = scrollY - start.offsetTop, stageTop = stage.getBoundingClientRect().top;
     const enter = smooth(0.1, 0.95, (y - top + H) / H);  // 0 on the first screen, 1 once the conversation begins
     let s = clamp((y - top) / (H * 0.6), 0, 3.6);        // how far the conversation has come, in lines
@@ -176,7 +176,7 @@ function startStory() {
     const q = clamp(s * 1.08, 0, 3);                    // 0 morning, 1 noon, 2 evening, 3 night
     const size = Math.min(W, H * 0.8, 820), scale = size / 600;
     // The ground rises with the page until it reaches its place, then holds still.
-    const link = how.getBoundingClientRect().top - stageTop - 14, rest = H - 140 * scale, horizon = Math.max(link, rest);
+    const link = lead.querySelector(".foot").getBoundingClientRect().top - stageTop - 14, rest = H - 140 * scale, horizon = Math.max(link, rest);
     const trackTop = horizon - 180 * scale;
     for (const [box, picture] of [[track, svg], [find(".town"), roofs]]) { picture.setAttribute("width", size); box.style.top = `${trackTop}px`; }
     track.style.opacity = smooth(0.45, 0.9, enter);
@@ -225,7 +225,7 @@ function startStory() {
     flatExtra.style.opacity = paint ? 0 : extra;
     if (!paint) return;
     // On the first screen the capsule keeps clear of the words: beside them, or below them on a phone.
-    const below = find(".fine").getBoundingClientRect().bottom - stageTop;
+    const below = lead.querySelector(".fine").getBoundingClientRect().bottom - stageTop;
     const big = wide ? Math.min(W * 0.2, H * 0.34) : clamp((link - below) * 0.66, 40, Math.min(W * 0.25, 130));
     const home = wide ? [W * 0.77, H * 0.46] : [W - Math.max(big * 1.05, W * 0.24), (below + link) / 2];
     const [nightX, nightY] = on(525), [morningX, morningY] = on(75), small = 58 * scale, swing = still.matches ? 0 : 1 - enter;
