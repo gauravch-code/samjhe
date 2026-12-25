@@ -20,6 +20,7 @@ Even at the clinic, patients often say "yes, I understood" when they have not. I
 - **She explains nothing about her illness.** The clinic has saved her papers, so the doctor sees the question beside her own reports.
 - **She does not type, and does not need to read.** She presses one button, speaks, and hears the answer.
 - **The answer comes back.** She says what she understood, and the doctor confirms it or explains again.
+- **The app does not trust itself.** It checks whether its translation lost a "not", and listens to its own voice before she hears it.
 - **A question does not get lost when the doctor is busy.** It moves on to other doctors, and in the end to a person who can phone her.
 
 ## How it works
@@ -43,6 +44,18 @@ flowchart TB
     R -->|explain again| T
     R -->|right| E[Done]
 ```
+
+### Three checks before she hears an answer
+
+| | What can go wrong | Who checks | What happens then |
+| --- | --- | --- | --- |
+| 1 | A number, a time, or "before" or "after" changes in the translation | Plain code compares both texts, and the translation back | The doctor gets a red warning before sending |
+| 2 | "Do not take it" becomes "take it" | Sarvam Prism, which gives only a yes or no and how sure it is, compares what the doctor said with what she will hear | The doctor gets a red warning before sending |
+| 3 | The AI voice says a number wrongly | Saaras turns the voice back into text, and code compares it with the answer | The app says it once more. If it is still wrong, she does not hear it, and is told aloud to call the clinic |
+
+The third check runs while she hears who is speaking, so it adds almost no waiting. If check 2 or 3 cannot run, the answer still goes through. For check 2 the doctor is told so.
+
+She can also type, and need not know the Telugu keyboard: "paalatho vesukovacha?" becomes పాలతో వేసుకోవచ్చా? The same works for Hindi.
 
 ### When the doctor is busy
 
@@ -208,6 +221,25 @@ Every answer, transcript and verdict is in [`evals/`](evals), including the earl
 uv run python -m evals.run --saved
 ```
 
+### Does it notice a changed meaning?
+
+We wrote 74 sentences a doctor or patient might say, each with a right and a wrong translation. The wording of the question to Prism was chosen on 28 of them. These are the other 46, mostly Hindi and Telugu:
+
+| | |
+|---|---|
+| Changed meanings noticed | **43 of 46** |
+| Right translations with a false alarm | **0 of 46** |
+
+It missed "if it does **not** come down, come back" turning into "if it comes down, come back", in both languages, and one whole sentence missing from a long answer. We tried five ways of asking on the 28, and before settling on this one had also seen the result of another on these 46 (43 noticed, 1 false alarm). The sentences are ours, so real mistakes may be harder. This check costs less than ₹0.01 for each answer.
+
+```
+uv run python -m evals.meaning
+```
+
+For the voice check we had 28 short sentences spoken and written down again, in Telugu, Hindi and English. 27 passed. The other one was a false alarm, "eight a.m." for "8 am", and is now fixed. We have not yet seen the voice get a number wrong, so the second try is tested only with pretend mistakes.
+
+For typing in English letters we tried 28 Telugu and Hindi sentences, and all became the right question or statement in our reading. 10 short English ones stayed English.
+
 ## Known limits
 
 - One Telugu speaker checked 35 example sentences by ear, corrected some, and approved the final versions. The newer texts, about asking a doctor, have not been checked by a fluent Hindi or Telugu reader. No wording has been reviewed by a health worker yet.
@@ -224,7 +256,9 @@ uv run python -m evals.run --saved
 - Alerts for all four pages were tested with real notifications in Chrome on a computer, not yet on a real phone. The phone's maker decides when an alert arrives, and it can be late. Google's service sometimes refuses a new device for some seconds, so the app tries again.
 - The icon on the Home Screen has not been tested on a real phone yet.
 - Before a clinic could use this with real patients, it would need a legal and medical review.
-- The warning about changed numbers was fixed on 24 translations and 6 deliberate mistakes that we wrote, and gives the right result on all of them. On the live site it then missed a "500" that came back as "50", so it now checks the translation back too, and the patient's words as well. A review then found more mistakes, such as "five hundred" and swapped times. Each is now a test. False alarms have not been measured on real conversations. The check does not notice other changes, such as a lost "not". It cannot read Hindi or Telugu typed in English letters, and then warns too often.
+- The warning about changed numbers was fixed on 24 translations and 6 deliberate mistakes that we wrote, and gives the right result on all of them. On the live site it then missed a "500" that came back as "50", so it now checks the translation back too, and the patient's words as well. A review then found more mistakes, such as "five hundred" and swapped times. Each is now a test. False alarms have not been measured on real conversations. This check does not notice other changes, such as a lost "not". Prism is asked about those, and misses some, so the doctor must still read the translation back.
+- The voice check listens for numbers, times, "before" and "after", and not for other words. If Saaras cannot be reached, the answer is played unchecked.
+- Telugu and Hindi typed in English letters are understood on the patient's pages, and on the doctor's page if that is set to the same language. A doctor whose page is in English should type English.
 - No doctor and no fluent Hindi reader has checked the translations.
 - Checked medicine words are kept in memory until the server restarts, without any link to a patient.
 - On Android, a link cannot set when the alert sounds, so the page asks the person to set it. Some other calendar apps ignore the alarm in a calendar file. On one real iPhone, reminders, sharing the voice note, opening the camera and the front page all worked. Android has not been tested on a real phone yet.
