@@ -4,8 +4,9 @@ let doctor = null;   // whose link this is
 let asked = null;    // the question on the screen, and how far it is
 let mine = [];       // every question this patient has asked
 let askAbout = () => [], askQuiet = () => {}, askTimer = null, askRecorder = null;
-const doctorName = () => (doctor.practice ? p("practiceName") : doctor.name);
-const inSentence = () => (doctor.practice ? p("practiceInside") : doctor.name);
+const doctorName = () => nameOf(doctor, p);
+const inSentence = () => nameInside(doctor, p);
+const whoAnswers = (q) => nameInside(q.by ?? doctor, p);  // another doctor, if theirs was busy
 const askBox = make("dialog", "", "ask patient");
 // The patient's own page has the box always open. Other pages open it with a button.
 const askInline = Boolean($("askHere"));
@@ -25,7 +26,7 @@ async function meetDoctor(to, { about, quiet }) {
 /* ---------- On the page: who the doctor is, and the button ---------- */
 function drawDoctor() {
   if (!doctor) return;
-  const label = asked?.state === "answered" ? p("askAnswered", inSentence()) : p("askDoctor", inSentence());
+  const label = asked?.state === "answered" ? p("askAnswered", whoAnswers(asked)) : p("askDoctor", inSentence());
   for (const slip of document.querySelectorAll(".doctorSlip")) {
     const who = make("p"), b = make("button", label, asked?.state === "answered" ? "solid" : "second");
     who.append(make("b", doctorName()), make("span", doctorIs(), doctor.practice ? "pretend" : ""));
@@ -49,6 +50,7 @@ function openAsk(words = "") {
 function closeAsk() { askBox.close(); }
 askBox.onclose = () => { dropRecording(); askVoice?.abort(); if (asked?.state === "understood") asked = null; drawDoctor(); };
 
+let drawnStep = "";
 function drawAsk(words = "") {
   dropRecording();
   askVoice?.abort();
@@ -61,19 +63,32 @@ function drawAsk(words = "") {
   error.setAttribute("role", "alert");
   title.tabIndex = -1;
   const step = asked?.state ?? "say";
+  // For the page that shows both sides: how far this is, and whether another doctor is answering.
+  if (askInline) Object.assign(document.body.dataset, { step: step === "waiting" ? asked.reach : step, by: asked?.by ? "second" : "first" });
   if (step === "say") {
     title.textContent = p("askWhat");
     body.push(...speakOrType((fields) => askSend("/api/ask", { to: doctor.to, language: patient, medicines: JSON.stringify(askAbout()), ...fields }), words));
+    // On the page with both sides this button comes first: visitors there try the site, they have no question.
+    if (doctor.practice && !words) body[document.documentElement.classList.contains("framed") ? "unshift" : "push"](button(p("askUseExample"), "second small", () => {
+      const typing = askBox.querySelector("details");
+      typing.open = true;
+      typing.querySelector("textarea").value = WORDS[patient].askExample;
+      typing.querySelector(".solid").focus();
+    }));
     note(p("askUrgent"), "urgent");
+    body.push(...calls(false));
     note(p("askKept"));
   } else if (step === "waiting") {
-    title.textContent = p("askSent", inSentence());
+    const nobody = asked.reach === "nobody";
+    title.textContent = nobody ? p("askNobodyTitle") : p("askSent", inSentence());
+    note(whereItIs(asked), nobody ? "where" : "");
+    if (nobody) body.push(...calls(true), hearButton(asked, "second"));
     note(p("youSaid", asked.said), "mine");
-    note(p({ here: "askHere", alerted: "askAlerted", away: "askAway" }[asked.reach]), "");
-    note(p("askUrgent"), "urgent");
+    if (!nobody) body.push(...calls(false));
+    if (askInline) body.push(answerAlerts());
     body.push(askAnother());
   } else if (step === "answered") {
-    title.textContent = p("askAnswered", inSentence());
+    title.textContent = p("askAnswered", whoAnswers(asked));
     body.push(answerText(asked), hearButton(asked, "solid big"));
     note(p("askBack"), "next");
     body.push(...speakOrType((fields) => askSend("/api/ask/back", { to: doctor.to, question: asked.id, ...fields })));
@@ -83,7 +98,34 @@ function drawAsk(words = "") {
     body.push(answerText(asked), hearButton(asked, "second"), askAnother());
   }
   askBox.replaceChildren(...(askInline ? [] : [head]), title, error, ...body);
+  // When something new happens, its headline must be on the screen, also after scrolling down.
+  const now = [asked?.id, step, asked?.reach].join();
+  if (askInline && drawnStep && drawnStep !== now) scrollTo({ top: askBox.getBoundingClientRect().top + scrollY - 14 });
+  drawnStep = now;
   drawEarlier();
+}
+// Where the question is now, in one sentence. It promises only what has really happened.
+function whereItIs(q) {
+  if (q.reach === "nobody") return p("askNobody", q.told);
+  if (q.reach === "taken") return p("askTaken", inSentence(), whoAnswers(q));
+  return p({ here: "askHere", alerted: "askAlerted", away: "askAway", looking: "askLooking" }[q.reach]);
+}
+// One tap calls a person. The clinic comes first when no doctor is free.
+function calls(first) {
+  const row = make("div", "", "actions calls"), done = make("p", "", "fine"), told = () => { done.textContent = p("callPractice"); };
+  done.setAttribute("role", "status");
+  if (first && (doctor.phone || doctor.practice)) row.append(callButton(doctor.phone, p("callClinic"), "solid big", doctor.practice, told));
+  row.append(callButton("112", p("callEmergency"), "second", doctor.practice, told));
+  return [row, done];
+}
+// The same alerts as on the doctor's page: this phone says when the answer is there.
+function answerAlerts() {
+  const box = make("div", "", "answerAlerts"), text = make("p"), b = button("", "second", () => {});
+  [text.id, b.id] = ["alertsText", "alertsButton"];
+  box.append(b, text);
+  if (canAlert) queueMicrotask(() => { if (box.isConnected) alertsFor("ask", doctor.to, { ask: "answerAlerts", why: "", on: "answerAlertsOn", cls: "second" }, p).find(); });
+  else box.hidden = true;  // the page itself still shows and says the answer
+  return box;
 }
 const askAnother = () => button(p("askAnother"), "second", () => { asked = null; drawAsk(); });
 // The other questions, on the patient's own page only. An answer nobody has listened to yet opens in the box.
@@ -92,8 +134,8 @@ function drawEarlier() {
   const list = mine.filter((q) => q !== asked).reverse(), items = list.map((q) => {
     const li = make("li");
     li.append(make("p", p("youSaid", q.said), "fine"));
-    if (!q.answer) li.append(make("p", p("askSent", inSentence())));
-    else if (q.state === "answered") li.append(button(p("askAnswered", inSentence()), "solid", () => { asked = q; drawAsk(); askBox.scrollIntoView({ block: "start" }); }));
+    if (!q.answer) li.append(make("p", whereItIs(q)));
+    else if (q.state === "answered") li.append(button(p("askAnswered", whoAnswers(q)), "solid", () => { asked = q; drawAsk(); askBox.scrollIntoView({ block: "start" }); }));
     else li.append(answerText(q), hearButton(q, "second small"));
     return li;
   });
@@ -119,6 +161,7 @@ function speakOrType(send, words = "") {
   drop.hidden = true;
   drop.onclick = () => drawAsk();
   mic.onclick = async () => {
+    wakePlayer();
     if (askRecorder) return askRecorder.stop();
     askVoice?.abort();
     $("askError").textContent = "";
@@ -152,6 +195,7 @@ function speakOrType(send, words = "") {
 }
 function dropRecording() { const old = askRecorder; askRecorder = null; old?.drop(); }
 async function askSend(url, fields) {
+  wakePlayer();
   const form = new FormData();
   for (const [key, value] of Object.entries(fields)) form.set(key, value);
   const held = [...askBox.querySelectorAll("button:not(.askHead button), textarea, input")];
@@ -163,6 +207,7 @@ async function askSend(url, fields) {
   try {
     const body = await (await post(url, { body: form })).json();
     if (asked) Object.assign(asked, body); else mine.push(asked = body);
+    dispatchEvent(new Event("asked"));
     drawAsk();
     askBox.querySelector("h2").focus({ preventScroll: true });
     drawDoctor();
@@ -179,9 +224,10 @@ async function askSend(url, fields) {
 async function askLook() {
   clearTimeout(askTimer);
   if (!mine.some((q) => q.state !== "understood")) return;
-  const before = JSON.stringify(mine), shown = JSON.stringify(asked);
+  const before = JSON.stringify(mine), shown = JSON.stringify(asked), step = asked && [asked.state, asked.reach].join();
   try {
-    const { questions } = await (await post("/api/ask/doctor", json({ to: doctor.to }))).json();
+    const { questions, phone } = await (await post("/api/ask/doctor", json({ to: doctor.to }))).json();
+    doctor.phone = phone;
     // What was sent while this was on its way is newer than this news.
     if (before === JSON.stringify(mine)) {
       if (asked && !questions.some((q) => q.id === asked.id)) return askLost({ code: "gone", message: "" });
@@ -189,7 +235,7 @@ async function askLook() {
       if (before !== JSON.stringify(mine)) {
         drawDoctor();
         // Only a change in the question on the screen draws it again, so speaking and typing are never interrupted.
-        if (askBox.open && shown !== JSON.stringify(asked)) drawAsk(); else drawEarlier();
+        if (askBox.open && shown !== JSON.stringify(asked)) { drawAsk(); sayNews(step); } else drawEarlier();
       }
     }
   } catch (error) { if (error.code === "pass") return askLost(error); }
@@ -206,8 +252,15 @@ function askLost(error) {
 /* ---------- Hearing the answer ---------- */
 const askPlayer = new Audio();
 let askVoice = null;
+function wakePlayer() { if (!askVoice) { askPlayer.src = SILENCE; askPlayer.play().catch(() => {}); } }
+// Some people cannot read the news, so the page says it, if they are looking at it. If the phone does not
+// allow a sound by itself, the button is there.
+function sayNews(before) {
+  const news = asked && (asked.state === "answered" || (asked.state === "waiting" && asked.reach === "nobody"));
+  if (news && !document.hidden && before !== [asked.state, asked.reach].join()) askBox.querySelector(".hear")?.click();
+}
 function hearButton(q, cls) {
-  const b = button(p("askHear"), cls, async () => {
+  const label = q.answer ? "askHear" : "listen", b = button(p(label), `${cls} hear`, async () => {
     if (askVoice) return askVoice.abort();
     dropRecording();
     askQuiet();
@@ -216,7 +269,7 @@ function hearButton(q, cls) {
     b.textContent = p("gettingVoice");
     const failure = await playAsTheyCome(askPlayer, (onClip) => fetchClips("/api/ask/hear", json({ question: q.id, to: doctor.to }), onClip, now.signal), now.signal, () => { b.textContent = p("stopVoice"); });
     if (askVoice === now) askVoice = null;
-    b.textContent = p("askHear");
+    b.textContent = p(label);
     if (failure && !now.signal.aborted) $("askError").textContent = explainFailure(failure);
   });
   return b;

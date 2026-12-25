@@ -1,12 +1,14 @@
 // The assistant's page: add a patient with their papers, and send that patient their own link.
 "use strict";
 const LONGEST = 2000;  // pixels: small print stays readable, and the photo stays small enough to send
-const pass = location.hash.slice(1);
+const pass = ownLink("clinic");
+const PHONE = /^[+\d][\d -]{4,18}$/;  // the server checks the same
 let clinic = null, language = "en", ready = null, busy = false;
 let picked = [];       // the papers for the new patient
 let addingTo = null;   // or a patient who is already here
 
 const askLink = (patient) => `${location.origin}/ask#${patient.link}`;
+const familyLink = (patient) => `${location.origin}/family#${patient.family}`;
 const send = (patient, done) => sendLink(askLink(patient), "Samjhe?", done);
 
 /* ---------- Papers ---------- */
@@ -73,17 +75,20 @@ async function addPapers(patient, papers) {
 $("newPatient").onsubmit = async (event) => {
   event.preventDefault();
   if (busy) return;
-  const name = $("name").value.trim(), agreed = $("agreed").checked;
+  const name = $("name").value.trim(), agreed = $("agreed").checked, phone = $("phone").value.trim(), goodPhone = !phone || PHONE.test(phone);
   $("nameError").textContent = name ? "" : t("clinicNeedName");
   $("agreedError").textContent = agreed ? "" : t("clinicNeedAgreed");
   $("name").toggleAttribute("aria-invalid", !name);
+  $("phoneError").textContent = goodPhone ? "" : t("clinicBadPhone");
+  $("phone").toggleAttribute("aria-invalid", !goodPhone);
   if (!name) return $("name").focus();
+  if (!goodPhone) return $("phone").focus();
   if (!agreed) return $("agreed").focus();
   busy = $("save").disabled = true;
   $("save").textContent = t("clinicSaving");
   $("saveError").textContent = "";
   try {
-    const patient = await (await post("/api/clinic/patient", filled({ name, note: $("remember").value, language, agreed: true }, picked))).json();
+    const patient = await (await post("/api/clinic/patient", filled({ name, note: $("remember").value, language, agreed: true, share: $("share").checked, phone }, picked))).json();
     clinic.patients.unshift(patient);
     drawPatients();
     showReady(patient);
@@ -113,6 +118,7 @@ function startAgain() {
 }
 $("next").onclick = () => { startAgain(); $("name").focus(); };
 $("readySend").onclick = () => send(ready, $("readyDone"));
+$("readyFamily").onclick = () => sendLink(familyLink(ready), "Samjhe?", $("readyDone"));
 
 /* ---------- Patients who are already here ---------- */
 function drawPatients() {
@@ -121,6 +127,7 @@ function drawPatients() {
     const li = make("li"), row = make("div", "", "tools");
     row.append(
       button(t("clinicSend"), "second small", () => send(patient, $("knownDone"))),
+      button(t("clinicFamily"), "second small", () => sendLink(familyLink(patient), "Samjhe?", $("knownDone"))),
       button(t("clinicMore"), "second small", () => { addingTo = patient; $("files").click(); }),
       button(t("clinicRemove"), "plain", () => sure(patient)));
     li.append(make("b", patient.name), make("p", patient.note), make("p", [t("clinicReports", patient.reports.length), t("clinicDays", patient.days_left)].join(", "), "fine"), row);
@@ -144,6 +151,49 @@ function sure(patient) {
   $("sureNo").focus();
 }
 
+/* ---------- Patients whom somebody should call, because no doctor has answered ---------- */
+let callTimer = null, callsSeen = "";
+async function lookForCalls() {
+  clearTimeout(callTimer);
+  try {
+    const { calls, phone } = await (await post("/api/clinic/calls", json({ clinic: pass }))).json();
+    if (document.activeElement !== $("clinicNumber") && !$("clinicNumber").value) $("clinicNumber").value = phone;
+    drawCalls(calls);
+  } catch { /* the next look may work */ }
+  clearTimeout(callTimer);
+  callTimer = setTimeout(lookForCalls, window === window.top ? 8000 : 2000);  // visitors who try both sides should not wait
+}
+function drawCalls(calls) {
+  const seen = JSON.stringify([helper, calls]);
+  if (seen === callsSeen) return;
+  callsSeen = seen;
+  document.title = `${calls.length ? `(${calls.length}) ` : ""}${t("clinicTitle")}`;
+  $("calls").hidden = !calls.length;
+  $("callsDone").textContent = "";
+  $("callList").replaceChildren(...calls.map((call) => {
+    const li = make("li"), row = make("div", "", "actions"), told = () => { $("callsDone").textContent = t("callPractice"); };
+    if (call.phone || clinic.practice) row.append(callButton(call.phone, t("clinicCall", call.phone || call.name), "solid", clinic.practice, told));
+    else row.append(make("p", t("clinicNoNumber"), "fine"));
+    row.append(button(t("clinicCalled"), "second", async () => {
+      try { await post("/api/clinic/called", json({ clinic: pass, question: call.question })); lookForCalls(); }
+      catch (error) { $("callsDone").textContent = explainFailure(error); }
+    }));
+    li.append(make("b", call.name), make("p", t("clinicCallWhy", ago(call.minutes))), row);
+    return li;
+  }));
+}
+$("number").onsubmit = async (event) => {
+  event.preventDefault();
+  const phone = $("clinicNumber").value.trim(), good = !phone || PHONE.test(phone);
+  $("numberDone").className = good ? "" : "error";
+  $("numberDone").textContent = good ? "" : t("clinicBadPhone");
+  if (!good) return $("clinicNumber").focus();
+  try { await post("/api/clinic/phone", json({ clinic: pass, phone })); $("numberDone").textContent = t("clinicNumberSaved"); }
+  catch (error) { $("numberDone").className = "error"; $("numberDone").textContent = explainFailure(error); }
+};
+const alerts = alertsFor("clinic", pass, { ask: "alertsAsk", why: "clinicAlertsWhy", on: "alertsOn" });
+if (canAlert) navigator.serviceWorker.addEventListener("message", () => { lookForCalls(); scrollTo({ top: 0 }); });
+
 /* ---------- The page ---------- */
 function setSpeaks(code) {
   language = code;
@@ -156,11 +206,14 @@ function setLanguage(code) {
   $("languages").replaceChildren(...OFFERED.map((other) => choice(other, other === code, () => { setLanguage(other); $("languages").querySelector("[aria-pressed=true]").focus(); })));
   fillWords();
   document.title = t("clinicTitle");
-  for (const id of ["nameError", "agreedError", "filesError", "saveError", "knownError", "knownDone", "readyDone"]) $(id).textContent = "";
+  for (const id of ["nameError", "agreedError", "filesError", "saveError", "phoneError", "numberDone", "knownError", "knownDone", "readyDone"]) $(id).textContent = "";
   if (!clinic) return;
-  $("clinicOf").textContent = clinic.practice ? t("practiceName") : clinic.name;
+  $("clinicOf").textContent = nameOf(clinic);
   drawPicked();
   drawPatients();
+  alerts.draw();
+  callsSeen = "";
+  lookForCalls();
   if (ready) $("readyTitle").textContent = t("clinicReady", ready.name);
 }
 async function open() {
@@ -172,6 +225,7 @@ async function open() {
     $("madeUp").hidden = !clinic.practice;
     $("clinic").hidden = false;
     setLanguage(helper);
+    alerts.find();
   } catch (error) { $("gate").hidden = false; $("gateError").textContent = explainFailure(error); }
 }
 open();

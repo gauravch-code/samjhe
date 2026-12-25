@@ -1,5 +1,7 @@
 // Small pieces that every page uses.
 "use strict";
+// Inside the page that shows both sides, the pages do not repeat its header.
+if (window !== window.top) document.documentElement.classList.add("framed");
 const $ = (id) => document.getElementById(id);
 function make(tag, text = "", cls = "") {
   const el = document.createElement(tag);
@@ -15,6 +17,25 @@ async function sendLink(url, title, done) {
   try { await navigator.clipboard.writeText(url); done.textContent = t("linkCopied"); }
   catch { done.textContent = url; }
 }
+// How long ago, in the language of the page.
+function ago(minutes, say = helper) {
+  const words = new Intl.RelativeTimeFormat(say, { numeric: "auto" });
+  if (minutes < 1) return WORDS[say].justNow;
+  if (minutes < 60) return words.format(-minutes, "minute");
+  return minutes < 1440 ? words.format(-Math.floor(minutes / 60), "hour") : words.format(-Math.floor(minutes / 1440), "day");
+}
+// A practice doctor has no name, so that nobody mistakes them for a real one.
+const nameOf = (who, say = t) => (who.practice ? say(who.second ? "practiceSecond" : "practiceName") : who.name);
+const nameInside = (who, say = t) => (who.practice ? say(who.second ? "practiceSecondInside" : "practiceInside") : who.name);
+// Calls the number with one tap. A practice clinic never calls anyone: `told` says so instead.
+function callButton(number, label, cls, practice, told) {
+  if (practice) return button(label, cls, told);
+  const link = make("a", label, cls);
+  link.href = `tel:${number.replace(/[^+\d]/g, "")}`;
+  return link;
+}
+// iPhones play a sound that arrives later only from a player that a tap has started before.
+const SILENCE = "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==";
 const amountText = (n) => (n === 0.5 ? "½" : n % 1 === 0.5 ? `${Math.floor(n)}½` : String(n));
 function describe(m, say, withTimes = true) {
   const unit = say("units")[m.unit][m.amount > 1 ? 1 : 0];

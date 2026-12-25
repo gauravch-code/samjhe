@@ -1,58 +1,47 @@
 // The doctor's page: questions arrive by themselves, and nothing is sent before the doctor has checked it.
 "use strict";
 const EVERY = 4000;  // milliseconds between looks for news
-// An alert opens the page with only the question's number. The doctor's own link is then found on this device,
-// where it is kept only while alerts are on.
-const kept = () => { try { return localStorage.getItem("doctor") ?? ""; } catch { return ""; } };
-const pass = location.hash.includes(".") ? location.hash.slice(1) : kept();
-let wanted = location.hash.startsWith("#q=") ? location.hash.slice(3) : "";
-if (pass) history.replaceState(null, "", `#${pass}`);
+const pass = ownLink("doctor");
 const cards = new Map();  // question id -> what is on the screen, and what the doctor has typed so far
 let news = null, timer = null, talking = null;
 
 const inWords = (code) => new Intl.DisplayNames([helper], { type: "language" }).of(code);
-function ago(minutes) {
-  const say = new Intl.RelativeTimeFormat(helper, { numeric: "auto" });
-  if (minutes < 1) return say.format(0, "second");
-  if (minutes < 60) return say.format(-minutes, "minute");
-  return minutes < 1440 ? say.format(-Math.floor(minutes / 60), "hour") : say.format(-Math.floor(minutes / 1440), "day");
-}
 function said(label, text, lang, cls = "") { const box = make("div", "", `says ${cls}`), words = make("p", text); words.lang = lang; box.append(make("span", label), words); return box; }
 
 /* ---------- The patient's papers, exactly as the clinic saved them ---------- */
 const papers = new Map();  // report id -> its file, fetched once
-function paper(id) {
+function paper(q, id) {
   if (!papers.has(id)) {
-    const file = post("/api/clinic/report", json({ clinic: pass, report: id })).then(async (reply) => URL.createObjectURL(await reply.blob()));
+    const file = post("/api/doctor/report", json({ doctor: pass, question: q.id, report: id })).then(async (reply) => URL.createObjectURL(await reply.blob()));
     file.catch(() => papers.delete(id));
     papers.set(id, file);
   }
   return papers.get(id);
 }
-function picture(report, patient, at) {
+function picture(q, report, at) {
   const img = make("img");
-  img.alt = `${patient.name}, ${at + 1}`;
-  paper(report.id).then((url) => { img.src = url; }).catch((error) => { img.alt = explainFailure(error); });
+  img.alt = `${q.patient.name}, ${at + 1}`;
+  paper(q, report.id).then((url) => { img.src = url; }).catch((error) => { img.alt = explainFailure(error); });
   return img;
 }
-function thumbnails(patient) {
+function thumbnails(q) {
   const row = make("div", "", "papers");
-  row.append(...patient.reports.map((report, at) => {
-    const b = button("", "paper", () => openPapers(patient, at));
+  row.append(...q.patient.reports.map((report, at) => {
+    const b = button("", "paper", () => openPapers(q, at));
     b.setAttribute("aria-label", `${t("docPapers")} ${at + 1}`);
-    b.append(report.kind === "application/pdf" ? make("span", t("docPdf")) : picture(report, patient, at));
+    b.append(report.kind === "application/pdf" ? make("span", t("docPdf")) : picture(q, report, at));
     return b;
   }));
   return row;
 }
 // Every paper of one patient, one under the other, with their name always in sight.
-function openPapers(patient, at) {
-  $("viewerName").textContent = patient.name;
-  const pages = patient.reports.map((report, i) => {
+function openPapers(q, at) {
+  $("viewerName").textContent = q.patient.name;
+  const pages = q.patient.reports.map((report, i) => {
     const page = make("figure"), link = make("a", report.kind === "application/pdf" ? `${t("docPdf")}: ${t("docBig")}` : t("docBig"), "second small");
     Object.assign(link, { target: "_blank", rel: "noopener" });
-    paper(report.id).then((url) => { link.href = url; }).catch(() => {});
-    if (report.kind !== "application/pdf") page.append(picture(report, patient, i));
+    paper(q, report.id).then((url) => { link.href = url; }).catch(() => {});
+    if (report.kind !== "application/pdf") page.append(picture(q, report, i));
     page.append(link);
     return page;
   });
@@ -66,7 +55,9 @@ $("viewerClose").onclick = () => $("viewer").close();
 function drawAbout(q) {
   const box = make("div", "", "about"), before = news.questions.filter((other) => other.patient.id === q.patient.id && other.id !== q.id && other.answer);
   if (q.patient.note) box.append(make("p", q.patient.note, "remember"));
-  box.append(make("h3", t("docPapers")), q.patient.reports.length ? thumbnails(q.patient) : make("p", t("docNoPapers"), "fine"));
+  // Another doctor's patient: once they have understood, their papers are closed again.
+  const none = t(q.of && q.state === "understood" ? "docClosed" : "docNoPapers");
+  box.append(make("h3", t("docPapers")), q.patient.reports.length ? thumbnails(q) : make("p", none, "fine"));
   if (q.medicines.length) {
     const list = make("ul", "", "taking");
     for (const m of q.medicines) { const li = make("li"); li.append(make("b", m.name), make("span", describe(m, t))); list.append(li); }
@@ -79,30 +70,39 @@ function drawAbout(q) {
   }
   return box;
 }
+// Does this question wait for this doctor? Not while another one is answering it.
+const needsMe = (q) => !q.by && (q.state === "waiting" || q.state === "said_back");
 function drawCard(card) {
   const q = card.q, question = make("p", q.shown || q.said, "question"), when = make("span", ago(q.minutes), "ago"), top = make("div", "", "top");
-  card.el.className = `card${q.state === "waiting" || q.state === "said_back" ? " waiting" : ""}`;
+  card.el.className = `card${needsMe(q) ? " waiting" : ""}`;
   card.el.tabIndex = -1;
   card.ago = when;
   question.lang = q.shown ? helper : q.language;
-  top.append(make("b", q.patient.name), when);
+  top.append(make("b", q.of ? `${q.patient.name} (${t("docOf", nameInside(q.of))})` : q.patient.name), when);
   card.error = make("p", "", "error");
   card.error.setAttribute("role", "alert");
   const asks = [];
   if (!q.shown) asks.push(make("p", t("docUntranslated"), "error"));
-  else if (q.language !== helper) asks.push(said(t("docWords", inWords(q.language)), q.said, q.language));
+  else if (q.said !== q.shown) asks.push(said(t("docWords", inWords(q.language)), q.said, q.language));
+  if (q.said_differs) asks.push(make("p", t("docLost"), "error"));
+  const understood = q.back ? [said(t("docUnderstood"), q.back_shown || q.back, q.back_shown ? helper : q.language, "strong")] : [];
+  if (q.back && !q.back_shown) understood.push(make("p", t("docUntranslated"), "error"));
+  else if (q.back !== q.back_shown) understood.push(said(t("docWords", inWords(q.language)), q.back, q.language));
+  if (q.back_differs) understood.push(make("p", t("docLost"), "error"));
   if (q.state === "understood") {
     const all = make("details"), title = make("summary");
-    title.append(top, question, make("span", t("docDone"), "note"));
-    all.append(title, ...asks, said(t("docYou"), q.answer, helper), said(t("docUnderstood"), q.back_shown || q.back, q.back_shown ? helper : q.language, "strong"), drawAbout(q));
+    title.append(top, question, make("span", q.by ? `${t("docDone")}. ${t("docByDone", nameInside(q.by))}` : t("docDone"), "note"));
+    all.append(title, ...asks, said(answeredBy(q), q.answer, helper), ...understood, drawAbout(q));
     return card.el.replaceChildren(all, card.error);
   }
   const left = make("div", "", "asks"), body = make("div", "", "does");
   left.append(top, question, ...asks);
-  if (q.answer && !card.again) body.append(said(t("docYou"), q.answer, helper));
+  if (q.answer && !card.again) body.append(said(answeredBy(q), q.answer, helper));
+  if (q.by && q.state === "waiting") body.append(make("p", t("docBy", nameInside(q.by)), "note"));
+  if (q.state === "waiting" && !q.by && !q.of && q.stage !== "own") body.append(make("p", q.stage === "nobody" ? t("docNobody", q.told) : t("docPassed"), "note"));
   if (q.state === "answered" && !card.again) body.append(make("p", t("docSentWaiting"), "note"));
-  if (q.back && !card.again) body.append(said(t("docUnderstood"), q.back_shown || q.back, q.back_shown ? helper : q.language, "strong"));
-  if (q.state === "said_back" && !card.again) {
+  if (!card.again) body.append(...understood);
+  if (q.state === "said_back" && !card.again && !q.by) {
     const row = make("div", "", "actions");
     // Neither button stands out: a quick press on the wrong one would hide a misunderstanding.
     row.append(
@@ -110,10 +110,11 @@ function drawCard(card) {
       button(t("docAgain"), "second", () => { Object.assign(card, { again: true, text: q.answer }); drawCard(card); }));
     body.append(row);
   }
-  if (q.state === "waiting" || card.again) body.append(card.draft ? drawDraft(card) : drawReply(card));
+  if (!q.by && (q.state === "waiting" || card.again)) body.append(card.draft ? drawDraft(card) : drawReply(card));
   body.append(card.error);
   card.el.replaceChildren(left, drawAbout(q), body);
 }
+const answeredBy = (q) => (q.by ? t("docByDone", nameInside(q.by)) : t("docYou"));
 function drawReply(card) {
   const box = make("form", "", "reply"), text = make("textarea"), label = make("label", t("docType"));
   const mic = button(t("docSpeak"), "solid big speakIt", () => record(card, mic, text, check));
@@ -127,6 +128,8 @@ function drawReply(card) {
     prepare(card, { text: text.value });
   };
   box.append(mic, label, text, check);
+  // The patient's own doctor can pass a question on once, and a helping doctor can give it back.
+  if (card.q.state === "waiting" && (card.q.of || card.q.stage === "own")) box.append(button(t("docBusy"), "second", () => act(card, () => post("/api/doctor/busy", json({ doctor: pass, question: card.q.id })))));
   return box;
 }
 function drawDraft(card) {
@@ -202,8 +205,9 @@ async function look() {
     $("inboxError").textContent = "";
     if (first) { $("gate").hidden = true; $("inbox").hidden = false; }
     drawDoctor();
+    drawOffers();
     drawCards();
-    if (first) findAlerts();
+    if (first) alerts.find();
     if (wanted) goTo(wanted);
   } catch (error) {
     if (error.code === "pass") return refuse(error);
@@ -213,11 +217,17 @@ async function look() {
   timer = setTimeout(look, EVERY);
 }
 function drawDoctor() {
-  $("doctorName").textContent = news.practice ? t("practiceName") : news.name;
+  $("doctorName").textContent = nameOf(news);
   $("doctorIs").textContent = news.practice ? t("notReal") : t("registration", news.registration);
   $("doctorIs").className = news.practice ? "pretend" : "";
+  $("assistant").hidden = !news.assistant;
   $("openAssistant").href = `${location.origin}/clinic#${news.assistant}`;
   $("trying").hidden = !news.tries.length;
+  $("openSecond").href = `${location.origin}/doctor#${news.second_link}`;
+  $("openBoth").href = `${location.origin}/try#${pass}`;
+  $("helpsText").textContent = t(news.helps ? "docHelpsOn" : "docHelpsWhy");
+  $("helpsButton").textContent = t(news.helps ? "docHelpsStop" : "docHelpsStart");
+  drawWaits();
   const seen = JSON.stringify([helper, news.tries]);
   if (seen === $("tries").dataset.seen) return;
   $("tries").dataset.seen = seen;
@@ -230,9 +240,49 @@ function drawDoctor() {
 }
 $("sendAssistant").onclick = () => sendLink($("openAssistant").href, "Samjhe?", $("assistantDone"));
 
+async function choose(url, fields, problem = $("inboxError")) {
+  problem.textContent = "";
+  try { await post(url, json({ doctor: pass, ...fields })); } catch (error) { problem.textContent = explainFailure(error); }
+  await look();
+}
+$("helpsButton").onclick = async () => { $("helpsButton").disabled = true; await choose("/api/doctor/helps", { on: !news.helps }); $("helpsButton").disabled = false; };
+function drawWaits() {
+  const row = $("waits").querySelector("div"), seen = `${helper} ${news.wait}`;
+  if (row.dataset.seen === seen) return;
+  const inUse = row.contains(document.activeElement);
+  row.dataset.seen = seen;
+  row.replaceChildren(...[3, 10, 30].map((minutes) => {
+    const b = button(t("docMinutes", minutes), "language", () => choose("/api/doctor/wait", { minutes }));
+    b.setAttribute("aria-pressed", minutes === news.wait);
+    return b;
+  }));
+  if (inUse) row.querySelector("[aria-pressed=true]").focus();
+}
+
+// Other doctors' patients. Nothing here says who they are or what they asked.
+function drawOffers() {
+  const seen = JSON.stringify([helper, news.offers]);
+  if (seen === $("offers").dataset.seen) return;
+  $("offers").dataset.seen = seen;
+  $("offers").replaceChildren(...news.offers.map((offer) => {
+    const box = make("article", "", "card waiting offer"), words = make("div"), problem = make("p", "", "error");
+    problem.setAttribute("role", "alert");
+    words.append(make("h2", t("docOffers")), make("p", t("docOffer", inWords(offer.language), ago(offer.minutes))), make("p", t("docOffersWhy"), "fine"), problem);
+    const yes = button(t("docAccept"), "solid big", async () => {
+      yes.disabled = true;
+      wanted = offer.id;  // once accepted, the page goes straight to it
+      try { await post("/api/doctor/accept", json({ doctor: pass, question: offer.id })); await look(); }
+      catch (error) { wanted = ""; yes.disabled = false; problem.textContent = explainFailure(error); }
+    });
+    box.append(words, yes);
+    return box;
+  }));
+}
+
 function drawCards() {
   const order = { waiting: 0, said_back: 0, answered: 1, understood: 2 };
-  const list = [...news.questions].sort((a, b) => order[a.state] - order[b.state] || b.minutes - a.minutes);
+  const place = (q) => (q.by && order[q.state] === 0 ? 1 : order[q.state]);
+  const list = [...news.questions].sort((a, b) => place(a) - place(b) || b.minutes - a.minutes);
   for (const [id, card] of cards) if (!list.some((q) => q.id === id)) { card.el.remove(); cards.delete(id); }
   for (const q of list) {
     if (!cards.has(q.id)) { cards.set(q.id, { el: make("article"), seen: "" }); }
@@ -247,8 +297,8 @@ function drawCards() {
   const inUse = $("cards").contains(document.activeElement) || talking;
   if (inUse) $("cards").append(...inOrder.filter((el) => !el.isConnected));
   else if (inOrder.some((el, i) => $("cards").children[i] !== el)) $("cards").replaceChildren(...inOrder);
-  const waiting = list.filter((q) => order[q.state] === 0).length;
-  const text = list.length ? (waiting ? t("docWaiting", waiting) : "") : t("docNone");
+  const waiting = list.filter(needsMe).length + news.offers.length;
+  const text = list.length || news.offers.length ? (waiting ? t("docWaiting", waiting) : "") : t("docNone");
   if ($("waiting").textContent !== text) $("waiting").textContent = text;
   document.title = `${waiting ? `(${waiting}) ` : ""}${t("docTitle")}`;
 }
@@ -264,45 +314,7 @@ function goTo(id) {
 }
 
 /* ---------- Alerts on this device ---------- */
-const canAlert = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
-const isApple = /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-let phone = null;  // this device's own address for alerts, once they are on
-async function findAlerts() {
-  if (canAlert && kept() === pass) phone = await (await navigator.serviceWorker.getRegistration("/doctor"))?.pushManager.getSubscription() ?? null;
-  drawAlerts();
-}
-function drawAlerts(problem = "") {
-  const b = $("alertsButton");
-  b.hidden = !canAlert;
-  b.disabled = false;
-  b.textContent = t(phone ? "alertsOff" : "alertsAsk");
-  b.className = phone ? "second" : "solid";
-  $("alertsText").textContent = problem || t(!canAlert ? (isApple ? "alertsIphone" : "alertsNo") : phone ? "alertsOn" : "alertsWhy");
-  $("alertsText").className = problem ? "error" : "";
-}
-$("alertsButton").onclick = async () => {
-  $("alertsButton").disabled = true;
-  let problem = "";
-  try {
-    if (phone) {
-      await post("/api/alerts/off", json({ doctor: pass, endpoint: phone.endpoint }));
-      await phone.unsubscribe();
-      phone = null;
-      localStorage.removeItem("doctor");
-      return drawAlerts();
-    }
-    if ((await Notification.requestPermission()) !== "granted") return drawAlerts(t("alertsBlocked"));
-    const { key } = await (await fetch("/api/alerts/key")).json(), worker = await navigator.serviceWorker.register("/alerts.js", { scope: "/doctor" });
-    await navigator.serviceWorker.ready;
-    await (await worker.pushManager.getSubscription())?.unsubscribe();  // it may belong to an older key
-    const address = await worker.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
-    try { await post("/api/alerts/on", json({ doctor: pass, language: helper, phone: address.toJSON() })); }
-    catch (error) { await address.unsubscribe(); throw error; }
-    localStorage.setItem("doctor", pass);
-    phone = address;
-  } catch (error) { problem = error instanceof DOMException ? t("alertsNo") : explainFailure(error); }
-  drawAlerts(problem);
-};
+const alerts = alertsFor("doctor", pass, { ask: "alertsAsk", why: "alertsWhy", on: "alertsOn" });
 if (canAlert) navigator.serviceWorker.addEventListener("message", ({ data }) => { wanted = data.question; look(); });
 
 /* ---------- The page ---------- */
@@ -330,7 +342,7 @@ function setLanguage(code) {
   fillWords();
   document.title = t("docInvited");
   for (const card of cards.values()) card.draft = null;  // it was written in the other language
-  if (news) drawAlerts();
+  if (news) alerts.draw();
   if (pass) look();
 }
 if (!pass) refuse();

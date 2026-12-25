@@ -9,6 +9,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@400..700&family=Anek+Telugu:wght@400..700&family=Anek+Tamil:wght@400..700&family=Tiro+Devanagari+Hindi&family=Tiro+Telugu&family=Tiro+Tamil&display=swap">
 <link rel="stylesheet" href="/static/style.css">
+<link rel="manifest" id="icon" href="/ask.webmanifest">
+<link rel="apple-touch-icon" href="/static/icons/icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#d6e6d3">
 </head>
 <body data-screen="ask">
 <header><span class="brand" lang="hi">समझे?</span><nav><div id="languages" role="group" data-t-label="chooseLanguage"></div></nav></header>
@@ -18,13 +23,17 @@
     <h1 id="askTitle"></h1>
     <p id="askIs"></p>
     <p class="error" id="askPageError" role="alert"></p>
+    <div id="noLink" hidden><p id="forgotten" data-p="forgotten" hidden></p><p id="whereLink" data-p="noLinkAsk"></p><div class="actions"><a class="solid big" href="/try" data-p="tryIt"></a></div></div>
     <div id="askHere" hidden></div>
     <div id="earlier" hidden><h2 data-p="askEarlier"></h2><ul id="earlierList"></ul></div>
+    <div id="keep" hidden><h2 data-p="keepTitle"></h2><p data-p="keepWhy"></p><div class="actions"><button id="keepButton" class="second" data-p="keepButton"></button></div><p id="keepHow" role="status"></p></div>
     <fieldset id="speaks" hidden><legend data-p="voiceIn"></legend></fieldset>
+    <button id="forget" class="plain" data-p="keepForget" hidden></button>
   </section>
 </main>
 <script src="/static/words.js"></script>
 <script src="/static/common.js"></script>
+<script src="/static/phone.js"></script>
 <script src="/static/ask.js"></script>
 <script src="/static/asking.js"></script>
 </body>

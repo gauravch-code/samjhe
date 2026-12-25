@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,viewport-fit=cover">
 <meta name="robots" content="noindex">
+<link rel="manifest" href="/static/doctor.webmanifest">
+<link rel="apple-touch-icon" href="/static/icons/icon-180.png">
 <title>Samjhe?</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230d2621'/%3E%3Crect x='13' width='6' height='32' fill='%23b80d19'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,12 +23,14 @@
   </section>
   <section id="clinic" hidden>
     <p id="madeUp" data-t="clinicOnlyMadeUp" hidden></p>
+    <div id="calls" hidden><h2 data-t="clinicCalls"></h2><ul id="callList"></ul><p id="callsDone" role="status"></p></div>
     <div id="adding">
       <p id="clinicOf"></p>
       <form id="newPatient" novalidate>
         <h1 data-t="clinicTitle"></h1>
         <div class="field"><label for="name" data-t="clinicName"></label><input id="name" maxlength="80" autocomplete="off"><p class="error" id="nameError"></p></div>
         <div class="field"><label for="remember" data-t="clinicNote"></label><textarea id="remember" rows="2" maxlength="400" data-t-hint="clinicNoteHint"></textarea></div>
+        <div class="field"><label for="phone" data-t="clinicPhone"></label><input id="phone" type="tel" maxlength="20" autocomplete="off" data-t-hint="clinicPhoneHint"><p class="error" id="phoneError"></p></div>
         <fieldset id="speaks"><legend data-t="clinicLanguage"></legend></fieldset>
         <div class="field">
           <span class="label" data-t="clinicFiles"></span>
@@ -36,6 +40,7 @@
         </div>
         <label class="check"><input type="checkbox" id="agreed"><span data-t="clinicAgreed"></span></label>
         <p class="error" id="agreedError"></p>
+        <label class="check"><input type="checkbox" id="share"><span data-t="clinicShare"></span></label>
         <div class="actions"><button id="save" class="solid big" data-t="clinicSave"></button></div>
         <p class="error" id="saveError" role="alert"></p>
       </form>
@@ -43,6 +48,7 @@
         <h1 id="readyTitle" tabindex="-1"></h1>
         <p data-t="clinicReadyAbout"></p>
         <div class="actions"><button id="readySend" class="solid big" data-t="clinicSend"></button><a id="readyOpen" class="second" target="_blank" data-t="clinicOpen"></a><a id="readyExplain" class="second" target="_blank" data-t="clinicExplain"></a></div>
+        <div class="forFamily"><p data-t="clinicFamilyAbout"></p><button id="readyFamily" class="second small" data-t="clinicFamily"></button></div>
         <p id="readyDone" role="status"></p>
         <div class="actions"><button id="next" class="second" data-t="clinicNext"></button></div>
       </div>
@@ -53,6 +59,10 @@
       <p id="knownDone" role="status"></p>
       <p class="error" id="knownError" role="alert"></p>
       <ul id="patients"></ul>
+      <div id="reach">
+        <h2 data-t="alertsAsk"></h2><p id="alertsText" role="status"></p><div class="actions"><button id="alertsButton" class="solid" hidden></button></div>
+        <form id="number" novalidate><label for="clinicNumber" data-t="clinicNumber"></label><p class="fine" data-t="clinicNumberWhy"></p><div><input id="clinicNumber" type="tel" maxlength="20" autocomplete="off"><button class="second" data-t="clinicNumberSave"></button></div><p id="numberDone" role="status"></p></form>
+      </div>
     </div>
   </section>
 </main>
@@ -61,6 +71,7 @@
 <dialog id="sure"><h2 id="sureTitle"></h2><p data-t="clinicSureText"></p><div class="actions"><button class="solid" id="sureYes" data-t="clinicRemove"></button><button class="second" id="sureNo" data-t="close"></button></div></dialog>
 <script src="/static/words.js"></script>
 <script src="/static/common.js"></script>
+<script src="/static/phone.js"></script>
 <script src="/static/clinic.js"></script>
 </body>
 </html>

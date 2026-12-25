@@ -19,6 +19,7 @@ b,h1,.quote,#said{overflow-wrap:anywhere}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:76px;padding:0 var(--edge)}
 nav{display:flex;gap:10px;justify-content:flex-end}
 .brand{font-size:32px;line-height:1.2;white-space:nowrap}
+.means{margin-right:auto;padding-top:6px;font-size:17px;color:var(--soft)}[data-screen=try] .means{color:#cfdfd4}.means:empty,body:not([data-screen=start],[data-screen=try]) .means{display:none}@media(max-width:760px){.means{display:none}}
 footer{padding:24px var(--edge) 28px;font-size:16px;color:var(--soft);text-wrap:pretty}footer:not(:empty){max-width:none}
 
 /* The letters of this font sit high in their line, so buttons have a little more space above than below. */
@@ -89,7 +90,7 @@ body[data-screen=start] footer{background:var(--ink);color:#cfdfd4;position:rela
 .on-touch{display:none}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:8px 28px;min-height:64px;margin-top:auto;width:100%;padding-bottom:env(safe-area-inset-bottom);color:var(--paper)}
 .how{display:flex;align-items:center;gap:12px;min-height:64px;color:inherit;font-size:21px;font-weight:600;text-decoration:none}
-.forDoctors{padding:12px 0;color:inherit;font-size:18px;text-underline-offset:5px;text-align:end}.forDoctors:focus-visible{outline-color:var(--paper)}
+.aside{padding:12px 0;color:inherit;font-size:18px;text-underline-offset:5px;text-align:end}.aside:focus-visible{outline-color:var(--paper)}
 .how svg{width:26px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;animation:nudge 1.5s ease-in-out 3}
 @keyframes nudge{50%{transform:translateY(5px)}}
 .how:hover svg{transform:translateY(3px)}
@@ -102,6 +103,12 @@ body[data-screen=start] footer{background:var(--ink);color:#cfdfd4;position:rela
 #demo{position:relative;z-index:1;height:316vh;height:316svh}
 .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;padding:0 var(--edge)}
 .thread{position:relative;display:grid;grid-template:"h a" auto "p a" auto "p b" auto "p c" auto "p d" auto/minmax(0,.9fr) minmax(0,1.1fr);gap:16px 6vw;padding-top:clamp(36px,9vh,84px);transition:color .5s}
+#flow{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:28px 6vw;padding:clamp(48px,9vh,96px) var(--edge) clamp(56px,10vh,110px);background:var(--bg);color:var(--ink)}
+#flow>div p{margin-top:18px;font-size:20px;font-weight:500;max-width:22em}
+#flow h2{font-size:clamp(30px,3.4vw,46px);line-height:1.18}:lang(hi,te,ta) #flow h2{line-height:1.4}
+#flow ol{margin:0;padding:0;list-style:none;counter-reset:step}
+#flow li{display:grid;grid-template-columns:64px minmax(0,1fr);padding:22px 0;border-top:1px solid #a9bfa9;counter-increment:step}#flow li:first-child{padding-top:0;border:0}
+#flow li::before{content:counter(step);grid-row:1/3;font:400 44px/1 var(--serif);color:var(--red)}#flow li p{margin-top:6px;font-size:20px;max-width:36em}
 .dark .thread{color:var(--paper)}
 .thread h2{grid-area:h;font-size:clamp(30px,3.8vw,52px);line-height:1.14}
 :lang(hi,te,ta) .thread h2{font-size:clamp(28px,3.3vw,44px);line-height:1.42}
@@ -110,6 +117,8 @@ body[data-screen=start] footer{background:var(--ink);color:#cfdfd4;position:rela
 .slip span{color:var(--soft)}
 .slip b{font-size:23px;line-height:1.35}
 .bubble{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;align-items:center;padding:14px 22px 12px 16px;margin-right:9%;background:#17392f;color:var(--paper);border-radius:26px 26px 26px 6px}
+.bubble:has(>.play[hidden]){grid-template-columns:minmax(0,1fr);padding-left:22px}
+.bubble{align-self:end}
 .bubble b{display:block;font-size:20px;font-weight:500;line-height:1.38}
 .bubble.app{margin:0 0 0 9%;background:var(--paper);color:var(--ink);border-radius:26px 26px 6px 26px}
 .dark .bubble:not(.app){background:#2c574b}
@@ -263,19 +272,24 @@ dialog.ask{width:min(620px,100vw);max-width:none;max-height:min(860px,100dvh);pa
 .answerText{margin:14px 0 18px!important;font-size:25px;font-weight:500;line-height:1.42}
 .ask .next{margin-top:28px;padding-top:22px;border-top:1px solid var(--rule);font-size:21px;font-weight:600}
 
+.ask .where{font-size:23px;font-weight:600;line-height:1.4}
+.ask .calls{margin-top:14px}.ask .calls+.fine:empty{display:none}.ask .actions+.hear{margin-top:14px}
+.answerAlerts{margin:20px 0}.answerAlerts p:empty{display:none}.answerAlerts p{margin-top:8px;color:var(--soft);font-size:17px}
+
 /* ---------- The doctor's and the assistant's pages: a dark bar, so that nobody mistakes them for the patient's ---------- */
-:is([data-screen=doctor],[data-screen=clinic]) header{background:var(--ink);color:var(--paper)}
-:is([data-screen=doctor],[data-screen=clinic]) .brand{color:inherit;text-decoration:none}
-:is([data-screen=doctor],[data-screen=clinic]) #languages{background:none;box-shadow:inset 0 0 0 2px #7f9a8c}
-:is([data-screen=doctor],[data-screen=clinic]) header .language[aria-pressed=true]{background:var(--paper);color:var(--ink)}
-:is([data-screen=doctor],[data-screen=clinic]) header :focus-visible{outline-color:var(--paper)}
+:is([data-screen=doctor],[data-screen=clinic],[data-screen=try]) header{background:var(--ink);color:var(--paper)}
+:is([data-screen=doctor],[data-screen=clinic],[data-screen=try]) .brand{color:inherit;text-decoration:none}
+:is([data-screen=doctor],[data-screen=clinic],[data-screen=try]) #languages{background:none;box-shadow:inset 0 0 0 2px #7f9a8c}
+:is([data-screen=doctor],[data-screen=clinic],[data-screen=try]) header .language[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+:is([data-screen=doctor],[data-screen=clinic],[data-screen=try]) header :focus-visible{outline-color:var(--paper)}
 #gate{padding:clamp(36px,9vh,90px) var(--edge) 60px;max-width:900px}#gate h1+p{margin-top:16px;max-width:52ch;font-size:21px}#gate :is(.fine,.error){margin-top:14px}
 #paste{margin-top:40px}#paste label{display:block;margin-bottom:8px;font-weight:600}#paste div{display:flex;gap:12px;max-width:620px}
 #inbox{padding:30px var(--edge) 60px}
-#whose{margin-bottom:10px;font-size:18px}#whose span{color:var(--soft)}
+#whose{margin-bottom:10px;font-size:18px}#whose span{margin-left:8px;color:var(--soft)}
 #waiting{margin-top:8px;font-size:20px;color:var(--soft)}#waiting:empty{display:none}
 #cards{display:grid;gap:18px;margin-top:22px}
 .card{scroll-margin-top:16px;outline:0;padding:20px 24px 24px;background:var(--paper);border-radius:18px;overflow-wrap:anywhere}
+.offer{display:flex;justify-content:space-between;align-items:center;gap:20px 40px;margin-top:22px}.offer>div{flex:1}.offer p{margin-top:6px;font-size:20px}.offer .fine{font-size:17px}.offer .solid{flex:none}
 .card.waiting{border-top:6px solid var(--red);border-radius:6px 6px 18px 18px}
 .top{display:flex;justify-content:space-between;gap:16px;font-size:18px}.ago{color:var(--soft);white-space:nowrap}
 .question{margin-top:8px;font-size:clamp(23px,2.2vw,28px);font-weight:500;line-height:1.36;text-wrap:pretty}
@@ -302,6 +316,7 @@ dialog.ask{width:min(620px,100vw);max-width:none;max-height:min(860px,100dvh);pa
 .draft{margin-top:20px;padding-top:6px;border-top:1px solid var(--rule)}.draft>.error,.card>.error{margin-top:14px}
 #inbox aside{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:36px 48px;margin-top:48px;padding-top:32px;border-top:2px solid var(--ink)}
 #inbox aside h2{font-size:25px}#inbox aside p{margin-top:8px;overflow-wrap:anywhere}#inbox aside .actions{margin-top:16px}
+#waits{margin:0;padding:0;border:0}#waits legend{padding:0;font:400 25px/1.25 var(--serif)}#waits div{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 #tries{margin-top:12px}#tries li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid #a9bfa8}#tries a{color:inherit;font-weight:600;text-underline-offset:4px;padding:8px 0}
 
 /* ---------- The assistant's page ---------- */
@@ -317,10 +332,39 @@ dialog.ask{width:min(620px,100vw);max-width:none;max-height:min(860px,100dvh);pa
 #clinic .error{margin-top:10px}#ready>p{margin-top:12px;max-width:52ch}#readyDone:empty,#knownDone:empty{display:none}
 #files{position:absolute;opacity:0;pointer-events:none}
 body:has(#files:focus-visible) .starts [for=files],body:has(#camera:focus-visible) .starts [for=camera]{outline:3px solid var(--ink);outline-offset:3px}
+#calls{grid-column:1/-1;padding:22px 26px 26px;background:var(--paper);border-top:6px solid var(--red);border-radius:6px 6px 18px 18px}#callList li{padding:16px 0}#callList li+li{border-top:1px solid var(--rule)}#callList b{font-size:23px}#calls .actions{margin-top:14px}#callsDone:empty{display:none}
+.forFamily{margin-top:26px;padding-top:18px;border-top:1px solid #a9bfa8}.forFamily button{margin-top:12px}
+#reach{margin-top:40px}#clinic #reach{padding-top:26px;border-top:2px solid var(--ink)}#reach h2{font-size:25px}#reach p{margin-top:8px}#reach .actions{margin-top:16px}
+#number{margin-top:34px}#number label{font-weight:600}#number div{display:flex;gap:12px;margin-top:12px}#numberDone:empty{display:none}
 #patients{display:grid;gap:14px;margin-top:16px}#patients li{padding:18px 22px;background:var(--paper);border-radius:18px}#patients b{font-size:21px}
 #patients .tools{flex-wrap:wrap;align-items:center;margin-top:12px}.plain{padding:12px 6px 8px;font-size:17px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 
+/* ---------- What the family sees ---------- */
+#noLink p{margin-top:14px;max-width:34em}
+#family{width:100%;max-width:760px;margin:0 auto;padding:30px var(--edge) 60px}#familyNow{margin-top:20px;font-size:21px}#familyNow .solid{margin-top:18px}#familyNow .fine:empty{display:none}#family .fine{margin-top:34px}
+
+/* ---------- Both sides on one page: the patient's phone, and the doctor's screen ---------- */
+[data-screen=try]{height:100dvh}
+#try{flex:1;display:flex;flex-direction:column;padding:20px max(2.5vw,16px) 24px}
+#tryAbout h1{font-size:30px}#tryAbout p{margin-top:4px;color:var(--soft)}#tryAbout p:empty{display:none}
+#screens{flex:1;display:grid;grid-template-columns:minmax(330px,410px) minmax(0,1fr);gap:28px;margin-top:18px;min-height:560px}
+.side{display:flex;flex-direction:column;gap:12px}#people,#rooms,#sides{display:flex;flex-wrap:wrap;gap:4px}
+.side>:last-child{flex:1;position:relative;overflow:hidden;background:var(--bg);border:3px solid var(--ink);border-radius:18px}
+#phoneScreen{border-width:10px!important;border-radius:36px!important}
+#screens iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#people{flex-wrap:nowrap}#people .language{flex:1 1 auto;padding-inline:8px;font-size:17px;white-space:nowrap}
+@media (max-width:350px){#people .language{padding-inline:3px;font-size:15px}}
+.framed :is(header,#inbox aside,#keep,#forget,.answerAlerts),#sides{display:none}.framed #asking{padding:18px 16px 40px}.framed #askHere{margin-top:16px}.framed #inbox{padding:22px 28px 40px}.framed #clinic{padding:22px 28px 40px}
+#steps{display:flex;flex-wrap:wrap;gap:6px 26px;margin:12px 0 0;padding:0;list-style:none;counter-reset:step}
+#steps li{counter-increment:step;color:var(--soft);font-size:18px}#steps li::before{content:counter(step);display:inline-grid;place-items:center;width:28px;height:28px;margin-right:9px;padding-top:3px;border-radius:50%;box-shadow:inset 0 0 0 2px currentColor;font-size:16px;font-weight:600;line-height:1}
+#steps [aria-current]{color:var(--ink);font-weight:600}#steps [aria-current]::before,#steps .done::before{background:var(--ink);color:var(--paper);box-shadow:none}
+#guide #now{margin-top:12px;padding:13px 20px 10px;background:var(--paper);color:var(--ink);border-radius:14px;font-size:20px;font-weight:500;line-height:1.4;text-wrap:pretty}
+.next{box-shadow:0 0 0 3px var(--red)}#sides .next,#rooms .next,#people .next{margin:0 4px}#sides{padding:4px 0}
+.count{display:inline-grid;place-items:center;min-width:26px;height:26px;margin-left:8px;padding:3px 6px 0;border-radius:13px;background:var(--red);color:var(--paper);font-size:15px;line-height:1}
+
 /* ---------- The patient's own page for asking ---------- */
+#keep{margin-top:40px}#keep p{margin-top:8px}#keep .actions{margin-top:16px}#keepHow:empty{display:none}#keepHow{font-weight:600}
+#forget{margin-top:26px}
 #asking{width:100%;max-width:760px;margin:0 auto;padding:16px var(--edge) 60px}
 #askFor{font-size:21px;font-weight:600}#askIs{margin-top:8px;color:var(--soft)}
 #askHere{margin-top:24px}
@@ -336,6 +380,12 @@ dialog p{margin-top:10px}
 @media(hover:none) and (pointer:coarse){
   .on-touch{display:inline-flex}.on-mouse{display:none}
   #camera{display:block}
+}
+@media(max-width:980px){
+  #sides:not([hidden]){display:flex;flex-wrap:nowrap;overflow-x:auto;margin:12px 0 0;scrollbar-width:none}#sides .language{flex:none}
+  #screens{grid-template-columns:minmax(0,1fr);margin-top:10px;min-height:0}#rooms{display:none}
+  [data-side=left] .doctorSide,[data-side=right] .patientSide{display:none}
+  #try{padding:10px 10px 12px}#tryAbout h1{display:none}#steps{gap:4px 14px;margin-top:4px}#steps li{font-size:16px}#steps li:not([aria-current]){font-size:0}#steps li:not([aria-current])::before{margin:0}#guide #now{margin-top:8px;padding:10px 14px 7px;font-size:17px}#phoneScreen{border-width:3px!important;border-radius:18px!important}
 }
 @media(max-width:820px){
   #clinic{grid-template-columns:minmax(0,1fr)}#inbox{padding-top:22px}
@@ -360,13 +410,15 @@ dialog p{margin-top:10px}
   dialog.ask.inline{padding:20px 18px 24px;border-radius:20px}#viewer{height:100dvh;border-radius:0}#viewer figure{padding-inline:12px}#viewer .askHead{padding:14px 16px}
   #paste div{flex-direction:column}#picked li{width:calc(50% - 7px)}#patients li{padding:16px 18px}#patients .tools>*{flex:1 1 auto;white-space:nowrap}#patients .plain{flex:none}
   #clinic .starts{grid-template-columns:minmax(0,1fr)}#known{margin-top:20px}
-  .card{padding:16px 18px 20px}
+  #flow{grid-template-columns:minmax(0,1fr)}#flow li{grid-template-columns:46px minmax(0,1fr)}#flow li::before{font-size:34px}#flow li p{font-size:18px}
+  .card{padding:16px 18px 20px}.offer{display:block}.offer .solid{width:100%;margin-top:16px}#number div{flex-direction:column}#calls{padding:18px 18px 22px}
+  .ask .calls{gap:12px}
   .small{padding-inline:16px;font-size:16px}
   .actions,.starts{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:100%}
   .actions>*{width:100%;margin:0}
   .starts:has(>.second+.second){grid-template-columns:1fr 1fr}.starts>.big{grid-column:1/-1}
   .starts>.second{padding-inline:10px}
-  .lead{padding-top:92px}.how{font-size:19px}.forDoctors{font-size:17px}
+  .lead{padding-top:92px}.how{font-size:19px}.aside{font-size:17px}
   .thread h2,:lang(hi,te,ta) .thread h2{font-size:27px}.stars{top:46%;height:54%}
   .lead h1+p{font-size:20px;margin-top:14px}
   .lead .fine{margin-top:16px}

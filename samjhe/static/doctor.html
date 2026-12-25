@@ -29,17 +29,21 @@
     <h1 data-t="docTitle"></h1>
     <p id="waiting" role="status"></p>
     <p class="error" id="inboxError" role="alert"></p>
+    <div id="offers"></div>
     <div id="cards"></div>
     <aside>
       <div id="alerts"><h2 data-t="alertsAsk"></h2><p id="alertsText" role="status"></p><div class="actions"><button id="alertsButton" class="solid" hidden></button></div></div>
-      <div><h2 data-t="docAssistant"></h2><p data-t="docAssistantAbout"></p><div class="actions"><button id="sendAssistant" class="second" data-t="docAssistantSend"></button><a id="openAssistant" class="second" target="_blank" data-t="docAssistantOpen"></a></div><p id="assistantDone" role="status"></p></div>
-      <div id="trying" hidden><h2 data-t="docTry"></h2><p data-t="docTryAbout"></p><ul id="tries"></ul><p id="tryDone" role="status"></p></div>
+      <div id="assistant"><h2 data-t="docAssistant"></h2><p data-t="docAssistantAbout"></p><div class="actions"><button id="sendAssistant" class="second" data-t="docAssistantSend"></button><a id="openAssistant" class="second" target="_blank" data-t="docAssistantOpen"></a></div><p id="assistantDone" role="status"></p></div>
+      <div id="helping"><h2 data-t="docHelps"></h2><p id="helpsText"></p><div class="actions"><button id="helpsButton" class="second"></button></div></div>
+      <fieldset id="waits"><legend data-t="docWait"></legend><p data-t="docWaitWhy"></p><div></div></fieldset>
+      <div id="trying" hidden><h2 data-t="docTry"></h2><p data-t="docTryAbout"></p><ul id="tries"></ul><p id="tryDone" role="status"></p><div class="actions"><a id="openSecond" class="second" target="_blank" data-t="docSecond"></a><a id="openBoth" class="second" target="_blank" data-t="docBothSides"></a></div></div>
     </aside>
   </section>
 </main>
 <dialog id="viewer"><div class="askHead"><h2 id="viewerName"></h2><button class="second small" id="viewerClose" data-t="close"></button></div><div id="viewerPages"></div></dialog>
 <script src="/static/words.js"></script>
 <script src="/static/common.js"></script>
+<script src="/static/phone.js"></script>
 <script src="/static/doctor.js"></script>
 </body>
 </html>
