@@ -140,7 +140,9 @@ function drawDraft(card) {
   const same = card.q.language === helper;
   box.append(said(t("docYou"), d.said, helper));
   if (!same) box.append(said(t("docTheyHear", inWords(card.q.language)), d.answer, card.q.language), said(t("docMeans"), d.back, helper, "strong"));
+  if (d.meaning === "changed") box.append(make("p", t("docMeaning"), "error"));
   if (d.differs) box.append(make("p", t("docDiffers"), "error"));
+  if (d.meaning === "unchecked") box.append(make("p", t("docUnchecked"), "note"));
   row.append(
     button(t("docSendAnswer"), "solid", () => act(card, async () => {
       await post("/api/doctor/send", json({ doctor: pass, question: card.q.id, draft: d.draft }));

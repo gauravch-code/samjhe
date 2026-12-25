@@ -35,9 +35,18 @@ def site(monkeypatch):
 
     def sarvam(request):
         if request.url.path == "/text-to-speech":
-            return httpx.Response(200, json={"audios": [base64.b64encode(b"sound").decode()]})
+            asked = json.loads(request.content)
+            client.spoken.append((asked["text"], asked["pace"]))
+            return httpx.Response(200, json={"audios": [base64.b64encode(asked["text"].encode()).decode()]})
         if request.url.path == "/transliterate":
-            return httpx.Response(200, json={"transliterated_text": ""})
+            return httpx.Response(200, json={"transliterated_text": client.written})
+        if request.url.path == "/v2/systemone":
+            questions = json.loads(request.content)["questions"]
+            answers = {name: {"type": "noul", "noul": client.sure.get(name)} for name in questions}
+            return httpx.Response(200 if client.sure else 500, json={"answers": answers, "usage": {"input_tokens": 100}})
+        if request.url.path == "/speech-to-text":
+            client.listened.append(request)
+            return httpx.Response(200, json={"transcript": client.hears.pop(0) if client.hears else ""})
         wanted = json.loads(json.loads(request.content)["messages"][1]["content"])["say_it_in"]
         message = {"content": json.dumps({"english": "", "answer": replies[wanted]})}
         return httpx.Response(200, json={"choices": [{"message": message}], "usage": {}})
@@ -51,6 +60,9 @@ def site(monkeypatch):
         main.app.state.sarvam = Sarvam(httpx.AsyncClient(transport=transport, base_url="https://sarvam.test"))
         main.app.state.alerts = httpx.AsyncClient(transport=httpx.MockTransport(phones))
         client.replies, client.sent, client.phone_says = replies, [], 201
+        client.sure = {"same": 0.97, "indian": 0.03, "asking": 0.03}  # what Prism decides
+        client.written = ""  # words typed in English letters, in their own script
+        client.spoken, client.listened, client.hears = [], [], []  # `hears`: what the app's own voice sounds like
         client.portal.call(main.app.state.store.shelf.forget, float("inf"))  # start empty
         client.kept = lambda: client.portal.call(main.app.state.store.shelf.size)
         yield client

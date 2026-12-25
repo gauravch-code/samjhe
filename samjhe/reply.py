@@ -1,6 +1,7 @@
 """Hearing a person and speaking back, shared by the patient's and the doctor's pages."""
 
 import json
+from collections.abc import AsyncIterator
 
 from fastapi import HTTPException, Request, UploadFile
 from fastapi.responses import StreamingResponse
@@ -18,10 +19,12 @@ def say(
     *texts: str,
     printed: list[str] | None = None,
     shown: str = "",
+    clips: AsyncIterator[str] | None = None,
 ) -> StreamingResponse:
     """Send the answer at once, then each voice clip as it is ready, one JSON object a line.
 
     `shown` is what the screen says, if it is not in the same language as the voice.
+    `clips` is the sound, if it is not simply the texts read aloud.
 
     The screen never waits for the voice, and still works if the voice fails.
     """
@@ -29,7 +32,7 @@ def say(
     async def lines():
         yield json.dumps({**answer, "text": shown or " ".join(texts)}, ensure_ascii=False) + "\n"
         try:
-            async for clip in request.app.state.sarvam.speak(VOICES[language], *texts, printed=printed):
+            async for clip in clips or request.app.state.sarvam.speak(VOICES[language], *texts, printed=printed):
                 yield json.dumps({"clip": clip}) + "\n"
         except SarvamError as error:
             yield json.dumps({"voice_error": error.message, "code": error.code}) + "\n"

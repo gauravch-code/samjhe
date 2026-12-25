@@ -1,7 +1,7 @@
 """Did a translation change a number, a time of day, or a "before" or "after"?
 
 Plain code compares the two texts, so that a doctor is told to look again. It cannot notice everything:
-a lost "not", for example, is left to the doctor, who reads the translation back.
+a lost "not", for example. Sarvam Prism is asked about that, and the doctor reads the translation back.
 """
 
 import re
@@ -10,7 +10,9 @@ from .check import DAYS, FOOD_WORDS, WEEKS, every_number, numbers_said, slots_in
 from .models import Food, Slot
 
 # People say these in many ways, and a translation often swaps one for another.
+HOURS = "one two three four five six seven eight nine ten eleven twelve".split()
 SAME = [
+    (rf"\b({'|'.join(HOURS)})(?=\s+[ap]\.?\s?m\b)", lambda hour: str(HOURS.index(hour[1].lower()) + 1)),  # "eight a.m."
     (r"\btonight\b", "night"),
     (r"\b(twice|both|couple)\b|दोनों|दुबारा|दोबारा|రెండిం\w*|రెండూ|రెండుసార్లు|இரண்டும்|இருமுறை", " 2 "),
     (r"అరగంట", "సగం గంట"),

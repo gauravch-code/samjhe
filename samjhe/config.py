@@ -14,6 +14,7 @@ TTS_MODEL = os.getenv("TTS_MODEL", "").strip() or "bulbul:v4-flash"
 TTS_SPEAKER = os.getenv("TTS_SPEAKER", "").strip() or "ritu_hi_medical"
 STT_MODEL = "saaras:v4"
 CHAT_MODEL = "sarvam-105b"
+DECIDE_MODEL = "sarvam-prism"
 
 # Seals every link, encrypts what is kept and signs alerts. Without it, all of them stop working at each restart.
 DOCTOR_SECRET_IS_SET = bool(os.getenv("DOCTOR_SECRET", "").strip())

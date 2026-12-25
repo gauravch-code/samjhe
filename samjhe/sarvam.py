@@ -1,6 +1,7 @@
 """Small Sarvam client. It never logs or prints what the patient said."""
 
 import asyncio
+import base64
 import hashlib
 import json
 import re
@@ -10,6 +11,7 @@ import httpx
 from pydantic import BaseModel, ValidationError
 
 from . import config, names
+from .changes import differs
 from .check import numbers_said, times_said
 from .languages import Language, Voice
 from .limits import Limits
@@ -18,6 +20,7 @@ from .prescription import Draft, Found, clean, make_drafts
 
 BASE_URL = "https://api.sarvam.ai"
 MAX_SPEECH_CHARS = 500
+CHECKED_CHARS = 180  # about 20 seconds, because Sarvam listens to at most 30
 
 # List prices in rupees, December 2026.
 CHAT_IN, CHAT_OUT = 10 / 1_000_000, 25 / 1_000_000
@@ -26,6 +29,7 @@ SOUND_BYTES = 16_000
 TRANSLITERATE_CHAR = 20 / 10_000
 TTS_CHAR = 2 / 1_000
 PAGE = 0.50
+DECIDE = 4 / 1_000_000
 MOST_PAGES = 20  # the most Sarvam reads from one file
 
 MAX_PAGE_CHARS = 12_000
@@ -238,19 +242,9 @@ class Sarvam:
             if known := self._checked_names.get((voice.code, word)):
                 return known
 
-            async def turn(text: str, source: str, target: str) -> str:
-                reply = await self._call(
-                    "POST",
-                    "/transliterate",
-                    json={"input": text, "source_language_code": source, "target_language_code": target},
-                )
-                if not reply.get("_cached"):
-                    self._cost("names", len(text) * TRANSLITERATE_CHAR)
-                return reply.get("transliterated_text") or ""
-
             try:
-                local = await turn(word, "en-IN", voice.code)
-                back = await turn(local, voice.code, "en-IN") if local else ""
+                local = await self._transliterate(word, "en-IN", voice.code, "names")
+                back = await self._transliterate(local, voice.code, "en-IN", "names") if local else ""
             except SarvamError:
                 return word
             if not names.same_sound(word, back):
@@ -273,22 +267,50 @@ class Sarvam:
             said = await self._spoken_names(voice, printed)
             texts = [names.put_in(text, said) for text in texts]
         for piece in (piece for text in texts for piece in split_speech(text)):
-            reply = await self._call(
-                "POST",
-                "/text-to-speech",
-                json={
-                    "text": piece,
-                    "language_code": voice.code,
-                    "model": voice.model,
-                    "speaker": voice.speaker,
-                    "pace": 0.9,
-                    "output_audio_codec": "mp3",
-                },
-            )
-            if not reply.get("_cached"):
-                self._cost("speech out", len(piece) * TTS_CHAR)
-            for clip in reply["audios"]:
+            for clip in await self._say(voice, piece):
                 yield clip
+
+    async def _say(self, voice: Voice, piece: str, pace: float = 0.9) -> list[str]:
+        reply = await self._call(
+            "POST",
+            "/text-to-speech",
+            json={
+                "text": piece,
+                "language_code": voice.code,
+                "model": voice.model,
+                "speaker": voice.speaker,
+                "pace": pace,
+                "output_audio_codec": "mp3",
+            },
+        )
+        if not reply.get("_cached"):
+            self._cost("speech out", len(piece) * TTS_CHAR)
+        return reply["audios"]
+
+    async def speak_checked(self, voice: Voice, text: str) -> list[str]:
+        """Say a doctor's answer, and listen to it before anybody else does.
+
+        The sound is turned back into text. If a number, a time, or a "before" or "after" is not as written,
+        that piece is said once more. If it is still wrong, nothing is given back: half an answer could mislead.
+        """
+
+        async def sure(piece: str) -> list[str]:
+            if not differs(piece, ""):
+                return await self._say(voice, piece)  # it has nothing of that kind
+            for pace in (0.9, 0.85):
+                clips = await self._say(voice, piece, pace)
+                sound = b"".join(base64.b64decode(clip) for clip in clips)
+                try:
+                    heard = await self.listen(voice, sound, "answer.mp3", "audio/mpeg", len(sound) / SOUND_BYTES)
+                except SarvamError as error:
+                    print(f"[sarvam] the voice could not be checked: {error.code}")
+                    return clips  # the voice itself is fine as far as we know, and the text is on the screen too
+                if not differs(piece, heard):
+                    return clips
+            raise SarvamError("garbled", "The voice did not say a number or a time clearly, so it was stopped. Please call the clinic.")
+
+        said = await asyncio.gather(*(sure(piece) for piece in split_speech(text, CHECKED_CHARS)))
+        return [clip for clips in said for clip in clips]
 
     async def listen(
         self, voice: Voice, audio: bytes, filename: str, content_type: str, seconds: float
@@ -366,6 +388,34 @@ class Sarvam:
             if right and right >= all_letters * (0.9 if target is Language.ENGLISH else 0.4):
                 return answer
         raise SarvamError("translate", "That could not be translated. Please say it another way.")
+
+    async def same_meaning(self, said: str, heard: str) -> float:
+        """How likely it is that the patient hears what the doctor said, from 0 to 1.
+
+        Prism only decides, it never writes. So it cannot put words into the doctor's mouth.
+        """
+        if said == heard:
+            return 1.0
+        return (await self._decide("same_meaning.json", {"doctor_said": said, "patient_hears": heard}))["same"]
+
+    async def _decide(self, prompt: str, state: str | dict) -> dict[str, float]:
+        """Ask Prism yes-or-no questions. It gives back how likely each "yes" is."""
+        questions = json.loads((config.ROOT / "prompts" / prompt).read_text("utf-8"))
+        request = {"model": config.DECIDE_MODEL, "state": state, "questions": questions}
+        reply = await self._call("POST", "/v2/systemone", json=request)
+        if not reply.get("_cached"):
+            self._cost("deciding", (reply.get("usage") or {}).get("input_tokens", 0) * DECIDE)
+        try:
+            return {name: float(reply["answers"][name]["noul"]) for name in questions}
+        except (KeyError, TypeError, ValueError):
+            raise SarvamError("answer", "I could not work out that answer. Please try again.") from None
+
+    async def _transliterate(self, text: str, source: str, target: str, label: str) -> str:
+        request = {"input": text, "source_language_code": source, "target_language_code": target}
+        reply = await self._call("POST", "/transliterate", json=request)
+        if not reply.get("_cached"):
+            self._cost(label, len(text) * TRANSLITERATE_CHAR)
+        return (reply.get("transliterated_text") or "").strip()
 
     async def read_prescription(self, photo: bytes, filename: str, content_type: str) -> tuple[list[Draft], int]:
         """Read a photo or PDF into drafts for the helper to check. The photo is never saved here."""

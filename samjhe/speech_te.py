@@ -154,6 +154,7 @@ def as_told(name: str) -> str:
 
 # An answer from the patient's own doctor.
 SAY_BACK = "ఇప్పుడు మీ మాటల్లో చెప్పండి, డాక్టర్ ఏం చెప్పారు?"
+NOT_SAID_WELL = "డాక్టర్ జవాబుని నేను సరిగ్గా చెప్పలేకపోయాను. క్లినిక్‌కి ఫోన్ చేయండి."
 
 
 def doctor_says(name: str) -> str:

@@ -28,6 +28,7 @@ from .sarvam import SarvamError
 MOST_WAITING = 5  # for one patient
 MOST_QUESTIONS = 60  # for one patient, while they are kept
 MAX_TEXT = 600
+SAME_MEANING = 0.5  # below this, the doctor is told that a translation may have changed the meaning
 TRY_AGAIN_SECONDS = 20  # after a translation failed because Sarvam could not be reached
 
 NOT_HEARD = ("nothing", "Nothing was heard. Please say it again.")
@@ -200,6 +201,15 @@ def _lost(said: str, shown: str) -> bool:
     return bool(said and shown) and differs(said, shown)
 
 
+async def _meaning(request: Request, said: str, answer: str) -> str:
+    """Did the translation lose a "not", or turn "stop" into "go on"? Plain code cannot see that, so Prism is asked."""
+    try:
+        sure = await request.app.state.sarvam.same_meaning(said, answer)
+    except SarvamError:
+        return "unchecked"  # the doctor can still answer, but is told
+    return "same" if sure >= SAME_MEANING else "changed"
+
+
 @router.post("/api/doctor/draft")
 async def draft(
     request: Request,
@@ -220,7 +230,7 @@ async def draft(
         raise HTTPException(422, NOT_HEARD)
     sarvam = request.app.state.sarvam
     answer = await sarvam.pass_on(said, language, asked.language)
-    back = await sarvam.pass_on(answer, asked.language, language)
+    back, meaning = await asyncio.gather(sarvam.pass_on(answer, asked.language, language), _meaning(request, said, answer))
     key = secrets.token_urlsafe(9)
     async with changing(request, owner, question) as asked:
         _answering(asked, owner, who)
@@ -228,7 +238,7 @@ async def draft(
         asked.drafts = {key: Answer(said=said, language=language, answer=answer)}  # only the newest can be sent
     # Either translation can slip. If only the one back did, the doctor must still look twice.
     changed = differs(said, answer) or differs(said, back)
-    return {"draft": key, "said": said, "answer": answer, "back": back, "differs": changed}
+    return {"draft": key, "said": said, "answer": answer, "back": back, "differs": changed, "meaning": meaning}
 
 
 @router.post("/api/doctor/send")
@@ -331,18 +341,40 @@ async def ask(
 
 @router.post("/api/ask/hear")
 async def hear(request: Request, mine: Mine):
-    """Read the doctor's answer aloud, always saying who it is from. Or say that nobody is free yet."""
+    """Read the doctor's answer aloud, always saying who it is from. Or say that nobody is free yet.
+
+    The app listens to the answer first. If its own voice got a number wrong, the patient does not hear it.
+    """
     who = allowed(mine.to, "person")
     question = await find(request, who, mine.question)
     if not question.answer and question.stage == "nobody":
         return say(request, question.language, {}, VOICES[question.language].words.nobody(question.told))
     if not question.answer:
         raise HTTPException(404, GONE)
-    words, name = VOICES[question.language].words, (question.answer.by or who).spoken_name
-    texts = [words.doctor_says(name), question.answer.answer]
-    if question.state == "answered":
-        texts.append(words.SAY_BACK)
-    return say(request, question.language, {}, *texts, printed=[name] if name else None)
+    voice, sarvam, answer = VOICES[question.language], request.app.state.sarvam, question.answer.answer
+    words, name = voice.words, (question.answer.by or who).spoken_name
+    texts = [words.doctor_says(name), answer] + ([words.SAY_BACK] if question.state == "answered" else [])
+
+    async def clips():
+        # Both start now, so that the patient hears who is speaking while the answer is still being checked.
+        checked = asyncio.create_task(sarvam.speak_checked(voice, answer))
+        try:
+            async for clip in sarvam.speak(voice, texts[0], printed=[name] if name else None):
+                yield clip
+            try:
+                for clip in await checked:
+                    yield clip
+            except SarvamError as error:
+                if error.code == "garbled":  # somebody who cannot read must hear this too
+                    async for clip in sarvam.speak(voice, words.NOT_SAID_WELL):
+                        yield clip
+                raise
+        finally:
+            checked.cancel()
+        async for clip in sarvam.speak(voice, *texts[2:]):
+            yield clip
+
+    return say(request, question.language, {}, *texts, clips=clips())
 
 
 def _may_say_back(question: Question) -> bool:
