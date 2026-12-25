@@ -23,7 +23,7 @@ Nurses use a method called teach-back: ask the patient to explain the instructio
 3. The patient says it back in their own words.
 4. The app finds what was missing, wrong or unclear, and explains only that part again.
 5. After two tries, or if the patient asks a medical question, it calls the helper.
-6. If a doctor's link was used, the patient can ask that doctor a question in their own language, and gets the answer in it.
+6. At home, the patient can ask their doctor by voice. The doctor gets an alert, sees the question next to that patient's reports, and answers. The patient hears the answer in their own language.
 7. The patient takes home a voice note of every medicine by time of day, and reminders for their own calendar.
 
 ## Architecture
@@ -47,25 +47,45 @@ flowchart LR
 
 ### Asking the doctor
 
+A patient at home often cannot describe their own condition, and a doctor who saw 30 people that day cannot remember it. So the patient only asks, and the doctor sees the question next to that patient's own reports.
+
 ```mermaid
-flowchart LR
-    Q[Patient asks in Telugu] --> T1[Sarvam 105B translates]
-    T1 --> D[Doctor reads it in English and answers]
-    D --> T2[Translated to Telugu, then back to English]
-    T2 --> C{Doctor checks both and sends}
-    C -->|change it| D
-    C -->|send| H[Patient hears it in Telugu]
-    H --> B[Patient says it back]
-    B --> R{Doctor reads what they understood}
-    R -->|explain again| D
+flowchart TB
+    subgraph clinic [At the clinic]
+        A[Assistant adds the patient and photographs their papers] --> K[(Encrypted, deleted after 30 days)]
+        A --> L[A private link goes to the patient or their family]
+    end
+    subgraph home [At night, at home]
+        L --> Q[Patient presses one button and asks in Telugu]
+    end
+    Q --> N[Alert on the doctor's phone]
+    N --> D[Doctor sees the question in English]
+    K --> D
+    D --> T[Speaks or types an answer. Sarvam 105B translates it, and back]
+    T --> C{Doctor checks both}
+    C -->|change it| T
+    C -->|send| H[Patient hears it in Telugu, and says it back]
+    H --> R{Doctor reads what they understood}
+    R -->|explain again| T
     R -->|right| E[Done]
 ```
 
-The doctor has a separate page at `/doctor`. Questions arrive there by themselves, with the patient's medicines, and the doctor speaks or types. The app never answers a question and never judges the reply: a person does both.
+There are three separate pages, and each link opens only one of them:
 
-- **Nobody can sign up as a doctor.** After checking someone against the medical register, the person running the site makes them a private link. It carries their name and registration number, sealed with a secret that only the server has, so a patient cannot turn their own link into a doctor's. The patient sees that name and number.
-- **Trying it.** "Try the doctor's page" on the front page opens a practice doctor. Open the patient's page from there, in another tab or on a phone. Every screen, and the voice, says that it is not a real doctor.
+| Who | Page | Can | Cannot |
+| --- | --- | --- | --- |
+| Doctor | `/doctor` | see their own patients' questions and papers, answer, make the assistant's link | see another doctor's patients |
+| Assistant | `/clinic` | add patients and papers, send each patient their link, remove a patient | see questions or answer them |
+| Patient | `/ask` | ask, hear answers, hear earlier answers again | open papers, or see anyone else's questions |
+
+- **Nobody can sign up as a doctor.** After checking someone against the medical register, the person running the site makes them a private link. It carries their name and registration number, sealed with a secret that only the server has, so a patient cannot turn their own link into a doctor's.
+- **The papers are shown as they are.** The doctor sees the photographs, with the patient's name above them, and never an AI summary of them. No AI reads them.
+- **The app never answers a question and never judges the reply.** A person does both.
+- **Alerts.** They use the phone's own notifications, so the page can be closed. They never show a name or a question, because anyone can see a locked phone. On an iPhone, the page must first be added to the Home Screen.
+- **What is kept.** Names, notes, papers, questions and answers are encrypted before they reach the database. Each is tied to its patient, so a mix-up in the database gives an error, not the wrong report. They are deleted after 30 days, or as soon as the clinic removes the patient, whose link then stops working. The assistant must confirm that the patient agreed. Photos are made smaller in the browser, which also removes the place and time hidden inside them.
 - **Checking the translation.** Sarvam's two translation models each changed the meaning of a test sentence, such as "Should I stop the tablet?". Sarvam 105B, told to write the plain meaning first, did not on the same sentences. It can still be wrong, so the doctor sees the answer translated back before sending it. Code warns them if a number, a time of day, or "before" or "after" changed.
+
+**Trying it.** "Try the doctor's page" on the front page opens a practice clinic with three made-up patients and their made-up reports. Open one patient in another tab, or send their link to your phone, and ask something. Every screen, and the voice, says that this is not a real doctor. Never put a real report there. It is all deleted after a day.
 
 To invite a doctor, set `DOCTOR_SECRET` to the same value in `.env` and on the website, then run:
 
@@ -114,9 +134,11 @@ Run the tests, which use no credits:
 uv run pytest
 ```
 
+The storage tests run in memory. To run them on Postgres too, put the address of an empty test database in `TEST_DATABASE_URL`. The tests erase everything in it.
+
 ## Put it online
 
-`render.yaml` sets the app up on [Render](https://render.com), which has a free plan. In Render, choose New, then Blueprint, pick this repository, and enter the values it asks for. Without `DOCTOR_SECRET`, doctors' links stop working each time the server restarts.
+`render.yaml` sets the app up on [Render](https://render.com), which has a free plan. In Render, choose New, then Blueprint, pick this repository, and enter the values it asks for. It also makes a free database for the clinic's patients. Render deletes free databases about 30 days after they are made, so a real clinic needs a paid one. Without a database, everything is kept in memory and lost at each restart. Without `DOCTOR_SECRET`, every link stops working at each restart.
 
 Anyone can open the site, so it has two spending limits: ₹150 a day in total and ₹40 an hour for each visitor. Change them with `DAILY_LIMIT_RUPEES` and `VISITOR_LIMIT_RUPEES`. The amounts are estimates from list prices.
 
@@ -171,14 +193,18 @@ uv run python -m evals.run --saved
 - One Telugu speaker checked 35 example sentences by ear, corrected some, and approved the final versions, including the Telugu lines on the front page. The words on the Telugu screens have not been checked. No wording has been reviewed by a health worker yet.
 - The name check compares consonants only, so a rewritten name with a wrong vowel can pass.
 - The spending limits start again if the server restarts. While a limit is on, visitor addresses are kept in memory for up to an hour, and never saved.
-- The check on a doctor is done by hand, by whoever runs the site. Anyone who gets a doctor's private link can answer as that doctor, and one link cannot be cancelled without changing the secret, which cancels all of them.
-- Questions to a doctor are kept in memory as text for up to a day, or until the server restarts, which on the free plan happens after 15 quiet minutes. Then the patient is asked to ask again. There is no alert for a doctor whose page is closed.
+- The check on a doctor is done by hand, by whoever runs the site. Anyone who gets a doctor's or assistant's private link can use it, and one such link cannot be cancelled without changing the secret, which cancels everything. A patient's link is cancelled by removing the patient. Real use would need sign-ins.
+- Anyone with a patient's link can read that patient's questions and answers. It does not open their papers.
+- The key to the encrypted papers is on the same server that shows them. It protects a stolen copy of the database, not a stolen server.
+- While alerts are on, the doctor's private link is kept in that browser, so an alert can open the question. Turn them on only on your own device.
+- Alerts were tested with Chrome on a computer, not yet on a real phone. The phone's maker decides when an alert arrives, and it can be late.
+- Before a clinic could use this with real patients, it would need a legal and medical review.
 - The warning about changed numbers was fixed on 24 translations and 6 deliberate mistakes that we wrote, and gives the right result on all of them. It has not been tested on new ones. It does not notice other changes, such as a lost "not".
 - No doctor and no fluent Hindi reader has checked the translations.
 - Checked medicine words are kept in memory until the server restarts, without any link to a patient.
 - On Android, a link cannot set when the alert sounds, so the page asks the person to set it. Some other calendar apps ignore the alarm in a calendar file. On one real iPhone, reminders, sharing the voice note, opening the camera and the front page all worked. Android has not been tested on a real phone yet.
 - A home link is not signed, so a changed link would show changed medicines. Open only links from someone you trust.
-- The browser remembers the chosen language. The page at home also remembers the number of a question sent to a doctor, but not its words.
+- The browser remembers the chosen language.
 - "Take when needed" medicines and doses that change during the day are not supported.
 - Tested only with a clear, printed, made-up prescription. Handwriting has not been tested.
 - Speech recognition can mishear. The helper should stay with the patient.
@@ -189,5 +215,5 @@ uv run python -m evals.run --saved
 - It never gives medical advice. It only repeats instructions a helper has confirmed, and answers a doctor has checked and sent.
 - An unclear answer is never counted as correct.
 - A practice doctor is never shown as a real one.
-- Patient photos and audio are not saved by this app. Text is not either, except a question to a doctor, which waits in memory for up to a day. They are sent to Sarvam AI, whose own retention rules apply.
+- When medicines are explained, photos, audio and text are not saved by this app. A clinic's patients, papers and questions are, encrypted, for 30 days at most. The voice itself is never saved. Speech, questions and prescription photos to be read go to Sarvam AI, whose own retention rules apply. Papers added by a clinic do not.
 - Voices are AI-generated.
