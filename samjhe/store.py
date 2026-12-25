@@ -159,9 +159,13 @@ class Store:
         """Remove something, and everything that belongs to it."""
         await self.shelf.remove(key)
 
+    async def forget_old(self) -> None:
+        """Erase what is past its last day. Nobody could open it any more, but it was still there."""
+        await self.shelf.forget(time.time())
+
     async def has_room(self, more: int, practice: bool = False) -> bool:
         """Anyone can open a practice clinic, so those may fill only half of the space."""
-        await self.shelf.forget(time.time())
+        await self.forget_old()
         return await self.shelf.size() + more <= self.shelf.MOST_BYTES // (2 if practice else 1)
 
     async def close(self) -> None:

@@ -3,10 +3,13 @@
 import asyncio
 import os
 import time
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import pytest
 from cryptography.exceptions import InvalidTag
 
+from samjhe import relay
 from samjhe.store import Database, Memory, Store
 
 DATABASE = os.getenv("TEST_DATABASE_URL", "")
@@ -73,5 +76,19 @@ def test_leaves_on_time_and_with_its_patient(run):
         assert not await store.has_room(store.shelf.MOST_BYTES)
         most = store.shelf.MOST_BYTES * 3 // 4
         assert await store.has_room(most) and not await store.has_room(most, practice=True)
+
+    run(test)
+
+
+def test_the_site_erases_what_is_past_its_last_day_by_itself(run, monkeypatch):
+    async def test(store):
+        await save(store, key="old", made=time.time() - 200)
+        await save(store, key="new")
+        monkeypatch.setattr(relay, "EVERY_SECONDS", 0.01)
+        monkeypatch.setattr(relay, "look_after", AsyncMock(return_value=0))
+        watching = asyncio.create_task(relay.watch(SimpleNamespace(state=SimpleNamespace(store=store))))
+        await asyncio.sleep(0.3)
+        watching.cancel()
+        assert await store.shelf.get("old") is None and await store.shelf.get("new")
 
     run(test)

@@ -32,6 +32,7 @@ HELPERS_SECONDS = 3 * 60  # how long each group of other doctors has, before the
 ACCEPTED_SECONDS = 10 * 60  # how long a doctor who accepted has, before others are asked again
 EVERY_SECONDS = 15
 AWAKE_SECONDS = 5 * 60
+ERASE_SECONDS = 60 * 60
 
 TAKEN = ("taken", "Another doctor is already answering this.")
 
@@ -187,10 +188,13 @@ async def look_after(request: Request, now: float) -> int:
 
 async def watch(app: FastAPI) -> None:
     """Runs as long as the site does."""
-    request, awake = SimpleNamespace(app=app), time.monotonic()
+    request, awake, erased = SimpleNamespace(app=app), time.monotonic(), -ERASE_SECONDS
     while True:
         await asyncio.sleep(EVERY_SECONDS)
         with suppress(asyncpg.PostgresError, asyncpg.InterfaceError, OSError, httpx.HTTPError):
+            if time.monotonic() - erased > ERASE_SECONDS:
+                await app.state.store.forget_old()
+                erased = time.monotonic()
             left = await look_after(request, time.time())
             # A free host puts a quiet site to sleep. It must stay awake while somebody waits for an answer.
             if left and os.getenv("RENDER") and time.monotonic() - awake > AWAKE_SECONDS:
