@@ -49,7 +49,7 @@ button:disabled{cursor:not-allowed;opacity:.42}
 :is(#speaks,#reads) .language{min-height:54px;min-width:120px;border-radius:30px;font-size:20px;box-shadow:inset 0 0 0 2px currentColor}
 #handover .language[aria-pressed=true]{background:var(--bg);color:var(--ink)}
 /* Indian letters carry marks above and below the line, so they need more room. */
-:lang(hi,te,ta) :is(h1,h2){line-height:1.34}
+:is(:lang(hi),:lang(te),:lang(ta)) :is(h1,h2){line-height:1.34}
 :lang(te) :is(h1,h2){line-height:1.5}
 
 /* ---------- The day ---------- */
@@ -83,7 +83,7 @@ body[data-screen=start] footer{background:var(--ink);color:#cfdfd4;position:rela
 #capsule{inset:0;width:100%;height:100%}
 .lead{position:relative;z-index:1;margin-top:-100vh;margin-top:-100svh;min-height:100vh;min-height:100svh;padding:clamp(104px,16vh,160px) var(--edge) 0;display:flex;flex-direction:column;align-items:flex-start}
 .lead h1{font-size:clamp(39px,5vw,68px);line-height:1.08;max-width:11.5em}
-:lang(hi,te,ta) .lead h1{font-size:clamp(34px,4.2vw,56px);line-height:1.32;max-width:12.5em}
+:is(:lang(hi),:lang(te),:lang(ta)) .lead h1{font-size:clamp(34px,4.2vw,56px);line-height:1.32;max-width:12.5em}
 .lead h1+p{margin-top:20px;font-size:22px;line-height:1.45;max-width:29em}
 #startError{margin-top:16px;max-width:34em}
 .lead .fine{margin:20px 0 90px;max-width:33em}
@@ -105,13 +105,13 @@ body[data-screen=start] footer{background:var(--ink);color:#cfdfd4;position:rela
 .thread{position:relative;display:grid;grid-template:"h a" auto "p a" auto "p b" auto "p c" auto "p d" auto/minmax(0,.9fr) minmax(0,1.1fr);gap:16px 6vw;padding-top:clamp(36px,9vh,84px);transition:color .5s}
 #flow{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:28px 6vw;padding:clamp(48px,9vh,96px) var(--edge) clamp(56px,10vh,110px);background:var(--bg);color:var(--ink)}
 #flow>div p{margin-top:18px;font-size:20px;font-weight:500;max-width:22em}
-#flow h2{font-size:clamp(30px,3.4vw,46px);line-height:1.18}:lang(hi,te,ta) #flow h2{line-height:1.4}
+#flow h2{font-size:clamp(30px,3.4vw,46px);line-height:1.18}:is(:lang(hi),:lang(te),:lang(ta)) #flow h2{line-height:1.4}
 #flow ol{margin:0;padding:0;list-style:none;counter-reset:step}
 #flow li{display:grid;grid-template-columns:64px minmax(0,1fr);padding:22px 0;border-top:1px solid #a9bfa9;counter-increment:step}#flow li:first-child{padding-top:0;border:0}
 #flow li::before{content:counter(step);grid-row:1/3;font:400 44px/1 var(--serif);color:var(--red)}#flow li p{margin-top:6px;font-size:20px;max-width:36em}
 .dark .thread{color:var(--paper)}
 .thread h2{grid-area:h;font-size:clamp(30px,3.8vw,52px);line-height:1.14}
-:lang(hi,te,ta) .thread h2{font-size:clamp(28px,3.3vw,44px);line-height:1.42}
+:is(:lang(hi),:lang(te),:lang(ta)) .thread h2{font-size:clamp(28px,3.3vw,44px);line-height:1.42}
 .slip{grid-area:p;align-self:start;padding:14px 22px 16px;background:var(--paper);color:var(--ink);border-radius:6px;border-top:6px solid var(--red)}
 .slip span,.bubble span{display:block;font-size:17px}
 .slip span{color:var(--soft)}
@@ -224,7 +224,7 @@ summary{padding:12px 0;cursor:pointer;font-weight:600}
 
 /* ---------- The sheet at the end ---------- */
 #end{padding:12px var(--edge) 52px}
-#end h1{font-size:clamp(34px,4.2vw,54px);line-height:1.14;margin-bottom:24px}:lang(hi,te,ta) #end h1{line-height:1.4;font-size:clamp(31px,3.8vw,48px)}
+#end h1{font-size:clamp(34px,4.2vw,54px);line-height:1.14;margin-bottom:24px}:is(:lang(hi),:lang(te),:lang(ta)) #end h1{line-height:1.4;font-size:clamp(31px,3.8vw,48px)}
 .todo{background:var(--paper);border-top:6px solid var(--red);border-radius:6px 6px 18px 18px;padding:4px 24px}
 .todo li{padding:16px 0;border-top:1px solid var(--rule)}.todo li:first-child{border-top:0}
 .todo b{display:block;font-size:23px;line-height:1.35}
@@ -278,7 +278,7 @@ dialog.ask{width:min(620px,100vw);max-width:none;max-height:min(860px,100dvh);pa
 
 /* ---------- The doctor's and the assistant's pages: a dark bar, so that nobody mistakes them for the patient's ---------- */
 :is([data-screen=doctor],[data-screen=clinic],[data-screen=try]) header{background:var(--ink);color:var(--paper)}
-:is([data-screen=doctor],[data-screen=clinic],[data-screen=try]) .brand{color:inherit;text-decoration:none}
+:is([data-screen=doctor],[data-screen=clinic],[data-screen=try]) .brand{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:none}
 :is([data-screen=doctor],[data-screen=clinic],[data-screen=try]) #languages{background:none;box-shadow:inset 0 0 0 2px #7f9a8c}
 :is([data-screen=doctor],[data-screen=clinic],[data-screen=try]) header .language[aria-pressed=true]{background:var(--paper);color:var(--ink)}
 :is([data-screen=doctor],[data-screen=clinic],[data-screen=try]) header :focus-visible{outline-color:var(--paper)}
@@ -367,7 +367,7 @@ body:has(#files:focus-visible) .starts [for=files],body:has(#camera:focus-visibl
 #steps [aria-current]{color:var(--ink);font-weight:600}#steps [aria-current]::before,#steps .done::before{background:var(--ink);color:var(--paper);box-shadow:none}
 #guide #now{margin-top:12px;padding:13px 20px 10px;background:var(--paper);color:var(--ink);border-radius:14px;font-size:20px;font-weight:500;line-height:1.4;text-wrap:pretty}
 .next{box-shadow:0 0 0 3px var(--red)}#sides .next,#rooms .next,#people .next{margin:0 4px}#sides{padding:4px 0}
-.count{display:inline-grid;place-items:center;min-width:26px;height:26px;margin-left:8px;padding:3px 6px 0;border-radius:13px;background:var(--red);color:var(--paper);font-size:15px;line-height:1}
+.count{display:inline-grid;place-items:center;min-width:26px;height:26px;margin-left:8px;padding:3px 6px 0;border-radius:13px;background:var(--red);color:var(--paper);font-size:16px;line-height:1}
 
 /* ---------- The patient's own page for asking ---------- */
 #keep{margin-top:40px}#keep p{margin-top:8px}#keep .actions{margin-top:16px}#keepHow:empty{display:none}#keepHow{font-weight:600}
@@ -389,7 +389,7 @@ dialog p{margin-top:10px}
   #camera{display:block}
 }
 @media(max-width:980px){
-  #sides:not([hidden]){display:flex;flex-wrap:nowrap;overflow-x:auto;margin:12px 0 0;scrollbar-width:none}#sides .language{flex:none}
+  #sides:not([hidden]){display:flex;margin:12px 0 0}#sides .language{position:relative;flex:1 1 auto;padding-inline:8px;font-size:17px;white-space:nowrap}#sides .count{position:absolute;top:-8px;right:-2px;margin:0;box-shadow:0 0 0 2px var(--bg)}#sides .next{margin:0 2px}
   #screens{grid-template-columns:minmax(0,1fr);margin-top:10px;min-height:0}#rooms{display:none}
   [data-side=left] .doctorSide,[data-side=right] .patientSide{display:none}
   #try{padding:10px 10px 12px}#tryAbout h1{display:none}#steps{gap:4px 14px;margin-top:4px}#steps li{font-size:16px}#steps li:not([aria-current]){font-size:0}#steps li:not([aria-current])::before{margin:0}#guide #now{margin-top:8px;padding:10px 14px 7px;font-size:17px}#phoneScreen{border-width:3px!important;border-radius:18px!important}
@@ -426,7 +426,7 @@ dialog p{margin-top:10px}
   .starts:has(>.second+.second){grid-template-columns:1fr 1fr}.starts>.big{grid-column:1/-1}
   .starts>.second{padding-inline:10px}.starts>#sample{grid-column:1/-1}
   .lead{padding-top:92px}.how{font-size:18px;gap:8px;flex:none;max-width:56%}.aside{font-size:16px}
-  .thread h2,:lang(hi,te,ta) .thread h2{font-size:27px}.stars{top:46%;height:54%}
+  .thread h2,:is(:lang(hi),:lang(te),:lang(ta)) .thread h2{font-size:27px}.stars{top:46%;height:54%}
   .lead h1+p{font-size:20px;margin-top:14px}
   /* On a phone the name in English letters stands under the logo. */
   body[data-screen=start] .means:not(:empty){display:block;position:absolute;top:66px;left:var(--edge);padding:0;font-size:16px}.lead:has(>h1):not(:lang(hi)){padding-top:108px}
@@ -443,7 +443,8 @@ dialog p{margin-top:10px}
 @media(max-width:560px) and (max-height:800px){.track .afternoon{display:none}}
 @media(max-width:350px){header{flex-wrap:wrap;padding-top:8px}.lead{padding-top:140px}}
 @media(max-width:560px) and (max-height:700px){
-  .lead h1{font-size:34px}:lang(hi,te,ta) .lead h1{font-size:28px}.lead h1+p{font-size:18px}.lead .actions{margin-top:18px}.lead .fine{margin-top:12px;font-size:16px}
+  .lead h1{font-size:34px}:is(:lang(hi),:lang(te),:lang(ta)) .lead h1{font-size:28px}.lead h1+p{font-size:18px}.lead .actions{margin-top:18px}.lead .fine{margin-top:12px;font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){#demo,.pin{height:auto}.pin{position:static;padding-bottom:var(--below)}*,::before{animation:none!important;transition:none!important}}
 @media print{body::before{display:none}header,footer,.noprint{display:none!important}#end{padding:0}body{font-size:12pt}#end h1{font-size:24pt}}
+@media(max-width:350px){body[data-screen=start] .means:not(:empty){display:none}}

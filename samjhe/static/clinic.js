@@ -3,7 +3,7 @@
 const LONGEST = 2000;  // pixels: small print stays readable, and the photo stays small enough to send
 const pass = ownLink("clinic");
 const PHONE = /^[+\d][\d -]{4,18}$/;  // the server checks the same
-let clinic = null, language = "en", ready = null, busy = false;
+let clinic = null, language = "en", ready = null, busy = false, preparing = 0;
 let picked = [];       // the papers for the new patient
 let addingTo = null;   // or a patient who is already here
 
@@ -16,7 +16,8 @@ const send = (patient, done) => sendLink(askLink(patient), "Samjhe?", done);
 async function shrink(file) {
   if (file.type === "application/pdf") return file;
   let picture;
-  try { picture = await createImageBitmap(file, { imageOrientation: "from-image" }); }
+  // Older phones do not know the second part, and turn the photo the right way by themselves.
+  try { picture = await createImageBitmap(file, { imageOrientation: "from-image" }).catch(() => createImageBitmap(file)); }
   catch { throw Object.assign(new Error("That file type cannot be read. Use a JPG or PNG photo, or a PDF."), { code: "kind" }); }
   const scale = Math.min(1, LONGEST / Math.max(picture.width, picture.height)), canvas = make("canvas");
   canvas.width = Math.round(picture.width * scale);
@@ -47,13 +48,19 @@ for (const input of [$("camera"), $("files")]) input.onchange = async () => {
   addingTo = null;
   const problem = $(to ? "knownError" : "filesError");
   problem.textContent = "";
+  preparing++;  // saving now would leave these papers out, or give them to the next patient
+  canSave();
   try {
     const papers = await Promise.all(files.map(async (file) => ({ name: file.name, blob: await shrink(file) })));
     if (to) return void (await addPapers(to, papers));
     picked.push(...papers.map((paper) => ({ ...paper, url: paper.blob.type === "application/pdf" ? "" : URL.createObjectURL(paper.blob) })));
     drawPicked();
   } catch (error) { problem.textContent = explainFailure(error); }
+  finally { preparing--; canSave(); }
 };
+const canSave = () => { $("save").disabled = busy || preparing > 0; };
+// Not every phone says when somebody closes the list of photos without choosing one.
+for (const label of document.querySelectorAll(".starts label")) label.addEventListener("click", () => { addingTo = null; });
 $("files").oncancel = $("camera").oncancel = () => { addingTo = null; };
 
 function filled(fields, papers) {
@@ -74,7 +81,7 @@ async function addPapers(patient, papers) {
 /* ---------- A new patient ---------- */
 $("newPatient").onsubmit = async (event) => {
   event.preventDefault();
-  if (busy) return;
+  if (busy || preparing) return;
   const name = $("name").value.trim(), agreed = $("agreed").checked, phone = $("phone").value.trim(), goodPhone = !phone || PHONE.test(phone);
   $("nameError").textContent = name ? "" : t("clinicNeedName");
   $("agreedError").textContent = agreed ? "" : t("clinicNeedAgreed");
@@ -84,7 +91,8 @@ $("newPatient").onsubmit = async (event) => {
   if (!name) return $("name").focus();
   if (!goodPhone) return $("phone").focus();
   if (!agreed) return $("agreed").focus();
-  busy = $("save").disabled = true;
+  busy = true;
+  canSave();
   $("save").textContent = t("clinicSaving");
   $("saveError").textContent = "";
   try {
@@ -93,7 +101,8 @@ $("newPatient").onsubmit = async (event) => {
     drawPatients();
     showReady(patient);
   } catch (error) { $("saveError").textContent = explainFailure(error); }
-  busy = $("save").disabled = false;
+  busy = false;
+  canSave();
   $("save").textContent = t("clinicSave");
 };
 function showReady(patient) {
@@ -202,8 +211,7 @@ function setSpeaks(code) {
 }
 function setLanguage(code) {
   helper = reads = code;
-  try { localStorage.setItem("language", code); } catch { /* the choice still works for now */ }
-  $("languages").replaceChildren(...OFFERED.map((other) => choice(other, other === code, () => { setLanguage(other); $("languages").querySelector("[aria-pressed=true]").focus(); })));
+  $("languages").replaceChildren(...OFFERED.map((other) => choice(other, other === code, () => { rememberLanguage(other); setLanguage(other); $("languages").querySelector("[aria-pressed=true]").focus(); })));
   fillWords();
   document.title = t("clinicTitle");
   for (const id of ["nameError", "agreedError", "filesError", "saveError", "phoneError", "numberDone", "knownError", "knownDone", "readyDone"]) $(id).textContent = "";

@@ -42,6 +42,8 @@ function describe(m, say, withTimes = true) {
   const times = withTimes && m.times.map((slot) => say("slots")[slot].toLowerCase()).join(", ");
   return [`${amountText(m.amount)} ${unit}`, times, m.food && say("foods")[m.food].replace(" ", "\u00a0"), m.days && say("days", m.days).replace(" ", "\u00a0")].filter(Boolean).join("; ");
 }
+// Only a language that somebody chose is remembered, not one that the page guessed.
+function rememberLanguage(code) { try { localStorage.setItem("language", code); } catch { /* the choice still works for now */ } }
 const translated = (code, message) => t("errors")[code] ?? message;
 function explainFailure(error) {
   if (!navigator.onLine) return t("offline");

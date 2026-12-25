@@ -28,14 +28,13 @@ async function look() {
     if (first) alerts.find();
   } catch (error) {
     $("familyError").textContent = explainFailure(error);
-    if (error.code === "pass") { $("familyHere").hidden = true; $("visit").hidden = false; if (kept("family") === pass) keep("family", ""); return; }
+    if (error.code === "pass") { $("familyHere").hidden = true; $("visit").hidden = false; forgetPage("family", pass); return; }
   }
   timer = setTimeout(look, 8000);
 }
 function setLanguage(code) {
   helper = reads = code;
-  try { localStorage.setItem("language", code); } catch { /* the choice still works for now */ }
-  $("languages").replaceChildren(...OFFERED.map((other) => choice(other, other === code, () => { setLanguage(other); $("languages").querySelector("[aria-pressed=true]").focus(); })));
+  $("languages").replaceChildren(...OFFERED.map((other) => choice(other, other === code, () => { rememberLanguage(other); setLanguage(other); $("languages").querySelector("[aria-pressed=true]").focus(); })));
   fillWords();
   if (news) { draw(); alerts.draw(); }
 }

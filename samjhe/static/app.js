@@ -20,9 +20,8 @@ function show(id) {
 /* ---------- Language ---------- */
 function setHelper(code) {
   helper = code;
-  try { localStorage.setItem("language", code); } catch { /* the choice still works for now */ }
   $("startError").textContent = "";
-  $("languages").replaceChildren(...OFFERED.map((other) => choice(other, other === code, () => { setHelper(other); $("languages").querySelector("[aria-pressed=true]").focus(); })));
+  $("languages").replaceChildren(...OFFERED.map((other) => choice(other, other === code, () => { rememberLanguage(other); setHelper(other); $("languages").querySelector("[aria-pressed=true]").focus(); })));
   fillWords();
   setPatient(code);
   labelStory();
@@ -479,6 +478,12 @@ function clearAll() {
   leaveTalk();
   medicines = []; inPerson = []; drafts = []; draftCount = 0; editing = null; correcting = false;
   $("answer").value = $("warning").textContent = $("startError").textContent = "";
+  // The next patient must not get this one's link, on the screen or in what they take home.
+  doctor = asked = null;
+  mine = [];
+  try { sessionStorage.removeItem("doctor"); } catch { /* nothing to remove */ }
+  for (const el of document.querySelectorAll(".doctorSlip, .askNow")) el.hidden = true;
+  history.replaceState({ explain: true }, "", "/#explain");
   forgetNote();
   dropPhoto();
   setPatient(helper);

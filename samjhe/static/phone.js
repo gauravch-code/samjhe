@@ -3,13 +3,17 @@
 const canAlert = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 const isApple = /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const kept = (key) => { try { return localStorage.getItem(key) ?? ""; } catch { return ""; } };
-function keep(key, pass) { try { if (pass) localStorage.setItem(key, pass); else localStorage.removeItem(key); } catch { /* storage can be blocked */ } }
+function keep(key, pass) {
+  try { if (pass) localStorage.setItem(key, pass); else localStorage.removeItem(key); } catch { /* storage can be blocked */ }
+  dispatchEvent(new Event("kept"));
+}
 
 // The private link this page was opened with, or the one kept on this device. A tapped alert gives only the
 // question's number, never the link.
 let wanted = location.hash.startsWith("#q=") ? location.hash.slice(3) : "";
 function ownLink(key) {
-  const pass = location.hash.includes(".") ? location.hash.slice(1) : kept(key);
+  // Two patients can share one phone. Then the alert opens the page of the one who asked.
+  const pass = location.hash.includes(".") ? location.hash.slice(1) : (wanted && kept(`question-${wanted}`)) || kept(key);
   if (pass) history.replaceState(null, "", `#${pass}`);
   return pass;
 }
@@ -17,8 +21,7 @@ function ownLink(key) {
 // Forgets whose page this is, and stops the alerts for it.
 async function forgetPage(key, pass) {
   const alerted = canAlert && kept(`alerts-${key}`) === pass;
-  keep(key, "");
-  keep(`alerts-${key}`, "");
+  try { for (const name of Object.keys(localStorage)) if (localStorage.getItem(name) === pass) keep(name, ""); } catch { /* storage can be blocked */ }
   if (!alerted) return;
   try {
     const address = await (await navigator.serviceWorker.getRegistration(`/${key}`))?.pushManager.getSubscription();

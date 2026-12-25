@@ -107,13 +107,18 @@ function drawAsk(words = "") {
 const framed = document.documentElement.classList.contains("framed");
 function example(label, words, language) {
   return button(p(label), "second small", () => {
-    const typing = askBox.querySelector("details"), form = typing.querySelector("form");
-    typing.open = true;
-    form.querySelector("textarea").value = WORDS[language][words];
+    const form = typeForThem(WORDS[language][words]);
     form.querySelector(".inMyWords")?.remove();
     if (language !== reads) form.append(make("p", p(words), "fine inMyWords"));
     form.querySelector(".solid").focus();
   });
+}
+function typeForThem(words) {
+  const typing = askBox.querySelector("details"), form = typing?.querySelector("form");
+  if (!form) return null;
+  typing.open = true;
+  form.querySelector("textarea").value = words;
+  return form;
 }
 // Where the question is now, in one sentence. It promises only what has really happened.
 function whereItIs(q) {
@@ -138,7 +143,7 @@ function answerAlerts() {
   else box.hidden = true;  // the page itself still shows and says the answer
   return box;
 }
-const askAnother = () => button(p("askAnother"), "second", () => { asked = null; drawAsk(); });
+const askAnother = () => button(p("askAnother"), "second", () => { asked = null; drawAsk(); askBox.querySelector("h2").focus({ preventScroll: true }); });
 // The other questions, on the patient's own page only. An answer nobody has listened to yet opens in the box.
 function drawEarlier() {
   if (!askInline) return;
@@ -146,12 +151,16 @@ function drawEarlier() {
     const li = make("li");
     li.append(make("p", p("youSaid", q.said), "fine"));
     if (!q.answer) li.append(make("p", whereItIs(q)));
-    else if (q.state === "answered") li.append(button(p("askAnswered", whoAnswers(q)), "solid", () => { asked = q; drawAsk(); askBox.scrollIntoView({ block: "start" }); }));
+    else if (q.state === "answered") li.append(button(p("askAnswered", whoAnswers(q)), "solid", () => { asked = q; drawAsk(); askBox.scrollIntoView({ block: "start" }); askBox.querySelector("h2").focus({ preventScroll: true }); }));
     else li.append(answerText(q), hearButton(q, "second small"));
     return li;
   });
+  // An answer nobody has heard yet comes first on the page. Whoever is speaking or typing stays where they are.
+  const news = list.some((q) => q.state === "answered"), here = $("askHere"), before = here.getBoundingClientRect().top;
+  if (news !== Boolean(here.previousElementSibling === $("earlier"))) here[news ? "before" : "after"]($("earlier"));
   $("earlier").hidden = !list.length;
   $("earlierList").replaceChildren(...items);
+  if (askRecorder || askBox.querySelector("textarea:focus")) scrollBy({ top: here.getBoundingClientRect().top - before, behavior: "instant" });
 }
 // Written in a language this person reads, if there is one: their own, or the doctor's.
 function answerText(q) {
@@ -205,6 +214,15 @@ function speakOrType(send, words = "") {
   return words ? [typing, row] : [row, typing];
 }
 function dropRecording() { const old = askRecorder; askRecorder = null; old?.drop(); }
+// If the reply got lost on the way, the question may have arrived all the same. It must not be sent twice.
+let unsure = null;  // the questions that were known before that one was sent
+async function arrived({ text }) {
+  const { questions } = await (await post("/api/ask/doctor", json({ to: doctor.to }))).json();
+  const known = unsure;
+  unsure = null;
+  if (asked) return questions.find((q) => q.id === asked.id && q.state !== asked.state);
+  return questions.find((q) => !known.includes(q.id) && (!text || q.said === text.trim()));
+}
 async function askSend(url, fields) {
   wakePlayer();
   const form = new FormData();
@@ -215,8 +233,10 @@ async function askSend(url, fields) {
   delete row.dataset.voice;
   status.textContent = p("askSending");
   $("askError").textContent = "";
+  const known = mine.map((q) => q.id);
   try {
-    const body = await (await post(url, { body: form })).json();
+    const body = (unsure && (await arrived(fields))) || (await (await post(url, { body: form })).json());
+    asked ??= mine.find((q) => q.id === body.id) ?? null;
     if (asked) Object.assign(asked, body); else mine.push(asked = body);
     dispatchEvent(new Event("asked"));
     drawAsk();
@@ -225,6 +245,7 @@ async function askSend(url, fields) {
     askLook();
   } catch (error) {
     if (error.code === "gone") return askLost(error);
+    if (!error.code) unsure ??= known;
     for (const el of held) el.disabled = false;
     status.textContent = p("askPress");
     $("askError").textContent = explainFailure(error);
@@ -232,10 +253,12 @@ async function askSend(url, fields) {
 }
 
 /* ---------- Waiting for the doctor ---------- */
+// What this person can see of a question. Once it is answered, who was asked before no longer matters.
+const onScreen = (q) => JSON.stringify(q && q.state !== "waiting" ? { ...q, reach: "", told: [] } : q);
 async function askLook() {
   clearTimeout(askTimer);
   if (!mine.some((q) => q.state !== "understood")) return;
-  const before = JSON.stringify(mine), shown = JSON.stringify(asked), step = asked && [asked.state, asked.reach].join();
+  const before = JSON.stringify(mine), shown = onScreen(asked), step = asked && [asked.state, asked.reach].join();
   try {
     const { questions, phone } = await (await post("/api/ask/doctor", json({ to: doctor.to }))).json();
     doctor.phone = phone;
@@ -246,7 +269,7 @@ async function askLook() {
       if (before !== JSON.stringify(mine)) {
         drawDoctor();
         // Only a change in the question on the screen draws it again, so speaking and typing are never interrupted.
-        if (askBox.open && shown !== JSON.stringify(asked)) { drawAsk(); sayNews(step); } else drawEarlier();
+        if (askBox.open && shown !== onScreen(asked)) { drawAsk(); sayNews(step); } else drawEarlier();
       }
     }
   } catch (error) { if (error.code === "pass") return askLost(error); }

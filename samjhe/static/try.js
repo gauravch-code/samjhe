@@ -29,17 +29,14 @@ function draw() {
   const pick = (place) => () => { open[place.side] = place.id; onPhone = place.side; draw(); guide(); };
   $("people").replaceChildren(...people.map((place) => tab(place, place.id === open.left, pick(place))));
   $("rooms").replaceChildren(...rooms.map((place) => tab(place, place.id === open.right, pick(place))));
-  // On a phone: the patient, then everyone else, in one row.
+  // On a phone: the patient, then everyone else.
   const patient = people.find((place) => place.id === open.left);
   $("sides").replaceChildren(...[{ ...patient, name: () => t("tryPatient") }, ...rooms].map((place) => tab(place, place.side === onPhone && place.id === open[place.side], pick(place))));
   $("screens").dataset.side = onPhone;
-  // The row can be wider than a phone, so bring the tab that matters into it.
-  const row = $("sides"), matters = row.querySelector(".next") ?? row.querySelector("[aria-pressed=true]");
-  if (matters) row.scrollLeft += matters.getBoundingClientRect().left - row.getBoundingClientRect().left - (row.clientWidth - matters.offsetWidth) / 2;
   if (focused) [...document.querySelectorAll(`[data-id="${focused}"]`)].find((b) => b.offsetParent)?.focus();
 }
 // What to do next, in one sentence. It follows the patient whose screen is open.
-const STEPS = { say: 0, here: 1, alerted: 1, away: 1, looking: 1, taken: 1, nobody: 1, called: 1, answered: 2, said_back: 3, understood: 4 };
+const STEPS = { say: 0, here: 1, alerted: 1, away: 1, looking: 1, taken: 1, nobody: 1, called: 1, answered: 2, said_back: 3, again: 3, understood: 4 };
 function guide() {
   const person = places.find((place) => place.id === open.left), { step: now, by } = frames.get(open.left)?.contentDocument?.body?.dataset ?? {};
   if (!(now in STEPS)) return;
@@ -47,8 +44,9 @@ function guide() {
   // Once the clinic has pressed "I have called", its list is empty again.
   const clinic = places.find((place) => place.id === "clinic");
   if (now !== "nobody") clinic.had = false; else if (clinic.waiting) clinic.had = true;
-  const step = now === "nobody" && clinic.had && !clinic.waiting ? "called" : now;
-  const who = { say: person.id, answered: person.id, understood: person.id, looking: "second", taken: "second", nobody: "clinic", called: "clinic", said_back: by }[step] ?? "first";
+  const explains = now === "said_back" && ["first", "second"].some((id) => frames.get(id)?.contentWindow.explaining?.(person.name()));
+  const step = now === "nobody" && clinic.had && !clinic.waiting ? "called" : explains ? "again" : now;
+  const who = { say: person.id, answered: person.id, understood: person.id, looking: "second", taken: "second", nobody: "clinic", called: "clinic", said_back: by, again: by }[step] ?? "first";
   const place = places.find((other) => other.id === who), onView = open[place.side] === who && (!small.matches || onPhone === place.side);
   if (next !== (onView ? "" : who)) { next = onView ? "" : who; draw(); }
   const seen = [helper, person.id, step, next, small.matches].join(), at = STEPS[step], names = t("trySteps");
@@ -100,8 +98,13 @@ async function begin() {
 }
 function setLanguage(code) {
   helper = reads = code;
-  try { localStorage.setItem("language", code); } catch { /* the choice still works for now */ }
-  $("languages").replaceChildren(...OFFERED.map((other) => choice(other, other === code, () => { setLanguage(other); for (const box of frames.values()) box.contentWindow.location.reload(); $("languages").querySelector("[aria-pressed=true]").focus(); })));
+  $("languages").replaceChildren(...OFFERED.map((other) => choice(other, other === code, () => {
+    rememberLanguage(other);
+    setLanguage(other);
+    // Without opening them again, so that nothing typed in there is lost.
+    for (const { contentWindow: page } of frames.values()) (page.setReads ?? page.setLanguage)?.(other);
+    $("languages").querySelector("[aria-pressed=true]").focus();
+  })));
   fillWords();
   document.title = t("tryBothTitle");
   if (places.length) { draw(); guide(); }
