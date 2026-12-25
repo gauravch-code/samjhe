@@ -2,7 +2,7 @@
 "use strict";
 const demoVoice = new Audio(), lineButtons = [...document.querySelectorAll("#demo .play")];
 demoVoice.preload = "none";
-let line = 0;  // the buttons stay hidden until static/voices says the lines that are on the screen
+let line = 0;
 const markPlaying = () => lineButtons.forEach((button, i) => button.classList.toggle("on", i === line && !demoVoice.paused));
 demoVoice.onplaying = demoVoice.onpause = demoVoice.onended = demoVoice.onerror = markPlaying;
 lineButtons.forEach((button, i) => {
