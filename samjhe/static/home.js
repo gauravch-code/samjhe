@@ -14,27 +14,10 @@ function stopListening() {
 }
 $("listen").onclick = async () => {
   if (hearing) return stopListening();
-  const mine = (hearing = new AbortController()), clips = [];
-  let wake = () => {}, done = false, failure = null;
+  const mine = (hearing = new AbortController());
   $("homeError").textContent = "";
   $("listen").textContent = p("gettingVoice");
-  player.play().catch(() => {});  // lets phones play what arrives after this tap
-  fetchNote({ ...plan, language: patient }, (clip) => { clips.push(clip); wake(); }, mine.signal)
-    .catch((error) => { failure = error; }).finally(() => { done = true; wake(); });
-  for (let i = 0; hearing === mine; ) {
-    if (i < clips.length) {
-      const url = URL.createObjectURL(new Blob([clips[i++]], { type: "audio/mpeg" }));
-      $("listen").textContent = p("stopVoice");
-      await new Promise((over) => {
-        player.onended = player.onerror = over;
-        mine.signal.addEventListener("abort", over);
-        player.src = url;
-        player.play().catch(over);
-      });
-      URL.revokeObjectURL(url);
-    } else if (done) break;
-    else await new Promise((go) => { wake = go; mine.signal.addEventListener("abort", go); });
-  }
+  const failure = await playAsTheyCome(player, (onClip) => fetchNote({ ...plan, language: patient }, onClip, mine.signal), mine.signal, () => { $("listen").textContent = p("stopVoice"); });
   if (hearing !== mine) return;
   if (failure) $("homeError").textContent = explainFailure(failure);
   stopListening();
@@ -91,6 +74,7 @@ $("sendPage").onclick = async () => {
 /* ---------- The page ---------- */
 function setVoice(code) {
   patient = code;
+  drawDoctor();
   forgetReminders();
   stopListening();
   const row = $("speaks");
@@ -110,6 +94,7 @@ function setLanguage(code) {
   $("homeTold").textContent = plan.inPerson.length ? p("told", plan.inPerson.join(", ")) : "";
   const open = plan.medicines.filter((m) => !m.days).map((m) => m.name);
   $("openEnded").textContent = open.length ? p("openEnded", open.join(", "), OPEN_ENDED) : "";
+  drawDoctor();
   for (const label of document.querySelectorAll("#clocks span")) label.textContent = p("slots")[label.dataset.slot];
 }
 if (plan) {
@@ -124,4 +109,8 @@ if (plan) {
 } else $("homeWork").hidden = true;
 setLanguage(plan && OFFERED.includes(plan.reads) ? plan.reads : firstLanguage());
 if (plan) setVoice(OFFERED.includes(plan.language) ? plan.language : reads);
+if (plan?.doctor) {
+  const facts = plan.medicines.map(({ name, amount, unit, times, food, days }) => ({ name, amount, unit, times, food, days }));
+  meetDoctor(plan.doctor, { about: () => facts, quiet: stopListening, keep: true }).catch((error) => { $("homeError").textContent = explainFailure(error); });
+}
 addEventListener("hashchange", () => location.reload());

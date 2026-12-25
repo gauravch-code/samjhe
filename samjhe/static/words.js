@@ -85,6 +85,7 @@ const WORDS = {
       other: "यह ब्राउज़र आवाज़ नहीं ले सकता। नीचे जवाब लिखिए।",
     },
     errors: {
+      pass: "यह लिंक नहीं चलता। नया लिंक माँगिए।", gone: "यह सवाल अब यहाँ नहीं है। फिर से पूछिए।", nothing: "कुछ सुनाई नहीं दिया। फिर से बोलिए।", full: "बहुत सवाल बाकी हैं। डॉक्टर को फ़ोन कीजिए।", translate: "इसका अनुवाद नहीं हो पाया। दूसरे शब्दों में कहिए।",
       today: "आज की मुफ़्त सीमा पूरी हो गई। यह रात 12 बजे (भारत के समय से) फिर चालू होगा।",
       visitor: "इस कनेक्शन की इस घंटे की सीमा पूरी हो गई। अगले घंटे फिर कोशिश कीजिए।",
       file: "यह फ़ाइल या रिकॉर्डिंग नहीं चली। दूसरी आज़माइए।", key: "Sarvam की API key सही नहीं है। .env फ़ाइल में SARVAM_API_KEY देखिए।",
@@ -117,6 +118,24 @@ const WORDS = {
     sendPage: "यह पेज दूसरे फ़ोन पर भेजिए", linkCopied: "लिंक कॉपी हो गया। इसे मैसेज में पेस्ट कीजिए।", linkPrivate: "जिसके पास लिंक है, वह ये दवाएँ देख सकता है।",
     tapToHear: "सुनने के लिए यह लिंक खोलिए:", needTime: "हर एक के लिए समय चुनिए।",
     badLink: "यह लिंक अधूरा है। जिसने भेजा है, उससे फिर से भेजने को कहिए।",
+
+    // Asking the doctor. The patient reads and hears these.
+    practiceName: "प्रैक्टिस डॉक्टर", practiceInside: "प्रैक्टिस डॉक्टर", notReal: "सिर्फ़ साइट आज़माने के लिए। असली डॉक्टर नहीं हैं।", registration: (n) => `रजिस्ट्रेशन नंबर ${n}`,
+    askDoctor: (name) => `${name} से पूछिए`, askWhat: "आप क्या पूछना चाहते हैं?", askPress: "बटन दबाकर बोलिए", askListening: "सुन रही हूँ। बात पूरी हो तो बटन दबाइए",
+    askKept: "डॉक्टर आपकी बात अपनी भाषा में पढ़ेंगे। आपका सवाल हमारे सर्वर पर सिर्फ़ लिखे रूप में, ज़्यादा से ज़्यादा एक दिन रहता है।", askUrgent: "इमरजेंसी में यहाँ इंतज़ार मत कीजिए। 112 पर फ़ोन कीजिए।", askTurnOff: "रोकिए, मत भेजिए",
+    askSending: "भेज रहे हैं…", askSent: (name) => `${name} को भेज दिया`, askHere: "डॉक्टर के पास यह साइट अभी खुली है। जवाब यहीं दिखेगा।", askAway: "डॉक्टर के पास यह साइट अभी खुली नहीं है। सवाल एक दिन तक रहेगा। इंतज़ार न कर सकें, तो उन्हें फ़ोन कीजिए।",
+    askAnswered: (name) => `${name} का जवाब आ गया`, askHear: "जवाब सुनिए", askBack: "अब अपने शब्दों में बताइए कि डॉक्टर ने क्या कहा", askChecking: "डॉक्टर देख रहे हैं कि आपने क्या कहा",
+    askDone: "डॉक्टर कहते हैं कि आपने सही समझा", askAnother: "कुछ और पूछिए", askMore: "मुझे समझ नहीं आया", close: "बंद कीजिए", typeInstead: "लिखकर बताइए",
+
+    // The doctor's page.
+    linkedTo: (name) => `सवाल ${name} के पास जाएँगे`, whoLabel: "नाम, ताकि डॉक्टर जानें कौन पूछ रहा है (ज़रूरी नहीं)", tryDoctor: "डॉक्टर वाला पेज देखिए", doctorAnswered: "डॉक्टर ने उनके सवाल का जवाब दे दिया।", askedWaiting: "डॉक्टर ने अभी उनके सवाल का जवाब नहीं दिया।",
+    docTitle: "आपके मरीज़ों के सवाल", docInvited: "यह पेज सिर्फ़ बुलाए गए डॉक्टरों के लिए है", docWhy: "यहाँ कोई साइन-अप नहीं है। रजिस्ट्रेशन नंबर जाँचने के बाद हम हर डॉक्टर को एक निजी लिंक देते हैं। आपके पास लिंक है, तो उसे खोलिए।", docPractice: "प्रैक्टिस डॉक्टर बनकर देखिए",
+    docNone: "अभी कोई सवाल नहीं। यह पेज खुला रखिए, सवाल अपने आप दिखेंगे।", docWaiting: (n) => `${n} सवाल बाकी`, docLink: "आपके मरीज़ों का लिंक", docLinkAbout: "यह लिंक अपने मरीज़ों या फ़ार्मासिस्ट को दीजिए। इससे पूछा गया हर सवाल यहाँ आएगा।", docOpen: "मरीज़ वाला पेज खोलिए", docSend: "लिंक भेजिए",
+    docPatient: "मरीज़", docMinutes: (n) => (n < 1 ? "अभी" : `${n} मिनट पहले`), docWords: (language) => `उनके शब्द, ${language} में`, docUntranslated: "इसका अनुवाद नहीं हो पाया। ये मरीज़ के अपने शब्द हैं।",
+    docSpeak: "बोलकर जवाब दीजिए", docStop: "बात पूरी हुई", docType: "या यहाँ लिखिए", docCheck: "अनुवाद देखिए", docWorking: "अनुवाद हो रहा है…",
+    docYou: "आपका जवाब", docTheyHear: (language) => `मरीज़ यह सुनेंगे, ${language} में`, docMeans: "आपकी भाषा में इसका मतलब", docDiffers: "कोई संख्या, समय या खाने की बात बदल गई हो सकती है। भेजने से पहले दोनों मिलाइए।",
+    docSendAnswer: "मरीज़ को भेजिए", docChange: "बदलिए", docSentWaiting: "भेज दिया। अब मरीज़ इसे अपने शब्दों में बताएँगे।", docUnderstood: "मरीज़ ने यह समझा",
+    docRight: "हाँ, यह सही है", docAgain: "फिर से समझाइए", docDone: "सही समझा",
   },
 
   en: {
@@ -223,6 +242,24 @@ const WORDS = {
     sendPage: "Send this page to another phone", linkCopied: "Link copied. Paste it into a message.", linkPrivate: "Anyone with the link can see these medicines.",
     tapToHear: "Open this link to hear it:", needTime: "Choose a time for each one.",
     badLink: "This link is incomplete. Ask the person who sent it to send it again.",
+
+    // Asking the doctor. The patient reads and hears these.
+    practiceName: "Practice doctor", practiceInside: "the practice doctor", notReal: "For trying the site. Not a real doctor.", registration: (n) => `Registration number ${n}`,
+    askDoctor: (name) => `Ask ${name}`, askWhat: "What do you want to ask?", askPress: "Press the button and speak", askListening: "Listening. Press when you finish",
+    askKept: "The doctor reads your words in their own language. They wait on our server as text, for a day at most.", askUrgent: "In an emergency, do not wait here. Call 112.", askTurnOff: "Stop and do not send",
+    askSending: "Sending…", askSent: (name) => `Sent to ${name}`, askHere: "The doctor has this site open now. The answer will appear here.", askAway: "The doctor does not have this site open now. The question waits for a day. If you cannot wait, call them.",
+    askAnswered: (name) => `${name[0].toUpperCase()}${name.slice(1)} answered`, askHear: "Hear the answer", askBack: "Now say in your own words what the doctor told you", askChecking: "The doctor is checking what you said",
+    askDone: "The doctor says you understood correctly", askAnother: "Ask something else", askMore: "I did not understand", close: "Close", typeInstead: "Type instead",
+
+    // The doctor's page.
+    linkedTo: (name) => `Questions go to ${name}`, whoLabel: "A name so the doctor knows who is asking (optional)", tryDoctor: "Try the doctor’s page", doctorAnswered: "The doctor answered their question.", askedWaiting: "The doctor has not answered their question yet.",
+    docTitle: "Your patients’ questions", docInvited: "This page is for invited doctors", docWhy: "There is no sign-up. Each doctor gets a private link after we check their registration number. If you have one, open that link.", docPractice: "Try it as a practice doctor",
+    docNone: "No questions yet. Keep this page open: they appear by themselves.", docWaiting: (n) => `${n} waiting`, docLink: "Your patients’ link", docLinkAbout: "Give this to your patients or pharmacist. Every question asked through it comes here.", docOpen: "Open the patient’s page", docSend: "Send the link",
+    docPatient: "Patient", docMinutes: (n) => (n < 1 ? "just now" : `${n} min ago`), docWords: (language) => `Their words, in ${language}`, docUntranslated: "This could not be translated. These are the patient’s own words.",
+    docSpeak: "Speak your answer", docStop: "Finish", docType: "Or type it here", docCheck: "Check the translation", docWorking: "Translating…",
+    docYou: "Your answer", docTheyHear: (language) => `The patient will hear this, in ${language}`, docMeans: "In your language, that means", docDiffers: "A number, a time or a food word may have changed. Compare the two before sending.",
+    docSendAnswer: "Send to the patient", docChange: "Change it", docSentWaiting: "Sent. The patient will now say it back in their own words.", docUnderstood: "The patient understood it as",
+    docRight: "Yes, that is right", docAgain: "Explain again", docDone: "Understood correctly",
   },
 
   te: {
@@ -307,6 +344,7 @@ const WORDS = {
       other: "ఈ బ్రౌజర్ రికార్డ్ చేయలేదు. కింద జవాబు టైప్ చేయండి.",
     },
     errors: {
+      pass: "ఈ లింక్ పనిచేయదు. కొత్త లింక్ అడగండి.", gone: "ఈ ప్రశ్న ఇక్కడ లేదు. మళ్ళీ అడగండి.", nothing: "ఏమీ వినిపించలేదు. మళ్ళీ చెప్పండి.", full: "చాలా ప్రశ్నలు ఉన్నాయి. డాక్టర్‌కి ఫోన్ చేయండి.", translate: "ఇది అనువాదం కాలేదు. వేరే మాటల్లో చెప్పండి.",
       today: "ఈ రోజు ఉచిత పరిమితి అయిపోయింది. రాత్రి 12 గంటలకు (భారత సమయం) మళ్ళీ మొదలవుతుంది.",
       visitor: "ఈ కనెక్షన్‌కి ఈ గంట పరిమితి అయిపోయింది. వచ్చే గంటలో మళ్ళీ ప్రయత్నించండి.",
       file: "ఈ ఫైల్ లేదా రికార్డింగ్ పనిచేయలేదు. వేరేది ప్రయత్నించండి.", key: "Sarvam API key సరిగ్గా లేదు. .env ఫైల్‌లో SARVAM_API_KEY చూడండి.",
@@ -338,6 +376,24 @@ const WORDS = {
     sendPage: "ఈ పేజీని వేరే ఫోన్‌కి పంపండి", linkCopied: "లింక్ కాపీ అయింది. మెసేజ్‌లో పేస్ట్ చేయండి.", linkPrivate: "లింక్ ఉన్న ఎవరైనా ఈ మందులను చూడగలరు.",
     tapToHear: "వినడానికి ఈ లింక్ తెరవండి:", needTime: "ప్రతి దానికీ సమయం ఎంచుకోండి.",
     badLink: "ఈ లింక్ పూర్తిగా లేదు. పంపినవారిని మళ్ళీ పంపమని అడగండి.",
+
+    // Asking the doctor. The patient reads and hears these.
+    practiceName: "ప్రాక్టీస్ డాక్టర్", practiceInside: "ప్రాక్టీస్ డాక్టర్", notReal: "సైట్ చూడటానికి మాత్రమే. నిజమైన డాక్టర్ కాదు.", registration: (n) => `రిజిస్ట్రేషన్ నంబర్ ${n}`,
+    askDoctor: (name) => `${name} ని అడగండి`, askWhat: "మీరు ఏం అడగాలనుకుంటున్నారు?", askPress: "బటన్ నొక్కి మాట్లాడండి", askListening: "వింటున్నాను. పూర్తయ్యాక బటన్ నొక్కండి",
+    askKept: "డాక్టర్ మీ మాటలను తమ భాషలో చదువుతారు. మీ ప్రశ్న మా సర్వర్‌లో అక్షరాలుగా మాత్రమే, ఎక్కువలో ఎక్కువ ఒక రోజు ఉంటుంది.", askUrgent: "అత్యవసరమైతే ఇక్కడ ఆగకండి. 112 కి ఫోన్ చేయండి.", askTurnOff: "ఆపండి, పంపకండి",
+    askSending: "పంపుతున్నాం…", askSent: (name) => `${name} కి పంపాం`, askHere: "డాక్టర్ దగ్గర ఈ సైట్ ఇప్పుడు తెరిచి ఉంది. జవాబు ఇక్కడే కనిపిస్తుంది.", askAway: "డాక్టర్ దగ్గర ఈ సైట్ ఇప్పుడు తెరిచి లేదు. ప్రశ్న ఒక రోజు వరకు ఉంటుంది. ఆగలేకపోతే వారికి ఫోన్ చేయండి.",
+    askAnswered: (name) => `${name} జవాబు వచ్చింది`, askHear: "జవాబు వినండి", askBack: "ఇప్పుడు డాక్టర్ ఏం చెప్పారో మీ మాటల్లో చెప్పండి", askChecking: "మీరు చెప్పింది డాక్టర్ చూస్తున్నారు",
+    askDone: "మీరు సరిగ్గా అర్థం చేసుకున్నారని డాక్టర్ చెప్పారు", askAnother: "ఇంకేదైనా అడగండి", askMore: "నాకు అర్థం కాలేదు", close: "మూసేయండి", typeInstead: "టైప్ చేయండి",
+
+    // The doctor's page.
+    linkedTo: (name) => `ప్రశ్నలు ${name} కి వెళ్తాయి`, whoLabel: "ఎవరు అడుగుతున్నారో డాక్టర్‌కి తెలియడానికి పేరు (తప్పనిసరి కాదు)", tryDoctor: "డాక్టర్ పేజీ చూడండి", doctorAnswered: "వారి ప్రశ్నకు డాక్టర్ జవాబు ఇచ్చారు.", askedWaiting: "వారి ప్రశ్నకు డాక్టర్ ఇంకా జవాబు ఇవ్వలేదు.",
+    docTitle: "మీ పేషెంట్ల ప్రశ్నలు", docInvited: "ఈ పేజీ ఆహ్వానం ఉన్న డాక్టర్లకు మాత్రమే", docWhy: "ఇక్కడ సైన్-అప్ లేదు. రిజిస్ట్రేషన్ నంబర్ పరిశీలించాక ప్రతి డాక్టర్‌కి ఒక ప్రైవేట్ లింక్ ఇస్తాం. మీ దగ్గర లింక్ ఉంటే దాన్ని తెరవండి.", docPractice: "ప్రాక్టీస్ డాక్టర్‌గా చూడండి",
+    docNone: "ఇంకా ప్రశ్నలు లేవు. ఈ పేజీ తెరిచి ఉంచండి, అవే కనిపిస్తాయి.", docWaiting: (n) => (n === 1 ? "1 ప్రశ్న ఉంది" : `${n} ప్రశ్నలు ఉన్నాయి`), docLink: "మీ పేషెంట్ల లింక్", docLinkAbout: "దీన్ని మీ పేషెంట్లకు లేదా ఫార్మసిస్ట్‌కి ఇవ్వండి. దీని ద్వారా అడిగిన ప్రతి ప్రశ్న ఇక్కడికి వస్తుంది.", docOpen: "పేషెంట్ పేజీ తెరవండి", docSend: "లింక్ పంపండి",
+    docPatient: "పేషెంట్", docMinutes: (n) => (n < 1 ? "ఇప్పుడే" : `${n} నిమిషాల క్రితం`), docWords: (language) => `వారి మాటలు, ${language} లో`, docUntranslated: "ఇది అనువాదం కాలేదు. ఇవి పేషెంట్ సొంత మాటలు.",
+    docSpeak: "మాట్లాడి జవాబు ఇవ్వండి", docStop: "పూర్తయింది", docType: "లేదా ఇక్కడ టైప్ చేయండి", docCheck: "అనువాదం చూడండి", docWorking: "అనువాదం అవుతోంది…",
+    docYou: "మీ జవాబు", docTheyHear: (language) => `పేషెంట్ ఇది వింటారు, ${language} లో`, docMeans: "మీ భాషలో దీని అర్థం", docDiffers: "ఏదైనా సంఖ్య, సమయం లేదా భోజనం మాట మారి ఉండవచ్చు. పంపే ముందు రెండూ పోల్చి చూడండి.",
+    docSendAnswer: "పేషెంట్‌కి పంపండి", docChange: "మార్చండి", docSentWaiting: "పంపాం. ఇప్పుడు పేషెంట్ తమ మాటల్లో చెబుతారు.", docUnderstood: "పేషెంట్‌కి ఇలా అర్థమైంది",
+    docRight: "అవును, ఇది సరైనది", docAgain: "మళ్ళీ వివరించండి", docDone: "సరిగ్గా అర్థమైంది",
   },
 
   ta: {
@@ -423,6 +479,7 @@ const WORDS = {
       other: "இந்தப் பிரவுசரில் பதிவு செய்ய முடியாது. கீழே பதிலை டைப் செய்யுங்கள்.",
     },
     errors: {
+      pass: "இந்த இணைப்பு வேலை செய்யவில்லை. புதியதைக் கேளுங்கள்.", gone: "இந்தக் கேள்வி இப்போது இங்கே இல்லை. மீண்டும் கேளுங்கள்.", nothing: "எதுவும் கேட்கவில்லை. மீண்டும் சொல்லுங்கள்.", full: "நிறைய கேள்விகள் உள்ளன. டாக்டரை அழையுங்கள்.", translate: "இதை மொழிபெயர்க்க முடியவில்லை. வேறு வார்த்தைகளில் சொல்லுங்கள்.",
       today: "இன்றைய இலவச வரம்பு முடிந்துவிட்டது. இரவு 12 மணிக்கு (இந்திய நேரம்) மீண்டும் தொடங்கும்.",
       visitor: "இந்த இணைப்புக்கான இந்த மணிநேர வரம்பு முடிந்துவிட்டது. அடுத்த மணிநேரத்தில் மீண்டும் முயற்சி செய்யுங்கள்.",
       file: "இந்தக் கோப்பு அல்லது பதிவு வேலை செய்யவில்லை. வேறொன்றை முயற்சி செய்யுங்கள்.", key: "Sarvam API key சரியாக இல்லை. .env கோப்பில் SARVAM_API_KEY பாருங்கள்.",
@@ -454,6 +511,24 @@ const WORDS = {
     sendPage: "இந்தப் பக்கத்தை வேறு போனுக்கு அனுப்புங்கள்", linkCopied: "லிங்க் காப்பி ஆனது. மெசேஜில் பேஸ்ட் செய்யுங்கள்.", linkPrivate: "லிங்க் உள்ள யாரும் இந்த மருந்துகளைப் பார்க்கலாம்.",
     tapToHear: "கேட்க இந்த லிங்கைத் திறங்கள்:", needTime: "ஒவ்வொன்றுக்கும் நேரத்தைத் தேர்ந்தெடுங்கள்.",
     badLink: "இந்த லிங்க் முழுமையாக இல்லை. அனுப்பியவரிடம் மீண்டும் அனுப்பச் சொல்லுங்கள்.",
+
+    // Asking the doctor. The patient reads and hears these.
+    practiceName: "பயிற்சி டாக்டர்", practiceInside: "பயிற்சி டாக்டர்", notReal: "தளத்தைப் பார்க்க மட்டுமே. உண்மையான டாக்டர் இல்லை.", registration: (n) => `பதிவு எண் ${n}`,
+    askDoctor: (name) => `${name} அவர்களிடம் கேளுங்கள்`, askWhat: "நீங்கள் என்ன கேட்க விரும்புகிறீர்கள்?", askPress: "பட்டனை அழுத்திப் பேசுங்கள்", askListening: "கேட்கிறேன். முடிந்ததும் பட்டனை அழுத்துங்கள்",
+    askKept: "டாக்டர் உங்கள் வார்த்தைகளைத் தங்கள் மொழியில் படிப்பார். உங்கள் கேள்வி எங்கள் சர்வரில் எழுத்தாக மட்டும், அதிகபட்சம் ஒரு நாள் இருக்கும்.", askUrgent: "அவசரம் என்றால் இங்கே காத்திருக்க வேண்டாம். 112-ஐ அழையுங்கள்.", askTurnOff: "நிறுத்துங்கள், அனுப்ப வேண்டாம்",
+    askSending: "அனுப்புகிறோம்…", askSent: (name) => `${name} அவர்களுக்கு அனுப்பினோம்`, askHere: "டாக்டரிடம் இந்தத் தளம் இப்போது திறந்திருக்கிறது. பதில் இங்கேயே தெரியும்.", askAway: "டாக்டரிடம் இந்தத் தளம் இப்போது திறந்திருக்கவில்லை. கேள்வி ஒரு நாள் இருக்கும். காத்திருக்க முடியாவிட்டால் அவரை அழையுங்கள்.",
+    askAnswered: (name) => `${name} பதில் வந்தது`, askHear: "பதிலைக் கேளுங்கள்", askBack: "டாக்டர் என்ன சொன்னார் என்று இப்போது உங்கள் வார்த்தைகளில் சொல்லுங்கள்", askChecking: "நீங்கள் சொன்னதை டாக்டர் பார்க்கிறார்",
+    askDone: "நீங்கள் சரியாகப் புரிந்துகொண்டீர்கள் என்று டாக்டர் சொல்கிறார்", askAnother: "வேறு ஏதாவது கேளுங்கள்", askMore: "எனக்குப் புரியவில்லை", close: "மூடுங்கள்", typeInstead: "எழுதிச் சொல்லுங்கள்",
+
+    // The doctor's page.
+    linkedTo: (name) => `கேள்விகள் ${name} அவர்களுக்குப் போகும்`, whoLabel: "யார் கேட்கிறார் என்று டாக்டருக்குத் தெரிய ஒரு பெயர் (கட்டாயம் இல்லை)", tryDoctor: "டாக்டர் பக்கத்தைப் பாருங்கள்", doctorAnswered: "அவர்களின் கேள்விக்கு டாக்டர் பதில் சொல்லிவிட்டார்.", askedWaiting: "அவர்களின் கேள்விக்கு டாக்டர் இன்னும் பதில் சொல்லவில்லை.",
+    docTitle: "உங்கள் நோயாளிகளின் கேள்விகள்", docInvited: "இந்தப் பக்கம் அழைக்கப்பட்ட டாக்டர்களுக்கு மட்டும்", docWhy: "இங்கே பதிவு செய்யும் வசதி இல்லை. பதிவு எண்ணைச் சரிபார்த்த பிறகு ஒவ்வொரு டாக்டருக்கும் ஒரு தனிப்பட்ட இணைப்பு தருகிறோம். உங்களிடம் இருந்தால் அதைத் திறங்கள்.", docPractice: "பயிற்சி டாக்டராகப் பாருங்கள்",
+    docNone: "இன்னும் கேள்விகள் இல்லை. இந்தப் பக்கத்தைத் திறந்து வையுங்கள், தானாகவே தெரியும்.", docWaiting: (n) => (n === 1 ? "1 கேள்வி உள்ளது" : `${n} கேள்விகள் உள்ளன`), docLink: "உங்கள் நோயாளிகளின் இணைப்பு", docLinkAbout: "இதை உங்கள் நோயாளிகளிடம் அல்லது மருந்தாளரிடம் கொடுங்கள். இதன் வழியாகக் கேட்கும் ஒவ்வொரு கேள்வியும் இங்கே வரும்.", docOpen: "நோயாளி பக்கத்தைத் திறங்கள்", docSend: "இணைப்பை அனுப்புங்கள்",
+    docPatient: "நோயாளி", docMinutes: (n) => (n < 1 ? "இப்போதுதான்" : `${n} நிமிடங்களுக்கு முன்`), docWords: (language) => `அவர்களின் வார்த்தைகள், ${language}`, docUntranslated: "இதை மொழிபெயர்க்க முடியவில்லை. இவை நோயாளியின் சொந்த வார்த்தைகள்.",
+    docSpeak: "பேசிப் பதில் சொல்லுங்கள்", docStop: "முடிந்தது", docType: "அல்லது இங்கே எழுதுங்கள்", docCheck: "மொழிபெயர்ப்பைப் பாருங்கள்", docWorking: "மொழிபெயர்க்கிறோம்…",
+    docYou: "உங்கள் பதில்", docTheyHear: (language) => `நோயாளி இதைக் கேட்பார், ${language}`, docMeans: "உங்கள் மொழியில் இதன் பொருள்", docDiffers: "ஒரு எண், நேரம் அல்லது உணவுச் சொல் மாறியிருக்கலாம். அனுப்பும் முன் இரண்டையும் ஒப்பிடுங்கள்.",
+    docSendAnswer: "நோயாளிக்கு அனுப்புங்கள்", docChange: "மாற்றுங்கள்", docSentWaiting: "அனுப்பினோம். இப்போது நோயாளி தன் வார்த்தைகளில் சொல்வார்.", docUnderstood: "நோயாளி இப்படிப் புரிந்துகொண்டார்",
+    docRight: "ஆம், இது சரி", docAgain: "மீண்டும் விளக்குங்கள்", docDone: "சரியாகப் புரிந்தது",
   },
 };
 

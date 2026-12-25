@@ -144,3 +144,12 @@ def dose(name: str, details: str) -> str:
 
 def as_told(name: str) -> str:
     return f"{name}: take this one the way it was explained to you in person."
+
+
+# An answer from the patient's own doctor.
+SAY_BACK = "Now tell me in your own words: what did the doctor say?"
+
+
+def doctor_says(name: str) -> str:
+    """A pretend doctor has no name, and is never made to sound real."""
+    return f"{name} says:" if name else "This is a practice doctor, not a real one. The practice doctor says:"

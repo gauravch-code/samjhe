@@ -3,6 +3,7 @@
 import asyncio
 import hashlib
 import json
+import re
 from collections.abc import AsyncIterator
 
 import httpx
@@ -10,7 +11,7 @@ from pydantic import BaseModel, ValidationError
 
 from . import config, names
 from .check import numbers_said, times_said
-from .languages import Voice
+from .languages import Language, Voice
 from .limits import Limits
 from .models import Food, Heard, Part, Slot, Unit
 from .prescription import Draft, Found, clean, make_drafts
@@ -118,6 +119,21 @@ _FOUND = _object(
     }
 )
 PAGE_SCHEMA = _object({"medicines": {"type": "array", "items": _FOUND}})
+
+
+PASS_ON_SCHEMA = _object({"english": {"type": "string"}, "answer": {"type": "string"}})
+# The name each language has in the prompt, and its letters.
+SCRIPTS = {
+    Language.HINDI: ("Hindi", "\u0900-\u097f"),
+    Language.ENGLISH: ("English", "a-zA-Z"),
+    Language.TELUGU: ("Telugu", "\u0c00-\u0c7f"),
+    Language.TAMIL: ("Tamil", "\u0b80-\u0bff"),
+}
+
+
+class PassedOn(BaseModel):
+    english: str
+    answer: str
 
 
 class Page(BaseModel):
@@ -292,6 +308,25 @@ class Sarvam:
             again = await self._ask("heard.md", words, HEARD_SCHEMA, Heard, "understanding again", "low")
             return again.model_copy(update={"needs_help": heard.needs_help or again.needs_help})
         return heard
+
+    async def pass_on(self, said: str, source: Language, target: Language) -> str:
+        """Say the same thing in another language. Raises an error rather than give back a bad one."""
+        if source == target:
+            return said
+        name, letters = SCRIPTS[target]
+        words = json.dumps({"said": said, "say_it_in": name}, ensure_ascii=False)
+        for effort in ("medium", "low"):
+            try:
+                answer = (await self._ask("pass_on.md", words, PASS_ON_SCHEMA, PassedOn, "passing on", effort)).answer.strip()
+            except SarvamError as error:
+                if error.code != "answer":
+                    raise
+                continue
+            # Now and then the model copies the sentence instead of translating it. Medicine names stay in English.
+            right, all_letters = len(re.findall(f"[{letters}]", answer)), len(re.findall(r"[^\W\d_]|[\u0900-\u0d7f]", answer))
+            if right and right >= all_letters * (0.9 if target is Language.ENGLISH else 0.4):
+                return answer
+        raise SarvamError("translate", "That could not be translated. Please say it another way.")
 
     async def read_prescription(self, photo: bytes, filename: str, content_type: str) -> tuple[list[Draft], int]:
         """Read a photo or PDF into drafts for the helper to check. The photo is never saved here."""

@@ -1,0 +1,53 @@
+"""Hearing a person and speaking back, shared by the patient's and the doctor's pages."""
+
+import json
+
+from fastapi import HTTPException, Request, UploadFile
+from fastapi.responses import StreamingResponse
+
+from .languages import VOICES, Language
+from .sarvam import SarvamError
+
+MAX_AUDIO_BYTES = 5_000_000
+
+
+def say(
+    request: Request,
+    language: Language,
+    answer: dict,
+    *texts: str,
+    printed: list[str] | None = None,
+    shown: str = "",
+) -> StreamingResponse:
+    """Send the answer at once, then each voice clip as it is ready, one JSON object a line.
+
+    `shown` is what the screen says, if it is not in the same language as the voice.
+
+    The screen never waits for the voice, and still works if the voice fails.
+    """
+
+    async def lines():
+        yield json.dumps({**answer, "text": shown or " ".join(texts)}, ensure_ascii=False) + "\n"
+        try:
+            async for clip in request.app.state.sarvam.speak(VOICES[language], *texts, printed=printed):
+                yield json.dumps({"clip": clip}) + "\n"
+        except SarvamError as error:
+            yield json.dumps({"voice_error": error.message, "code": error.code}) + "\n"
+
+    return StreamingResponse(lines(), media_type="application/x-ndjson")
+
+
+async def words_from(
+    request: Request, language: Language, text: str, audio: UploadFile | None, seconds: float
+) -> str:
+    """What the person said or typed. Empty if they said nothing. The sound is never saved."""
+    if audio is None:
+        return text.strip()
+    sound = await audio.read(MAX_AUDIO_BYTES + 1)
+    if len(sound) > MAX_AUDIO_BYTES:
+        raise HTTPException(413, ("long", "That recording is too long. Keep the answer under 25 seconds."))
+    if not sound:
+        return ""
+    kind = (audio.content_type or "audio/webm").split(";")[0]
+    name = f"answer.{kind.split('/')[-1]}"
+    return await request.app.state.sarvam.listen(VOICES[language], sound, name, kind, seconds)

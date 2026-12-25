@@ -56,9 +56,12 @@ function dailyList(medicines, only = null) {
 }
 
 // The spoken message as MP3 pieces, each handed over as soon as it arrives.
-async function fetchNote({ language, medicines, inPerson = [], only = null }, onClip, signal) {
+function fetchNote({ language, medicines, inPerson = [], only = null }, onClip, signal) {
   const body = JSON.stringify({ medicines: medicines.map(({ name, amount, unit, times, food, days }) => ({ name, amount, unit, times, food, days })), in_person: inPerson, only });
-  const response = await post(`/api/note?language=${language}`, { headers: { "Content-Type": "application/json" }, body }, signal);
+  return fetchClips(`/api/note?language=${language}`, { headers: { "Content-Type": "application/json" }, body }, onClip, signal);
+}
+async function fetchClips(url, options, onClip, signal) {
+  const response = await post(url, options, signal);
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
   let clips = 0;
   for (let rest = ""; ; ) {
@@ -74,4 +77,58 @@ async function fetchNote({ language, medicines, inPerson = [], only = null }, on
     if (done) break;
   }
   if (!clips) throw new TypeError("no sound");
+}
+// Plays each piece as it arrives. Must be called right after a tap, or phones refuse. Gives back the error, if any.
+async function playAsTheyCome(player, fetching, signal, onStart) {
+  const clips = [];
+  let wake = () => {}, done = false, failure = null;
+  player.play().catch(() => {});  // lets phones play what arrives after this tap
+  fetching((clip) => { clips.push(clip); wake(); }).catch((error) => { failure = error; }).finally(() => { done = true; wake(); });
+  signal.addEventListener("abort", () => player.pause());
+  for (let i = 0; !signal.aborted; ) {
+    if (i < clips.length) {
+      const url = URL.createObjectURL(new Blob([clips[i++]], { type: "audio/mpeg" }));
+      onStart();
+      await new Promise((over) => {
+        player.onended = player.onerror = over;
+        signal.addEventListener("abort", over);
+        player.src = url;
+        player.play().catch(over);
+      });
+      URL.revokeObjectURL(url);
+    } else if (done) break;
+    else await new Promise((go) => { wake = go; signal.addEventListener("abort", go); });
+  }
+  return failure;
+}
+
+/* ---------- Microphone ---------- */
+const MAX_SECONDS = 25;
+// Records until stop(), or until the time is up. drop() throws the sound away.
+async function openMic({ wanted, hear, done }) {
+  if (!navigator.mediaDevices || !window.MediaRecorder) throw new DOMException("", "NotSupportedError");
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  const release = () => stream.getTracks().forEach((track) => track.stop());
+  if (!wanted()) return void release();
+  const chunks = [], began = Date.now(), me = new MediaRecorder(stream);
+  const context = new AudioContext(), meter = context.createAnalyser(), wave = new Float32Array(meter.fftSize);
+  context.createMediaStreamSource(stream).connect(meter);
+  let loudest = 0, dropped = false;
+  const timer = setInterval(() => {
+    meter.getFloatTimeDomainData(wave);
+    const level = Math.min(1, Math.sqrt(wave.reduce((sum, v) => sum + v * v, 0) / wave.length) * 8), seconds = (Date.now() - began) / 1000;
+    loudest = Math.max(loudest, level);
+    hear(level, seconds, loudest);
+    if (seconds >= MAX_SECONDS) stop();
+  }, 90);
+  const stop = () => { if (me.state === "recording") me.stop(); };
+  me.ondataavailable = (event) => chunks.push(event.data);
+  me.onstop = () => {
+    clearInterval(timer);
+    release();
+    context.close();
+    if (!dropped) done(new Blob(chunks, { type: me.mimeType || "audio/webm" }), Math.min(60, (Date.now() - began) / 1000));
+  };
+  me.start();
+  return { stop, drop: () => { dropped = true; stop(); } };
 }

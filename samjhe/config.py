@@ -1,6 +1,7 @@
 """Settings, read from .env. Secrets never leave this file except as request headers."""
 
 import os
+import secrets
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -13,6 +14,11 @@ TTS_MODEL = os.getenv("TTS_MODEL", "").strip() or "bulbul:v4-flash"
 TTS_SPEAKER = os.getenv("TTS_SPEAKER", "").strip() or "ritu_hi_medical"
 STT_MODEL = "saaras:v4"
 CHAT_MODEL = "sarvam-105b"
+
+# Seals doctors' invitations. Without it, invitations stop working whenever the server restarts.
+DOCTOR_SECRET_IS_SET = bool(os.getenv("DOCTOR_SECRET", "").strip())
+DOCTOR_SECRET = os.getenv("DOCTOR_SECRET", "").strip() or secrets.token_hex(32)
+SITE_URL = os.getenv("SITE_URL", "").strip() or "https://samjhe.onrender.com"
 
 # Limits for a site that anyone can open, in rupees. 0 means no limit.
 DAILY_LIMIT = float(os.getenv("DAILY_LIMIT_RUPEES", "").strip() or 0)

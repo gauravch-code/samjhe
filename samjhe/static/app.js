@@ -1,7 +1,6 @@
 // Everything about medicines lives in this tab. Only the chosen language is remembered.
 "use strict";
 const TYPES = ["image/jpeg", "image/png", "application/pdf"];
-const MAX_SECONDS = 25;
 
 let medicines = [], inPerson = [];          // the sheet
 let drafts = [], draftCount = 0, correcting = false, editing = null; // the form
@@ -39,6 +38,7 @@ function setPatient(code, written = helper) {
   row("reads", [...new Set([helper, code])], written, (other) => setPatient(code, other));
   $("reads").hidden = code === helper;
   fillWords();
+  drawDoctor();
 }
 
 /* ---------- Photo ---------- */
@@ -282,6 +282,7 @@ function introduce() {
   $("medicine").textContent = medicine.name;
   $("note").textContent = $("words").textContent = $("said").textContent = "";
   $("typing").open = false;
+  $("askNow").className = "second small askNow";
   $("facts").replaceChildren();
   show("talk");
   hideAnswers(false);
@@ -321,6 +322,8 @@ function answer(fields) {
     state.correct = parts.filter((part) => body.verdicts[part] === "correct");
     for (const part of parts) if (body.verdicts[part] !== "correct") state.hard.add(part);
     state.question ||= body.needs_help;
+    if (body.needs_help) state.words = body.said;  // ready to send to the doctor
+    $("askNow").className = body.needs_help ? "solid askNow" : "second small askNow";
     state.attempt++;
     showAnswers();
     drawFacts();
@@ -345,46 +348,34 @@ async function record() {
   $("retry").hidden = true;
   hideAnswers(true);
   setStatus("asking");
-  let stream;
   try {
-    if (!navigator.mediaDevices || !window.MediaRecorder) throw new DOMException("", "NotSupportedError");
-    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const me = await openMic({
+      wanted: () => state === mine && !askBox.open,
+      // The ring grows with the patient's voice, so they can see they are being heard.
+      hear: (level, seconds, loudest) => {
+        const left = Math.ceil(MAX_SECONDS - seconds);
+        $("mic").style.setProperty("--level", level.toFixed(2));
+        $("status").textContent = seconds > 3 && loudest < 0.02 ? p("silent") : left <= 7 ? p("secondsLeft", left) : p("pressWhenDone");
+      },
+      done: (audio, seconds) => {
+        recorder = null;
+        $("mic").style.removeProperty("--level");
+        if (state === mine) answer({ audio, seconds });
+      },
+    });
+    if (state !== mine) return void me?.drop();
+    if (!me) return setStatus("ready");
+    recorder = me;
+    setStatus("recording");
   } catch (error) {
     if (state !== mine) return;
     setStatus("ready");
     $("typing").open = true;
     $("talkError").textContent = t("mic")[error.name] ?? t("mic").other;
-    return;
   }
-  const release = () => stream.getTracks().forEach((track) => track.stop());
-  if (state !== mine) return release();
-  const chunks = [], began = Date.now(), me = recorder = new MediaRecorder(stream);
-  // The ring grows with the patient's voice, so they can see they are being heard.
-  const context = new AudioContext(), meter = context.createAnalyser(), wave = new Float32Array(meter.fftSize);
-  context.createMediaStreamSource(stream).connect(meter);
-  let loudest = 0;
-  const timer = setInterval(() => {
-    meter.getFloatTimeDomainData(wave);
-    const level = Math.min(1, Math.sqrt(wave.reduce((sum, v) => sum + v * v, 0) / wave.length) * 8);
-    loudest = Math.max(loudest, level);
-    $("mic").style.setProperty("--level", level.toFixed(2));
-    const seconds = (Date.now() - began) / 1000, left = Math.ceil(MAX_SECONDS - seconds);
-    $("status").textContent = seconds > 3 && loudest < 0.02 ? p("silent") : left <= 7 ? p("secondsLeft", left) : p("pressWhenDone");
-    if (left <= 0 && me.state === "recording") me.stop();
-  }, 90);
-  me.ondataavailable = (event) => chunks.push(event.data);
-  me.onstop = () => {
-    clearInterval(timer);
-    release();
-    context.close();
-    recorder = null;
-    $("mic").style.removeProperty("--level");
-    if (state === mine) answer({ audio: new Blob(chunks, { type: me.mimeType || "audio/webm" }), seconds: Math.min(60, (Date.now() - began) / 1000) });
-  };
-  me.start();
-  setStatus("recording");
 }
-$("mic").onclick = () => { if (recorder) { if (recorder.state === "recording") recorder.stop(); } else if (!busy) record(); };
+function dropAnswer() { if (!recorder) return; recorder.drop(); recorder = null; $("mic").style.removeProperty("--level"); }
+$("mic").onclick = () => { if (recorder) recorder.stop(); else if (!busy) record(); };
 $("typed").onsubmit = (event) => {
   event.preventDefault();
   const text = $("answer").value.trim();
@@ -397,7 +388,7 @@ $("typed").onsubmit = (event) => {
 $("again").onclick = () => { if (!state.over) showAnswers(); playVoice({ ...state.voice, done: true, wake: null, stop: null }); };
 $("begin").onclick = () => { turn = 0; for (const m of medicines) delete m.result; introduce(); };
 $("next").onclick = () => { silence(); if (++turn < medicines.length) introduce(); else finish(); };
-function leaveTalk() { state = null; silence(); if (recorder?.state === "recording") recorder.stop(); }
+function leaveTalk() { state = null; silence(); dropAnswer(); }
 $("stop").onclick = () => { leaveTalk(); finish(); };
 
 /* ---------- Final sheet: what still needs a person comes first ---------- */
@@ -409,7 +400,7 @@ function finish() {
   for (const m of medicines) {
     const r = m.result;
     if (r?.outcome === "done") fine.push([m.name, r.hard.size ? t("secondTry", words([...r.hard])) : t("firstTry")]);
-    else if (r?.question) todo.push([m.name, t("askedQuestion")]);
+    else if (r?.question) todo.push([m.name, r.sent ? t(r.sent.answer ? "doctorAnswered" : "askedWaiting") : t("askedQuestion")]);
     else if (r?.outcome === "helper") todo.push([m.name, t("stillUnclear", words(missed(r)))]);
     else todo.push([m.name, t("notChecked")]);
   }
@@ -431,7 +422,7 @@ $("print").onclick = () => print();
 
 /* ---------- To take home ---------- */
 let noteFile = null, noteWork = null;
-const takeHome = () => ({ language: patient, reads, medicines, inPerson: inPerson.map((m) => m.name) });
+const takeHome = () => ({ language: patient, reads, medicines, inPerson: inPerson.map((m) => m.name), doctor: doctor?.to });
 function forgetNote() {
   noteWork?.abort();
   noteFile = noteWork = null;
@@ -488,6 +479,29 @@ function clearAll() {
 }
 addEventListener("beforeunload", (event) => { if (medicines.length || drafts.length) event.preventDefault(); });
 
+/* ---------- The doctor, if this page was opened from a doctor's link ---------- */
+$("askNow").onclick = () => openAsk(state?.words);
+function quiet() {
+  silence();
+  if (!recorder) return;
+  dropAnswer();
+  setStatus("ready");
+}
+askBox.addEventListener("close", () => { if (state && asked && state.question) state.sent = asked; });
+async function findDoctor() {
+  let to = location.hash.startsWith("#to=") ? location.hash.slice(4) : "";
+  // Kept for this tab only, because moving around the page changes the address.
+  try { if (to) sessionStorage.setItem("doctor", to); else to = sessionStorage.getItem("doctor") ?? ""; } catch { /* it still works until a reload */ }
+  if (!to) return;
+  try { await meetDoctor(to, { about: () => medicines.map(factsOf), quiet }); }
+  catch (error) {
+    if (error.code === "pass") try { sessionStorage.removeItem("doctor"); } catch { /* nothing to remove */ }
+    $("startError").textContent = explainFailure(error);
+  }
+}
+
 document.body.dataset.screen = "start";
 startStory();
 setHelper(firstLanguage());
+findDoctor();
+addEventListener("hashchange", () => { if (location.hash.startsWith("#to=")) location.reload(); });

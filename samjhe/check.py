@@ -99,6 +99,11 @@ def numbers_said(transcript: str) -> set[float]:
     return {number for number, after in _numbers(transcript) if not after.startswith(NOT_AMOUNTS + DAYS + WEEKS)}
 
 
+def every_number(transcript: str) -> set[float]:
+    """All numbers, whatever they count."""
+    return {number for number, _ in _numbers(transcript)}
+
+
 def days_said(transcript: str) -> set[float]:
     """Every number of days, with a week as seven."""
     said = _numbers(transcript)

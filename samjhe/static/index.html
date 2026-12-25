@@ -34,8 +34,9 @@
         <button id="type" class="second" data-t="type"></button>
       </div>
       <p class="error" id="startError" role="alert"></p>
+      <div class="doctorSlip" hidden></div>
       <p class="fine" data-t="privacy"></p>
-      <a class="how" href="#demo"><span data-t="how"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 13l7 7 7-7"/></svg></a>
+      <div class="foot"><a class="how" href="#demo"><span data-t="how"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 13l7 7 7-7"/></svg></a><a class="forDoctors" href="/doctor" data-t="tryDoctor"></a></div>
     </div>
     <div id="demo">
       <div class="pin">
@@ -117,11 +118,11 @@
         <p class="error helper" id="talkError" role="alert"></p>
         <button id="retry" class="second helper" data-t="tryAgain" hidden></button>
         <div class="speak">
-          <button id="mic" aria-describedby="status"><svg viewBox="0 0 48 48" aria-hidden="true"><g class="m"><rect x="18" y="6" width="12" height="23" rx="6"/><path d="M11 23a13 13 0 0 0 26 0M24 36v7"/></g><rect class="s" x="14" y="14" width="20" height="20"/></svg></button>
+          <button id="mic" class="mic" aria-describedby="status"><svg viewBox="0 0 48 48" aria-hidden="true"><g class="m"><rect x="18" y="6" width="12" height="23" rx="6"/><path d="M11 23a13 13 0 0 0 26 0M24 36v7"/></g><rect class="s" x="14" y="14" width="20" height="20"/></svg></button>
           <div class="now"><b id="micText"></b><span id="status"></span></div>
           <button id="next" class="solid big" hidden></button>
         </div>
-        <button id="again" class="second small" data-p="listenAgain"></button>
+        <div class="also"><button id="again" class="second small" data-p="listenAgain"></button><button id="askNow" class="second small askNow" hidden></button></div>
         <details id="typing"><summary data-p="cannotSpeak"></summary>
           <form id="typed"><label for="answer" data-p="yourAnswer"></label><textarea id="answer" rows="2" maxlength="1000"></textarea><button class="solid" data-p="send"></button></form>
         </details>
@@ -159,6 +160,7 @@
 <script src="/static/day.js"></script>
 <script src="/static/story.js"></script>
 <script src="/static/demo.js"></script>
+<script src="/static/ask.js"></script>
 <script src="/static/app.js"></script>
 </body>
 </html>

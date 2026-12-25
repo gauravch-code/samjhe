@@ -145,3 +145,12 @@ def dose(name: str, details: str) -> str:
 
 def as_told(name: str) -> str:
     return f"{name}: यह दवा वैसे ही लीजिए, जैसे आपको सामने समझाई गई।"
+
+
+# An answer from the patient's own doctor.
+SAY_BACK = "अब अपने शब्दों में बताइए, डॉक्टर ने क्या कहा?"
+
+
+def doctor_says(name: str) -> str:
+    """A pretend doctor has no name, and is never made to sound real."""
+    return f"{name} का जवाब है:" if name else "यह सिर्फ़ आज़माने के लिए है, असली डॉक्टर नहीं हैं। उनका जवाब है:"

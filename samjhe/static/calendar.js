@@ -7,24 +7,25 @@ const OPEN_ENDED = 30;  // days of reminders when the paper gives no number of d
 
 /* ---------- The link ---------- */
 // The part after # stays in the browser: it is not sent to any server when the page opens.
-function packLink({ language, reads = language, medicines, inPerson = [], only = null }) {
+function packLink({ language, reads = language, medicines, inPerson = [], only = null, doctor = "" }) {
   const m = medicines.map((x) => [x.name, x.amount, KINDS.indexOf(x.unit), x.times.map((slot) => TIMES.indexOf(slot)), MEALS.indexOf(x.food ?? null), x.days ?? 0]);
-  const bytes = new TextEncoder().encode(JSON.stringify({ l: language, r: reads, m, p: inPerson, o: TIMES.indexOf(only) }));
+  const bytes = new TextEncoder().encode(JSON.stringify({ l: language, r: reads, m, p: inPerson, o: TIMES.indexOf(only), ...(doctor && { d: doctor }) }));
   return "#" + btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
 }
 // Gives null for a link that is cut short or changed into something that makes no sense.
 function openLink(hash) {
   try {
     const bytes = Uint8Array.from(atob(hash.slice(1).replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
-    const { l, r = l, m, p, o } = JSON.parse(new TextDecoder().decode(bytes));
+    const { l, r = l, m, p, o, d = "" } = JSON.parse(new TextDecoder().decode(bytes));
     const name = (text) => { if (typeof text !== "string" || !text.trim() || text.length > 120) throw 0; return text; };
     const pick = (list, i) => { if (!(i in list)) throw 0; return list[i]; };
     const medicines = m.map(([title, amount, unit, times, food, days]) => {
       if (!(amount > 0 && amount <= 100) || !times.length || !(Number.isInteger(days) && days >= 0 && days <= 365)) throw 0;
       return { name: name(title), amount, unit: pick(KINDS, unit), times: times.map((i) => pick(TIMES, i)), food: pick(MEALS, food), days: days || null };
     });
+    if (typeof d !== "string" || !/^[\w.-]{0,2000}$/.test(d)) throw 0;
     if (medicines.length > 30 || p.length > 30 || !(medicines.length + p.length)) throw 0;
-    return { language: String(l), reads: String(r), medicines, inPerson: p.map(name), only: o < 0 ? null : pick(TIMES, o) };
+    return { language: String(l), reads: String(r), medicines, inPerson: p.map(name), only: o < 0 ? null : pick(TIMES, o), doctor: d };
   } catch { return null; }
 }
 

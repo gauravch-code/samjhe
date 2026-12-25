@@ -40,16 +40,18 @@ def test_no_language_is_missing_a_word(words):
 
 
 def test_every_word_the_page_asks_for_exists(words):
-    page = "".join((STATIC / name).read_text(encoding="utf-8") for name in ("index.html", "home.html"))
+    page = "".join((STATIC / name).read_text(encoding="utf-8") for name in ("index.html", "home.html", "doctor.html"))
     known = {word.split(":")[0].split(".")[0] for word in words["en"]}
     assert set(re.findall(r'data-(?:t|p|t-label|t-hint)="(\w+)"', page)) <= known
 
 
 def test_every_error_is_translated(words):
     server = (STATIC.parent / "main.py").read_text(encoding="utf-8")
+    server += (STATIC.parent / "questions.py").read_text(encoding="utf-8") + (STATIC.parent / "reply.py").read_text(encoding="utf-8")
     sent = {code for code, _ in sarvam.FRIENDLY.values()} | set(re.findall(r'\(4\d\d, \("(\w+)"', server))
     sent |= set(re.findall(r'SarvamError\(\s*"(\w+)"', (STATIC.parent / "sarvam.py").read_text(encoding="utf-8")))
-    assert {"credits", "kind", "unreachable"} <= sent
+    sent |= set(re.findall(r'^[A-Z_]+ = \("(\w+)"', server, re.M))
+    assert {"pass", "gone", "credits", "kind", "unreachable"} <= sent
     for code in set(words) - {"en"}:  # the server already writes English
         assert {f"errors.{name}:string" for name in sent} <= set(words[code]), code
 
@@ -58,7 +60,7 @@ def test_a_language_nobody_has_checked_is_not_offered(words):
     assert {code for code in words if "unchecked:boolean" in words[code]} == {"ta"}
 
 
-@pytest.mark.parametrize("name", ["index.html", "home.html", "listening.html"])
+@pytest.mark.parametrize("name", ["index.html", "home.html", "doctor.html", "listening.html"])
 def test_no_two_parts_of_a_page_share_a_name(name):
     ids = re.findall(r'\bid="([^"]+)"', (STATIC / name).read_text(encoding="utf-8"))
     assert len(ids) == len(set(ids))

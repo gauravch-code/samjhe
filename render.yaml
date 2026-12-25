@@ -13,6 +13,8 @@ services:
         sync: false
       - key: TTS_MODEL
         sync: false
+      - key: DOCTOR_SECRET
+        generateValue: true
       - key: PYTHON_VERSION
         value: 3.12.11
       - key: DAILY_LIMIT_RUPEES

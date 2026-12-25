@@ -1,24 +1,23 @@
 """The web app. It keeps nothing: every request carries what it needs."""
 
-import json
 from contextlib import asynccontextmanager
 from typing import Annotated
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 
-from . import config, handover, listening, take_home
+from . import config, handover, listening, questions, take_home
 from .check import check, only_spoken_times
 from .languages import VOICES, Language
 from .limits import KnowVisitor
 from .models import Medicine, Part, TakeHome, Verdict
+from .reply import say, words_from
 from .sarvam import Sarvam, SarvamError
 
 MAX_TRIES = 2
-MAX_AUDIO_BYTES = 5_000_000
 MAX_TEXT = 1_000
 MAX_PHOTO_BYTES = 10_000_000
 PHOTO_TYPES = {"image/jpeg": "jpg", "image/png": "png", "application/pdf": "pdf"}
@@ -47,6 +46,7 @@ app.add_middleware(KnowVisitor, header=config.VISITOR_HEADER)
 if config.CACHE_TEST_DATA:
     app.include_router(listening.router)
 app.include_router(handover.router)
+app.include_router(questions.router)
 app.mount("/static", FreshFiles(directory=STATIC), name="static")
 
 
@@ -65,34 +65,6 @@ async def bad_input(request: Request, error: RequestValidationError):
 async def plain_problem(request: Request, error: HTTPException):
     code, message = error.detail if isinstance(error.detail, tuple) else ("", error.detail)
     return JSONResponse({"error": message, "code": code}, status_code=error.status_code)
-
-
-def say(
-    request: Request,
-    language: Language,
-    answer: dict,
-    *texts: str,
-    printed: list[str] | None = None,
-    shown: str = "",
-) -> StreamingResponse:
-    """Send the answer at once, then each voice clip as it is ready, one JSON object a line.
-
-    `shown` is what the screen says, if it is not in the same language as the voice.
-
-    The screen never waits for the voice, and still works if the voice fails.
-    """
-
-    async def lines():
-        yield json.dumps({**answer, "text": shown or " ".join(texts)}, ensure_ascii=False) + "\n"
-        try:
-            async for clip in request.app.state.sarvam.speak(
-                VOICES[language], *texts, printed=printed
-            ):
-                yield json.dumps({"clip": clip}) + "\n"
-        except SarvamError as error:
-            yield json.dumps({"voice_error": error.message, "code": error.code}) + "\n"
-
-    return StreamingResponse(lines(), media_type="application/x-ndjson")
 
 
 @app.get("/")
@@ -131,6 +103,12 @@ async def explain(
 async def at_home():
     """What the patient opens later. Its medicines are in the link, after the #, which browsers never send."""
     return FileResponse(STATIC / "home.html")
+
+
+@app.get("/doctor")
+async def doctor():
+    """The doctor's page. Without a sealed invitation after the #, it offers only a practice doctor."""
+    return FileResponse(STATIC / "doctor.html")
 
 
 @app.post("/api/note")
@@ -175,17 +153,7 @@ async def check_answer(
 
     sarvam, voice = request.app.state.sarvam, VOICES[language]
     words, screen = voice.words, VOICES[reading or language].words
-    said = text.strip()
-    if audio is not None:
-        sound = await audio.read(MAX_AUDIO_BYTES + 1)
-        if len(sound) > MAX_AUDIO_BYTES:
-            raise HTTPException(413, ("long", "That recording is too long. Keep the answer under 25 seconds."))
-        said = ""
-        if sound:
-            kind = (audio.content_type or "audio/webm").split(";")[0]
-            said = await sarvam.listen(
-                voice, sound, f"answer.{kind.split('/')[-1]}", kind, seconds
-            )
+    said = await words_from(request, language, text, audio, seconds)
     if not said:
         # Silence is not a wrong answer, so it does not use up a try.
         answer = {"next": "again", "verdicts": {}, "said": "", "ask": "", "needs_help": False}
