@@ -75,7 +75,7 @@ There are no passwords. Each private link opens one page, for one person.
 - **The papers are shown as they are.** The doctor sees the photographs, with the patient's name above them, and never an AI summary. No AI reads them.
 - **The app never answers a question and never judges what the patient says back.** A doctor does both.
 - **Alerts** use the phone's own notifications, so no page has to stay open. They never show a name or a question, because anyone can see a locked phone. On an iPhone, the page must first be added to the Home Screen.
-- **What is kept.** Names, notes, phone numbers, papers, questions and answers are encrypted before they reach the database. Each is tied to its patient, so a mix-up in the database gives an error, not the wrong report. They are deleted after 30 days, or as soon as the clinic removes the patient, whose link then stops working. The assistant must confirm that the patient agreed. Photos are made smaller in the browser, which also removes the place and time hidden inside them.
+- **What is kept.** Names, notes, phone numbers, papers, questions and answers are encrypted before they reach the database. Each is tied to its patient, so a mix-up in the database gives an error, not the wrong report. After 30 days they can no longer be opened, and the site erases them within the hour (the free host may be asleep; then as soon as it wakes). If the clinic removes a patient, everything goes at once, and the link stops working. The assistant must confirm that the patient agreed. Photos are made smaller in the browser, which also removes the place and time hidden inside them.
 - **Checking the translation.** Sarvam's two translation models each changed the meaning of a test sentence, such as "Should I stop the tablet?". Sarvam 105B, told to write the plain meaning first, did not on the same sentences. It can still be wrong. So the doctor sees the answer translated back before sending it, and always sees the patient's own words beside the translation. Code warns the doctor if a number, a time of day, or "before" or "after" was lost on the way, in both directions. Words that are already in the right language are never "translated": the model once turned "my kidneys are weak" into "my kidneys are exact".
 
 To invite a doctor, set `DOCTOR_SECRET` to the same value in `.env` and on the website, then run this. Doctors with the same clinic name are colleagues, and are asked first.
@@ -237,6 +237,6 @@ uv run python -m evals.run --saved
 
 - It never gives medical advice. It only repeats instructions a helper has confirmed, and answers a doctor has checked and sent.
 - An unclear answer is never counted as correct.
-- A practice doctor is never shown as a real one.
+- A demo doctor is never shown as a real one.
 - When medicines are explained, photos, audio and text are not saved by this app. A clinic's patients, papers and questions are, encrypted, for 30 days at most. The voice itself is never saved. Speech, questions and prescription photos to be read go to Sarvam AI, whose own retention rules apply. Papers added by a clinic do not.
 - Voices are AI-generated.
