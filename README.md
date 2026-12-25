@@ -23,7 +23,8 @@ Nurses use a method called teach-back: ask the patient to explain the instructio
 3. The patient says it back in their own words.
 4. The app finds what was missing, wrong or unclear, and explains only that part again.
 5. After two tries, or if the patient asks a medical question, it calls the helper.
-6. The patient takes home a voice note of every medicine by time of day, and reminders for their own calendar.
+6. If a doctor's link was used, the patient can ask that doctor a question in their own language, and gets the answer in it.
+7. The patient takes home a voice note of every medicine by time of day, and reminders for their own calendar.
 
 ## Architecture
 
@@ -42,6 +43,34 @@ flowchart LR
     C -->|all correct| D[Done]
     C -->|something missed| S
     C -->|two tries or a question| X[Call the helper]
+```
+
+### Asking the doctor
+
+```mermaid
+flowchart LR
+    Q[Patient asks in Telugu] --> T1[Sarvam 105B translates]
+    T1 --> D[Doctor reads it in English and answers]
+    D --> T2[Translated to Telugu, then back to English]
+    T2 --> C{Doctor checks both and sends}
+    C -->|change it| D
+    C -->|send| H[Patient hears it in Telugu]
+    H --> B[Patient says it back]
+    B --> R{Doctor reads what they understood}
+    R -->|explain again| D
+    R -->|right| E[Done]
+```
+
+The doctor has a separate page at `/doctor`. Questions arrive there by themselves, with the patient's medicines, and the doctor speaks or types. The app never answers a question and never judges the reply: a person does both.
+
+- **Nobody can sign up as a doctor.** After checking someone against the medical register, the person running the site makes them a private link. It carries their name and registration number, sealed with a secret that only the server has, so a patient cannot turn their own link into a doctor's. The patient sees that name and number.
+- **Trying it.** "Try the doctor's page" on the front page opens a practice doctor. Open the patient's page from there, in another tab or on a phone. Every screen, and the voice, says that it is not a real doctor.
+- **Checking the translation.** Sarvam's two translation models each changed the meaning of a test sentence, such as "Should I stop the tablet?". Sarvam 105B, told to write the plain meaning first, did not on the same sentences. It can still be wrong, so the doctor sees the answer translated back before sending it. Code warns them if a number, a time of day, or "before" or "after" changed.
+
+To invite a doctor, set `DOCTOR_SECRET` to the same value in `.env` and on the website, then run:
+
+```
+uv run python -m samjhe.passes "Dr. Asha Rao" "TSMC 12345"
 ```
 
 The person holding the phone and the patient can use different languages. A nurse can work in English while the patient hears Telugu. Many people speak a language that they cannot read, so the voice and the writing are chosen separately. The writing starts in the helper's language. The page and reminders taken home keep both choices. Each language is one block in `samjhe/static/words.js` and one file of spoken sentences, such as `samjhe/speech_hi.py`. A test fails if a language is missing a word.
@@ -87,7 +116,7 @@ uv run pytest
 
 ## Put it online
 
-`render.yaml` sets the app up on [Render](https://render.com), which has a free plan. In Render, choose New, then Blueprint, pick this repository, and enter the values it asks for.
+`render.yaml` sets the app up on [Render](https://render.com), which has a free plan. In Render, choose New, then Blueprint, pick this repository, and enter the values it asks for. Without `DOCTOR_SECRET`, doctors' links stop working each time the server restarts.
 
 Anyone can open the site, so it has two spending limits: ₹150 a day in total and ₹40 an hour for each visitor. Change them with `DAILY_LIMIT_RUPEES` and `VISITOR_LIMIT_RUPEES`. The amounts are estimates from list prices.
 
@@ -142,10 +171,14 @@ uv run python -m evals.run --saved
 - One Telugu speaker checked 35 example sentences by ear, corrected some, and approved the final versions, including the Telugu lines on the front page. The words on the Telugu screens have not been checked. No wording has been reviewed by a health worker yet.
 - The name check compares consonants only, so a rewritten name with a wrong vowel can pass.
 - The spending limits start again if the server restarts. While a limit is on, visitor addresses are kept in memory for up to an hour, and never saved.
+- The check on a doctor is done by hand, by whoever runs the site. Anyone who gets a doctor's private link can answer as that doctor, and one link cannot be cancelled without changing the secret, which cancels all of them.
+- Questions to a doctor are kept in memory as text for up to a day, or until the server restarts, which on the free plan happens after 15 quiet minutes. Then the patient is asked to ask again. There is no alert for a doctor whose page is closed.
+- The warning about changed numbers was fixed on 24 translations and 6 deliberate mistakes that we wrote, and gives the right result on all of them. It has not been tested on new ones. It does not notice other changes, such as a lost "not".
+- No doctor and no fluent Hindi reader has checked the translations.
 - Checked medicine words are kept in memory until the server restarts, without any link to a patient.
 - On Android, a link cannot set when the alert sounds, so the page asks the person to set it. Some other calendar apps ignore the alarm in a calendar file. On one real iPhone, reminders, sharing the voice note, opening the camera and the front page all worked. Android has not been tested on a real phone yet.
 - A home link is not signed, so a changed link would show changed medicines. Open only links from someone you trust.
-- The browser remembers the chosen language, and nothing else.
+- The browser remembers the chosen language. The page at home also remembers the number of a question sent to a doctor, but not its words.
 - "Take when needed" medicines and doses that change during the day are not supported.
 - Tested only with a clear, printed, made-up prescription. Handwriting has not been tested.
 - Speech recognition can mishear. The helper should stay with the patient.
@@ -153,7 +186,8 @@ uv run python -m evals.run --saved
 
 ## Safety rules
 
-- It never gives medical advice. It only repeats instructions a helper has confirmed.
+- It never gives medical advice. It only repeats instructions a helper has confirmed, and answers a doctor has checked and sent.
 - An unclear answer is never counted as correct.
-- Patient photos, audio and text are not saved by this app. They are sent to Sarvam AI, whose own retention rules apply.
+- A practice doctor is never shown as a real one.
+- Patient photos and audio are not saved by this app. Text is not either, except a question to a doctor, which waits in memory for up to a day. They are sent to Sarvam AI, whose own retention rules apply.
 - Voices are AI-generated.
