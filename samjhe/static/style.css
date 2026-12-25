@@ -260,6 +260,9 @@ summary{padding:12px 0;cursor:pointer;font-weight:600}
 .doctorSlip b,.askHead b{display:block;font-size:21px;line-height:1.3}
 .doctorSlip span,.askHead span{font-size:17px;color:var(--soft)}
 .pretend{color:var(--red)!important;font-weight:600}
+/* On the demo page one strip stays at the top, so the screens inside need not say it again. */
+#demoStrip{position:sticky;top:0;z-index:5;margin:0;padding:7px var(--edge);max-width:none;background:var(--red);color:var(--paper);font-size:16px;font-weight:600;text-align:center}
+.framed .pretend{display:none}
 .also{display:flex;flex-wrap:wrap;gap:12px}
 dialog.ask{width:min(620px,100vw);max-width:none;max-height:min(860px,100dvh);padding:24px 28px 32px;overflow-y:auto}
 .askHead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding-bottom:16px;margin-bottom:22px;border-bottom:1px solid var(--rule)}

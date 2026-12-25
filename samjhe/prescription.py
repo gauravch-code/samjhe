@@ -15,9 +15,10 @@ MAX_MEDICINES = 30
 MAX_NAME = 120
 
 # "1-0-1" means morning, afternoon, night. A fourth number adds the evening.
-_ONE = r"(\d|½|1/2)"
+_ONE = r"(\d ?½|\d 1/2|\d?\.5|½|1/2|\d)"
 _GAP = r"\s*[-–—+]\s*"
-DOSES = re.compile(rf"(?<![\d/–—+-]){_ONE}{_GAP}{_ONE}{_GAP}{_ONE}(?:{_GAP}{_ONE})?(?![\d/–—+-])")
+# Without the dots, "1.5-0-1.5" would be read as five tablets in the morning.
+DOSES = re.compile(rf"(?<![\d./–—+-]){_ONE}{_GAP}{_ONE}{_GAP}{_ONE}(?:{_GAP}{_ONE})?(?![\d/–—+½-]|\.\d| 1/2)")
 # "2 drops" must never become 2 ml.
 _UNIT_WORDS = {
     Unit.TABLET: re.compile(r"\btab", re.I),
@@ -83,7 +84,13 @@ def _doses(line: str) -> list[float] | None:
     match = DOSES.search(line)
     if not match:
         return None
-    return [0.5 if part in ("½", "1/2") else float(part) for part in match.groups() if part]
+    return [dose(part) for part in match.groups() if part]
+
+
+def dose(part: str) -> float:
+    """ "1", "½", "1½", "1 1/2" and "1.5" as numbers."""
+    whole = re.sub(r"\s*(½|1/2)$", "", part)
+    return float(whole or 0) + (0.5 if whole != part else 0)
 
 
 def _draft(found: Found, page: str) -> Draft | None:

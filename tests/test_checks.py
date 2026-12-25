@@ -75,6 +75,30 @@ def test_a_question_reaches_the_doctor_when_prism_is_down(site):
     assert card["shown"] and not card["said_unsure"]
 
 
+@pytest.mark.parametrize("language, text, spoken", [
+    ("te", "1.5 మాత్రలు ఉదయం", "ఒకటిన్నర మాత్రలు ఉదయం"),
+    ("te", "2½ మాత్రలు", "రెండున్నర మాత్రలు"),
+    ("te", "ఉదయం 1.5, రాత్రి 1.", "ఉదయం ఒకటిన్నర, రాత్రి 1."),
+    ("hi", "रात को 2.5 और सुबह 1", "रात को ढाई और सुबह 1"),
+    ("en", "1.5 in the morning", "one and a half in the morning"),
+    ("te", "ఉదయం 1.5 mg", "ఉదయం 1.5 mg"),
+    ("te", "½ గంట ఆగండి.", "అరగంట ఆగండి."),
+    ("hi", "1.5 गोली", "डेढ़ गोली"),
+    ("hi", "3.5 चम्मच", "साढ़े तीन चम्मच"),
+    ("en", "Take 1.5 tablets.", "Take one and a half tablets."),
+    ("en", "Your creatinine is 1.5.", "Your creatinine is 1.5."),  # this one really is "one point five"
+    ("te", "1.5 mg మాత్ర", "1.5 mg మాత్ర"),
+])
+def test_one_and_a_half_is_said_as_people_say_it(language, text, spoken):
+    assert aloud(text, VOICES[Language(language)]) == spoken
+    assert not misspoken(text, spoken) and not misspoken(spoken, text)
+
+
+@pytest.mark.parametrize("dose", ["1.5-0-1.5", "1½-0-1½", "1 1/2-0-1 1/2"])
+def test_one_and_a_half_in_a_dose_never_becomes_five(dose):
+    assert aloud(written_out(dose), VOICES[Language.ENGLISH]).count("one and a half in the morning") == 1
+
+
 # ---------- Did the voice say the right numbers? ----------
 
 

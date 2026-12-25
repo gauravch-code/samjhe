@@ -53,6 +53,8 @@ def test_left_out_medicines_are_counted_so_the_helper_is_told():
         ("1-1-1", 1, ["morning", "afternoon", "night"]),
         ("0 - 0 - 2", 2, ["night"]),
         ("½-0-½", 0.5, ["morning", "night"]),
+        ("1.5-0-1.5", 1.5, ["morning", "night"]),
+        ("1½-0-1½", 1.5, ["morning", "night"]),
         ("1-0-1-0", 1, ["morning", "evening"]),
         ("1-0-2", None, ["morning", "night"]),
         ("12-05-2026", None, []),

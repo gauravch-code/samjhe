@@ -3,7 +3,7 @@
 from .models import Food, Heard, Medicine, Part, Slot, Unit, Verdict
 
 NUMBERS = ["", "एक", "दो", "तीन", "चार", "पाँच", "छह", "सात", "आठ", "नौ", "दस"]
-FRACTIONS = {1.5: "डेढ़", 2.5: "ढाई"}
+FRACTIONS = {0.25: "चौथाई", 0.75: "पौन", 1.5: "डेढ़", 2.5: "ढाई"}
 UNITS = {
     Unit.TABLET: ("गोली", "गोलियाँ"),
     Unit.CAPSULE: ("कैप्सूल", "कैप्सूल"),
@@ -154,8 +154,8 @@ NOT_SAID_WELL = "मैं डॉक्टर का जवाब ठीक स�
 
 
 def doctor_says(name: str) -> str:
-    """A pretend doctor has no name, and is never made to sound real."""
-    return f"{name} का जवाब है:" if name else "यह जवाब असली डॉक्टर का नहीं है। यह सिर्फ़ आज़माने के लिए है। जवाब है:"
+    """A pretend doctor has no name. The screen always says that it is a demo."""
+    return f"{name} का जवाब है:" if name else "आपके डॉक्टर का जवाब है:"
 
 
 ICON = "डॉक्टर से पूछिए"  # under the icon on their home screen

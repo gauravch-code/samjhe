@@ -3,7 +3,11 @@
 from .models import Food, Heard, Medicine, Part, Slot, Unit, Verdict
 
 NUMBERS = ["", "ஒரு", "இரண்டு", "மூன்று", "நான்கு", "ஐந்து", "ஆறு", "ஏழு", "எட்டு", "ஒன்பது", "பத்து"]
-FRACTIONS = {0.5: "அரை", 1.5: "ஒன்றரை", 2.5: "இரண்டரை"}
+FRACTIONS = {
+    0.25: "கால்", 0.5: "அரை", 0.75: "முக்கால்", 1.5: "ஒன்றரை", 2.5: "இரண்டரை",
+    3.5: "மூன்றரை", 4.5: "நான்கரை", 5.5: "ஐந்தரை", 6.5: "ஆறரை", 7.5: "ஏழரை",
+    8.5: "எட்டரை", 9.5: "ஒன்பதரை", 10.5: "பத்தரை",
+}
 UNITS = {
     Unit.TABLET: ("மாத்திரை", "மாத்திரைகள்"),
     Unit.CAPSULE: ("கேப்சூல்", "கேப்சூல்கள்"),
@@ -160,8 +164,8 @@ NOT_SAID_WELL = "டாக்டரின் பதிலை என்னால�
 
 
 def doctor_says(name: str) -> str:
-    """A pretend doctor has no name, and is never made to sound real."""
-    return f"{name} அவர்களின் பதில்:" if name else "இது முயற்சி செய்து பார்க்க மட்டுமே, உண்மையான டாக்டர் இல்லை. அவர்களின் பதில்:"
+    """A pretend doctor has no name. The screen always says that it is a demo."""
+    return f"{name} அவர்களின் பதில்:" if name else "உங்கள் டாக்டரின் பதில்:"
 
 
 ICON = "டாக்டரிடம் கேளுங்கள்"  # under the icon on their home screen

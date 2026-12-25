@@ -27,7 +27,7 @@ const WORDS = {
     // The recordings in static/voices say exactly these lines.
     demo: ["घुटनों में बहुत दर्द है। पड़ोसी ने दर्द की गोली दी है। क्या मैं ले लूँ?", "नहीं, वह मत लीजिए। आपके गुर्दे कमज़ोर हैं, और वह दवा उन्हें नुकसान पहुँचा सकती है। कल सुबह मुझसे मिलने आइए।", "पड़ोसी की दवा नहीं लूँगी। कल सुबह आपसे मिलने आऊँगी।"],
     tryIt: "डेमो मरीज़ के साथ आज़माइए",
-    footer: "आवाज़ AI की है। जवाब डॉक्टर देते हैं। “समझे?” ख़ुद कभी इलाज की सलाह नहीं देता। आप जो बोलते हैं, उसकी रिकॉर्डिंग समझने के लिए Sarvam AI को भेजी जाती है; यह ऐप उसे नहीं रखता। इमरजेंसी में 112 पर फ़ोन कीजिए।",
+    footer: "आवाज़ AI की है। जवाब डॉक्टर देते हैं। “समझे?” ख़ुद कभी इलाज की सलाह नहीं देता। इमरजेंसी में 112 पर फ़ोन कीजिए।",
 
     stop: "यहीं रोकिए", clear: "सब मिटाइए", cancel: "रद्द कीजिए",
     reading: "पर्चा पढ़ा जा रहा है",
@@ -125,7 +125,7 @@ const WORDS = {
     badLink: "यह लिंक अधूरा है। जिसने भेजा है, उससे फिर से भेजने को कहिए।",
 
     // Asking the doctor. The patient reads and hears these.
-    practiceName: "डेमो डॉक्टर", practiceInside: "डेमो डॉक्टर", notReal: "ये असली डॉक्टर नहीं हैं। यह सिर्फ़ साइट आज़माने के लिए है।", registration: (n) => `रजिस्ट्रेशन नंबर ${n}`,
+    tryDemo: "डेमो: ये मरीज़ और डॉक्टर असली नहीं हैं", practiceName: "डेमो डॉक्टर", practiceInside: "डेमो डॉक्टर", notReal: "ये असली डॉक्टर नहीं हैं। यह सिर्फ़ साइट आज़माने के लिए है।", registration: (n) => `रजिस्ट्रेशन नंबर ${n}`,
     askDoctor: (name) => `${name} से पूछिए`, askWhat: "आपको क्या पूछना है?", askPress: "बटन दबाकर बोलिए", askListening: "सुन रही हूँ। बात पूरी हो तो बटन दबाइए",
     askKept: "डॉक्टर को आपकी बात उनकी अपनी भाषा में, आपके काग़ज़ों के साथ दिखती है। आपका सवाल ज़्यादा से ज़्यादा 30 दिन रखा जाता है।", askUrgent: "इमरजेंसी में यहाँ इंतज़ार मत कीजिए। 112 पर फ़ोन कीजिए।", askTurnOff: "रोकिए, मत भेजिए",
     askSending: "भेज रहे हैं…", askSent: (name) => `${name} को भेज दिया`, askHere: "डॉक्टर के पास यह साइट अभी खुली है। जवाब यहीं दिखेगा।", askAway: "डॉक्टर के पास यह साइट अभी खुली नहीं है। जब वे इसे खोलेंगे, तब उन्हें आपका सवाल दिखेगा। इंतज़ार न कर सकें, तो उन्हें फ़ोन कीजिए।",
@@ -254,7 +254,7 @@ const WORDS = {
     // The recordings in static/voices say exactly these lines.
     demo: ["My knees hurt a lot. My neighbour gave me a painkiller. Can I take it?", "No, please do not take it. Your kidneys are weak, and that medicine can harm them. Come and see me tomorrow morning.", "I will not take my neighbour’s medicine. I will come and see you tomorrow morning."],
     tryIt: "Try it with a made-up patient",
-    footer: "The voice is AI. The answers come from doctors. Samjhe? never gives medical advice itself. Recordings go to Sarvam AI to be understood; this app does not keep them. In an emergency, call 112.",
+    footer: "The voice is AI. The answers come from doctors. Samjhe? never gives medical advice itself. In an emergency, call 112.",
 
     stop: "Stop here", clear: "Clear everything", cancel: "Cancel",
     reading: "Reading the prescription",
@@ -339,7 +339,7 @@ const WORDS = {
     badLink: "This link is incomplete. Ask the person who sent it to send it again.",
 
     // Asking the doctor. The patient reads and hears these.
-    practiceName: "Demo doctor", practiceInside: "the demo doctor", notReal: "For trying the site. Not a real doctor.", registration: (n) => `Registration number ${n}`,
+    tryDemo: "Demo: these patients and doctors are not real", practiceName: "Demo doctor", practiceInside: "the demo doctor", notReal: "For trying the site. Not a real doctor.", registration: (n) => `Registration number ${n}`,
     askDoctor: (name) => `Ask ${name}`, askWhat: "What do you want to ask?", askPress: "Press the button and speak", askListening: "Listening. Press when you finish",
     askKept: "The doctor reads your words in their own language, next to your papers. Your question is kept for up to 30 days.", askUrgent: "In an emergency, do not wait here. Call 112.", askTurnOff: "Stop and do not send",
     askSending: "Sending…", askSent: (name) => `Sent to ${name}`, askHere: "The doctor has this site open now. The answer will appear here.", askAway: "The doctor does not have this site open now. They will see your question when they open it. If you cannot wait, call them.",
@@ -468,7 +468,7 @@ const WORDS = {
     // The recordings in static/voices say exactly these lines.
     demo: ["మోకాళ్ళు చాలా నొప్పిగా ఉన్నాయి. పక్కింటివాళ్ళు నొప్పి మాత్ర ఇచ్చారు. వేసుకోవచ్చా?", "వద్దు, అది వేసుకోకండి. మీ కిడ్నీలు బలహీనంగా ఉన్నాయి, ఆ మందు వాటికి హాని చేయవచ్చు. రేపు ఉదయం నన్ను కలవండి.", "పక్కింటివాళ్ళు ఇచ్చిన మందు వేసుకోను. రేపు ఉదయం వచ్చి మిమ్మల్ని కలుస్తాను."],
     tryIt: "కల్పిత పేషెంట్‌తో ప్రయత్నించండి",
-    footer: "వాయిస్ AIది. జవాబులు డాక్టర్లవి. Samjhe? తనంతట తాను ఎప్పుడూ వైద్య సలహా ఇవ్వదు. మాటలు అర్థం చేసుకోవడానికి రికార్డింగ్ Sarvam AIకి వెళ్తుంది; ఈ యాప్ దాన్ని సేవ్ చేయదు. ఎమర్జెన్సీ అయితే 112కి ఫోన్ చేయండి.",
+    footer: "వాయిస్ AIది. జవాబులు డాక్టర్లవి. Samjhe? తనంతట తాను ఎప్పుడూ వైద్య సలహా ఇవ్వదు. ఎమర్జెన్సీ అయితే 112కి ఫోన్ చేయండి.",
 
     stop: "ఇక్కడ ఆపండి", clear: "అన్నీ తొలగించండి", cancel: "రద్దు చేయండి",
     reading: "మందుల చీటీ చదువుతోంది",
@@ -565,7 +565,7 @@ const WORDS = {
     badLink: "ఈ లింక్ పూర్తిగా లేదు. పంపినవారిని మళ్ళీ పంపమని అడగండి.",
 
     // Asking the doctor. The patient reads and hears these.
-    practiceName: "డెమో డాక్టర్", practiceInside: "డెమో డాక్టర్", notReal: "సైట్ చూడటానికి మాత్రమే. నిజమైన డాక్టర్ కాదు.", registration: (n) => `రిజిస్ట్రేషన్ నంబర్ ${n}`,
+    tryDemo: "డెమో: ఈ పేషెంట్లు, డాక్టర్లు నిజమైన వాళ్ళు కాదు", practiceName: "డెమో డాక్టర్", practiceInside: "డెమో డాక్టర్", notReal: "సైట్ చూడటానికి మాత్రమే. నిజమైన డాక్టర్ కాదు.", registration: (n) => `రిజిస్ట్రేషన్ నంబర్ ${n}`,
     askDoctor: (name) => `${name} గారిని అడగండి`, askWhat: "మీరు ఏం అడగాలనుకుంటున్నారు?", askPress: "బటన్ నొక్కి మాట్లాడండి", askListening: "వింటున్నాను. పూర్తయ్యాక బటన్ నొక్కండి",
     askKept: "డాక్టర్ మీ మాటలను తన భాషలో చదువుతారు, పక్కనే మీ కాగితాలు చూస్తారు. మీ ప్రశ్నను 30 రోజుల వరకే ఇక్కడ ఉంచుతాం.", askUrgent: "ఎమర్జెన్సీ అయితే ఇక్కడ జవాబు కోసం ఎదురు చూడకండి. 112కి ఫోన్ చేయండి.", askTurnOff: "ఆపండి, పంపకండి",
     askSending: "పంపుతున్నాం…", askSent: (name) => `${name} గారికి పంపాం`, askHere: "డాక్టర్ ఇప్పుడు ఆన్‌లైన్‌లో ఉన్నారు. జవాబు ఇక్కడే కనిపిస్తుంది.", askAway: "డాక్టర్ ఇప్పుడు ఆన్‌లైన్‌లో లేరు. ఆన్‌లైన్‌లోకి వచ్చినప్పుడు వారికి మీ ప్రశ్న కనిపిస్తుంది. అప్పటి వరకు ఆగలేకపోతే, డాక్టర్‌కి ఫోన్ చేయండి.",
@@ -695,7 +695,7 @@ const WORDS = {
     // The recordings in static/voices say exactly these lines.
     demo: ["முழங்கால்கள் மிகவும் வலிக்கின்றன. பக்கத்து வீட்டில் வலி மாத்திரை கொடுத்தார்கள். போட்டுக்கொள்ளலாமா?", "வேண்டாம், அதைப் போடாதீர்கள். உங்கள் சிறுநீரகங்கள் பலவீனமாக உள்ளன, அந்த மருந்து அவற்றுக்குத் தீங்கு செய்யலாம். நாளை காலை என்னை வந்து பாருங்கள்.", "பக்கத்து வீட்டில் கொடுத்த மருந்தைப் போட மாட்டேன். நாளை காலை உங்களை வந்து பார்க்கிறேன்."],
     tryIt: "கற்பனை நோயாளியுடன் முயற்சி செய்யுங்கள்",
-    footer: "குரல் AI உடையது. பதில்கள் டாக்டர்களுடையவை. Samjhe? தானாக ஒருபோதும் மருத்துவ ஆலோசனை தராது. பேச்சைப் புரிந்துகொள்ள பதிவு Sarvam AIக்குச் செல்கிறது; இந்த ஆப் அதை வைத்துக்கொள்ளாது. அவசரம் என்றால் 112ஐ அழையுங்கள்.",
+    footer: "குரல் AI உடையது. பதில்கள் டாக்டர்களுடையவை. Samjhe? தானாக ஒருபோதும் மருத்துவ ஆலோசனை தராது. அவசரம் என்றால் 112ஐ அழையுங்கள்.",
 
     stop: "இங்கே நிறுத்துங்கள்", clear: "எல்லாவற்றையும் நீக்குங்கள்", cancel: "ரத்து செய்யுங்கள்",
     reading: "மருந்துச் சீட்டைப் படிக்கிறது",
@@ -792,7 +792,7 @@ const WORDS = {
     badLink: "இந்த லிங்க் முழுமையாக இல்லை. அனுப்பியவரிடம் மீண்டும் அனுப்பச் சொல்லுங்கள்.",
 
     // Asking the doctor. The patient reads and hears these.
-    practiceName: "டெமோ டாக்டர்", practiceInside: "டெமோ டாக்டர்", notReal: "தளத்தைப் பார்க்க மட்டுமே. உண்மையான டாக்டர் இல்லை.", registration: (n) => `பதிவு எண் ${n}`,
+    tryDemo: "டெமோ: இந்த நோயாளிகளும் டாக்டர்களும் உண்மையானவர்கள் அல்ல", practiceName: "டெமோ டாக்டர்", practiceInside: "டெமோ டாக்டர்", notReal: "தளத்தைப் பார்க்க மட்டுமே. உண்மையான டாக்டர் இல்லை.", registration: (n) => `பதிவு எண் ${n}`,
     askDoctor: (name) => `${name} அவர்களிடம் கேளுங்கள்`, askWhat: "நீங்கள் என்ன கேட்க விரும்புகிறீர்கள்?", askPress: "பட்டனை அழுத்திப் பேசுங்கள்", askListening: "கேட்கிறேன். முடிந்ததும் பட்டனை அழுத்துங்கள்",
     askKept: "டாக்டர் உங்கள் வார்த்தைகளைத் தங்கள் மொழியில், உங்கள் காகிதங்களுடன் படிப்பார். உங்கள் கேள்வி அதிகபட்சம் 30 நாட்கள் வைக்கப்படும்.", askUrgent: "அவசரம் என்றால் இங்கே காத்திருக்க வேண்டாம். 112-ஐ அழையுங்கள்.", askTurnOff: "நிறுத்துங்கள், அனுப்ப வேண்டாம்",
     askSending: "அனுப்புகிறோம்…", askSent: (name) => `${name} அவர்களுக்கு அனுப்பினோம்`, askHere: "டாக்டரிடம் இந்தத் தளம் இப்போது திறந்திருக்கிறது. பதில் இங்கேயே தெரியும்.", askAway: "டாக்டரிடம் இந்தத் தளம் இப்போது திறந்திருக்கவில்லை. திறக்கும்போது உங்கள் கேள்வி தெரியும். காத்திருக்க முடியாவிட்டால் அவரை அழையுங்கள்.",

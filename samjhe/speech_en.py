@@ -37,15 +37,17 @@ def number(value: float) -> str:
     if value == int(value):
         value = int(value)
         return NUMBERS[value] if value < len(NUMBERS) else str(value)
-    return str(value)
+    if value > 1 and value % 1 == 0.5:
+        return f"{number(int(value))} and a half"
+    return {0.25: "a quarter", 0.75: "three quarters"}.get(value) or str(value)
 
 
 def amount(value: float, unit: Unit) -> str:
     one, many = UNITS[unit]
     if value == 0.5:
         return f"half a {one}"
-    if value in (1.5, 2.5):
-        return f"{number(int(value))} and a half {many}"
+    if value < 1:
+        return f"{number(value)} of a {one}" if value in (0.25, 0.75) else f"{value} {many}"
     return f"{number(value)} {one if value == 1 else many}"
 
 
@@ -153,8 +155,8 @@ NOT_SAID_WELL = "I could not say your doctor's answer properly. Please call the 
 
 
 def doctor_says(name: str) -> str:
-    """A pretend doctor has no name, and is never made to sound real."""
-    return f"{name} says:" if name else "This is a demo doctor, not a real one. The demo doctor says:"
+    """A pretend doctor has no name. The screen always says that it is a demo."""
+    return f"{name} says:" if name else "Your doctor says:"
 
 
 ICON = "Ask my doctor"  # under the icon on their home screen

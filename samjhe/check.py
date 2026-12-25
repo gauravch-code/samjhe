@@ -53,6 +53,14 @@ NUMBER_WORDS = {
     80: "eighty अस्सी ఎనభై எண்பது",
     90: "ninety नब्बे తొంభై தொண்ணூறு",
     100: "hundred सौ వంద நூறு",
+    3.5: "మూడున్నర மூன்றரை",
+    4.5: "నాలుగున్నర நான்கரை",
+    5.5: "ఐదున్నర ஐந்தரை",
+    6.5: "ఆరున్నర ஆறரை",
+    7.5: "ఏడున్నర ஏழரை",
+    8.5: "ఎనిమిదిన్నర எட்டரை",
+    9.5: "తొమ్మిదిన్నర ஒன்பதரை",
+    10.5: "పదిన్నర பத்தரை",
     1000: "thousand हज़ार हज़ार हजार వెయ్యి ஆயிரம்",
 }
 NUMBERS = {word: number for number, words in NUMBER_WORDS.items() for word in words.split()}
@@ -125,7 +133,7 @@ def _digits(text: str) -> str:
 def _numbers(transcript: str) -> list[tuple[float, str]]:
     """Every number in the patient's own words, with the word that follows it."""
     text = _digits(transcript.lower())
-    text = re.sub(r"(\d+|one|two) and (?:a )?half", lambda m: f"{NUMBERS.get(m[1]) or int(m[1])}.5", text)
+    text = re.sub(r"(\d+|one|two|three|four|five|six|seven|eight|nine|ten) and (?:a )?half", lambda m: f"{NUMBERS.get(m[1]) or int(m[1])}.5", text)
     text = re.sub(QUARTERS, lambda m: f"{(NUMBERS.get(m[2]) or float(m[2])) + QUARTER_WORDS[m[1]]} ", text)
     words = re.findall(r"\d+(?:\.\d+)?|[^\s\d।॥.,!?;:\"“”‘()\-–—…]+", text)
     numbers: list[tuple[float, str]] = []

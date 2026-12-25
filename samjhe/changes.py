@@ -14,6 +14,9 @@ SAME = [
     (r"\btonight\b", "night"),
     (r"\b(twice|both|couple)\b|दोनों|दुबारा|दोबारा|రెండిం\w*|రెండూ|రెండుసార్లు|இரண்டும்|இருமுறை", " 2 "),
     (r"అరగంట", "సగం గంట"),
+    # A quarter of a tablet. "A quarter past eight" and "పావు తక్కువ ఎనిమిది" are times.
+    (r"\bthree[ -]quarters?\b|ముప్పావు|तीन चौथाई|\bपौन(?=\s)|முக்கால்", " 0.75 "),
+    (r"\b(?:a |one )?quarter\b(?! past| to)|(?<![\u0c00-\u0c7f])పావు(?! ?తక్కువ)(?![\u0c00-\u0c7f])|चौथाई|(?<![\u0b80-\u0bff])கால்(?= (?:மாத்|ஸ்பூ|கப்))", " 0.25 "),
     # "It makes you sleepy" is not a time of day.
     (r"\b(sleep|drows|bed)\w*|नींद|सोने|నిద్ర\w*|పడుకు\w*|தூக்க\w*|தூங்\w*", "·"),
     (r"\b(thrice)\b|तीनों|మూడుసార్లు|மூன்றும்", " 3 "),

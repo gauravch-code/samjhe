@@ -242,7 +242,7 @@ uv run python -m evals.meaning
 
 The same question to Prism gave no false alarm on 30 translations that the app itself had made.
 
-**The voice.** We had 96 sentences spoken and written down again, in Telugu, Hindi and English, with awkward numbers such as "½-0-½", "7:45" and phone numbers. This found a real mistake: the voice silently leaves out "½", in all three languages, so "take ½ tablet" was heard as "take tablet". The app now writes "half" before it speaks. It also gave false alarms, such as "eight a.m." for "8 am". Those are fixed on these same sentences, so new ones may still turn up. Then we changed or removed a number or a time in what was heard, 190 times. The check noticed all of them.
+**The voice.** We had 96 sentences spoken and written down again, in Telugu, Hindi and English, with awkward numbers such as "½-0-½", "7:45" and phone numbers. This found a real mistake: the voice silently leaves out "½", in all three languages, so "take ½ tablet" was heard as "take tablet". The app now writes "half" before it speaks. "1.5 tablets" is said as people say it, ఒకటిన్నర or डेढ़, while "creatinine 1.5" stays "one point five". It also gave false alarms, such as "eight a.m." for "8 am". Those are fixed on these same sentences, so new ones may still turn up. Then we changed or removed a number or a time in what was heard, 190 times. The check noticed all of them.
 
 **Typing in English letters.** We tried 81 short Telugu and Hindi messages, many of them hard ones with "not". The first version turned "paalu taganu", "I will not drink milk", into "I will drink milk", because one short vowel was written wrongly. That is fixed. In our own reading 12 of the 81 translations are still wrong. The doctor is warned about 10 of them, and also about 6 right ones.
 
@@ -279,6 +279,6 @@ The same question to Prism gave no false alarm on 30 translations that the app i
 
 - It never gives medical advice. It only repeats instructions a helper has confirmed, and answers a doctor has checked and sent.
 - An unclear answer is never counted as correct.
-- A demo doctor is never shown as a real one.
+- A demo doctor is never shown as a real one. The screen says so all the time. The voice does not, so that a demo sounds like real use.
 - When medicines are explained, photos, audio and text are not saved by this app. A clinic's patients, papers and questions are, encrypted, for 30 days at most. The voice itself is never saved. Speech, questions and prescription photos to be read go to Sarvam AI, whose own retention rules apply. Papers added by a clinic do not.
 - Voices are AI-generated.
