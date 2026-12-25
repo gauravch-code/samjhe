@@ -173,6 +173,7 @@ def test_a_practice_clinic_is_filled_and_always_says_so(site):
 def test_question_answer_and_say_back(site):
     link = add(site).json()["link"]
     question = ask(site, link).json()["id"]
+    site.replies["English"] = "Do not take it with milk. Wait 2 hours."
     ready = draft(site, question).json()
     assert ready["answer"] == IN_TELUGU and not ready["differs"]
 
@@ -195,8 +196,17 @@ def test_question_answer_and_say_back(site):
 
 def test_the_doctor_is_warned_when_a_number_changes(site):
     question = ask(site, add(site).json()["link"]).json()["id"]
+    site.replies["English"] = "Do not take it with milk. Wait 2 hours."
+    assert not draft(site, question).json()["differs"]
     site.replies["Telugu"] = "పాలతో వేసుకోకండి. 3 గంటలు ఆగండి."
     assert draft(site, question).json()["differs"]
+
+
+def test_the_doctor_is_warned_when_only_the_translation_back_changes(site):
+    """Seen on the live site: the Telugu was right, but came back as 50."""
+    question = ask(site, add(site).json()["link"]).json()["id"]
+    site.replies.update(Telugu="లేదు. భోజనం తర్వాత 1 పారాసెటమాల్ 500 తీసుకోండి.", English="No. Take 1 Paracetamol 50 only after food.")
+    assert draft(site, question, text="No. Take one paracetamol 500 after food.").json()["differs"]
 
 
 def test_a_copied_sentence_is_not_a_translation(site):

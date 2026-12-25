@@ -228,7 +228,9 @@ async def draft(
     key = secrets.token_urlsafe(9)
     async with _changing(request, who, question) as asked:
         asked.drafts = {key: Answer(said=said, language=language, answer=answer)}  # only the newest can be sent
-    return {"draft": key, "said": said, "answer": answer, "back": back, "differs": _differs(said, answer)}
+    # Either translation can slip. If only the one back did, the doctor must still look twice.
+    differs = _differs(said, answer) or _differs(said, back)
+    return {"draft": key, "said": said, "answer": answer, "back": back, "differs": differs}
 
 
 @router.post("/api/doctor/send")

@@ -83,7 +83,7 @@ There are three separate pages, and each link opens only one of them:
 - **The app never answers a question and never judges the reply.** A person does both.
 - **Alerts.** They use the phone's own notifications, so the page can be closed. They never show a name or a question, because anyone can see a locked phone. On an iPhone, the page must first be added to the Home Screen.
 - **What is kept.** Names, notes, papers, questions and answers are encrypted before they reach the database. Each is tied to its patient, so a mix-up in the database gives an error, not the wrong report. They are deleted after 30 days, or as soon as the clinic removes the patient, whose link then stops working. The assistant must confirm that the patient agreed. Photos are made smaller in the browser, which also removes the place and time hidden inside them.
-- **Checking the translation.** Sarvam's two translation models each changed the meaning of a test sentence, such as "Should I stop the tablet?". Sarvam 105B, told to write the plain meaning first, did not on the same sentences. It can still be wrong, so the doctor sees the answer translated back before sending it. Code warns them if a number, a time of day, or "before" or "after" changed.
+- **Checking the translation.** Sarvam's two translation models each changed the meaning of a test sentence, such as "Should I stop the tablet?". Sarvam 105B, told to write the plain meaning first, did not on the same sentences. It can still be wrong, so the doctor sees the answer translated back before sending it. Code warns them if a number, a time of day, or "before" or "after" changed in either translation.
 
 **Trying it.** "Try the doctor's page" on the front page opens a practice clinic with three made-up patients and their made-up reports. Open one patient in another tab, or send their link to your phone, and ask something. Every screen, and the voice, says that this is not a real doctor. Never put a real report there. It is all deleted after a day.
 
@@ -199,7 +199,7 @@ uv run python -m evals.run --saved
 - While alerts are on, the doctor's private link is kept in that browser, so an alert can open the question. Turn them on only on your own device.
 - Alerts were tested with Chrome on a computer, not yet on a real phone. The phone's maker decides when an alert arrives, and it can be late.
 - Before a clinic could use this with real patients, it would need a legal and medical review.
-- The warning about changed numbers was fixed on 24 translations and 6 deliberate mistakes that we wrote, and gives the right result on all of them. It has not been tested on new ones. It does not notice other changes, such as a lost "not".
+- The warning about changed numbers was fixed on 24 translations and 6 deliberate mistakes that we wrote, and gives the right result on all of them. On the live site it then missed a "500" that came back as "50", so it now checks the translation back too. That part has not been measured for false alarms. It does not notice other changes, such as a lost "not".
 - No doctor and no fluent Hindi reader has checked the translations.
 - Checked medicine words are kept in memory until the server restarts, without any link to a patient.
 - On Android, a link cannot set when the alert sounds, so the page asks the person to set it. Some other calendar apps ignore the alarm in a calendar file. On one real iPhone, reminders, sharing the voice note, opening the camera and the front page all worked. Android has not been tested on a real phone yet.
