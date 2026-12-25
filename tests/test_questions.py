@@ -2,84 +2,16 @@
 
 import base64
 import json
-import os
 from dataclasses import astuple, replace
 
-import http_ece
-import httpx
 import pytest
-from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi.testclient import TestClient
 from py_vapid import Vapid02
 
 from samjhe import alerts, config, main, passes, questions
-from samjhe.languages import VOICES
-from samjhe.sarvam import Sarvam
-from tests.test_check import medicine
-
-MEDICINES = json.dumps([medicine().model_dump(mode="json")])
-IN_TELUGU, IN_ENGLISH = "పాలతో వేసుకోకండి. 2 గంటలు ఆగండి.", "Can I take it with milk?"
-PNG = b"\x89PNG\r\n\x1a\n secret blood report"
-DOCTOR, OTHER = passes.invite("Dr. Asha Rao", "TSMC 12345"), passes.invite("Dr. Asha Rao", "TSMC 12345")
-ASSISTANT = passes.read(DOCTOR, "doctor").for_assistant()
-
-
-@pytest.fixture
-def site(monkeypatch):
-    monkeypatch.setattr(config, "API_KEY", "test-key")
-    monkeypatch.setattr(config, "CACHE_TEST_DATA", False)
-    monkeypatch.setattr(config, "DATABASE_URL", os.getenv("TEST_DATABASE_URL", ""))
-    questions.last_seen.clear()
-    replies = {"Telugu": IN_TELUGU, "English": IN_ENGLISH}
-
-    def sarvam(request):
-        if request.url.path == "/text-to-speech":
-            return httpx.Response(200, json={"audios": [base64.b64encode(b"sound").decode()]})
-        if request.url.path == "/transliterate":
-            return httpx.Response(200, json={"transliterated_text": ""})
-        wanted = json.loads(json.loads(request.content)["messages"][1]["content"])["say_it_in"]
-        message = {"content": json.dumps({"english": "", "answer": replies[wanted]})}
-        return httpx.Response(200, json={"choices": [{"message": message}], "usage": {}})
-
-    def phones(request):
-        client.sent.append(request)
-        return httpx.Response(client.phone_says)
-
-    with TestClient(main.app) as client:
-        transport = httpx.MockTransport(sarvam)
-        main.app.state.sarvam = Sarvam(httpx.AsyncClient(transport=transport, base_url="https://sarvam.test"))
-        main.app.state.alerts = httpx.AsyncClient(transport=httpx.MockTransport(phones))
-        client.replies, client.sent, client.phone_says = replies, [], 201
-        client.portal.call(main.app.state.store.shelf.forget, float("inf"))  # start empty
-        client.kept = lambda: client.portal.call(main.app.state.store.shelf.size)
-        yield client
-
-
-def add(site, clinic=ASSISTANT, name="Test Patient", files=(PNG,), **more):
-    data = {"clinic": clinic, "name": name, "note": "Weak kidneys", "language": "te", "agreed": "true", **more}
-    return site.post("/api/clinic/patient", data=data, files=[("files", ("x.png", file, "image/png")) for file in files])
-
-
-def ask(site, to, text="పాలతో వేసుకోవచ్చా?"):
-    return site.post("/api/ask", data={"to": to, "language": "te", "medicines": MEDICINES, "text": text})
-
-
-def inbox(site, doctor=DOCTOR):
-    return site.post("/api/doctor/inbox", json={"doctor": doctor, "language": "en"})
-
-
-def draft(site, question, doctor=DOCTOR, text="Don't take it with milk. Wait 2 hours."):
-    return site.post("/api/doctor/draft", data={"doctor": doctor, "question": question, "language": "en", "text": text})
-
-
-def report(site, given, key):
-    return site.post("/api/clinic/report", json={"clinic": given, "report": key})
-
-
-def answer(site, question):
-    ready = draft(site, question).json()
-    chosen = {"doctor": DOCTOR, "question": question, "draft": ready["draft"]}
-    assert site.post("/api/doctor/send", json=chosen).status_code == 200
+from samjhe.languages import VOICES, Language
+from samjhe.sarvam import already_in
+from tests.clinic_site import ASSISTANT, DOCTOR, IN_ENGLISH, IN_TELUGU, OTHER, PNG, add, answer, ask, draft, inbox, phone, report, site, turn_on  # noqa: F401
 
 
 # ---------- Who can open what ----------
@@ -91,14 +23,16 @@ def test_the_doctor_sees_the_reports_and_the_patient_only_asked(site):
     card = inbox(site).json()["questions"][0]
     assert card["shown"] == IN_ENGLISH and card["medicines"][0]["name"] == "Test A"
     assert (card["patient"]["name"], card["patient"]["note"]) == ("Test Patient", "Weak kidneys")
-    given = report(site, DOCTOR, card["patient"]["reports"][0]["id"])
+    given = report(site, DOCTOR, card["id"], card["patient"]["reports"][0]["id"])
     assert given.content == PNG and given.headers["content-type"] == "image/png"
 
 
 def test_a_patients_link_opens_nothing_but_their_questions(site):
     patient = add(site).json()
     link, key = patient["link"], patient["reports"][0]["id"]
-    assert report(site, link, key).status_code == inbox(site, link).status_code == 403
+    asked = ask(site, link).json()["id"]
+    assert report(site, link, asked, key).status_code == inbox(site, link).status_code == 403
+    assert report(site, ASSISTANT, asked, key).status_code == 403
     assert site.post("/api/clinic/open", json={"clinic": link}).status_code == add(site, link).status_code == 403
     told = site.post("/api/ask/doctor", json={"to": link}).json()
     assert told["patient"] == "Test Patient" and "Weak" not in json.dumps(told) and key not in json.dumps(told)
@@ -121,7 +55,7 @@ def test_another_doctor_with_the_same_name_sees_nothing(site):
     question = ask(site, patient["link"]).json()["id"]
     assert inbox(site, OTHER).json()["questions"] == []
     assert draft(site, question, OTHER).status_code == 404
-    assert report(site, OTHER, patient["reports"][0]["id"]).status_code == 404
+    assert report(site, OTHER, question, patient["reports"][0]["id"]).status_code == 404
     assert site.post("/api/clinic/remove", json={"clinic": OTHER, "patient": patient["id"]}).status_code == 404
 
 
@@ -156,12 +90,13 @@ def test_removing_a_patient_removes_everything_about_them(site):
 def test_a_practice_clinic_is_filled_and_always_says_so(site):
     given = site.post("/api/doctor/practice").json()["doctor"]
     seen = inbox(site, given).json()
-    assert (seen["name"], seen["registration"], seen["practice"]) == ("", "", True)
+    assert (seen["name"], seen["registration"], seen["practice"], seen["second"]) == ("", "", True, False)
     patients = site.post("/api/clinic/open", json={"clinic": given}).json()["patients"]
     assert {p["name"] for p in patients} == {t["name"] for t in seen["tries"]} and len(patients) == 3
     for patient in patients:
+        asked = ask(site, patient["link"]).json()["id"]
         for one in patient["reports"]:
-            assert report(site, given, one["id"]).content.startswith(b"\x89PNG")
+            assert report(site, given, asked, one["id"]).content.startswith(b"\x89PNG")
     assert site.post("/api/ask/doctor", json={"to": seen["tries"][0]["link"]}).json()["practice"]
     assert [add(site, given).status_code for _ in range(8)] == [200] * 7 + [507]
     assert inbox(site).json()["tries"] == []  # a real doctor's page never opens a patient's link
@@ -236,21 +171,6 @@ def test_the_rest_of_the_site_works_when_the_database_is_away(monkeypatch):
 # ---------- Alerts ----------
 
 
-@pytest.fixture
-def phone():
-    key, secret = ec.generate_private_key(ec.SECP256R1()), b"0123456789abcdef"
-    keys = {"p256dh": alerts._text(alerts._point(key.public_key())), "auth": alerts._text(secret)}
-
-    def read(request):
-        return json.loads(http_ece.decrypt(request.content, private_key=key, auth_secret=secret, version="aes128gcm"))
-
-    return {"endpoint": "https://web.push.apple.com/abc", "keys": keys}, read
-
-
-def turn_on(site, phone, doctor=DOCTOR):
-    return site.post("/api/alerts/on", json={"doctor": doctor, "language": "hi", "phone": phone})
-
-
 def test_the_doctors_phone_is_alerted_without_giving_anything_away(site, phone):
     address, read = phone
     link = add(site).json()["link"]
@@ -270,7 +190,6 @@ def test_alerts_go_only_to_phones_of_this_doctor(site, phone):
     address, _ = phone
     link = add(site).json()["link"]
     assert turn_on(site, address, OTHER).status_code == 200
-    assert turn_on(site, address, link).status_code == turn_on(site, address, ASSISTANT).status_code == 403
     ask(site, link)
     assert len(site.sent) == 1  # only the other doctor's "alerts are on"
 
@@ -285,13 +204,25 @@ def test_nothing_is_sent_to_an_address_that_is_not_a_phones(site, phone, endpoin
     assert not site.sent
 
 
-def test_a_phone_that_turned_alerts_off_is_forgotten(site, phone):
+def test_a_phone_that_turned_alerts_off_is_forgotten(site, phone, monkeypatch):
     turn_on(site, phone[0])
-    site.phone_says = 410
+    site.phone_says, site.sent[:] = 410, []
     link = add(site).json()["link"]
     assert ask(site, link).json()["reach"] == "away"
+    tries = len(alerts.TRY_AGAIN_AFTER) + 1
+    assert len(site.sent) == tries  # one "gone" can be a mistake of the service
     ask(site, link)
-    assert len(site.sent) == 2
+    assert len(site.sent) == 2 * tries  # and a new address is not forgotten at once
+    monkeypatch.setattr(alerts, "NEW", 0)
+    ask(site, link)
+    ask(site, link)
+    assert len(site.sent) == 3 * tries
+
+
+def test_one_wrong_answer_from_the_service_loses_no_alert(site, phone):
+    says = iter([410, 201])
+    site.phone_says = lambda: next(says)
+    assert turn_on(site, phone[0]).status_code == 200
 
 
 @pytest.mark.parametrize(
@@ -309,3 +240,33 @@ def test_a_phone_that_turned_alerts_off_is_forgotten(site, phone):
 )
 def test_the_warning_is_for_real_changes(said, answer, differs):
     assert questions._differs(said, answer) is differs
+
+
+@pytest.mark.parametrize(
+    ("text", "language", "same"),
+    [
+        ("I should not take the pain tablet because my kidneys are weak.", Language.ENGLISH, True),
+        ("Can I take it with milk?", Language.ENGLISH, True),
+        ("नहीं लेना है", Language.HINDI, True),
+        ("Dolo 650 వేసుకోను", Language.TELUGU, True),
+        ("mokalu noppiga unnayi, mandu vesukovacha", Language.ENGLISH, False),  # Telugu in English letters
+        ("main yeh goli doodh ke saath le sakti hoon kya", Language.ENGLISH, False),  # Hindi in English letters
+        ("नहीं लेना है", Language.TELUGU, False),
+        ("I will not take it.", Language.HINDI, False),
+    ],
+)
+def test_words_already_in_the_right_language_are_left_alone(text, language, same):
+    assert already_in(text, language) is same
+
+
+def test_a_patient_who_types_in_english_is_shown_word_for_word(site):
+    question = ask(site, add(site).json()["link"], text="Can I take it? My kidneys are weak.").json()["id"]
+    site.replies["English"] = "My kidneys are exact."  # what the model really made of it on 24 Dec 2026
+    card = inbox(site).json()["questions"][0]
+    assert card["id"] == question and card["shown"] == card["said"] == "Can I take it? My kidneys are weak."
+
+
+def test_the_doctor_is_warned_when_the_patients_words_lost_a_time(site):
+    ask(site, add(site).json()["link"], text="రేపు ఉదయం 2 మాత్రలు వేసుకోవచ్చా?")
+    site.replies["English"] = "Can I take the tablets?"
+    assert inbox(site).json()["questions"][0]["said_differs"] is True

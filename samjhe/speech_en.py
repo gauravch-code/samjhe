@@ -155,7 +155,25 @@ def doctor_says(name: str) -> str:
     return f"{name} says:" if name else "This is a practice doctor, not a real one. The practice doctor says:"
 
 
-# Alerts on the doctor's phone: a title and a line. Never a name or a question.
+ICON = "Ask my doctor"  # under the icon on their home screen
+WILL_CALL = {
+    "clinic family": "Your clinic and your family have been asked to call you.",
+    "clinic": "Your clinic has been asked to call you.",
+    "family": "Your family has been asked to call you.",
+    "": "Please call the clinic, or ask someone at home to help you.",
+}
+
+
+def nobody(told: list[str]) -> str:
+    """Promises only what really happened: `told` has the clinic, the family, both or nobody."""
+    return f"No doctor is free yet. {WILL_CALL[' '.join(told)]} If an answer comes, it will be here. In an emergency, call 112."
+
+
+# Alerts: a title and a line. Never a name, a question or an answer.
 ALERT_QUESTION = ("A patient needs your help", "Tap to see the question and their reports.")
 ALERT_BACK = ("A patient repeated your answer", "Tap to check that they understood.")
-ALERT_ON = ("Alerts are on", "You will be told here when a patient asks a question.")
+ALERT_ON = ("Alerts are on", "You will be told here when you are needed.")
+ALERT_OFFER = ("A patient needs a doctor", "Their own doctor is busy. Tap to help.")
+ALERT_CALL = ("A patient needs a call", "No doctor has answered yet. Tap to see who.")
+ALERT_FAMILY = ("Please call your family member", "They asked a doctor something, and nobody has answered yet.")
+ALERT_ANSWER = ("Your doctor has answered", "Tap to hear the answer.")

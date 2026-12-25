@@ -1,0 +1,98 @@
+"""A clinic with pretend phones and a pretend Sarvam, for the tests that need one."""
+
+import base64
+import json
+import os
+from dataclasses import astuple, replace
+
+import http_ece
+import httpx
+import pytest
+from cryptography.hazmat.primitives.asymmetric import ec
+from fastapi.testclient import TestClient
+from py_vapid import Vapid02
+
+from samjhe import alerts, config, main, passes, questions, relay
+from samjhe.languages import VOICES
+from samjhe.sarvam import Sarvam
+from tests.test_check import medicine
+
+MEDICINES = json.dumps([medicine().model_dump(mode="json")])
+IN_TELUGU, IN_ENGLISH = "పాలతో వేసుకోకండి. 2 గంటలు ఆగండి.", "Can I take it with milk?"
+PNG = b"\x89PNG\r\n\x1a\n secret blood report"
+DOCTOR, OTHER = passes.invite("Dr. Asha Rao", "TSMC 12345"), passes.invite("Dr. Asha Rao", "TSMC 12345")
+ASSISTANT = passes.read(DOCTOR, "doctor").for_assistant()
+
+
+@pytest.fixture
+def site(monkeypatch):
+    monkeypatch.setattr(config, "API_KEY", "test-key")
+    monkeypatch.setattr(config, "CACHE_TEST_DATA", False)
+    monkeypatch.setattr(config, "DATABASE_URL", os.getenv("TEST_DATABASE_URL", ""))
+    relay.last_seen.clear()
+    monkeypatch.setattr(alerts, "TRY_AGAIN_AFTER", (0, 0, 0))
+    replies = {"Telugu": IN_TELUGU, "English": IN_ENGLISH}
+
+    def sarvam(request):
+        if request.url.path == "/text-to-speech":
+            return httpx.Response(200, json={"audios": [base64.b64encode(b"sound").decode()]})
+        if request.url.path == "/transliterate":
+            return httpx.Response(200, json={"transliterated_text": ""})
+        wanted = json.loads(json.loads(request.content)["messages"][1]["content"])["say_it_in"]
+        message = {"content": json.dumps({"english": "", "answer": replies[wanted]})}
+        return httpx.Response(200, json={"choices": [{"message": message}], "usage": {}})
+
+    def phones(request):
+        client.sent.append(request)
+        return httpx.Response(client.phone_says() if callable(client.phone_says) else client.phone_says)
+
+    with TestClient(main.app) as client:
+        transport = httpx.MockTransport(sarvam)
+        main.app.state.sarvam = Sarvam(httpx.AsyncClient(transport=transport, base_url="https://sarvam.test"))
+        main.app.state.alerts = httpx.AsyncClient(transport=httpx.MockTransport(phones))
+        client.replies, client.sent, client.phone_says = replies, [], 201
+        client.portal.call(main.app.state.store.shelf.forget, float("inf"))  # start empty
+        client.kept = lambda: client.portal.call(main.app.state.store.shelf.size)
+        yield client
+
+
+def add(site, clinic=ASSISTANT, name="Test Patient", files=(PNG,), **more):
+    data = {"clinic": clinic, "name": name, "note": "Weak kidneys", "language": "te", "agreed": "true", **more}
+    return site.post("/api/clinic/patient", data=data, files=[("files", ("x.png", file, "image/png")) for file in files])
+
+
+def ask(site, to, text="పాలతో వేసుకోవచ్చా?"):
+    return site.post("/api/ask", data={"to": to, "language": "te", "medicines": MEDICINES, "text": text})
+
+
+def inbox(site, doctor=DOCTOR):
+    return site.post("/api/doctor/inbox", json={"doctor": doctor, "language": "en"})
+
+
+def draft(site, question, doctor=DOCTOR, text="Don't take it with milk. Wait 2 hours."):
+    return site.post("/api/doctor/draft", data={"doctor": doctor, "question": question, "language": "en", "text": text})
+
+
+def report(site, given, question, key):
+    return site.post("/api/doctor/report", json={"doctor": given, "question": question, "report": key})
+
+
+def answer(site, question):
+    ready = draft(site, question).json()
+    chosen = {"doctor": DOCTOR, "question": question, "draft": ready["draft"]}
+    assert site.post("/api/doctor/send", json=chosen).status_code == 200
+
+
+@pytest.fixture
+def phone():
+    key, secret = ec.generate_private_key(ec.SECP256R1()), b"0123456789abcdef"
+    keys = {"p256dh": alerts._text(alerts._point(key.public_key())), "auth": alerts._text(secret)}
+
+    def read(request):
+        return json.loads(http_ece.decrypt(request.content, private_key=key, auth_secret=secret, version="aes128gcm"))
+
+    return {"endpoint": "https://web.push.apple.com/abc", "keys": keys}, read
+
+
+def turn_on(site, phone, doctor=DOCTOR):
+    return site.post("/api/alerts/on", json={"link": doctor, "language": "hi", "phone": phone})

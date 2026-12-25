@@ -156,7 +156,25 @@ def doctor_says(name: str) -> str:
     return f"{name} का जवाब है:" if name else "यह सिर्फ़ आज़माने के लिए है, असली डॉक्टर नहीं हैं। उनका जवाब है:"
 
 
-# Alerts on the doctor's phone: a title and a line. Never a name or a question.
+ICON = "डॉक्टर से पूछिए"  # under the icon on their home screen
+WILL_CALL = {
+    "clinic family": "आपके क्लिनिक और घरवालों से कहा गया है कि आपको फ़ोन करें।",
+    "clinic": "आपके क्लिनिक से कहा गया है कि आपको फ़ोन करें।",
+    "family": "आपके घरवालों से कहा गया है कि आपको फ़ोन करें।",
+    "": "क्लिनिक को फ़ोन कीजिए, या घर में किसी से मदद लीजिए।",
+}
+
+
+def nobody(told: list[str]) -> str:
+    """Promises only what really happened: `told` has the clinic, the family, both or nobody."""
+    return f"अभी कोई डॉक्टर ख़ाली नहीं है। {WILL_CALL[' '.join(told)]} जवाब आएगा तो यहीं दिखेगा। इमरजेंसी में 112 पर फ़ोन कीजिए।"
+
+
+# Alerts: a title and a line. Never a name, a question or an answer.
 ALERT_QUESTION = ("एक मरीज़ को आपकी मदद चाहिए", "सवाल और रिपोर्ट देखने के लिए छुइए।")
 ALERT_BACK = ("मरीज़ ने आपका जवाब दोहराया", "सही समझा या नहीं, देखने के लिए छुइए।")
-ALERT_ON = ("सूचनाएँ चालू हैं", "मरीज़ के सवाल पूछने पर यहाँ बताया जाएगा।")
+ALERT_ON = ("सूचनाएँ चालू हैं", "जब आपकी ज़रूरत होगी, यहाँ बताया जाएगा।")
+ALERT_OFFER = ("एक मरीज़ को डॉक्टर चाहिए", "उनके अपने डॉक्टर व्यस्त हैं। मदद के लिए छुइए।")
+ALERT_CALL = ("एक मरीज़ को फ़ोन कीजिए", "अभी किसी डॉक्टर ने जवाब नहीं दिया। किसे, यह देखने के लिए छुइए।")
+ALERT_FAMILY = ("अपने घर के मरीज़ को फ़ोन कीजिए", "उन्होंने डॉक्टर से कुछ पूछा है, और अभी जवाब नहीं मिला।")
+ALERT_ANSWER = ("आपके डॉक्टर का जवाब आ गया", "सुनने के लिए छुइए।")

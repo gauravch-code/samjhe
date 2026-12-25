@@ -1,5 +1,6 @@
 """The web app. Explaining medicines keeps nothing. Only a clinic's patients and questions are kept, in store.py."""
 
+import asyncio
 from contextlib import asynccontextmanager
 from typing import Annotated
 
@@ -11,7 +12,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 
-from . import alerts, clinic, config, handover, listening, questions, take_home
+from . import alerts, clinic, config, handover, listening, questions, relay, take_home
 from .check import check, only_spoken_times
 from .languages import VOICES, Language
 from .limits import KnowVisitor
@@ -32,7 +33,9 @@ STATIC = config.ROOT / "samjhe" / "static"
 async def lifespan(app: FastAPI):
     app.state.sarvam, app.state.store = Sarvam(), Store.new()
     app.state.alerts = httpx.AsyncClient()
+    watching = asyncio.create_task(relay.watch(app))
     yield
+    watching.cancel()
     await app.state.alerts.aclose()
     await app.state.store.close()
     await app.state.sarvam.close()
@@ -52,7 +55,7 @@ app.add_middleware(KnowVisitor, header=config.VISITOR_HEADER)
 if config.CACHE_TEST_DATA:
     app.include_router(listening.router)
 app.include_router(handover.router)
-for part in (clinic, questions, alerts):
+for part in (clinic, questions, relay, alerts):
     app.include_router(part.router)
 app.mount("/static", FreshFiles(directory=STATIC), name="static")
 
@@ -135,6 +138,27 @@ async def clinic_page():
 async def ask_page():
     """The patient's page, with one thing to do."""
     return FileResponse(STATIC / "ask.html")
+
+
+@app.get("/try")
+async def both_sides():
+    """A practice clinic with the patient's phone and the doctor's screen next to each other."""
+    return FileResponse(STATIC / "try.html")
+
+
+@app.get("/ask.webmanifest")
+async def ask_icon(language: Language = Language.ENGLISH):
+    """The icon on the patient's phone. It has no start address, so it opens the page it was made from."""
+    name = VOICES[language].words.ICON
+    icons = [{"src": f"/static/icons/icon-{size}.png", "sizes": f"{size}x{size}", "type": "image/png"} for size in (192, 512)]
+    look = {"display": "standalone", "background_color": "#d6e6d3", "theme_color": "#d6e6d3", "icons": icons}
+    return JSONResponse({"name": name, "short_name": name, **look}, media_type="application/manifest+json")
+
+
+@app.get("/family")
+async def family_page():
+    """Tells a patient's family when the patient needs a call."""
+    return FileResponse(STATIC / "family.html")
 
 
 @app.get("/alerts.js")

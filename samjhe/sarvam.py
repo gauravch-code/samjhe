@@ -131,6 +131,31 @@ SCRIPTS = {
 }
 
 
+# Words that are English, and are not Hindi, Telugu or Tamil words typed in English letters.
+# "the", "to", "me", "main", "is" and "are" are left out for that reason: Hindi has words that look the same.
+ENGLISH_WORDS = set(
+    "i my can cannot can't don't not will won't should and because have has had with without this that it of for from "
+    "you your she he her his they what when which how after before take taking tablet tablets doctor's if am was were "
+    "feel need go come tomorrow today morning night every day days".split()
+)
+
+
+def looks_english(text: str) -> bool:
+    if re.search("[\u0900-\u0d7f]", text):
+        return False
+    words = re.findall(r"[a-z']+", text.lower().replace("’", "'"))
+    known = [word for word in words if word in ENGLISH_WORDS]
+    return len(set(known)) >= 2 and len(known) >= 0.3 * len(words)
+
+
+def already_in(text: str, language: Language) -> bool:
+    """People do not always write in the language they chose. Such words must not be "translated" into themselves."""
+    if language is Language.ENGLISH:
+        return looks_english(text)
+    right = len(re.findall(f"[{SCRIPTS[language][1]}]", text))
+    return right >= 0.6 * max(1, len(re.findall(r"[^\W\d_]|[\u0900-\u0d7f]", text)))
+
+
 class PassedOn(BaseModel):
     english: str
     answer: str
@@ -311,7 +336,7 @@ class Sarvam:
 
     async def pass_on(self, said: str, source: Language, target: Language) -> str:
         """Say the same thing in another language. Raises an error rather than give back a bad one."""
-        if source == target:
+        if already_in(said, target) or (source == target and not looks_english(said)):
             return said
         name, letters = SCRIPTS[target]
         words = json.dumps({"said": said, "say_it_in": name}, ensure_ascii=False)

@@ -20,6 +20,8 @@ MOST_REPORTS = 12  # for one patient
 MAX_REPORT_BYTES = 5_000_000
 SAMPLES = config.ROOT / "samjhe" / "static" / "practice"
 
+PHONE = r"^[+\d][\d -]{4,18}$|^$"
+
 BAD_PASS = ("pass", "This link does not work. Ask for a new one.")
 NO_PATIENT = ("patient", "This patient is no longer here.")
 
@@ -38,6 +40,8 @@ class Patient(BaseModel):
     note: str = ""
     language: Language
     reports: list[Report] = []
+    share: bool = False  # may another checked doctor see the papers and answer?
+    phone: str = ""
     made: float = Field(default_factory=time.time)
 
 
@@ -108,12 +112,12 @@ MADE_UP = [
 
 async def fill_practice(request: Request, who: passes.Pass) -> None:
     store = request.app.state.store
-    if not who.practice or await store.load("filled", who.room, f"filled-{who.room}"):
+    if not who.practice or who.name == passes.SECOND or await store.load("filled", who.room, f"filled-{who.room}"):
         return
     now = time.time()
     await store.save("filled", who.room, f"filled-{who.room}", b"yes", made=now, keep=KEEP_PRACTICE)
     for at, (name, note, language, samples) in enumerate(MADE_UP):
-        patient = Patient(name=name, note=note, language=language, made=now - at)
+        patient = Patient(name=name, note=note, language=language, share=True, made=now - at)
         for sample in samples:
             report = Report(id=secrets.token_urlsafe(12), kind="image/png")
             # The picture itself is part of the site, so only its name is kept.
@@ -133,13 +137,9 @@ class About(Opened):
     patient: str = Field(max_length=60)
 
 
-class OneReport(Opened):
-    report: str = Field(max_length=60)
-
-
 def _shown(who: passes.Pass, patient: Patient) -> dict:
     left = (patient.made + keep_for(who) - time.time()) / DAY
-    return {**patient.model_dump(exclude={"made"}), "link": who.for_patient(patient.id), "days_left": max(1, round(left))}
+    return {**patient.model_dump(exclude={"made"}), "link": who.for_patient(patient.id), "family": who.for_family(patient.id), "days_left": max(1, round(left))}
 
 
 async def patients_of(request: Request, who: passes.Pass) -> list[Patient]:
@@ -162,10 +162,12 @@ async def add_patient(
     language: Annotated[Language, Form()],
     agreed: Annotated[bool, Form()] = False,
     note: Annotated[str, Form(max_length=400)] = "",
+    share: Annotated[bool, Form()] = False,
+    phone: Annotated[str, Form(max_length=20, pattern=PHONE)] = "",
     files: Annotated[list[UploadFile], File()] = [],  # noqa: B006
 ):
     who = allowed(clinic, "assistant", "doctor")
-    patient = Patient(name=" ".join(name.split()), note=note.strip(), language=language)
+    patient = Patient(name=" ".join(name.split()), note=note.strip(), language=language, share=share, phone=phone)
     if not patient.name or not agreed:
         raise HTTPException(422, ("agree", "Write the patient's name, and ask if they agree."))
     if len(await request.app.state.store.all("patient", who.room)) >= (MOST_IN_PRACTICE if who.practice else MOST_PATIENTS):
@@ -187,11 +189,9 @@ async def add_reports(
     return _shown(who, found)
 
 
-@router.post("/api/clinic/report")
-async def give_report(request: Request, wanted: OneReport):
-    """The report itself. It has no address of its own, so it cannot be opened without a doctor's or assistant's link."""
-    who = allowed(wanted.clinic, "assistant", "doctor")
-    if not (whole := await request.app.state.store.load("report", who.room, wanted.report)):
+async def show_report(request: Request, room: str, key: str) -> Response:
+    """The report itself. It has no address of its own, so it opens only from a doctor's page."""
+    if not (whole := await request.app.state.store.load("report", room, key)):
         raise HTTPException(404, NO_PATIENT)
     kind, _, data = whole.partition(b"\n")
     if kind == b"sample":
