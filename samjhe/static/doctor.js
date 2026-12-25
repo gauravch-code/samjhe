@@ -127,7 +127,9 @@ function drawReply(card) {
     if (!text.value.trim()) return text.focus();
     prepare(card, { text: text.value });
   };
-  box.append(mic, label, text, check);
+  box.append(mic, label, text);
+  if (news.practice) box.append(button(t("docUseExample"), "second small", () => { text.value = card.text = t("docExample"); check.focus(); }));
+  box.append(check);
   // The patient's own doctor can pass a question on once, and a helping doctor can give it back.
   if (card.q.state === "waiting" && (card.q.of || card.q.stage === "own")) box.append(button(t("docBusy"), "second", () => act(card, () => post("/api/doctor/busy", json({ doctor: pass, question: card.q.id })))));
   return box;
@@ -279,9 +281,12 @@ function drawOffers() {
   }));
 }
 
+// On the page with both sides, the patient whose screen is open comes first.
+let beside = "";
+function putFirst(name) { if (name !== beside) { beside = name; if (news) drawCards(); } }
 function drawCards() {
   const order = { waiting: 0, said_back: 0, answered: 1, understood: 2 };
-  const place = (q) => (q.by && order[q.state] === 0 ? 1 : order[q.state]);
+  const place = (q) => (q.by && order[q.state] === 0 ? 1 : order[q.state]) - (q.patient.name === beside && needsMe(q) ? 1 : 0);
   const list = [...news.questions].sort((a, b) => place(a) - place(b) || b.minutes - a.minutes);
   for (const [id, card] of cards) if (!list.some((q) => q.id === id)) { card.el.remove(); cards.delete(id); }
   for (const q of list) {
@@ -340,6 +345,7 @@ function setLanguage(code) {
   try { localStorage.setItem("language", code); } catch { /* the choice still works for now */ }
   $("languages").replaceChildren(...OFFERED.map((other) => choice(other, other === code, () => { if (!talking) { setLanguage(other); $("languages").querySelector("[aria-pressed=true]").focus(); } })));
   fillWords();
+  $("gets").replaceChildren(...t("docGets").map((line) => make("li", line)));
   document.title = t("docInvited");
   for (const card of cards.values()) card.draft = null;  // it was written in the other language
   if (news) alerts.draw();

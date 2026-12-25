@@ -84,6 +84,14 @@ async function readPhoto(file) {
   } finally { clearInterval(timer); if (reading === mine) reading = null; }
 }
 for (const input of [$("camera"), $("photo")]) input.onchange = () => { const file = input.files[0]; input.value = ""; if (file) readPhoto(file); };
+// For visitors without a prescription at hand.
+$("sample").onclick = async () => {
+  try {
+    const picture = await fetch("/static/practice/lakshmi-prescription.png");
+    if (!picture.ok) throw new TypeError("no picture");
+    readPhoto(new File([await picture.blob()], "prescription.png", { type: "image/png" }));
+  } catch (error) { $("startError").textContent = explainFailure(error); }
+};
 $("cancel").onclick = () => reading?.abort();
 
 /* ---------- Form ---------- */

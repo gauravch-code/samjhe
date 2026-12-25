@@ -1,5 +1,5 @@
 // Front page only. Scrolling moves the sun through one day while one conversation unfolds: the patient asks
-// about a neighbour's painkiller, her doctor says no, and the capsule is gone again. Nothing here is needed to use the app.
+// about a neighbour's painkiller, her doctor says no, and the capsule disappears. Nothing here is needed to use the app.
 "use strict";
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -132,6 +132,7 @@ function town(seed, tallest, windows) {
   return g;
 }
 
+const PLACE = [480, 96];  // where the neighbour's capsule floats, above the town
 let drawStory = () => {}, labelStory = () => {};
 let spin = 0, spinning = 0, capsuleAt = [0, 0, 0];
 function startStory() {
@@ -140,7 +141,7 @@ function startStory() {
   const demo = find("#demo"), thread = find(".thread"), steps = [...thread.children], how = find(".how"), hello = find("#hello"), moon = find(".moon");
   const still = matchMedia("(prefers-reduced-motion: reduce)"), canvas = find("#capsule");
   const mixed = (a, b, amount) => a.map((c, i) => Math.round(lerp(c, b[i], amount)));
-  let paint = capsulePainter(canvas), svg, flat, flatExtra;
+  let paint = capsulePainter(canvas), svg, flat;
 
   const roofs = draw("svg", { viewBox: "0 0 600 320" }), far = town(11, 58, false), near = town(29, 36, true);
   far.setAttribute("class", "far");
@@ -154,13 +155,10 @@ function startStory() {
 
   labelStory = () => {
     svg = drawDay(track, { times: [], unit: "capsule", amount: 1 }, helper, { lights: false });
-    // Flat capsules tell the same story where 3D is missing or stops working.
-    [flat, flatExtra] = ["night", "morning"].map((slot) => {
-      const g = pill({ unit: "capsule", amount: 1 }, helper), x = POINTS[slot][0];
-      g.setAttribute("transform", `translate(${x} ${height(x)}) scale(1.6)`);
-      svg.append(g);
-      return g;
-    });
+    // A flat capsule tells the same story where 3D is missing or stops working.
+    flat = pill({ unit: "capsule", amount: 1 }, helper);
+    flat.setAttribute("transform", `translate(${PLACE}) scale(1.6)`);
+    svg.append(flat);
     drawStory();
   };
   canvas.addEventListener("webglcontextlost", (event) => { event.preventDefault(); paint = null; drawStory(); });
@@ -181,10 +179,6 @@ function startStory() {
     for (const [box, picture] of [[track, svg], [find(".town"), roofs]]) { picture.setAttribute("width", size); box.style.top = `${trackTop}px`; }
     track.style.opacity = smooth(0.45, 0.9, enter);
     demo.style.setProperty("--below", `${H - rest + 170 * scale}px`);
-    const route = svg.querySelector(".path");  // the day's line draws itself, left to right
-    route.setAttribute("pathLength", 1);
-    route.style.strokeDasharray = 1;
-    route.style.strokeDashoffset = still.matches ? 0 : 1 - lerp(0.18, 1, smooth(0.45, 1, enter));
     // Each line slides in. When there is no more room above the picture, the older ones move up.
     if (!still.matches) {
       let bottom = 0;
@@ -199,7 +193,7 @@ function startStory() {
       thread.style.transform = `translateY(${-Math.max(0, bottom - (rest - 180 * scale + 6 * scale))}px)`;
     }
     ground.style.top = `${horizon}px`;
-    how.style.opacity = clamp((link - rest + 20) / 20);  // gone before it would leave the ground
+    lead.querySelector(".foot").style.opacity = clamp((link - rest + 20) / 20);  // gone before it would leave the ground
     const on = (x) => [(W - size) / 2 + x * scale, trackTop + height(x) * scale];
 
     const from = Math.min(Math.floor(q), 2), mix = smooth(0.3, 0.72, q - from), night = smooth(2.35, 2.75, q);
@@ -219,20 +213,18 @@ function startStory() {
     sun.style.transform = `translate(${sunX - disc / 2}px,${sunY - disc / 2 - lift}px)`;
     const wide = W > 900;
     moon.style.transform = `translate(${W * (wide ? 0.2 : 0.79)}px,${(wide ? H * 0.42 : rest - 116 * scale) + (1 - night) * 90}px)`;  // clear of the conversation
-    const extra = smooth(0.3, 0.65, s) * (1 - smooth(1.4, 1.8, s));  // the capsule nobody prescribed
+    const refused = smooth(1.5, 1.95, s);  // the doctor has said no
     canvas.hidden = !paint;
-    flat.style.opacity = paint ? 0 : 1;
-    flatExtra.style.opacity = paint ? 0 : extra;
+    flat.style.opacity = paint ? 0 : 1 - refused;
     if (!paint) return;
     // On the first screen the capsule keeps clear of the words: beside them, or below them on a phone.
     const below = lead.querySelector(".fine").getBoundingClientRect().bottom - stageTop;
     const big = wide ? Math.min(W * 0.2, H * 0.34) : clamp((link - below) * 0.66, 40, Math.min(W * 0.25, 130));
     const home = wide ? [W * 0.77, H * 0.46] : [W - Math.max(big * 1.05, W * 0.24), (below + link) / 2];
-    const [nightX, nightY] = on(525), [morningX, morningY] = on(75), small = 58 * scale, swing = still.matches ? 0 : 1 - enter;
-    capsuleAt = [lerp(home[0], nightX, enter), lerp(home[1], nightY, enter), Math.max(lerp(big, small, enter), 36)];
+    const placeX = on(PLACE[0])[0], placeY = trackTop + PLACE[1] * scale, small = 58 * scale, swing = still.matches ? 0 : 1 - enter;
+    capsuleAt = [lerp(home[0], placeX, enter), lerp(home[1], placeY, enter), Math.max(lerp(big, small, enter), 36)];
     paint([
-      { x: lerp(home[0], nightX, enter), y: lerp(home[1], nightY, enter), size: lerp(big, small, enter), lean: 0.62 * (1 - enter), turn: 0.42 * (1 - enter) + swing * enter * 7 + spin * 6.283, ghost: 0, alpha: 1 },
-      { x: morningX, y: morningY - (1 - extra) * 90 * scale, size: small, lean: 0, turn: 0, ghost: smooth(1.1, 1.35, s), alpha: extra },
+      { x: capsuleAt[0], y: capsuleAt[1], size: lerp(big, small, enter), lean: 0.62 * (1 - enter), turn: 0.42 * (1 - enter) + swing * enter * 7 + spin * 6.283, ghost: smooth(1.2, 1.5, s), alpha: 1 - refused },
     ], W, H, sky);
   };
   // It tumbles in once when the page opens, and again for anyone who taps it.
@@ -257,6 +249,7 @@ function startStory() {
   const soon = () => { if (!waiting) { waiting = true; requestAnimationFrame(() => { waiting = false; drawStory(); }); } };
   addEventListener("scroll", soon, { passive: true });
   addEventListener("resize", soon);
+  new ResizeObserver(soon).observe(hello);  // another language or font moves the foot of the page
   still.addEventListener("change", soon);
   document.fonts?.ready.then(soon);
   const goTo = (s, behavior) => scrollTo({ top: start.offsetTop + demo.offsetTop + s * stage.clientHeight * 0.6, behavior });

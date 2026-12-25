@@ -39,11 +39,16 @@ function draw() {
   if (focused) [...document.querySelectorAll(`[data-id="${focused}"]`)].find((b) => b.offsetParent)?.focus();
 }
 // What to do next, in one sentence. It follows the patient whose screen is open.
-const STEPS = { say: 0, here: 1, alerted: 1, away: 1, looking: 1, taken: 1, nobody: 1, answered: 2, said_back: 3, understood: 4 };
+const STEPS = { say: 0, here: 1, alerted: 1, away: 1, looking: 1, taken: 1, nobody: 1, called: 1, answered: 2, said_back: 3, understood: 4 };
 function guide() {
-  const person = places.find((place) => place.id === open.left), { step, by } = frames.get(open.left)?.contentDocument?.body?.dataset ?? {};
-  if (!(step in STEPS)) return;
-  const who = { say: person.id, answered: person.id, understood: person.id, looking: "second", taken: "second", nobody: "clinic", said_back: by }[step] ?? "first";
+  const person = places.find((place) => place.id === open.left), { step: now, by } = frames.get(open.left)?.contentDocument?.body?.dataset ?? {};
+  if (!(now in STEPS)) return;
+  for (const id of ["first", "second"]) frames.get(id)?.contentWindow.putFirst?.(person.name());
+  // Once the clinic has pressed "I have called", its list is empty again.
+  const clinic = places.find((place) => place.id === "clinic");
+  if (now !== "nobody") clinic.had = false; else if (clinic.waiting) clinic.had = true;
+  const step = now === "nobody" && clinic.had && !clinic.waiting ? "called" : now;
+  const who = { say: person.id, answered: person.id, understood: person.id, looking: "second", taken: "second", nobody: "clinic", called: "clinic", said_back: by }[step] ?? "first";
   const place = places.find((other) => other.id === who), onView = open[place.side] === who && (!small.matches || onPhone === place.side);
   if (next !== (onView ? "" : who)) { next = onView ? "" : who; draw(); }
   const seen = [helper, person.id, step, next, small.matches].join(), at = STEPS[step], names = t("trySteps");

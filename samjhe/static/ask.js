@@ -69,12 +69,7 @@ function drawAsk(words = "") {
     title.textContent = p("askWhat");
     body.push(...speakOrType((fields) => askSend("/api/ask", { to: doctor.to, language: patient, medicines: JSON.stringify(askAbout()), ...fields }), words));
     // On the page with both sides this button comes first: visitors there try the site, they have no question.
-    if (doctor.practice && !words) body[document.documentElement.classList.contains("framed") ? "unshift" : "push"](button(p("askUseExample"), "second small", () => {
-      const typing = askBox.querySelector("details");
-      typing.open = true;
-      typing.querySelector("textarea").value = WORDS[patient].askExample;
-      typing.querySelector(".solid").focus();
-    }));
+    if (doctor.practice && !words) body[framed ? "unshift" : "push"](example("askUseExample", "askExample", patient));
     note(p("askUrgent"), "urgent");
     body.push(...calls(false));
     note(p("askKept"));
@@ -91,7 +86,11 @@ function drawAsk(words = "") {
     title.textContent = p("askAnswered", whoAnswers(asked));
     body.push(answerText(asked), hearButton(asked, "solid big"));
     note(p("askBack"), "next");
+    const examples = make("div", "", "actions");
+    examples.append(example("askUseWrong", "askWrong", asked.language), example("askUseRight", "askRight", asked.language));
+    if (doctor.practice && framed) body.push(examples);
     body.push(...speakOrType((fields) => askSend("/api/ask/back", { to: doctor.to, question: asked.id, ...fields })));
+    if (doctor.practice && !framed) body.push(examples);
     body.push(button(p("askMore"), "second", () => askSend("/api/ask/back", { to: doctor.to, question: asked.id, text: WORDS[asked.language].askMore })));
   } else {
     title.textContent = step === "said_back" ? p("askChecking") : p("askDone");
@@ -103,6 +102,18 @@ function drawAsk(words = "") {
   if (askInline && drawnStep && drawnStep !== now) scrollTo({ top: askBox.getBoundingClientRect().top + scrollY - 14 });
   drawnStep = now;
   drawEarlier();
+}
+// Visitors who try the site have nothing to ask. This types something for them, and says what it means.
+const framed = document.documentElement.classList.contains("framed");
+function example(label, words, language) {
+  return button(p(label), "second small", () => {
+    const typing = askBox.querySelector("details"), form = typing.querySelector("form");
+    typing.open = true;
+    form.querySelector("textarea").value = WORDS[language][words];
+    form.querySelector(".inMyWords")?.remove();
+    if (language !== reads) form.append(make("p", p(words), "fine inMyWords"));
+    form.querySelector(".solid").focus();
+  });
 }
 // Where the question is now, in one sentence. It promises only what has really happened.
 function whereItIs(q) {
