@@ -6,6 +6,8 @@
 
 **Try both sides in two minutes: https://samjhe.onrender.com/try**. You are the patient on the left and the doctor on the right, with made-up patients and reports. A line at the top says what to press next. If nobody has used the site for a while, it takes about a minute to wake up.
 
+![Left: the patient has asked in Telugu whether she can take a pain tablet. Right: her doctor sees the question in English, beside her age, illness and two made-up reports.](docs/both-sides.png)
+
 ## The problem
 
 Lakshmi is 71, speaks Telugu and does not type. At night her knees hurt, and her neighbour offers a painkiller. Is that all right with her weak kidneys? Her doctor saw thirty people that day, writes in English, and would need her reports to answer. So she guesses. (She is made up. The situation is not.)
