@@ -1,55 +1,40 @@
 # Plan: Samjhe?
 
-**It doesn't just explain your medicines. It checks that you understood.**
-
-"Samjhe?" means "Understood?" Patients often say yes when they haven't. This app asks them to say the instructions back, finds what is missing or wrong, and explains only that part again.
+What the app does is in the [README](README.md). This page says how the plan changed on the way, and what is left.
 
 Track: Open Initiative. Final choice at submission.
 
-## Who uses it
+## How the plan changed
 
-A pharmacist, nurse or family member sits with the patient. The helper confirms the instructions. The patient only listens and talks.
+1. **It began as teach-back at the clinic.** Patients often say "yes, I understood" when they have not. The app explained a prescription, asked the patient to say it back, and explained again what was missed.
+2. **Then: what happens at home?** The patient got a voice note and reminders to take with them. But the questions that matter come at night, and no recording answers those.
+3. **So the patient can ask their own doctor.** By voice, in their language. The doctor answers in theirs, and the patient says the answer back. Teach-back became the last step of every answer.
+4. **A doctor cannot answer without the reports,** and a patient cannot describe their own condition. So the clinic's assistant saves the papers, the patient only asks, and the doctor sees both together.
+5. **Doctors are busy, and old people lose links.** So a question moves on to other doctors when nobody answers, a person is told to call when no doctor is free, and the page stays on the patient's phone as an icon.
 
-## How it works
+## Left out on purpose
 
-1. **Read:** Document AI reads a printed discharge sheet or prescription. The helper can also type it.
-2. **Confirm:** the helper checks every medicine, dose, time, food rule and number of days. Nothing continues until they do.
-3. **Explain:** Bulbul speaks one medicine at a time, in the patient's language. Code writes the script from the confirmed facts.
-4. **Say it back:** the patient explains it in their own words. Saaras writes down what they said.
-5. **Check:** Sarvam 105B pulls out what the patient said, as strict JSON. Code compares it with the confirmed facts: correct, missing, wrong or unclear.
-6. **Repair:** the app explains only the part that was missed, then asks again. After two tries it calls the helper.
-7. **Finish:** a simple picture schedule, and a list of what the patient found hard for the helper.
+- **Medical answers from the AI.** A doctor answers every question. This is a rule, not a missing feature.
+- **Recording the doctor or pharmacist during the visit.** Everybody at the counter would have to agree to it every time.
+- **Payments.** The idea is that patients never pay, clinics do, and doctors on the on-call list are paid for their shift. None of that is built.
+- **Passwords and accounts for patients.** One private link opens one page.
 
 ## Safety rules
 
-- It never gives medical advice and never suggests, changes or judges a medicine or dose.
-- It only repeats what the helper confirmed. Unreadable text is left blank, never guessed.
-- "Unclear" is never counted as "correct".
-- Medical questions go to the doctor or pharmacist. In an emergency, call 112.
+- The app never gives medical advice, and never judges a medicine, a dose or an answer.
+- It never tells a patient that help is coming unless somebody was really told.
+- Another doctor sees nothing about a patient before accepting, and is asked only if the patient agreed.
+- "Unclear" is never counted as "correct". Unreadable text is left blank, never guessed.
 - Never blame the patient. The app says "let me explain that better".
-- Patient audio, images and text are not saved or logged by this app. All repo examples are made up.
+- What people say, type or photograph is never written to a log. All examples in this repository are made up.
 - API keys and private settings stay in `.env`.
-
-## Evals
-
-- Made-up patient answers in Hindi, Telugu and Tamil: correct, missing, wrong and unclear.
-- Main number: **wrong answers accepted as correct**. This is the dangerous mistake.
-- Also: correct answers rejected, and results per language, with counts.
-- Some samples are held back from tuning.
 
 ## Window
 
-- Dec 24, 1:30 PM EST to Dec 29, 1:30 PM EST (Dec 25 to 30, 12:00 AM IST).
-- Each IST day runs from 1:30 PM EST to 1:30 PM EST. One pushed commit is needed in each of the five.
+Dec 24, 1:30 PM EST to Dec 29, 1:30 PM EST (Dec 25 to 30, 12:00 AM India time).
 
-## Days (IST dates)
-
-- **Dec 25:** typed instructions, spoken explanation, say it back, check and repair, in Hindi. First web page.
-- **Dec 26:** document photos with the helper's confirm step. Telugu and Tamil.
-- **Dec 27:** eval sets, first eval run, picture schedule.
-- **Dec 28:** fix the worst failures, rerun evals, README, demo video.
+- **First day:** both halves of the app, the accuracy test, and the clinic system.
+- **Next:** try it on real phones (alerts, the icon, the microphone), and correct what a doctor or a fluent reader finds.
+- **Dec 27:** no new features after this day.
+- **Dec 28:** the video, and fixes only.
 - **Dec 29:** final checks. Submit by 7:30 AM EST.
-
-## Budget
-
-1,100 credits. Cache responses for made-up test data only, never patient data. Print the cost of each run. Ask before large runs.

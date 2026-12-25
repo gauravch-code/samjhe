@@ -1,32 +1,95 @@
 # Samjhe?
 
-**It doesn't just explain your medicines. It checks that you understood.**
+**Ask your own doctor from home, by voice, in your language. The doctor then finds out whether you understood the answer.**
 
-Built for the Sarvam Year-End Hackathon, Dec 25 to 30, 2026.
+"Samjhe?" is Hindi for "Understood?". Built for the Sarvam Year-End Hackathon, Dec 25 to 30, 2026 (India time).
 
-**Try it:** https://samjhe.onrender.com. If nobody has used it for a while, it takes about a minute to wake up.
+**Try both sides in two minutes: https://samjhe.onrender.com/try**. You are the patient on the left and the doctor on the right, with made-up patients and reports. A line at the top says what to press next. If nobody has used the site for a while, it takes about a minute to wake up.
 
-**New here?** Scroll the front page: one made-up conversation unfolds line by line, and a tap plays each line in Hindi, English or Telugu. Its AI voices are saved in `samjhe/static/voices`, so playing them costs nothing.
+## The problem
 
-> Status: in progress. Hindi, English and Telugu work from a photo or typed instructions. [Test results](#eval-results) are below.
+Lakshmi is 71, speaks Telugu and does not type. At night her knees hurt, and her neighbour offers a painkiller. Is that all right with her weak kidneys? Her doctor saw thirty people that day, writes in English, and would need her reports to answer. So she guesses. (She is made up. The situation is not.)
 
-## Problem
+Even at the clinic, patients often say "yes, I understood" when they have not. In [one study from Eastern India](https://pmc.ncbi.nlm.nih.gov/articles/PMC12236393/), about 37% of people had a poor overall understanding of their prescription. Nurses use a method called teach-back for this: ask the patient to say it in their own words, then explain again whatever was missed. [A review of studies](https://pmc.ncbi.nlm.nih.gov/articles/PMC7156054/) found that it improves what patients know.
 
-Patients often say "yes, I understood" when they have not, and many do not realise it. In [one study from Eastern India](https://pmc.ncbi.nlm.nih.gov/articles/PMC12236393/), about 37% of people had a poor overall understanding of their prescription.
+## What is different
 
-Nurses use a method called teach-back: ask the patient to explain the instructions in their own words, then explain again whatever was missed. [A review of studies](https://pmc.ncbi.nlm.nih.gov/articles/PMC7156054/) found it improves what patients know. Samjhe? does this by voice, with a pharmacist, nurse or family member present.
+- **A doctor answers, never the AI.** The AI writes down, translates and speaks.
+- **She explains nothing about her illness.** The clinic has saved her papers, so the doctor sees the question beside her own reports.
+- **She does not type, and does not need to read.** She presses one button, speaks, and hears the answer.
+- **The answer comes back.** She says what she understood, and the doctor confirms it or explains again.
+- **A question does not get lost when the doctor is busy.** It moves on to other doctors, and in the end to a person who can phone her.
 
 ## How it works
 
-1. A helper photographs the prescription (on a phone the button opens the camera), chooses a saved photo, or types the medicines, then checks every field against the paper.
-2. The helper picks the patient's language, and the app explains one medicine aloud in it.
-3. The patient says it back in their own words.
-4. The app finds what was missing, wrong or unclear, and explains only that part again.
-5. After two tries, or if the patient asks a medical question, it calls the helper.
-6. At home, the patient can ask their doctor by voice. The doctor gets an alert, sees the question next to that patient's reports, and answers. The patient hears the answer in their own language.
-7. The patient takes home a voice note of every medicine by time of day, and reminders for their own calendar.
+```mermaid
+flowchart TB
+    A[Clinic assistant photographs her papers] --> K[(Encrypted, deleted after 30 days)]
+    A --> L[Private link for the patient, kept as an icon on her phone]
+    L --> Q[She presses one button and asks in Telugu]
+    Q --> N[Alert on her doctor's phone]
+    N --> D[Doctor sees the question in English, beside her reports]
+    K --> D
+    N -->|busy, or no answer in time| O[Other doctors are asked]
+    O -->|one accepts| D
+    O -->|nobody is free| P[Clinic and family are told to phone her]
+    D --> T[Doctor speaks or types. Sarvam 105B translates it, and back]
+    T --> C{Doctor checks both}
+    C -->|change it| T
+    C -->|send| H[She hears it in Telugu, and says it back]
+    H --> R{Doctor reads what she understood}
+    R -->|explain again| T
+    R -->|right| E[Done]
+```
 
-## Architecture
+### When the doctor is busy
+
+| | Who is asked | For how long | What they see |
+| --- | --- | --- | --- |
+| 1 | Her own doctor | 10 minutes, or 3 or 30 if the doctor chooses that | The question, translated, beside her reports |
+| 2 | Doctors at the same clinic | 3 minutes | Only that somebody needs help, the language, and how long ago |
+| 3 | Other checked doctors who switched on "I can help" | 3 minutes | The same as in step 2 |
+| 4 | The clinic and her family | Until a doctor answers | Only that she needs a phone call, never what she asked |
+
+- "I'm busy, pass it on" skips the waiting.
+- The first doctor to press "I will answer" gets the question and the reports, and nobody else can. If that doctor does nothing for 10 minutes, the question moves on.
+- Steps 2 and 3 happen only if the patient agreed to that at the clinic.
+- In step 4 she sees and hears that no doctor is free yet. She gets one big button that calls her clinic, and one for 112. The page says that somebody will call only if somebody was really told. The question stays open, and a doctor can still answer it.
+- Her own doctor sees afterwards who answered, and what was said.
+- The app does not phone anyone itself. It tells people who can.
+
+### Who can do what
+
+There are no passwords. Each private link opens one page, for one person.
+
+| Who | Page | Can | Cannot |
+| --- | --- | --- | --- |
+| Doctor | `/doctor` | See their own patients' questions and papers, answer, pass a question on, help other doctors, make the assistant's link | See anything about another doctor's patient before accepting |
+| Assistant | `/clinic` | Add patients and papers, send links, see whom to phone, remove a patient | See questions or answer them |
+| Patient | `/ask` | Ask, hear answers, hear earlier answers again | Open papers, or see anyone else's questions |
+| Family | `/family` | See that the patient needs a call | See the question, the answer or the papers |
+
+- **Nobody can sign up as a doctor.** After checking someone against the medical register, the person running the site makes them a private link. It carries their name, registration number and clinic, sealed with a secret that only the server has. A patient cannot turn their own link into a doctor's.
+- **The papers are shown as they are.** The doctor sees the photographs, with the patient's name above them, and never an AI summary. No AI reads them.
+- **The app never answers a question and never judges what the patient says back.** A doctor does both.
+- **Alerts** use the phone's own notifications, so no page has to stay open. They never show a name or a question, because anyone can see a locked phone. On an iPhone, the page must first be added to the Home Screen.
+- **What is kept.** Names, notes, phone numbers, papers, questions and answers are encrypted before they reach the database. Each is tied to its patient, so a mix-up in the database gives an error, not the wrong report. They are deleted after 30 days, or as soon as the clinic removes the patient, whose link then stops working. The assistant must confirm that the patient agreed. Photos are made smaller in the browser, which also removes the place and time hidden inside them.
+- **Checking the translation.** Sarvam's two translation models each changed the meaning of a test sentence, such as "Should I stop the tablet?". Sarvam 105B, told to write the plain meaning first, did not on the same sentences. It can still be wrong. So the doctor sees the answer translated back before sending it, and always sees the patient's own words beside the translation. Code warns the doctor if a number, a time of day, or "before" or "after" was lost on the way, in both directions. Words that are already in the right language are never "translated": the model once turned "my kidneys are weak" into "my kidneys are exact".
+
+To invite a doctor, set `DOCTOR_SECRET` to the same value in `.env` and on the website, then run this. Doctors with the same clinic name are colleagues, and are asked first.
+
+```
+uv run python -m samjhe.passes "Dr. Asha Rao" "TSMC 12345" "Example Clinic, Warangal"
+```
+
+## Explaining a prescription at the clinic
+
+The same idea works before the patient leaves. "Explain a prescription at the clinic", at the end of the first screen, opens it.
+
+1. A helper photographs the prescription (on a phone the button opens the camera), chooses a saved photo, or types the medicines, then checks every field against the paper.
+2. The app explains one medicine aloud in the patient's language, and the patient says it back.
+3. The app finds what was missing, wrong or unclear, and explains only that part again. After two tries, or if the patient asks a medical question, it calls the helper.
+4. The patient takes home a voice note of every medicine by time of day, and reminders for their own calendar.
 
 ```mermaid
 flowchart LR
@@ -45,60 +108,6 @@ flowchart LR
     C -->|two tries or a question| X[Call the helper]
 ```
 
-### Asking the doctor
-
-A patient at home often cannot describe their own condition, and a doctor who saw 30 people that day cannot remember it. So the patient only asks, and the doctor sees the question next to that patient's own reports.
-
-```mermaid
-flowchart TB
-    subgraph clinic [At the clinic]
-        A[Assistant adds the patient and photographs their papers] --> K[(Encrypted, deleted after 30 days)]
-        A --> L[A private link goes to the patient or their family]
-    end
-    subgraph home [At night, at home]
-        L --> Q[Patient presses one button and asks in Telugu]
-    end
-    Q --> N[Alert on the doctor's phone]
-    N --> D[Doctor sees the question in English]
-    K --> D
-    D --> T[Speaks or types an answer. Sarvam 105B translates it, and back]
-    T --> C{Doctor checks both}
-    C -->|change it| T
-    C -->|send| H[Patient hears it in Telugu, and says it back]
-    H --> R{Doctor reads what they understood}
-    R -->|explain again| T
-    R -->|right| E[Done]
-```
-
-There are three separate pages, and each link opens only one of them:
-
-| Who | Page | Can | Cannot |
-| --- | --- | --- | --- |
-| Doctor | `/doctor` | see their own patients' questions and papers, answer, make the assistant's link | see another doctor's patients |
-| Assistant | `/clinic` | add patients and papers, send each patient their link, remove a patient | see questions or answer them |
-| Patient | `/ask` | ask, hear answers, hear earlier answers again | open papers, or see anyone else's questions |
-
-- **Nobody can sign up as a doctor.** After checking someone against the medical register, the person running the site makes them a private link. It carries their name and registration number, sealed with a secret that only the server has, so a patient cannot turn their own link into a doctor's.
-- **The papers are shown as they are.** The doctor sees the photographs, with the patient's name above them, and never an AI summary of them. No AI reads them.
-- **The app never answers a question and never judges the reply.** A person does both.
-- **Alerts.** They use the phone's own notifications, so the page can be closed. They never show a name or a question, because anyone can see a locked phone. On an iPhone, the page must first be added to the Home Screen.
-- **What is kept.** Names, notes, papers, questions and answers are encrypted before they reach the database. Each is tied to its patient, so a mix-up in the database gives an error, not the wrong report. They are deleted after 30 days, or as soon as the clinic removes the patient, whose link then stops working. The assistant must confirm that the patient agreed. Photos are made smaller in the browser, which also removes the place and time hidden inside them.
-- **Checking the translation.** Sarvam's two translation models each changed the meaning of a test sentence, such as "Should I stop the tablet?". Sarvam 105B, told to write the plain meaning first, did not on the same sentences. It can still be wrong, so the doctor sees the answer translated back before sending it. Code warns them if a number, a time of day, or "before" or "after" changed in either translation.
-
-**Trying it.** "Try the doctor's page" on the front page opens a practice clinic with three made-up patients and their made-up reports. Open one patient in another tab, or send their link to your phone, and ask something. Every screen, and the voice, says that this is not a real doctor. Never put a real report there. It is all deleted after a day.
-
-To invite a doctor, set `DOCTOR_SECRET` to the same value in `.env` and on the website, then run:
-
-```
-uv run python -m samjhe.passes "Dr. Asha Rao" "TSMC 12345"
-```
-
-The person holding the phone and the patient can use different languages. A nurse can work in English while the patient hears Telugu. Many people speak a language that they cannot read, so the voice and the writing are chosen separately. The writing starts in the helper's language. The page and reminders taken home keep both choices. Each language is one block in `samjhe/static/words.js` and one file of spoken sentences, such as `samjhe/speech_hi.py`. A test fails if a language is missing a word.
-
-Tamil is written but not offered, because no fluent speaker has checked it. It is marked `unchecked` in `words.js`; removing that line turns it on.
-
-A Telugu voice reads English letters badly, so medicine names are rewritten in Telugu script for the voice. The rewriting makes mistakes: it once turned Metformin into "Metaformal". Each word is therefore turned back into English letters, and used only if its consonants still match. If not, the voice reads the printed name. The screen always shows the printed name.
-
 The language model never sees the correct answer, so it cannot fill gaps with it. It must quote the patient's exact words. If the quote is not in the transcript, that part is marked unclear.
 
 A time of day counts only if the patient used a word for it. In testing, the model once turned "once a day" into "morning", so plain code now looks for the word itself.
@@ -113,6 +122,14 @@ Prescriptions follow the same rule. A field that cannot be traced to words on th
 - **Reminders.** They go into the phone's own calendar, at times the patient chooses. An iPhone opens its calendar with all of them. Android opens Google Calendar once for each. Each reminder links to a page that says only that dose. When a medicine's days are over, its name leaves the reminders.
 - **Nothing is saved.** The medicines are inside the link, after the `#`, which browsers do not send when a page opens. They are sent to make the voice when someone presses Listen. For an iPhone, the calendar file waits in the server's memory for ten minutes at an address nobody can guess, because iPhones open calendar files only from a website. Anyone with the link can read it.
 
+## Languages
+
+The person holding the phone and the patient can use different languages. A nurse can work in English while the patient hears Telugu. Many people speak a language that they cannot read, so the voice and the writing are chosen separately.
+
+Each language is one block in `samjhe/static/words.js` and one file of spoken sentences, such as `samjhe/speech_hi.py`. A test fails if a language is missing a word. Tamil is written but not offered, because no fluent speaker has checked it. It is marked `unchecked` in `words.js`; removing that line turns it on.
+
+A Telugu voice reads English letters badly, so medicine names are rewritten in Telugu script for the voice. The rewriting makes mistakes: it once turned Metformin into "Metaformal". Each word is therefore turned back into English letters, and used only if its consonants still match. If not, the voice reads the printed name. The screen always shows the printed name.
+
 ## How to run
 
 You need [uv](https://docs.astral.sh/uv/) and a [Sarvam API key](https://dashboard.sarvam.ai).
@@ -124,7 +141,7 @@ You need [uv](https://docs.astral.sh/uv/) and a [Sarvam API key](https://dashboa
    uv run uvicorn samjhe.main:app
    ```
 
-3. Open http://localhost:8000 and choose "Try it with made-up medicines", at the end of the page.
+3. Open http://localhost:8000 and choose "Try it with a made-up patient".
 
 To check a language by ear, set `CACHE_TEST_DATA=1` in `.env` and open http://localhost:8000/listening. You hear each sentence, compare it with the English, and mark it right or wrong. This uses credits, about ₹3 to ₹5 for each language.
 
@@ -190,21 +207,25 @@ uv run python -m evals.run --saved
 
 ## Known limits
 
-- One Telugu speaker checked 35 example sentences by ear, corrected some, and approved the final versions, including the Telugu lines on the front page. The words on the Telugu screens have not been checked. No wording has been reviewed by a health worker yet.
+- One Telugu speaker checked 35 example sentences by ear, corrected some, and approved the final versions. The newer texts, about asking a doctor, have not been checked by a fluent Hindi or Telugu reader. No wording has been reviewed by a health worker yet.
+- It needs a phone with internet. Somebody with a basic phone needs a relative or a neighbour to open the page.
+- The app cannot phone anyone. When no doctor is free, it alerts the clinic and the family. If neither switched alerts on, the patient is told to call, and nothing more.
+- The waiting times are kept by the server. If it restarts, it carries on with the questions in the database. The free host puts a quiet site to sleep, so the site calls itself every five minutes while a question is waiting.
+- An answer plays by itself only if the phone allows that. If not, the patient presses the button.
 - The name check compares consonants only, so a rewritten name with a wrong vowel can pass.
 - The spending limits start again if the server restarts. While a limit is on, visitor addresses are kept in memory for up to an hour, and never saved.
 - The check on a doctor is done by hand, by whoever runs the site. Anyone who gets a doctor's or assistant's private link can use it, and one such link cannot be cancelled without changing the secret, which cancels everything. A patient's link is cancelled by removing the patient. Real use would need sign-ins.
 - Anyone with a patient's link can read that patient's questions and answers. It does not open their papers.
 - The key to the encrypted papers is on the same server that shows them. It protects a stolen copy of the database, not a stolen server.
-- While alerts are on, the doctor's private link is kept in that browser, so an alert can open the question. Turn them on only on your own device.
-- Alerts were tested with Chrome on a computer, not yet on a real phone. The phone's maker decides when an alert arrives, and it can be late.
+- While alerts are on, the private link is kept in that browser, so an alert can open the right page. A patient's page is remembered on their phone after the first question. "Forget me on this phone" removes it.
+- Alerts for all four pages were tested with real notifications in Chrome on a computer, not yet on a real phone. The phone's maker decides when an alert arrives, and it can be late. Google's service sometimes refuses a new device for some seconds, so the app tries again.
+- The icon on the Home Screen has not been tested on a real phone yet.
 - Before a clinic could use this with real patients, it would need a legal and medical review.
-- The warning about changed numbers was fixed on 24 translations and 6 deliberate mistakes that we wrote, and gives the right result on all of them. On the live site it then missed a "500" that came back as "50", so it now checks the translation back too. That part has not been measured for false alarms. It does not notice other changes, such as a lost "not".
+- The warning about changed numbers was fixed on 24 translations and 6 deliberate mistakes that we wrote, and gives the right result on all of them. On the live site it then missed a "500" that came back as "50", so it now checks the translation back too, and the patient's words as well. Those parts have not been measured for false alarms. The check does not notice other changes, such as a lost "not". It cannot read Hindi or Telugu typed in English letters, and then warns too often.
 - No doctor and no fluent Hindi reader has checked the translations.
 - Checked medicine words are kept in memory until the server restarts, without any link to a patient.
 - On Android, a link cannot set when the alert sounds, so the page asks the person to set it. Some other calendar apps ignore the alarm in a calendar file. On one real iPhone, reminders, sharing the voice note, opening the camera and the front page all worked. Android has not been tested on a real phone yet.
 - A home link is not signed, so a changed link would show changed medicines. Open only links from someone you trust.
-- The browser remembers the chosen language.
 - "Take when needed" medicines and doses that change during the day are not supported.
 - Tested only with a clear, printed, made-up prescription. Handwriting has not been tested.
 - Speech recognition can mishear. The helper should stay with the patient.
