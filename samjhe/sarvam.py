@@ -99,10 +99,6 @@ def _object(properties: dict) -> dict:
     }
 
 
-def _field(value: dict) -> dict:
-    return _object({"quote": {"type": "string"}, "value": value})
-
-
 # Copying the words out first keeps the model from handing back an empty form for a full answer.
 HEARD_SCHEMA = _object({"phrases": {"type": "array", "items": {"type": "string"}}, **_PARTS})
 _SLOTS = {"type": "array", "items": {"type": "string", "enum": [slot.value for slot in Slot]}}
@@ -110,11 +106,16 @@ _FOUND = _object(
     {
         "written": {"type": "string"},
         "name": {"type": "string"},
-        "amount": _field(_nullable("number")),
-        "unit": _field(_nullable("string", enum=[unit.value for unit in Unit])),
-        "slots": _field(_SLOTS),
-        "food": _field(_nullable("string", enum=[food.value for food in Food])),
-        "days": _field(_nullable("number")),
+        "amount_quote": {"type": "string"},
+        "amount": _nullable("number"),
+        "unit_quote": {"type": "string"},
+        "unit": _nullable("string", enum=[unit.value for unit in Unit]),
+        "slots_quote": {"type": "string"},
+        "slots": _SLOTS,
+        "food_quote": {"type": "string"},
+        "food": _nullable("string", enum=[food.value for food in Food]),
+        "days_quote": {"type": "string"},
+        "days": _nullable("number"),
         "as_needed": {"type": "boolean"},
     }
 )
