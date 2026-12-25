@@ -55,7 +55,11 @@ flowchart TB
 
 The third check runs while she hears who is speaking, so it adds almost no waiting. If check 2 or 3 cannot run, the answer still goes through. For check 2 the doctor is told so.
 
-She can also type, and need not know the Telugu keyboard: "paalatho vesukovacha?" becomes పాలతో వేసుకోవచ్చా? The same works for Hindi.
+She can also type, and need not know the Telugu keyboard: "paalatho vesukovacha?" is understood as పాలతో వేసుకోవచ్చా? The same works for Hindi, also on a Telugu page. Her words stay on both screens as she typed them.
+
+Her words are checked too. If their translation may be wrong, the doctor reads in red: "If you are not sure, ask the patient to say it again in other words."
+
+A doctor may write "Tab Dolo 650 1-0-1 x 3 days". The app writes that out in words before it is translated, so she hears "1 in the morning, 1 at night, for 3 days".
 
 ### When the doctor is busy
 
@@ -236,9 +240,11 @@ It missed "if it does **not** come down, come back" turning into "if it comes do
 uv run python -m evals.meaning
 ```
 
-For the voice check we had 28 short sentences spoken and written down again, in Telugu, Hindi and English. 27 passed. The other one was a false alarm, "eight a.m." for "8 am", and is now fixed. We have not yet seen the voice get a number wrong, so the second try is tested only with pretend mistakes.
+The same question to Prism gave no false alarm on 30 translations that the app itself had made.
 
-For typing in English letters we tried 28 Telugu and Hindi sentences, and all became the right question or statement in our reading. 10 short English ones stayed English.
+**The voice.** We had 96 sentences spoken and written down again, in Telugu, Hindi and English, with awkward numbers such as "½-0-½", "7:45" and phone numbers. This found a real mistake: the voice silently leaves out "½", in all three languages, so "take ½ tablet" was heard as "take tablet". The app now writes "half" before it speaks. It also gave false alarms, such as "eight a.m." for "8 am". Those are fixed on these same sentences, so new ones may still turn up. Then we changed or removed a number or a time in what was heard, 190 times. The check noticed all of them.
+
+**Typing in English letters.** We tried 81 short Telugu and Hindi messages, many of them hard ones with "not". The first version turned "paalu taganu", "I will not drink milk", into "I will drink milk", because one short vowel was written wrongly. That is fixed. In our own reading 13 of the 81 translations are still wrong. The doctor is warned about 11 of them, and also about 5 right ones.
 
 ## Known limits
 
@@ -258,7 +264,8 @@ For typing in English letters we tried 28 Telugu and Hindi sentences, and all be
 - Before a clinic could use this with real patients, it would need a legal and medical review.
 - The warning about changed numbers was fixed on 24 translations and 6 deliberate mistakes that we wrote, and gives the right result on all of them. On the live site it then missed a "500" that came back as "50", so it now checks the translation back too, and the patient's words as well. A review then found more mistakes, such as "five hundred" and swapped times. Each is now a test. False alarms have not been measured on real conversations. This check does not notice other changes, such as a lost "not". Prism is asked about those, and misses some, so the doctor must still read the translation back.
 - The voice check listens for numbers, times, "before" and "after", and not for other words. If Saaras cannot be reached, the answer is played unchecked.
-- Telugu and Hindi typed in English letters are understood on the patient's pages, and on the doctor's page if that is set to the same language. A doctor whose page is in English should type English.
+- Telugu and Hindi typed in English letters are often unclear. "vellanu" may be "I went" or "I will not go", so the doctor is always warned about such words. Speaking works better, and is the big button.
+- Only common shorthand is written out: OD, BD, TDS, QID, HS, SOS, "1-0-1" and "x 3 days".
 - No doctor and no fluent Hindi reader has checked the translations.
 - Checked medicine words are kept in memory until the server restarts, without any link to a patient.
 - On Android, a link cannot set when the alert sounds, so the page asks the person to set it. Some other calendar apps ignore the alarm in a calendar file. On one real iPhone, reminders, sharing the voice note, opening the camera and the front page all worked. Android has not been tested on a real phone yet.
