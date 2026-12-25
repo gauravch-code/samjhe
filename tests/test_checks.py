@@ -88,6 +88,11 @@ def test_a_question_reaches_the_doctor_when_prism_is_down(site):
     ("en", "Take 1.5 tablets.", "Take one and a half tablets."),
     ("en", "Your creatinine is 1.5.", "Your creatinine is 1.5."),  # this one really is "one point five"
     ("te", "1.5 mg మాత్ర", "1.5 mg మాత్ర"),
+    ("te", "భోజనం తర్వాత 1 పారాసెటమాల్ మాత్ర తీసుకోండి.", "భోజనం తర్వాత ఒక పారాసెటమాల్ మాత్ర తీసుకోండి."),
+    ("te", "1 గంట ఆగండి. మధ్యాహ్నం 1 గంటకి రండి.", "ఒక గంట ఆగండి. మధ్యాహ్నం 1 గంటకి రండి."),  # an hour, and one o'clock
+    ("te", "1 లేదా 2 మాత్రలు", "1 లేదా 2 మాత్రలు"),
+    ("te", "11 రోజు, 2-1 మాత్ర", "11 రోజు, 2-1 మాత్ర"),
+    ("ta", "சாப்பிட்ட பிறகு 1 மாத்திரை", "சாப்பிட்ட பிறகு ஒரு மாத்திரை"),
 ])
 def test_one_and_a_half_is_said_as_people_say_it(language, text, spoken):
     assert aloud(text, VOICES[Language(language)]) == spoken

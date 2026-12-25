@@ -1,5 +1,5 @@
 // Front page only. Scrolling moves the sun through one day while one conversation unfolds: the patient asks
-// about a neighbour's painkiller, her doctor says no, and the capsule disappears. Nothing here is needed to use the app.
+// if she can take an ibuprofen capsule, her doctor says no, and the capsule disappears. Nothing here is needed to use the app.
 "use strict";
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -132,7 +132,7 @@ function town(seed, tallest, windows) {
   return g;
 }
 
-const PLACE = [480, 96];  // where the neighbour's capsule floats, above the town
+const PLACE = [480, 96];  // where the capsule floats, above the town
 let drawStory = () => {}, labelStory = () => {};
 let spin = 0, spinning = 0, capsuleAt = [0, 0, 0];
 function startStory() {

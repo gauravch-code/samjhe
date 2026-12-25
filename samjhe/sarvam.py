@@ -178,6 +178,22 @@ def already_in(text: str, language: Language, chosen: Language | None = None) ->
     return _share(text, language) >= (0.3 if chosen is language else 0.6)
 
 
+DOUBLED = re.compile(r"\b(I|will|the|a|an|to|is|are|am|it|and|of|in|my|your|for|with|can|should) \1\b", re.IGNORECASE)
+
+
+def said_once(answer: str, said: str) -> str:
+    """Now and then the model stutters: "I will will take", or a whole sentence twice. Say it as often as the person did."""
+    if not DOUBLED.search(said):
+        answer = DOUBLED.sub(r"\1", answer)
+    sentences, original = (re.split(r"(?<=[.!?।])\s+", text.strip()) for text in (answer, said))
+    kept: list[str] = []
+    for at, sentence in enumerate(sentences):
+        extra = len(kept) + len(sentences) - at > len(original)
+        if not (extra and len(sentence.split()) > 1 and sentence.casefold() in (one.casefold() for one in kept)):
+            kept.append(sentence)
+    return " ".join(kept)
+
+
 async def _soon(check):
     """Wait for a check, but not for long."""
     try:
@@ -404,7 +420,7 @@ class Sarvam:
             # Now and then the model copies the sentence instead of translating it. Medicine names stay in English.
             right, all_letters = len(re.findall(f"[{letters}]", answer)), len(re.findall(r"[^\W\d_]|[\u0900-\u0d7f]", answer))
             if right and right >= all_letters * (0.9 if target is Language.ENGLISH else 0.4):
-                return answer
+                return said_once(answer, said)
         raise SarvamError("translate", "That could not be translated. Please say it another way.")
 
     async def same_meaning(self, said: str, heard: str) -> float:

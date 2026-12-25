@@ -27,6 +27,17 @@ _AT_A_TIME = re.compile(
 )
 
 
+# The voices read "1 మాత్ర" as "number-one tablet" (ఒకటి). People say ఒక, and ஒரு in Tamil.
+_ONE = {
+    "te-IN": ("ఒక", re.compile(
+        r"(?<![\d.,/:-])(?<!ype )(?<!టైప్ )1(?= (?:(?!లేదా|నుంచి|నుండి)[^\s\d.,;:]+ ){0,2}"
+        r"(?:మాత్ర|ట్యాబ్లెట్|టాబ్లెట్|క్యాప్సూల్|చెంచా|స్పూన్|గ్లాసు|కప్పు|చుక్క|గంట|రోజు|వారం|నెల)(?![\u0c00-\u0c7f]))")),
+    "ta-IN": ("ஒரு", re.compile(
+        r"(?<![\d.,/:-])(?<!ype )(?<!டைப் )1(?= (?:(?!அல்லது|முதல்)[^\s\d.,;:]+ ){0,2}"
+        r"(?:மாத்திரை|கேப்சூல்|ஸ்பூன்|கரண்டி|கப்|டம்ளர்|சொட்டு|மணி நேரம்|நாள்|வாரம்|மாதம்)(?![\u0b80-\u0bff]))")),
+}
+
+
 def _number(value: float, voice: Voice) -> str:
     """0.5, 1.5 and so on, as people say them."""
     if value == 0.5:
@@ -82,6 +93,9 @@ def aloud(text: str, voice: Voice) -> str:
     text = _FRACTION.sub(fraction, _doses(text, voice))
     text = _DECIMAL.sub(lambda found: f"{_number(float(found[1]), voice)} ", text)
     text = _AT_A_TIME.sub(lambda found: f"{found['at'] or ''}{_number(float(found['one'] or found['two']), voice)}", text)
+    if voice.code in _ONE:
+        one, before_a_thing = _ONE[voice.code]
+        text = before_a_thing.sub(one, text)
     # Half an hour, a glass and a cup are "he" in Hindi. A tablet is "she".
     text = re.sub(r"आधी\s+(?=घंट|गिलास|कप|कैप्सूल|चम्मच)", "आधा ", text)
     text = re.sub(r"సగం\s+(?=గంట)", "అర", text)

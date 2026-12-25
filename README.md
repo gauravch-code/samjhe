@@ -10,7 +10,7 @@
 
 ## The problem
 
-Lakshmi is 71, speaks Telugu and does not type. At night her knees hurt, and her neighbour offers a painkiller. Is that all right with her weak kidneys? Her doctor saw thirty people that day, writes in English, and would need her reports to answer. So she guesses. (She is made up. The situation is not.)
+Lakshmi is 71, speaks Telugu and does not type. At night her knees hurt, and there is ibuprofen in the drawer. Is that all right with her weak kidneys? Her doctor saw thirty people that day, writes in English, and would need her reports to answer. So she guesses. (She is made up. The situation is not.)
 
 Even at the clinic, patients often say "yes, I understood" when they have not. In [one study from Eastern India](https://pmc.ncbi.nlm.nih.gov/articles/PMC12236393/), about 37% of people had a poor overall understanding of their prescription. Nurses use a method called teach-back for this: ask the patient to say it in their own words, then explain again whatever was missed. [A review of studies](https://pmc.ncbi.nlm.nih.gov/articles/PMC7156054/) found that it improves what patients know.
 

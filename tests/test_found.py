@@ -475,3 +475,22 @@ def test_an_answer_the_doctor_cannot_read_is_not_translated_again_and_again(site
     for _ in range(5):
         assert inbox(site).json()["questions"][0]["shown"] == ""
     assert len(asked_for) == 1
+
+
+@pytest.mark.parametrize(
+    ("answer", "said", "right"),
+    [
+        ("I will not take ibuprofen. I will will take one tablet after food.", "వేసుకోను. భోజనం తర్వాత ఒక మాత్ర వేసుకుంటాను.",
+         "I will not take ibuprofen. I will take one tablet after food."),
+        ("I read your reports. Do not take it. It can harm you. Do not take it. It can harm you. Take 1 tablet.",
+         "రిపోర్టులు చదివాను. అది తీసుకోకండి. హాని చేయవచ్చు. 1 మాత్ర తీసుకోండి.",
+         "I read your reports. Do not take it. It can harm you. Take 1 tablet."),
+        ("Take one tablet. Wait an hour. Take one tablet.", "एक गोली लीजिए। एक घंटा रुकिए। एक गोली लीजिए।", None),  # they did say it twice
+        ("Take 1 1 tablet. It is very very important.", "ఒక మాత్ర. చాలా చాలా ముఖ్యం.", None),  # never touch a number
+        ("Yes. Yes. Take it.", "అవును. తీసుకోండి.", None),
+    ],
+)
+def test_a_translation_does_not_stutter(answer, said, right):
+    from samjhe.sarvam import said_once
+
+    assert said_once(answer, said) == (right or answer)

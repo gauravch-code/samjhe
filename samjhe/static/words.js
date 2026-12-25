@@ -25,7 +25,7 @@ const WORDS = {
     how: "देखिए, यह कैसे काम करता है", demoTitle: "वे पूछती हैं। डॉक्टर जवाब देते हैं। वे दोहराती हैं।",
     paperSays: "लक्ष्मी अम्मा के काग़ज़ों में लिखा है (उदाहरण)", patientName: "लक्ष्मी अम्मा", appName: "उनके डॉक्टर", hearIt: "सुनिए",
     // The recordings in static/voices say exactly these lines.
-    demo: ["घुटनों में बहुत दर्द है। पड़ोसी ने दर्द की गोली दी है। क्या मैं ले लूँ?", "नहीं, वह मत लीजिए। आपके गुर्दे कमज़ोर हैं, और वह दवा उन्हें नुकसान पहुँचा सकती है। कल सुबह मुझसे मिलने आइए।", "पड़ोसी की दवा नहीं लूँगी। कल सुबह आपसे मिलने आऊँगी।"],
+    demo: ["डॉक्टर साहब, मेरे घुटनों में दर्द है। मेरे पास आइबुप्रोफेन की गोली है। क्या मैं ले लूँ?", "मैंने आपकी रिपोर्ट देखी है। आइबुप्रोफेन मत लीजिए, वह आपके गुर्दों को नुकसान पहुँचा सकती है। उसकी जगह, खाने के बाद पैरासिटामोल की एक गोली लीजिए।", "आइबुप्रोफेन नहीं लूँगी। खाने के बाद पैरासिटामोल की एक गोली लूँगी।"],
     tryIt: "डेमो मरीज़ के साथ आज़माइए",
     footer: "आवाज़ AI की है। जवाब डॉक्टर देते हैं। “समझे?” ख़ुद कभी इलाज की सलाह नहीं देता। इमरजेंसी में 112 पर फ़ोन कीजिए।",
 
@@ -185,7 +185,7 @@ const WORDS = {
       "आप व्यस्त हों, तो दूसरे डॉक्टर से पूछा जा सकता है। कोई ख़ाली न हो, तो क्लिनिक को बताया जाता है कि मरीज़ को फ़ोन करे।",
     ],
     // What visitors can use instead of inventing something: an answer, and saying it back right or wrong.
-    docExample: "नहीं, दर्द की गोली मत लीजिए। पहले मुझे आपको देखना होगा। कल सुबह मुझसे मिलने आइए।", docUseExample: "नमूने का जवाब लीजिए",
+    docExample: "मैंने आपकी रिपोर्ट देखी है। आइबुप्रोफेन मत लीजिए, वह आपके गुर्दों को नुकसान पहुँचा सकती है। उसकी जगह, खाने के बाद पैरासिटामोल की एक गोली लीजिए।", docUseExample: "नमूने का जवाब लीजिए",
     askRight: "दर्द की गोली नहीं लेनी है। कल सुबह आपसे मिलने आना है।", askUseRight: "नमूना: सही समझे",
     askWrong: "दर्द की गोली ले सकते हैं। दर्द रहे, तो कल आना है।", askUseWrong: "नमूना: ग़लत समझे",
     trySteps: ["पूछिए", "जवाब दीजिए", "दोहराइए", "पक्का कीजिए"],
@@ -205,7 +205,7 @@ const WORDS = {
 
     // When the doctor is busy.
     justNow: "अभी-अभी",
-    practiceSecond: "दूसरे डेमो डॉक्टर", practiceSecondInside: "दूसरे डेमो डॉक्टर", askExample: "घुटनों में दर्द है। क्या मैं दर्द की गोली ले लूँ?", askUseExample: "नमूने का सवाल लीजिए",
+    practiceSecond: "दूसरे डेमो डॉक्टर", practiceSecondInside: "दूसरे डेमो डॉक्टर", askExample: "डॉक्टर साहब, मेरे घुटनों में दर्द है। मेरे पास आइबुप्रोफेन की गोली है। क्या मैं ले लूँ?", askUseExample: "नमूने का सवाल लीजिए",
     askLooking: "आपके डॉक्टर व्यस्त हैं। हम दूसरे डॉक्टरों से पूछ रहे हैं।", askTaken: (own, other) => `${own} व्यस्त हैं। आपका सवाल अब ${other} के पास है।`, askNobodyTitle: "अभी कोई डॉक्टर ख़ाली नहीं है",
     askNobody: (told) => `${{ "clinic,family": "हमने आपके क्लिनिक और घरवालों को बता दिया है कि वे आपको फ़ोन करें।", clinic: "हमने आपके क्लिनिक को बता दिया है कि वे आपको फ़ोन करें।", family: "हमने आपके घरवालों को बता दिया है कि वे आपको फ़ोन करें।", "": "क्लिनिक को फ़ोन कीजिए, या घर में किसी से मदद लीजिए।" }[told.join()]} अगर जवाब आया, तो यहीं दिखेगा।`,
     callClinic: "क्लिनिक को फ़ोन कीजिए", callEmergency: "इमरजेंसी: 112 पर फ़ोन कीजिए", callPractice: "यह डेमो क्लिनिक है, इसलिए फ़ोन नहीं लगाया गया।",
@@ -252,7 +252,7 @@ const WORDS = {
     how: "See how it works", demoTitle: "She asks. Her doctor answers. She says it back.",
     paperSays: "Lakshmi Amma’s papers say (made-up)", patientName: "Lakshmi Amma, in Telugu", appName: "Her doctor, in English", hearIt: "Listen",
     // The recordings in static/voices say exactly these lines.
-    demo: ["My knees hurt a lot. My neighbour gave me a painkiller. Can I take it?", "No, please do not take it. Your kidneys are weak, and that medicine can harm them. Come and see me tomorrow morning.", "I will not take my neighbour’s medicine. I will come and see you tomorrow morning."],
+    demo: ["Doctor, my knees hurt. I have an ibuprofen tablet. Can I take it?", "I have read your reports. Do not take ibuprofen. It can harm your kidneys. Take one paracetamol tablet after food instead.", "I will not take ibuprofen. I will take one paracetamol tablet after food."],
     tryIt: "Try it with a made-up patient",
     footer: "The voice is AI. The answers come from doctors. Samjhe? never gives medical advice itself. In an emergency, call 112.",
 
@@ -399,7 +399,7 @@ const WORDS = {
       "If you are busy, another doctor can be asked. If nobody is free, your clinic is told to call the patient.",
     ],
     // What visitors can use instead of inventing something: an answer, and saying it back right or wrong.
-    docExample: "No, please do not take a painkiller. I must check you first. Come and see me tomorrow morning.", docUseExample: "Use an example answer",
+    docExample: "I have read your reports. Do not take ibuprofen. It can harm your kidneys. Take one paracetamol tablet after food instead.", docUseExample: "Use an example answer",
     askRight: "I will not take the painkiller. I will come and see you tomorrow morning.", askUseRight: "Example: understood",
     askWrong: "I can take the painkiller, and come tomorrow if it still hurts.", askUseWrong: "Example: misunderstood",
     trySteps: ["Ask", "Answer", "Say it back", "Confirm"],
@@ -419,7 +419,7 @@ const WORDS = {
 
     // When the doctor is busy.
     justNow: "just now",
-    practiceSecond: "Second demo doctor", practiceSecondInside: "the second demo doctor", askExample: "My knees hurt. Can I take a painkiller?", askUseExample: "Use an example question",
+    practiceSecond: "Second demo doctor", practiceSecondInside: "the second demo doctor", askExample: "Doctor, my knees hurt. I have an ibuprofen tablet. Can I take it?", askUseExample: "Use an example question",
     askLooking: "Your doctor is busy. We are asking other doctors now.", askTaken: (own, other) => `${start(own)} is busy. ${start(other)} is answering you.`, askNobodyTitle: "No doctor is free yet",
     askNobody: (told) => `${{ "clinic,family": "Your clinic and your family have been asked to call you.", clinic: "Your clinic has been asked to call you.", family: "Your family has been asked to call you.", "": "Please call the clinic, or ask someone at home to help you." }[told.join()]} If an answer comes, it will be here.`,
     callClinic: "Call the clinic", callEmergency: "Emergency: call 112", callPractice: "This is a demo clinic, so no call was made.",
@@ -466,7 +466,7 @@ const WORDS = {
     how: "ఎలా పనిచేస్తుందో చూడండి", demoTitle: "ఆమె అడుగుతారు. డాక్టర్ జవాబిస్తారు. ఆమె తిరిగి చెప్తారు.",
     paperSays: "లక్ష్మి అమ్మ కాగితాల్లో ఇలా రాసి ఉంది (కల్పితం)", patientName: "లక్ష్మి అమ్మ", appName: "ఆమె డాక్టర్", hearIt: "వినండి",
     // The recordings in static/voices say exactly these lines.
-    demo: ["మోకాళ్ళు చాలా నొప్పిగా ఉన్నాయి. పక్కింటివాళ్ళు నొప్పి మాత్ర ఇచ్చారు. వేసుకోవచ్చా?", "వద్దు, అది వేసుకోకండి. మీ కిడ్నీలు బలహీనంగా ఉన్నాయి, ఆ మందు వాటికి హాని చేయవచ్చు. రేపు ఉదయం నన్ను కలవండి.", "పక్కింటివాళ్ళు ఇచ్చిన మందు వేసుకోను. రేపు ఉదయం వచ్చి మిమ్మల్ని కలుస్తాను."],
+    demo: ["డాక్టర్ గారూ, నా మోకాళ్ళు నొప్పిగా ఉన్నాయి. నా దగ్గర ఐబుప్రొఫెన్ మాత్ర ఉంది. అది వేసుకోవచ్చా?", "మీ రిపోర్టులు చూశాను. ఐబుప్రొఫెన్ వేసుకోకండి, అది మీ కిడ్నీలకు హాని చేయవచ్చు. దాని బదులు, భోజనం తర్వాత ఒక పారాసిటమాల్ మాత్ర వేసుకోండి.", "ఐబుప్రొఫెన్ వేసుకోను. భోజనం తర్వాత ఒక పారాసిటమాల్ మాత్ర వేసుకుంటాను."],
     tryIt: "కల్పిత పేషెంట్‌తో ప్రయత్నించండి",
     footer: "వాయిస్ AIది. జవాబులు డాక్టర్లవి. Samjhe? తనంతట తాను ఎప్పుడూ వైద్య సలహా ఇవ్వదు. ఎమర్జెన్సీ అయితే 112కి ఫోన్ చేయండి.",
 
@@ -625,7 +625,7 @@ const WORDS = {
       "మీరు బిజీగా ఉంటే వేరే డాక్టర్‌ని అడగవచ్చు. ఎవరూ ఖాళీగా లేకపోతే, పేషెంట్‌కి ఫోన్ చేయమని క్లినిక్‌కి చెప్తాం.",
     ],
     // What visitors can use instead of inventing something: an answer, and saying it back right or wrong.
-    docExample: "వద్దు, నొప్పి మాత్ర వేసుకోకండి. ముందు నేను మిమ్మల్ని చూడాలి. రేపు ఉదయం నన్ను కలవండి.", docUseExample: "ఉదాహరణ జవాబు వాడండి",
+    docExample: "మీ రిపోర్టులు చూశాను. ఐబుప్రొఫెన్ వేసుకోకండి, అది మీ కిడ్నీలకు హాని చేయవచ్చు. దాని బదులు, భోజనం తర్వాత ఒక పారాసిటమాల్ మాత్ర వేసుకోండి.", docUseExample: "ఉదాహరణ జవాబు వాడండి",
     askRight: "నొప్పి మాత్ర వేసుకోను. రేపు ఉదయం వచ్చి మిమ్మల్ని కలుస్తాను.", askUseRight: "ఉదాహరణ: సరిగ్గా అర్థమైంది",
     askWrong: "నొప్పి మాత్ర వేసుకోవచ్చు. నొప్పి తగ్గకపోతే రేపు రావాలి.", askUseWrong: "ఉదాహరణ: తప్పుగా అర్థమైంది",
     trySteps: ["అడగండి", "జవాబివ్వండి", "తిరిగి చెప్పండి", "సరిచూడండి"],
@@ -645,7 +645,7 @@ const WORDS = {
 
     // When the doctor is busy.
     justNow: "ఇప్పుడే",
-    practiceSecond: "రెండో డెమో డాక్టర్", practiceSecondInside: "రెండో డెమో డాక్టర్", askExample: "మోకాళ్ళు నొప్పిగా ఉన్నాయి. నొప్పి మాత్ర వేసుకోవచ్చా?", askUseExample: "ఉదాహరణ ప్రశ్న వాడండి",
+    practiceSecond: "రెండో డెమో డాక్టర్", practiceSecondInside: "రెండో డెమో డాక్టర్", askExample: "డాక్టర్ గారూ, నా మోకాళ్ళు నొప్పిగా ఉన్నాయి. నా దగ్గర ఐబుప్రొఫెన్ మాత్ర ఉంది. అది వేసుకోవచ్చా?", askUseExample: "ఉదాహరణ ప్రశ్న వాడండి",
     askLooking: "మీ డాక్టర్ బిజీగా ఉన్నారు. వేరే డాక్టర్లను అడుగుతున్నాం.", askTaken: (own, other) => `${own} బిజీగా ఉన్నారు. ${other} మీకు జవాబిస్తున్నారు.`, askNobodyTitle: "ఇప్పుడు డాక్టర్లు ఎవరూ ఖాళీగా లేరు",
     askNobody: (told) => `${{ "clinic,family": "మీకు ఫోన్ చేయమని మీ క్లినిక్‌కి, మీ ఇంట్లో వాళ్ళకి చెప్పాం.", clinic: "మీకు ఫోన్ చేయమని మీ క్లినిక్‌కి చెప్పాం.", family: "మీకు ఫోన్ చేయమని మీ ఇంట్లో వాళ్ళకి చెప్పాం.", "": "క్లినిక్‌కి ఫోన్ చేయండి, లేదా ఇంట్లో ఎవరినైనా సహాయం అడగండి." }[told.join()]} జవాబు వస్తే ఇక్కడే కనిపిస్తుంది.`,
     callClinic: "క్లినిక్‌కి ఫోన్ చేయండి", callEmergency: "ఎమర్జెన్సీ: 112కి ఫోన్ చేయండి", callPractice: "ఇది డెమో క్లినిక్, అందుకే ఫోన్ వెళ్ళలేదు.",
@@ -693,7 +693,7 @@ const WORDS = {
     how: "இது எப்படி வேலை செய்கிறது என்று பாருங்கள்", demoTitle: "அவர் கேட்கிறார். டாக்டர் பதில் சொல்கிறார். அவர் திரும்பச் சொல்கிறார்.",
     paperSays: "லக்ஷ்மி அம்மாவின் தாள்களில் உள்ளது (கற்பனை)", patientName: "லக்ஷ்மி அம்மா", appName: "அவரது டாக்டர்", hearIt: "கேளுங்கள்",
     // The recordings in static/voices say exactly these lines.
-    demo: ["முழங்கால்கள் மிகவும் வலிக்கின்றன. பக்கத்து வீட்டில் வலி மாத்திரை கொடுத்தார்கள். போட்டுக்கொள்ளலாமா?", "வேண்டாம், அதைப் போடாதீர்கள். உங்கள் சிறுநீரகங்கள் பலவீனமாக உள்ளன, அந்த மருந்து அவற்றுக்குத் தீங்கு செய்யலாம். நாளை காலை என்னை வந்து பாருங்கள்.", "பக்கத்து வீட்டில் கொடுத்த மருந்தைப் போட மாட்டேன். நாளை காலை உங்களை வந்து பார்க்கிறேன்."],
+    demo: ["டாக்டர், என் முழங்கால்கள் வலிக்கின்றன. என்னிடம் ஐப்யூபுரூஃபன் மாத்திரை இருக்கிறது. அதைப் போடலாமா?", "உங்கள் அறிக்கைகளைப் பார்த்தேன். ஐப்யூபுரூஃபன் போடாதீர்கள், அது உங்கள் சிறுநீரகங்களுக்குத் தீங்கு செய்யலாம். அதற்குப் பதிலாக, சாப்பாட்டுக்குப் பிறகு ஒரு பாராசிட்டமால் மாத்திரை போடுங்கள்.", "ஐப்யூபுரூஃபன் போட மாட்டேன். சாப்பாட்டுக்குப் பிறகு ஒரு பாராசிட்டமால் மாத்திரை போடுவேன்."],
     tryIt: "கற்பனை நோயாளியுடன் முயற்சி செய்யுங்கள்",
     footer: "குரல் AI உடையது. பதில்கள் டாக்டர்களுடையவை. Samjhe? தானாக ஒருபோதும் மருத்துவ ஆலோசனை தராது. அவசரம் என்றால் 112ஐ அழையுங்கள்.",
 
@@ -852,7 +852,7 @@ const WORDS = {
       "நீங்கள் வேலையாக இருந்தால் வேறு டாக்டரைக் கேட்கலாம். யாரும் ஓய்வாக இல்லாவிட்டால், நோயாளியை அழைக்கும்படி கிளினிக்குக்குச் சொல்கிறோம்.",
     ],
     // What visitors can use instead of inventing something: an answer, and saying it back right or wrong.
-    docExample: "வேண்டாம், வலி மாத்திரை போடாதீர்கள். முதலில் நான் உங்களைப் பார்க்க வேண்டும். நாளை காலை என்னை வந்து பாருங்கள்.", docUseExample: "மாதிரி பதிலைப் பயன்படுத்துங்கள்",
+    docExample: "உங்கள் அறிக்கைகளைப் பார்த்தேன். ஐப்யூபுரூஃபன் போடாதீர்கள், அது உங்கள் சிறுநீரகங்களுக்குத் தீங்கு செய்யலாம். அதற்குப் பதிலாக, சாப்பாட்டுக்குப் பிறகு ஒரு பாராசிட்டமால் மாத்திரை போடுங்கள்.", docUseExample: "மாதிரி பதிலைப் பயன்படுத்துங்கள்",
     askRight: "வலி மாத்திரை போட மாட்டேன். நாளை காலை உங்களை வந்து பார்க்கிறேன்.", askUseRight: "மாதிரி: சரியாகப் புரிந்தது",
     askWrong: "வலி மாத்திரை போடலாம். வலி இருந்தால் நாளை வர வேண்டும்.", askUseWrong: "மாதிரி: தவறாகப் புரிந்தது",
     trySteps: ["கேளுங்கள்", "பதில் சொல்லுங்கள்", "திரும்பச் சொல்லுங்கள்", "உறுதி செய்யுங்கள்"],
@@ -872,7 +872,7 @@ const WORDS = {
 
     // When the doctor is busy.
     justNow: "இப்போதுதான்",
-    practiceSecond: "இரண்டாவது டெமோ டாக்டர்", practiceSecondInside: "இரண்டாவது டெமோ டாக்டர்", askExample: "முழங்கால்கள் வலிக்கின்றன. வலி மாத்திரை போடலாமா?", askUseExample: "மாதிரிக் கேள்வியைப் பயன்படுத்துங்கள்",
+    practiceSecond: "இரண்டாவது டெமோ டாக்டர்", practiceSecondInside: "இரண்டாவது டெமோ டாக்டர்", askExample: "டாக்டர், என் முழங்கால்கள் வலிக்கின்றன. என்னிடம் ஐப்யூபுரூஃபன் மாத்திரை இருக்கிறது. அதைப் போடலாமா?", askUseExample: "மாதிரிக் கேள்வியைப் பயன்படுத்துங்கள்",
     askLooking: "உங்கள் டாக்டர் வேலையாக இருக்கிறார். வேறு டாக்டர்களைக் கேட்கிறோம்.", askTaken: (own, other) => `${own} வேலையாக இருக்கிறார். ${other} உங்களுக்குப் பதில் சொல்கிறார்.`, askNobodyTitle: "இப்போது எந்த டாக்டரும் ஓய்வாக இல்லை",
     askNobody: (told) => `${{ "clinic,family": "உங்களை அழைக்கும்படி உங்கள் கிளினிக்கிடமும் வீட்டில் இருப்பவர்களிடமும் சொல்லியிருக்கிறோம்.", clinic: "உங்களை அழைக்கும்படி உங்கள் கிளினிக்கிடம் சொல்லியிருக்கிறோம்.", family: "உங்களை அழைக்கும்படி வீட்டில் இருப்பவர்களிடம் சொல்லியிருக்கிறோம்.", "": "கிளினிக்கை அழையுங்கள், அல்லது வீட்டில் யாரிடமாவது உதவி கேளுங்கள்." }[told.join()]} பதில் வந்தால் இங்கேயே தெரியும்.`,
     callClinic: "கிளினிக்கை அழையுங்கள்", callEmergency: "அவசரம்: 112ஐ அழையுங்கள்", callPractice: "இது முயற்சி செய்து பார்க்கும் கிளினிக், அதனால் அழைப்பு செல்லவில்லை.",

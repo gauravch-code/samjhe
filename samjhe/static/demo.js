@@ -8,7 +8,7 @@ let clips = [];  // what is still to come
 demoVoice.onplaying = demoVoice.onpause = demoVoice.onerror = markPlaying;
 demoVoice.onended = () => { markPlaying(); if (clips.length) playNext(); };
 function playNext() {
-  demoVoice.src = `/static/voices/${clips.shift()}.mp3`;
+  demoVoice.src = `/static/voices/${clips.shift()}.mp3?2`;
   demoVoice.play().catch(() => {});  // the words are on the screen as well
 }
 // In English, the page shows what the site is for: she speaks and hears Telugu, her doctor speaks and reads English.
