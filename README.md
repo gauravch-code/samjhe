@@ -55,7 +55,8 @@ flowchart TB
 
 - "I'm busy, pass it on" skips the waiting.
 - The first doctor to press "I will answer" gets the question and the reports, and nobody else can. If that doctor does nothing for 10 minutes, the question moves on.
-- Steps 2 and 3 happen only if the patient agreed to that at the clinic.
+- Steps 2 and 3 happen only if the patient agreed to that at the clinic. If none of the doctors in a step can be reached, the next step starts at once.
+- If the alert to the clinic or the family fails, the app tries again, for up to 17 hours.
 - In step 4 she sees and hears that no doctor is free yet. She gets one big button that calls her clinic, and one for 112. The page says that somebody will call only if somebody was really told. The question stays open, and a doctor can still answer it.
 - Her own doctor sees afterwards who answered, and what was said.
 - The app does not phone anyone itself. It tells people who can.
@@ -67,7 +68,7 @@ There are no passwords. Each private link opens one page, for one person.
 | Who | Page | Can | Cannot |
 | --- | --- | --- | --- |
 | Doctor | `/doctor` | See their own patients' questions and papers, answer, pass a question on, help other doctors, make the assistant's link | See anything about another doctor's patient before accepting |
-| Assistant | `/clinic` | Add patients and papers, send links, see whom to phone, remove a patient | See questions or answer them |
+| Assistant | `/clinic` | Add patients and papers, send links, see whom to phone, remove a patient | Answer questions, or see them on this page |
 | Patient | `/ask` | Ask, hear answers, hear earlier answers again | Open papers, or see anyone else's questions |
 | Family | `/family` | See that the patient needs a call | See the question, the answer or the papers |
 
@@ -76,7 +77,7 @@ There are no passwords. Each private link opens one page, for one person.
 - **The app never answers a question and never judges what the patient says back.** A doctor does both.
 - **Alerts** use the phone's own notifications, so no page has to stay open. They never show a name or a question, because anyone can see a locked phone. On an iPhone, the page must first be added to the Home Screen.
 - **What is kept.** Names, notes, phone numbers, papers, questions and answers are encrypted before they reach the database. Each is tied to its patient, so a mix-up in the database gives an error, not the wrong report. After 30 days they can no longer be opened, and the site erases them within the hour (the free host may be asleep; then as soon as it wakes). If the clinic removes a patient, everything goes at once, and the link stops working. The assistant must confirm that the patient agreed. Photos are made smaller in the browser, which also removes the place and time hidden inside them.
-- **Checking the translation.** Sarvam's two translation models each changed the meaning of a test sentence, such as "Should I stop the tablet?". Sarvam 105B, told to write the plain meaning first, did not on the same sentences. It can still be wrong. So the doctor sees the answer translated back before sending it, and always sees the patient's own words beside the translation. Code warns the doctor if a number, a time of day, or "before" or "after" was lost on the way, in both directions. Words that are already in the right language are never "translated": the model once turned "my kidneys are weak" into "my kidneys are exact".
+- **Checking the translation.** Sarvam's two translation models each changed the meaning of a test sentence, such as "Should I stop the tablet?". Sarvam 105B, told to write the plain meaning first, did not on the same sentences. It can still be wrong. So the doctor sees the answer translated back before sending it, and always sees the patient's own words beside the translation. Code warns the doctor if a number, a time of day, or "before" or "after" was lost or swapped on the way, in both directions. It knows number words, fractions and clock times in all the languages. Words that are already in the right language are never "translated": the model once turned "my kidneys are weak" into "my kidneys are exact".
 
 To invite a doctor, set `DOCTOR_SECRET` to the same value in `.env` and on the website, then run this. Doctors with the same clinic name are colleagues, and are asked first.
 
@@ -211,19 +212,19 @@ uv run python -m evals.run --saved
 
 - One Telugu speaker checked 35 example sentences by ear, corrected some, and approved the final versions. The newer texts, about asking a doctor, have not been checked by a fluent Hindi or Telugu reader. No wording has been reviewed by a health worker yet.
 - It needs a phone with internet. Somebody with a basic phone needs a relative or a neighbour to open the page.
-- The app cannot phone anyone. When no doctor is free, it alerts the clinic and the family. If neither switched alerts on, the patient is told to call, and nothing more.
+- The app cannot phone anyone. When no doctor is free, it alerts the clinic and the family. If neither switched alerts on, the patient is told to call, and nothing more. A phone number that patients can call from any phone is the next step. It costs money every month, so it is not built.
 - The waiting times are kept by the server. If it restarts, it carries on with the questions in the database. The free host puts a quiet site to sleep, so the site calls itself every five minutes while a question is waiting.
 - An answer plays by itself only if the phone allows that. If not, the patient presses the button.
 - The name check compares consonants only, so a rewritten name with a wrong vowel can pass.
 - The spending limits start again if the server restarts. While a limit is on, visitor addresses are kept in memory for up to an hour, and never saved.
 - The check on a doctor is done by hand, by whoever runs the site. Anyone who gets a doctor's or assistant's private link can use it, and one such link cannot be cancelled without changing the secret, which cancels everything. A patient's link is cancelled by removing the patient. Real use would need sign-ins.
-- Anyone with a patient's link can read that patient's questions and answers. It does not open their papers.
+- Anyone with a patient's link can read that patient's questions and answers. It does not open their papers. The assistant makes these links, so the assistant could open one too.
 - The key to the encrypted papers is on the same server that shows them. It protects a stolen copy of the database, not a stolen server.
 - While alerts are on, the private link is kept in that browser, so an alert can open the right page. A patient's page is remembered on their phone after the first question. "Forget me on this phone" removes it.
 - Alerts for all four pages were tested with real notifications in Chrome on a computer, not yet on a real phone. The phone's maker decides when an alert arrives, and it can be late. Google's service sometimes refuses a new device for some seconds, so the app tries again.
 - The icon on the Home Screen has not been tested on a real phone yet.
 - Before a clinic could use this with real patients, it would need a legal and medical review.
-- The warning about changed numbers was fixed on 24 translations and 6 deliberate mistakes that we wrote, and gives the right result on all of them. On the live site it then missed a "500" that came back as "50", so it now checks the translation back too, and the patient's words as well. Those parts have not been measured for false alarms. The check does not notice other changes, such as a lost "not". It cannot read Hindi or Telugu typed in English letters, and then warns too often.
+- The warning about changed numbers was fixed on 24 translations and 6 deliberate mistakes that we wrote, and gives the right result on all of them. On the live site it then missed a "500" that came back as "50", so it now checks the translation back too, and the patient's words as well. A review then found more mistakes, such as "five hundred" and swapped times. Each is now a test. False alarms have not been measured on real conversations. The check does not notice other changes, such as a lost "not". It cannot read Hindi or Telugu typed in English letters, and then warns too often.
 - No doctor and no fluent Hindi reader has checked the translations.
 - Checked medicine words are kept in memory until the server restarts, without any link to a patient.
 - On Android, a link cannot set when the alert sounds, so the page asks the person to set it. Some other calendar apps ignore the alarm in a calendar file. On one real iPhone, reminders, sharing the voice note, opening the camera and the front page all worked. Android has not been tested on a real phone yet.
