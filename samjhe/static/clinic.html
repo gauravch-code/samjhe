@@ -7,13 +7,13 @@
 <link rel="manifest" href="/static/doctor.webmanifest">
 <link rel="apple-touch-icon" href="/static/icons/icon-180.png">
 <title>Samjhe?</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230d2621'/%3E%3Crect x='13' width='6' height='32' fill='%23b80d19'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%239fca94'/%3E%3Crect x='13' width='6' height='32' fill='%23b80d19'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@400..700&family=Anek+Telugu:wght@400..700&family=Anek+Tamil:wght@400..700&family=Tiro+Devanagari+Hindi&family=Tiro+Telugu&family=Tiro+Tamil&display=swap">
 <link rel="stylesheet" href="/static/style.css">
 </head>
-<body data-screen="clinic">
-<header><span class="brand" lang="hi">समझे?</span><nav><div id="languages" role="group" data-t-label="chooseLanguage"></div></nav></header>
+<body class="town" data-screen="clinic">
+<header><span class="brand" lang="en">Samjhe?</span><nav id="top"><div id="languages" role="group" data-t-label="chooseLanguage"></div><button id="openSettings" class="second small" data-t="docSettings" hidden></button></nav></header>
 <main>
   <section id="gate" hidden>
     <h1 data-t="clinicInvited"></h1>
@@ -24,50 +24,70 @@
   <section id="clinic" hidden>
     <p id="madeUp" data-t="clinicOnlyMadeUp" hidden></p>
     <div id="calls" hidden><h2 data-t="clinicCalls"></h2><ul id="callList"></ul><p id="callsDone" role="status"></p></div>
-    <div id="adding">
+    <div id="everyone">
       <p id="clinicOf"></p>
-      <form id="newPatient" novalidate>
-        <h1 data-t="clinicTitle"></h1>
+      <h1 tabindex="-1" data-t="clinicPatients"></h1>
+      <div class="actions"><button id="add" class="solid big" data-t="clinicTitle"></button></div>
+      <button id="setup" class="plain" data-t="clinicSetup" hidden></button>
+      <input id="find" type="search" autocomplete="off" data-t-hint="clinicFind" data-t-label="clinicFind" hidden>
+      <p id="knownNone"></p>
+      <ul id="patients"></ul>
+      <button id="morePatients" class="second" hidden></button>
+    </div>
+    <form id="newPatient" novalidate hidden>
+      <button type="button" class="plain goBack" data-t="back"></button>
+      <div id="who">
+        <p class="fine">1 / 2</p>
+        <h1 tabindex="-1" data-t="clinicTitle"></h1>
         <div class="field"><label for="name" data-t="clinicName"></label><input id="name" maxlength="80" autocomplete="off"><p class="error" id="nameError"></p></div>
-        <div class="field"><label for="remember" data-t="clinicNote"></label><textarea id="remember" rows="2" maxlength="400" data-t-hint="clinicNoteHint"></textarea></div>
         <div class="field"><label for="phone" data-t="clinicPhone"></label><input id="phone" type="tel" maxlength="20" autocomplete="off" data-t-hint="clinicPhoneHint"><p class="error" id="phoneError"></p></div>
         <fieldset id="speaks"><legend data-t="clinicLanguage"></legend></fieldset>
+        <div class="actions"><button class="solid big" data-t="goOn"></button></div>
+      </div>
+      <div id="papersStep" hidden>
+        <p class="fine">2 / 2</p>
+        <h1 id="papersFor" tabindex="-1"></h1>
         <div class="field">
           <span class="label" data-t="clinicFiles"></span>
           <ul id="picked"></ul>
           <div class="starts"><label class="second on-touch" for="camera" data-t="clinicPhoto"></label><label class="second" for="files" data-t="clinicChoose"></label></div>
           <p class="error" id="filesError" role="alert"></p>
         </div>
+        <div class="field"><label for="remember" data-t="clinicNote"></label><textarea id="remember" rows="2" maxlength="400" data-t-hint="clinicNoteHint"></textarea></div>
         <label class="check"><input type="checkbox" id="agreed"><span data-t="clinicAgreed"></span></label>
         <p class="error" id="agreedError"></p>
         <label class="check"><input type="checkbox" id="share"><span data-t="clinicShare"></span></label>
         <div class="actions"><button id="save" class="solid big" data-t="clinicSave"></button></div>
         <p class="error" id="saveError" role="alert"></p>
-      </form>
-      <div id="ready" hidden>
-        <h1 id="readyTitle" tabindex="-1"></h1>
-        <p data-t="clinicReadyAbout"></p>
-        <div class="actions"><button id="readySend" class="solid big" data-t="clinicSend"></button><a id="readyOpen" class="second" target="_blank" data-t="clinicOpen"></a><a id="readyExplain" class="second" target="_blank" data-t="clinicExplain"></a></div>
-        <div class="forFamily"><p data-t="clinicFamilyAbout"></p><button id="readyFamily" class="second small" data-t="clinicFamily"></button></div>
-        <p id="readyDone" role="status"></p>
-        <div class="actions"><button id="next" class="second" data-t="clinicNext"></button></div>
       </div>
-    </div>
-    <div id="known">
-      <h2 data-t="clinicPatients"></h2>
-      <p id="knownNone" data-t="clinicNone"></p>
+    </form>
+    <div id="one" hidden>
+      <button class="plain goBack" data-t="back"></button>
+      <h1 id="oneName" tabindex="-1"></h1>
+      <p id="oneNew" data-t="clinicReadyAbout"></p>
+      <p id="oneNote"></p>
+      <p id="onePapers" class="fine"></p>
+      <div class="actions"><button id="oneSend" class="solid big" data-t="clinicSend"></button><a id="oneOpen" class="second" target="_blank" data-t="clinicOpen"></a></div>
       <p id="knownDone" role="status"></p>
       <p class="error" id="knownError" role="alert"></p>
-      <ul id="patients"></ul>
-      <div id="reach">
-        <h2 data-t="alertsAsk"></h2><p id="alertsText" role="status"></p><div class="actions"><button id="alertsButton" class="solid" hidden></button></div>
-        <form id="number" novalidate><label for="clinicNumber" data-t="clinicNumber"></label><p class="fine" data-t="clinicNumberWhy"></p><div><input id="clinicNumber" type="tel" maxlength="20" autocomplete="off"><button class="second" data-t="clinicNumberSave"></button></div><p id="numberDone" role="status"></p></form>
-      </div>
+      <ul id="oneMore">
+        <li><button id="oneAdd" class="plain" data-t="clinicMore"></button></li>
+        <li><a id="oneExplain" class="plain" target="_blank" data-t="clinicExplain"></a></li>
+        <li><button id="oneFamily" class="plain" data-t="clinicFamily"></button><p class="fine" data-t="clinicFamilyAbout"></p></li>
+        <li><button id="oneRemove" class="plain" data-t="clinicRemove"></button></li>
+      </ul>
     </div>
   </section>
 </main>
 <input type="file" id="camera" accept="image/*" capture="environment" tabindex="-1" data-t-label="clinicPhoto">
 <input type="file" id="files" accept="image/*,application/pdf" multiple tabindex="-1" data-t-label="clinicChoose">
+<dialog id="settings"><div class="askHead"><h2 data-t="docSettings"></h2><button class="second small" id="settingsClose" data-t="close"></button></div>
+    <div id="settingsLanguages"></div>
+    <aside>
+      <div id="alerts"><h2 data-t="alertsAsk"></h2><p id="alertsText" role="status"></p><div class="actions"><button id="alertsButton" class="solid" hidden></button></div></div>
+      <form id="number" novalidate><h2><label for="clinicNumber" data-t="clinicNumber"></label></h2><p data-t="clinicNumberWhy"></p><div><input id="clinicNumber" type="tel" maxlength="20" autocomplete="off"><button class="second" data-t="clinicNumberSave"></button></div><p id="numberDone" role="status"></p></form>
+    </aside>
+</dialog>
 <dialog id="sure"><h2 id="sureTitle"></h2><p data-t="clinicSureText"></p><div class="actions"><button class="solid" id="sureYes" data-t="clinicRemove"></button><button class="second" id="sureNo" data-t="close"></button></div></dialog>
 <script src="/static/words.js"></script>
 <script src="/static/common.js"></script>

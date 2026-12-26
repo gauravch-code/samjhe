@@ -1,6 +1,6 @@
 // Draws one day as the sun's path: sunrise, noon, sunset, night. Pills sit where they are taken.
 "use strict";
-const SVG = "http://www.w3.org/2000/svg", INK = "#0d2621", RED = "#b80d19";
+const SVG = "http://www.w3.org/2000/svg", INK = "#173a2c", GROUND = "#93bf95", RED = "#b80d19";
 const POINTS = { morning: [75, 114, 132], afternoon: [225, 225, 42], evening: [375, 336, 132], night: [525, 525, 238] };
 const height = (x) => 180 - 100 * Math.cos(((x - 225) / 300) * Math.PI);
 
@@ -35,16 +35,16 @@ const LIGHTS = {
   morning: [["path", { d: "M41 180a34 34 0 0 1 68 0z", fill: "#f2a900" }]],
   afternoon: [["circle", { cx: 225, cy: 80, r: 34, fill: "#f2a900" }]],
   evening: [["path", { d: "M341 180a34 34 0 0 1 68 0z", fill: "#dd6b31" }]],
-  night: [["path", { d: "M574 194a17 17 0 1 0 17 25a14 14 0 0 1-17-25z", fill: "#f6e3a1" }], ...[[466, 214, 2], [496, 203, 1.5], [456, 246, 1.5]].map(([cx, cy, r]) => ["circle", { cx, cy, r, fill: "#f6e3a1" }])],
+  night: [["path", { d: "M574 194a17 17 0 1 0 17 25a14 14 0 0 1-17-25z", fill: "#fff6d6" }], ...[[466, 214, 2], [496, 203, 1.5], [456, 246, 1.5]].map(([cx, cy, r]) => ["circle", { cx, cy, r, fill: "#fff6d6" }])],
 };
 
 // The same times as small pictures: the sky, the ground, and where the sun is.
-const TILES = { morning: ["#bcdcc4", "30 134 90 90"], afternoon: ["#f6d680", "180 35 90 90"], evening: ["#f0b592", "330 134 90 90"], night: [INK, "544 181 60 60"] };
+const TILES = { morning: ["#bcdcc4", "30 134 90 90"], afternoon: ["#f6d680", "180 35 90 90"], evening: ["#f0b592", "330 134 90 90"], night: ["#4a6a94", "544 181 60 60"] };
 function timePicture(slot) {
   const [sky, viewBox] = TILES[slot], [x, y, size] = viewBox.split(" "), svg = draw("svg", { viewBox, "aria-hidden": "true" });
   svg.append(draw("rect", { x, y, width: size, height: size, fill: sky }));
   for (const [tag, attributes] of LIGHTS[slot].slice(0, 1)) svg.append(draw(tag, attributes));
-  if (slot === "morning" || slot === "evening") svg.append(draw("rect", { x, y: 180, width: size, height: size, fill: INK }));
+  if (slot === "morning" || slot === "evening") svg.append(draw("rect", { x, y: 180, width: size, height: size, fill: GROUND }));
   return svg;
 }
 
@@ -60,7 +60,7 @@ function drawDay(box, m, language, { move = false, lights = true } = {}) {
   svg.append(draw("path", { d: path, class: "path" }));
   for (const [slot, [x, labelX, labelY]] of Object.entries(POINTS)) {
     const on = m.times.includes(slot);
-    svg.append(draw("text", { x: labelX, y: labelY, class: `${slot} ${slot === "night" ? "low" : ""} ${on ? "" : "off"}` }, WORDS[language].slots[slot]));
+    svg.append(draw("text", { x: labelX, y: labelY, class: `${slot} ${on ? "" : "off"}` }, WORDS[language].slots[slot]));
     const mark = on ? pill(m, language) : draw("circle", { r: 9, class: "dot" });
     mark.setAttribute("transform", `translate(${x} ${height(x)})`);
     if (on && move) {  // it drops straight onto its own time, never passing another one

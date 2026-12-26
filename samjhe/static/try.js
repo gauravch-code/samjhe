@@ -2,6 +2,7 @@
 // On a phone there is room for one screen at a time.
 "use strict";
 let doctor = location.hash.slice(1), places = [], open = { left: "", right: "first" }, onPhone = "left";
+let more = false;  // show every patient and every doctor, not only the two this is about
 let next = "";  // the screen to open now, if it is not the one on view
 const frames = new Map();  // each page opens once and stays open, so nothing is lost when switching
 const small = matchMedia("(max-width:980px)");
@@ -11,9 +12,23 @@ function frame(place) {
   const box = make("iframe");
   Object.assign(box, { src: place.url, title: place.name(), allow: "microphone; autoplay; clipboard-write" });
   frames.set(place.id, box);
+  // Each screen is as tall as what is on it, so only the page itself scrolls and never a box inside it.
+  box.onload = () => {
+    const inside = box.contentDocument.body, fit = () => { if (!box.hidden) box.style.height = `${Math.ceil(inside.getBoundingClientRect().height)}px`; };
+    new ResizeObserver(fit).observe(inside);
+    fit();
+  };
   (place.side === "left" ? $("phoneScreen") : $("roomScreen")).append(box);
   return box;
 }
+// The shorter side stops under the guide, or, when it is taller than the window, once its last line is in view.
+function hold() {
+  const under = parseFloat(getComputedStyle($("pilot")).top) + $("pilot").offsetHeight + 14;
+  for (const side of document.querySelectorAll(".side")) side.style.top = `${Math.min(under, innerHeight - side.offsetHeight - 14)}px`;
+}
+const holding = new ResizeObserver(hold);
+for (const part of [$("pilot"), ...document.querySelectorAll(".side")]) holding.observe(part);
+addEventListener("resize", hold);
 function tab(place, chosen, act) {
   const b = button(place.name(), `language${place.id === next ? " next" : ""}`, act);
   b.setAttribute("aria-pressed", chosen);
@@ -22,20 +37,31 @@ function tab(place, chosen, act) {
   return b;
 }
 function draw() {
-  const people = places.filter((place) => place.side === "left"), rooms = places.filter((place) => place.side === "right");
+  // A second doctor and the clinic appear when the story needs them.
+  const needed = (place) => more || place.id === "first" || place.id === open[place.side] || place.id === next || place.waiting;
+  const people = places.filter((place) => place.side === "left"), rooms = places.filter((place) => place.side === "right" && needed(place));
+  $("people").hidden = !more;
+  $("rooms").hidden = rooms.length < 2;
+  $("more").hidden = more;
   for (const place of places) if (place.id === open[place.side]) frame(place);
   for (const [id, box] of frames) box.hidden = !Object.values(open).includes(id);
   const focused = document.activeElement?.dataset?.id;
-  const pick = (place) => () => { open[place.side] = place.id; onPhone = place.side; draw(); guide(); };
+  const pick = (place) => () => { open[place.side] = place.id; onPhone = place.side; draw(); guide(); toScreens(); };
   $("people").replaceChildren(...people.map((place) => tab(place, place.id === open.left, pick(place))));
   $("rooms").replaceChildren(...rooms.map((place) => tab(place, place.id === open.right, pick(place))));
   // On a phone: the patient, then everyone else.
   const patient = people.find((place) => place.id === open.left);
-  $("sides").replaceChildren(...[{ ...patient, name: () => t("tryPatient") }, ...rooms].map((place) => tab(place, place.side === onPhone && place.id === open[place.side], pick(place))));
+  $("sides").replaceChildren(...[patient, ...rooms].map((place) => tab(place, place.side === onPhone && place.id === open[place.side], pick(place))));
   $("screens").dataset.side = onPhone;
   if (focused) [...document.querySelectorAll(`[data-id="${focused}"]`)].find((b) => b.offsetParent)?.focus();
 }
+// A new step starts at the top of the screens, under the line that says what to do.
+function toScreens(down = 0) {  // `down` is how far down in the screen the wanted place is
+  const covered = $("pilot").getBoundingClientRect().bottom + 8, top = $("screens").getBoundingClientRect().top + down;
+  if (down || top < covered) scrollBy({ top: top - covered, behavior: "instant" });
+}
 // What to do next, in one sentence. It follows the patient whose screen is open.
+let lastStep = "";
 const STEPS = { say: 0, here: 1, alerted: 1, away: 1, looking: 1, taken: 1, nobody: 1, called: 1, answered: 2, said_back: 3, again: 3, understood: 4 };
 function guide() {
   const person = places.find((place) => place.id === open.left), { step: now, by } = frames.get(open.left)?.contentDocument?.body?.dataset ?? {};
@@ -58,7 +84,9 @@ function guide() {
     if (i === at) li.setAttribute("aria-current", "step");
     return li;
   }));
-  const say = t("tryNow")[step] ?? t("tryNow").own, tabName = small.matches && place.side === "left" ? t("tryPatient") : place.name();
+  const say = t("tryNow")[step] ?? t("tryNow").own, tabName = place.name();
+  if (lastStep && lastStep !== `${person.id} ${step}`) setTimeout(toScreens, 60);  // once the new words have their place
+  lastStep = `${person.id} ${step}`;
   $("now").textContent = `${next ? `${t("tryOpen", tabName)} ` : ""}${say(person.name())}`;
 }
 // The number of waiting questions is in each page's title already.
@@ -109,6 +137,7 @@ function setLanguage(code) {
   document.title = t("tryBothTitle");
   if (places.length) { draw(); guide(); }
 }
+$("more").onclick = () => { more = true; draw(); guide(); $("people").querySelector("button")?.focus(); };
 setLanguage(firstLanguage());
 begin();
 small.addEventListener("change", () => { if (places.length) { draw(); guide(); } });

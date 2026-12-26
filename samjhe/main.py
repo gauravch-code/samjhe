@@ -151,7 +151,7 @@ async def ask_icon(language: Language = Language.ENGLISH):
     """The icon on the patient's phone. It has no start address, so it opens the page it was made from."""
     name = VOICES[language].words.ICON
     icons = [{"src": f"/static/icons/icon-{size}.png", "sizes": f"{size}x{size}", "type": "image/png"} for size in (192, 512)]
-    look = {"display": "standalone", "background_color": "#d6e6d3", "theme_color": "#d6e6d3", "icons": icons}
+    look = {"display": "standalone", "background_color": "#dcecd2", "theme_color": "#dcecd2", "icons": icons}
     return JSONResponse({"name": name, "short_name": name, **look}, media_type="application/manifest+json")
 
 

@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,viewport-fit=cover">
 <title>Samjhe?</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23cde1d2'/%3E%3Crect x='13' width='6' height='32' fill='%23b80d19'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%239fca94'/%3E%3Crect x='13' width='6' height='32' fill='%23b80d19'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@400..700&family=Anek+Telugu:wght@400..700&family=Anek+Tamil:wght@400..700&family=Tiro+Devanagari+Hindi&family=Tiro+Telugu&family=Tiro+Tamil&display=swap">
 <link rel="stylesheet" href="/static/style.css">
 </head>
-<body>
+<body class="town">
 <header>
-  <span class="brand" lang="hi">समझे?</span><span class="means" data-t="nameMeans"></span>
+  <span class="brand" lang="en">Samjhe?</span>
   <nav>
     <div id="languages" role="group" data-t-label="chooseLanguage"></div>
     <button id="stop" class="second small" data-t="stop" hidden></button>
@@ -23,13 +23,12 @@
   <input id="camera" type="file" accept="image/jpeg,image/png" capture="environment" data-t-label="photo">
   <input id="photo" type="file" accept="image/jpeg,image/png,application/pdf" data-t-label="choosePhoto">
   <section id="start">
-    <div class="stage" aria-hidden="true"><div class="stars"></div><div class="moon"><svg viewBox="0 0 40 40"><path d="M22 2a18 18 0 1 0 16 25a15 15 0 0 1-16-25z"/></svg></div><div class="sunny"></div><div class="town"></div><div class="ground"></div><div class="track"></div><canvas id="capsule"></canvas></div>
+    <div class="stage" aria-hidden="true"></div>
     <div class="lead" id="hello">
       <h1 tabindex="-1" data-t="headline"></h1>
-      <p data-t="intro"></p>
-      <div class="actions"><a class="solid big" id="myPage" href="/ask" data-t="askTitle" hidden></a><a class="solid big" id="tryNow" href="/try" data-t="tryIt"></a><a class="second" id="doctorsHere" href="/doctor" data-t="forDoctors"></a></div>
-      <p class="fine" data-t="flowAi"></p>
-      <div class="foot"><a class="how" href="#demo"><span data-t="how"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 13l7 7 7-7"/></svg></a><a class="aside" href="#explain" data-t="explainLink"></a></div>
+      <ol id="three"></ol>
+      <div class="actions"><a class="solid big" id="myPage" href="/ask" data-t="askTitle" hidden></a><a class="solid big" id="tryNow" href="/try" data-t="tryNowButton"></a><a class="plain" id="doctorsHere" href="/doctor" data-t="forDoctors"></a></div>
+      <div class="foot"><a class="how" href="#demo"><span data-t="how"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 13l7 7 7-7"/></svg></a></div>
     </div>
     <div class="lead" id="explain" hidden>
       <h1 tabindex="-1" data-t="explainTitle"></h1>
@@ -38,9 +37,8 @@
         <label class="solid big on-touch" for="camera" data-t="photo"></label>
         <label class="solid big on-mouse" for="photo" data-t="choosePhoto"></label>
         <label class="second on-touch" for="photo" data-t="choosePhoto"></label>
-        <button id="type" class="second" data-t="type"></button>
-        <button id="sample" class="second" data-t="useSample"></button>
       </div>
+      <div class="else"><button id="type" class="plain" data-t="type"></button><button id="sample" class="plain" data-t="useSample"></button></div>
       <p class="error" id="startError" role="alert"></p>
       <div class="doctorSlip" hidden></div>
       <p class="fine" data-t="privacy"></p>
@@ -49,16 +47,16 @@
     <div id="demo">
       <div class="pin">
         <div class="thread">
-          <h2 id="demoTitle" tabindex="-1" data-t="demoTitle"></h2>
-          <div class="step slip"><span data-t="paperSays"></span><b data-t="demoNote"></b></div>
-          <div class="step bubble "><button class="play" data-line="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5l12 7-12 7z"/><path class="wait" d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg></button><p><span data-t="patientName"></span><b></b><small></small></p></div>
-          <div class="step bubble app"><button class="play" data-line="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5l12 7-12 7z"/><path class="wait" d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg></button><p><span data-t="appName"></span><b></b><small></small></p></div>
-          <div class="step bubble "><button class="play" data-line="2"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5l12 7-12 7z"/><path class="wait" d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg></button><p><span data-t="patientName"></span><b></b><small></small></p></div>
+          <div class="demoLead"><h2 id="demoTitle" tabindex="-1" data-t="demoTitle"></h2>
+          <div class="slip"><span data-t="paperSays"></span><b data-t="demoNote"></b></div></div>
+          <div class="step bubble"><button class="play" data-line="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5l12 7-12 7z"/><path class="wait" d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg></button><p><span data-t="patientName"></span><b></b><small></small></p></div>
+          <div class="step bubble"><button class="play" data-line="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5l12 7-12 7z"/><path class="wait" d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg></button><p><span data-t="appName"></span><b></b><small></small></p></div>
+          <div class="step bubble"><button class="play" data-line="2"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5l12 7-12 7z"/><path class="wait" d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg></button><p><span data-t="patientName"></span><b></b><small></small></p></div>
           <div class="step tryIt"><a class="solid big" href="/try" data-t="tryIt"></a></div>
         </div>
       </div>
     </div>
-    <div id="flow"><div><h2 data-t="flowTitle"></h2><p data-t="noSignUp"></p></div><ol></ol></div>
+    <div id="flow"><div><h2 data-t="flowTitle"></h2><p data-t="flowAi"></p><a class="plain" href="#explain" data-t="explainLink"></a></div><ol></ol></div>
   </section>
 
   <section id="reading" hidden>
@@ -104,6 +102,7 @@
       <h2 id="listTitle"></h2>
       <p id="empty"><span data-t="empty"></span> <button id="example2" class="second" data-t="fillExample"></button></p>
       <ul id="list"></ul>
+      <button id="more" class="plain" data-t="another"></button>
       <div class="actions" id="handover">
         <fieldset id="speaks"><legend data-t="whichLanguage"></legend></fieldset>
         <fieldset id="reads" hidden><legend data-t="writtenIn"></legend></fieldset>
@@ -132,9 +131,7 @@
           <button id="next" class="solid big" hidden></button>
         </div>
         <div class="also"><button id="again" class="second small" data-p="listenAgain"></button><button id="askNow" class="second small askNow" hidden></button></div>
-        <details id="typing"><summary data-p="cannotSpeak"></summary>
-          <form id="typed"><label for="answer" data-p="yourAnswer"></label><textarea id="answer" rows="2" maxlength="1000"></textarea><button class="solid" data-p="send"></button></form>
-        </details>
+        <form id="typed" class="typing"><label for="answer" class="quiet" data-p="yourAnswer"></label><textarea id="answer" rows="1" maxlength="1000" data-p-hint="cannotSpeak"></textarea><button class="solid" data-p="send"></button></form>
       </div>
     </div>
   </section>
@@ -167,6 +164,7 @@
 <script src="/static/common.js"></script>
 <script src="/static/calendar.js"></script>
 <script src="/static/day.js"></script>
+<script src="/static/people.js"></script>
 <script src="/static/story.js"></script>
 <script src="/static/demo.js"></script>
 <script src="/static/phone.js"></script>

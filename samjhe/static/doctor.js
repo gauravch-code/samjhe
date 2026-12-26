@@ -4,7 +4,9 @@ const EVERY = 4000;  // milliseconds between looks for news
 const pass = ownLink("doctor");
 const cards = new Map();  // question id -> what is on the screen, and what the doctor has typed so far
 let news = null, timer = null, talking = null;
+let opened = "", picked = "";  // the one question on the screen, and whether the doctor chose it themself
 
+const wait = pass ? opening("openingDoctor", () => look()) : null;
 const inWords = (code) => new Intl.DisplayNames([helper], { type: "language" }).of(code);
 function said(label, text, lang, cls = "") { const box = make("div", "", `says ${cls}`), words = make("p", text); words.lang = lang; box.append(make("span", label), words); return box; }
 
@@ -45,10 +47,19 @@ function openPapers(q, at) {
     page.append(link);
     return page;
   });
-  $("viewerPages").replaceChildren(...pages);
+  const end = make("div", "", "end");
+  end.append(button(t("close"), "second", () => $("viewer").close()));
+  $("viewerPages").replaceChildren(...pages, end);
   $("viewer").showModal();
-  Promise.allSettled([...pages].flatMap((page) => [...page.querySelectorAll("img")]).map((img) => img.decode())).then(() => pages[at].scrollIntoView({ block: "start" }));
+  Promise.allSettled([...pages].flatMap((page) => [...page.querySelectorAll("img")]).map((img) => img.decode())).then(() => {
+    if (!framed) return pages[at].scrollIntoView({ block: "start" });
+    if (!$("viewer").open) return;
+    // On the page with both sides the papers lie open at their full height, and that page does the scrolling.
+    document.body.style.minHeight = `${$("viewerPages").offsetTop + $("viewerPages").offsetHeight}px`;
+    setTimeout(() => parent.toScreens?.(at ? pages[at].offsetTop : 0), 150);
+  });
 }
+$("viewer").onclose = () => { document.body.style.minHeight = ""; if (framed) setTimeout(() => parent.toScreens?.(), 60); };
 $("viewerClose").onclick = () => $("viewer").close();
 
 /* ---------- One question ---------- */
@@ -72,9 +83,25 @@ function drawAbout(q) {
 }
 // Does this question wait for this doctor? Not while another one is answering it.
 const needsMe = (q) => !q.by && (q.state === "waiting" || q.state === "said_back");
+// Every other question is one line, with its first words and how far it is.
+function drawRow(card) {
+  const q = card.q, name = make("b", q.patient.name), about = make("span", "", "about"), when = make("span", ago(q.minutes), "ago"), words = make("span", q.shown || q.said, "start");
+  const state = q.by ? t("docBy", nameInside(q.by)) : { waiting: "", said_back: `${t("docUnderstood")}: ${q.back_shown || q.back}`, answered: t("docSentWaiting"), understood: t("docDone") }[q.state];
+  const b = button("", "row", () => { if (talking) return; opened = picked = q.id; drawCards(); card.el.focus({ preventScroll: true }); card.el.scrollIntoView({ block: "nearest" }); });
+  words.lang = q.shown ? helper : q.language;
+  about.append(name, when);
+  b.append(about, words);
+  if (state) b.append(make("span", state, "note"));
+  card.ago = when;
+  card.error = make("p", "", "error");
+  card.el.className = needsMe(q) ? "closed needs" : "closed";
+  card.el.removeAttribute("tabindex");
+  card.el.replaceChildren(b, card.error);
+}
 function drawCard(card) {
-  const q = card.q, question = make("p", q.shown || q.said, "question"), when = make("span", ago(q.minutes), "ago"), top = make("div", "", "top");
-  card.el.className = `card${needsMe(q) ? " waiting" : ""}`;
+  if (card.q.id !== opened) return drawRow(card);
+  const q = card.q, question = make("p", q.shown || q.said, (q.shown || q.said).length > 160 ? "question long" : "question"), when = make("span", ago(q.minutes), "ago"), top = make("div", "", "top");
+  card.el.className = q.state !== "waiting" || card.draft ? "card talked" : "card";  // on a phone, the answer then comes before the papers
   card.el.tabIndex = -1;
   card.ago = when;
   question.lang = q.shown ? helper : q.language;
@@ -91,12 +118,6 @@ function drawCard(card) {
   else if (q.back !== q.back_shown) understood.push(said(t("docWords", inWords(q.language)), q.back, q.language));
   if (q.back_unsure) understood.push(make("p", t("docUnsure"), "error"));
   else if (q.back_differs) understood.push(make("p", t("docLost"), "error"));
-  if (q.state === "understood") {
-    const all = make("details"), title = make("summary");
-    title.append(top, question, make("span", q.answered_by ? `${t("docDone")}. ${answeredBy(q)}` : t("docDone"), "note"));
-    all.append(title, ...asks, said(answeredBy(q), q.answer, helper), ...understood, drawAbout(q));
-    return card.el.replaceChildren(all, card.error);
-  }
   const left = make("div", "", "asks"), body = make("div", "", "does");
   left.append(top, question, ...asks);
   if (q.answer && !card.again) body.append(said(answeredBy(q), q.answer, helper));
@@ -104,37 +125,40 @@ function drawCard(card) {
   if (q.state === "waiting" && !q.by && !q.of && q.stage !== "own") body.append(make("p", q.stage === "nobody" ? t("docNobody", q.told) : t("docPassed"), "note"));
   if (q.state === "answered" && !card.again) body.append(make("p", t("docSentWaiting"), "note"));
   body.append(...understood);
+  if (q.state === "understood") body.append(make("p", t("docDone"), "note done"));
+  // In a demo nobody else is there to say it back, so the visitor goes on as the patient.
+  if (q.state === "answered" && news.practice && !framed) body.append(Object.assign(make("a", t("docTry"), "solid big"), { href: $("openBoth").href }));
   if (q.state === "said_back" && !card.again && !q.by) {
     const row = make("div", "", "actions");
     // Neither button stands out: a quick press on the wrong one would hide a misunderstanding.
     row.append(
       button(t("docRight"), "second", () => act(card, () => post("/api/doctor/agree", json({ doctor: pass, question: q.id })))),
-      button(t("docAgain"), "second", () => { Object.assign(card, { again: true, text: q.answer }); drawCard(card); card.el.querySelector("textarea").focus(); }));
+      button(t("docAgain"), "second", () => { Object.assign(card, { again: true, text: q.answer }); drawCard(card); card.el.querySelector(".speakIt").focus(); }));
     body.append(row);
   }
   if (!q.by && (q.state === "waiting" || card.again)) body.append(card.draft ? drawDraft(card) : drawReply(card));
-  body.append(card.error);
+  if (!body.contains(card.error)) body.append(card.error);
   card.el.replaceChildren(left, drawAbout(q), body);
 }
 const answeredBy = (q) => (q.answered_by ? t("docByDone", nameInside(q.answered_by)) : t("docYou"));
 function drawReply(card) {
-  const box = make("form", "", "reply"), text = make("textarea"), label = make("label", t("docType"));
+  const box = make("form", "", "reply"), text = make("textarea"), typing = make("div", "", "typing"), others = make("div", "", "less");
   const mic = button(t("docSpeak"), "solid big speakIt", () => record(card, mic, text, check));
-  const check = make("button", t("docCheck"), "second");
-  Object.assign(text, { rows: 2, maxLength: 600, value: card.text ?? "", id: `text-${card.q.id}` });
-  label.htmlFor = text.id;
+  const check = make("button", t("docCheck"), "solid");
+  Object.assign(text, { rows: 1, maxLength: 600, value: card.text ?? "", placeholder: t("typeInstead"), id: `text-${card.q.id}` });
+  text.setAttribute("aria-label", t("docYou"));
+  typing.append(text, check);
   text.oninput = () => { card.text = text.value; };
   box.onsubmit = (event) => {
     event.preventDefault();
     if (!text.value.trim()) return text.focus();
     prepare(card, { text: text.value });
   };
-  box.append(mic, label, text);
-  if (news.practice) box.append(button(t("docUseExample"), "second small", () => { text.value = card.text = t("docExample"); check.focus(); }));
-  box.append(check);
-  if (card.again) box.append(button(t("docBack"), "second", () => { Object.assign(card, { again: false, draft: null, text: "" }); drawCard(card); card.el.focus({ preventScroll: true }); }));
+  if (news.practice) others.append(button(t("docUseExample"), "plain", () => { text.value = card.text = t("docExample"); grow(text); check.focus(); }));
+  box.append(mic, card.error, typing, others);  // "type the answer below" has to stand above the place for typing
+  if (card.again) others.append(button(t("docBack"), "plain", () => { Object.assign(card, { again: false, draft: null, text: "" }); drawCard(card); card.el.focus({ preventScroll: true }); }));
   // The patient's own doctor can pass a question on once, and a helping doctor can give it back.
-  if (card.q.state === "waiting" && (card.q.of || card.q.stage === "own")) box.append(button(t("docBusy"), "second", () => act(card, () => post("/api/doctor/busy", json({ doctor: pass, question: card.q.id })))));
+  if (card.q.state === "waiting" && (card.q.of || card.q.stage === "own")) others.append(button(t("docBusy"), "plain", () => act(card, () => post("/api/doctor/busy", json({ doctor: pass, question: card.q.id })))));
   return box;
 }
 function drawDraft(card) {
@@ -158,10 +182,10 @@ function drawDraft(card) {
 /* ---------- Answering ---------- */
 async function act(card, work) {
   for (const b of card.el.querySelectorAll("button")) b.disabled = true;
-  try { await work(); card.seen = ""; await look(); }
+  try { await work(); card.seen = picked = ""; await look(); }
   catch (error) { drawCard(card); card.error.textContent = explainFailure(error); }
-  // The button that was pressed is gone, so stay at this question.
-  if (document.activeElement === document.body && card.el.isConnected) card.el.focus({ preventScroll: true });
+  // The button that was pressed is gone, so go to the question that is open now.
+  if (document.activeElement === document.body) cards.get(opened)?.el.focus({ preventScroll: true });
 }
 async function prepare(card, fields) {
   for (const el of card.el.querySelectorAll("button, textarea")) el.disabled = true;
@@ -205,7 +229,7 @@ async function record(card, mic, text, check) {
 /* ---------- News ---------- */
 let looks = 0, sayUntil = 0;
 // What went wrong stays long enough to be read, although the page looks for news all the time.
-function sayProblem(error) { $("inboxError").textContent = explainFailure(error); sayUntil = Date.now() + 15000; }
+function sayProblem(error) { $("inboxError").textContent = $("settingsError").textContent = explainFailure(error); sayUntil = Date.now() + 15000; }
 async function look() {
   clearTimeout(timer);
   const language = helper, turn = ++looks;
@@ -215,7 +239,12 @@ async function look() {
     const first = !news;
     news = body;
     if (Date.now() > sayUntil) $("inboxError").textContent = "";
-    if (first) { $("gate").hidden = true; $("inbox").hidden = false; }
+    if (first) {
+      wait.done();
+      $("gate").hidden = true;
+      $("inbox").hidden = $("openSettings").hidden = false;
+      $("settingsLanguages").append($("languages"));
+    }
     drawDoctor();
     drawOffers();
     drawCards();
@@ -224,7 +253,7 @@ async function look() {
   } catch (error) {
     if (turn !== looks) return;
     if (error.code === "pass") return refuse(error);
-    $(news ? "inboxError" : "gateError").textContent = explainFailure(error);
+    if (news) $("inboxError").textContent = explainFailure(error); else wait.failed(error);
   }
   clearTimeout(timer);
   timer = setTimeout(look, EVERY);
@@ -254,7 +283,7 @@ function drawDoctor() {
 $("sendAssistant").onclick = () => sendLink($("openAssistant").href, "Samjhe?", $("assistantDone"));
 
 async function choose(url, fields) {
-  $("inboxError").textContent = "";
+  $("inboxError").textContent = $("settingsError").textContent = "";
   try { await post(url, json({ doctor: pass, ...fields })); } catch (error) { sayProblem(error); }
   await look();
 }
@@ -294,38 +323,55 @@ function drawOffers() {
 // On the page with both sides, the patient whose screen is open comes first.
 let beside = "";
 function explaining(name) { return [...cards.values()].some((card) => card.again && card.q.patient.name === name); }
-function putFirst(name) { if (name !== beside) { beside = name; if (news) drawCards(); } }
+function putFirst(name) { if (name !== beside) { beside = name; picked = ""; if (news) drawCards(); } }
+// One question at a time: the one the doctor tapped, or else the next one that waits for them.
+function chooseOpen(list) {
+  const now = list.find((q) => q.id === opened), card = cards.get(opened);
+  if (now && (talking || picked === opened || card?.draft || card?.again || card?.el.querySelector("textarea:focus"))) return;
+  if (now && needsMe(now) && (!beside || now.patient.name === beside)) return;
+  const next = list.find((q) => needsMe(q) && q.patient.name === beside) ?? (now && needsMe(now) ? now : list.find(needsMe));
+  opened = next?.id ?? now?.id ?? list.find((q) => q.state === "answered")?.id ?? "";
+}
 function drawCards() {
   const order = { waiting: 0, said_back: 0, answered: 1, understood: 2 };
   const place = (q) => (q.by && order[q.state] === 0 ? 1 : order[q.state]) - (q.patient.name === beside && needsMe(q) ? 1 : 0);
   const list = [...news.questions].sort((a, b) => place(a) - place(b) || b.minutes - a.minutes);
   for (const [id, card] of cards) if (!list.some((q) => q.id === id)) { card.el.remove(); cards.delete(id); }
+  const before = opened;
+  chooseOpen(list);
   for (const q of list) {
     if (!cards.has(q.id)) { cards.set(q.id, { el: make("article"), seen: "" }); }
     const card = cards.get(q.id), { minutes, ...rest } = q;
-    const seen = JSON.stringify([helper, rest, list.filter((other) => other.patient.id === q.patient.id && other.id !== q.id).map((other) => other.answer)]);
+    const seen = JSON.stringify([helper, q.id === opened, rest, list.filter((other) => other.patient.id === q.patient.id && other.id !== q.id).map((other) => other.answer)]);
     card.q = q;
     // A card is drawn again only when something in it changed, and never while the doctor speaks or types in it.
     const inside = (talking && card.el.contains(talking.mic)) || card.el.querySelector("textarea:focus");
     if (seen !== card.seen && !inside) { card.seen = seen; drawCard(card); } else card.ago.textContent = ago(minutes);
   }
-  const inOrder = list.map((q) => cards.get(q.id).el);
-  // Moving a card would take the focus away from the doctor, so wait until they are done.
-  const inUse = $("cards").contains(document.activeElement) || talking;
-  if (inUse) $("cards").append(...inOrder.filter((el) => !el.isConnected));
-  else if (inOrder.some((el, i) => $("cards").children[i] !== el)) $("cards").replaceChildren(...inOrder);
+  // Whatever is already in its place stays there, so that nobody loses what they are typing.
+  const fill = (box, els) => { if (els.length !== box.children.length || els.some((el, i) => box.children[i] !== el)) box.replaceChildren(...els); };
+  const rest = list.filter((q) => q.id !== opened).map((q) => cards.get(q.id).el);
+  fill($("rows"), fewer(rest, rows, $("moreRows")));
+  fill($("cards"), opened ? [cards.get(opened).el] : []);
+  $("others").hidden = !rest.length;
+  $("inbox").classList.toggle("one", Boolean(opened));
+  // The next patient's question starts at the top, so that the doctor sees whose it is.
+  if (before && opened !== before && $("cards").getBoundingClientRect().top < 0) $("cards").scrollIntoView({ block: "start" });
   const waiting = list.filter(needsMe).length + news.offers.length;
   const text = list.length || news.offers.length ? (waiting ? t("docWaiting", waiting) : "") : t("docNone");
   if ($("waiting").textContent !== text) $("waiting").textContent = text;
+  $("waiting").classList.toggle("quiet", waiting === 1 && list.length > 0);  // one question needs no counting, but screen readers say that it came
   document.title = `${waiting ? `(${waiting}) ` : ""}${t("docTitle")}`;
 }
+const rows = { now: 8 };
+$("moreRows").onclick = () => { const from = rows.now; rows.now += 20; drawCards(); $("rows").children[from]?.querySelector("button").focus(); };
 // An alert was tapped: go straight to that question.
 function goTo(id) {
   const card = cards.get(id);
-  if (!card) return;
+  if (!card || talking) return;
   wanted = "";
-  const closed = card.el.querySelector(":scope > details");
-  if (closed) closed.open = true;
+  opened = picked = id;
+  drawCards();
   card.el.focus({ preventScroll: true });
   card.el.scrollIntoView({ block: "start", behavior: "smooth" });
 }
@@ -335,23 +381,34 @@ const alerts = alertsFor("doctor", pass, { ask: "alertsAsk", why: "alertsWhy", o
 if (canAlert) navigator.serviceWorker.addEventListener("message", ({ data }) => { wanted = data.question; look(); });
 
 /* ---------- The page ---------- */
+const framed = document.documentElement.classList.contains("framed");
+$("openSettings").onclick = () => $("settings").showModal();
+$("settingsClose").onclick = () => $("settings").close();
 function refuse(error) {
+  wait?.done();
+  $("settings").close();
+  $("top").prepend($("languages"));
+  $("openSettings").hidden = true;
   $("inbox").hidden = true;
   $("gate").hidden = false;
   $("gateError").textContent = error ? explainFailure(error) : "";
 }
-$("paste").onsubmit = (event) => {
+$("paste").querySelector("form").onsubmit = (event) => {
   event.preventDefault();
   const given = $("pasted").value.trim().split("#").pop();
   if (given.includes(".")) location.hash = given; else $("pasted").focus();
 };
-$("practice").onclick = async () => {
-  $("practice").disabled = true;
-  try {
-    const { doctor } = await (await post("/api/doctor/practice", {})).json();
-    location.hash = doctor;  // the page's own address now opens this doctor again
-  } catch (error) { $("gateError").textContent = explainFailure(error); $("practice").disabled = false; }
-};
+async function practise(open) {
+  $("practice").disabled = $("practiceClinic").disabled = true;
+  try { await open((await (await post("/api/doctor/practice", json({ asked: true }))).json()).doctor); }
+  catch (error) { $("gateError").textContent = explainFailure(error); }
+  $("practice").disabled = $("practiceClinic").disabled = false;
+}
+$("practice").onclick = () => practise((doctor) => { location.hash = doctor; });  // the page's own address now opens this doctor again
+$("practiceClinic").onclick = () => practise(async (doctor) => {
+  const { assistant } = await (await post("/api/doctor/inbox", json({ doctor, language: helper }))).json();
+  location.href = `/clinic#${assistant}`;
+});
 function setLanguage(code) {
   if (talking) return;
   helper = reads = code;

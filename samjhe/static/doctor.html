@@ -5,25 +5,25 @@
 <meta name="viewport" content="width=device-width,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Samjhe?</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230d2621'/%3E%3Crect x='13' width='6' height='32' fill='%23b80d19'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%239fca94'/%3E%3Crect x='13' width='6' height='32' fill='%23b80d19'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@400..700&family=Anek+Telugu:wght@400..700&family=Anek+Tamil:wght@400..700&family=Tiro+Devanagari+Hindi&family=Tiro+Telugu&family=Tiro+Tamil&display=swap">
 <link rel="stylesheet" href="/static/style.css">
 <link rel="manifest" href="/static/doctor.webmanifest">
 <link rel="apple-touch-icon" href="/static/icons/icon-180.png">
-<meta name="theme-color" content="#0d2621">
+<meta name="theme-color" content="#dcecd2">
 </head>
-<body data-screen="doctor">
-<header><a class="brand" href="/" lang="hi">समझे?</a><nav><div id="languages" role="group" data-t-label="chooseLanguage"></div></nav></header>
+<body class="town" data-screen="doctor">
+<header><a class="brand" href="/" lang="en">Samjhe?</a><nav id="top"><div id="languages" role="group" data-t-label="chooseLanguage"></div><button id="openSettings" class="second small" data-t="docSettings" hidden></button></nav></header>
 <main>
   <section id="gate" hidden>
     <h1 data-t="docInvited"></h1>
     <ul id="gets"></ul>
-    <p data-t="docWhy"></p>
-    <p class="error" id="gateError" role="alert"></p>
-    <div class="actions"><button id="practice" class="solid big" data-t="docPractice"></button></div>
+    <div class="actions"><button id="practice" class="solid big" data-t="docPractice"></button><button id="practiceClinic" class="second" data-t="docPracticeClinic"></button></div>
     <p class="fine" data-t="notReal"></p>
-    <form id="paste"><label for="pasted" data-t="pasteLink"></label><div><input id="pasted" type="url" autocomplete="off" spellcheck="false"><button class="second" data-t="pasteOpen"></button></div></form>
+    <p class="error" id="gateError" role="alert"></p>
+    <p id="noSignUp" data-t="docWhy"></p>
+    <details id="paste"><summary data-t="pasteLink"></summary><form><div><input id="pasted" type="url" autocomplete="off" spellcheck="false" data-t-label="pasteLink"><button class="second" data-t="pasteOpen"></button></div></form></details>
   </section>
   <section id="inbox" hidden>
     <p id="whose"><b id="doctorName"></b> <span id="doctorIs"></span></p>
@@ -32,15 +32,20 @@
     <p class="error" id="inboxError" role="alert"></p>
     <div id="offers"></div>
     <div id="cards"></div>
-    <aside>
-      <div id="alerts"><h2 data-t="alertsAsk"></h2><p id="alertsText" role="status"></p><div class="actions"><button id="alertsButton" class="solid" hidden></button></div></div>
-      <div id="assistant"><h2 data-t="docAssistant"></h2><p data-t="docAssistantAbout"></p><div class="actions"><button id="sendAssistant" class="second" data-t="docAssistantSend"></button><a id="openAssistant" class="second" target="_blank" data-t="docAssistantOpen"></a></div><p id="assistantDone" role="status"></p></div>
-      <div id="helping"><h2 data-t="docHelps"></h2><p id="helpsText"></p><div class="actions"><button id="helpsButton" class="second"></button></div></div>
-      <fieldset id="waits"><legend data-t="docWait"></legend><p data-t="docWaitWhy"></p><div></div></fieldset>
-      <div id="trying" hidden><h2 data-t="docTry"></h2><p data-t="docTryAbout"></p><ul id="tries"></ul><p id="tryDone" role="status"></p><div class="actions"><a id="openSecond" class="second" target="_blank" data-t="docSecond"></a><a id="openBoth" class="second" target="_blank" data-t="docBothSides"></a></div></div>
-    </aside>
+    <section id="others" hidden><h2 data-t="docOthers"></h2><div id="rows"></div><button id="moreRows" class="second" hidden></button></section>
   </section>
 </main>
+<dialog id="settings"><div class="askHead"><h2 data-t="docSettings"></h2><button class="second small" id="settingsClose" data-t="close"></button></div>
+    <div id="settingsLanguages"></div>
+    <p class="error" id="settingsError" role="alert"></p>
+    <aside>
+      <div id="alerts"><h2 data-t="alertsAsk"></h2><p id="alertsText" role="status"></p><div class="actions"><button id="alertsButton" class="solid" hidden></button></div></div>
+      <details id="assistant"><summary data-t="docAssistant"></summary><p data-t="docAssistantAbout"></p><div class="actions"><button id="sendAssistant" class="second" data-t="docAssistantSend"></button><a id="openAssistant" class="second" target="_blank" data-t="docAssistantOpen"></a></div><p id="assistantDone" role="status"></p></details>
+      <details id="helping"><summary data-t="docHelps"></summary><p id="helpsText"></p><div class="actions"><button id="helpsButton" class="second"></button></div></details>
+      <details><summary data-t="docWait"></summary><fieldset id="waits"><legend class="quiet" data-t="docWait"></legend><p data-t="docWaitWhy"></p><div></div></fieldset></details>
+      <details id="trying" hidden><summary data-t="docTry"></summary><p data-t="docTryAbout"></p><ul id="tries"></ul><p id="tryDone" role="status"></p><div class="actions"><a id="openSecond" class="second" target="_blank" data-t="docSecond"></a><a id="openBoth" class="second" target="_blank" data-t="docBothSides"></a></div></details>
+    </aside>
+</dialog>
 <dialog id="viewer"><div class="askHead"><h2 id="viewerName"></h2><button class="second small" id="viewerClose" data-t="close"></button></div><div id="viewerPages"></div></dialog>
 <script src="/static/words.js"></script>
 <script src="/static/common.js"></script>

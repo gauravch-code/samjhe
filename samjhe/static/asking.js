@@ -26,12 +26,23 @@ function setReads(code) {
   drawAsk();
   if (typed) typeForThem(typed);
 }
+// The language they speak and hear. It is chosen before asking: the doctor checks the answer in exactly this language.
+function chooseVoice(code) {
+  if (askRecorder) return;
+  const example = WORDS[patient].askExample;
+  setVoice(code);
+  const typed = askBox.querySelector("textarea")?.value;
+  drawAsk();
+  if (typed) typeForThem(typed === example ? WORDS[code].askExample : typed);
+  $("speaks").querySelector("[aria-pressed=true]").focus({ preventScroll: true });
+}
 function setVoice(code) {
   if (askRecorder) return;
   patient = code;
   const row = $("speaks");
-  row.replaceChildren(row.querySelector("legend"), ...OFFERED.map((other) => choice(other, other === code, () => { setVoice(other); row.querySelector("[aria-pressed=true]").focus(); })));
+  row.replaceChildren(row.querySelector("legend"), ...OFFERED.map((other) => choice(other, other === code, () => chooseVoice(other))));
 }
+let wait = null;
 async function begin() {
   setReads(firstLanguage());
   if (!link) {  // say where links come from, and let visitors try the page
@@ -39,8 +50,10 @@ async function begin() {
     $("whereLink").hidden = !($("forgotten").hidden = location.hash !== "#forgotten");
     return;
   }
+  wait ??= opening("openingAsk", begin);
   try {
     const { language } = await meetDoctor(link, { about: () => [], quiet: () => {} });
+    wait.done();
     setVoice(OFFERED.includes(language) ? language : reads);
     $("askHere").hidden = $("speaks").hidden = false;
     rememberQuestions();
@@ -51,6 +64,8 @@ async function begin() {
     setReads(OFFERED.includes(remembered) ? remembered : patient);
     if (wanted && (asked = mine.find((q) => q.id === wanted) ?? asked)) drawAsk();  // an alert was tapped
   } catch (error) {
+    if (!doctor && error.code !== "pass") return wait.failed(error);
+    wait.done();
     if (error.code === "pass") {  // the clinic removed them, or a practice clinic is over
       $("noLink").hidden = false;
       await forgetPage("ask", link);

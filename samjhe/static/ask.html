@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Samjhe?</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230d2621'/%3E%3Crect x='13' width='6' height='32' fill='%23b80d19'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%239fca94'/%3E%3Crect x='13' width='6' height='32' fill='%23b80d19'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@400..700&family=Anek+Telugu:wght@400..700&family=Anek+Tamil:wght@400..700&family=Tiro+Devanagari+Hindi&family=Tiro+Telugu&family=Tiro+Tamil&display=swap">
 <link rel="stylesheet" href="/static/style.css">
@@ -13,10 +13,10 @@
 <link rel="apple-touch-icon" href="/static/icons/icon-180.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#d6e6d3">
+<meta name="theme-color" content="#dcecd2">
 </head>
-<body data-screen="ask">
-<header><span class="brand" lang="hi">समझे?</span><nav><div id="languages" role="group" data-t-label="chooseLanguage"></div></nav></header>
+<body class="town" data-screen="ask">
+<header><span class="brand" lang="en">Samjhe?</span><nav><div id="languages" role="group" data-t-label="chooseLanguage"></div></nav></header>
 <main>
   <section id="asking" class="patient">
     <p id="askFor"></p>
@@ -24,10 +24,12 @@
     <p id="askIs"></p>
     <p class="error" id="askPageError" role="alert"></p>
     <div id="noLink" hidden><p id="forgotten" data-p="forgotten" hidden></p><p id="whereLink" data-p="noLinkAsk"></p><div class="actions"><a class="solid big" href="/try" data-p="tryIt"></a></div></div>
-    <div id="askHere" hidden></div>
+    <div id="askNew">
+      <fieldset id="speaks" hidden><legend data-p="askIn"></legend></fieldset>
+      <div id="askHere" hidden></div>
+    </div>
     <div id="earlier" hidden><h2 data-p="askEarlier"></h2><ul id="earlierList"></ul></div>
-    <div id="keep" hidden><h2 data-p="keepTitle"></h2><p data-p="keepWhy"></p><div class="actions"><button id="keepButton" class="second" data-p="keepButton"></button></div><p id="keepHow" role="status"></p></div>
-    <fieldset id="speaks" hidden><legend data-p="voiceIn"></legend></fieldset>
+    <details id="keep" hidden><summary data-p="keepTitle"></summary><p data-p="keepWhy"></p><div class="actions"><button id="keepButton" class="second" data-p="keepButton"></button></div><p id="keepHow" role="status"></p></details>
     <button id="forget" class="plain" data-p="keepForget" hidden></button>
   </section>
 </main>

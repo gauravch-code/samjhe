@@ -16,7 +16,7 @@ const WORDS = {
     days: (n) => `${n} दिन`,
 
     explainTitle: "“हाँ, समझ में आ गया” कहना और सच में समझना, एक ही बात नहीं है।", headline: "घर बैठे अपने डॉक्टर से पूछिए, अपनी भाषा में।",
-    explainIntro: "क्लिनिक के स्टाफ़ के लिए। “समझे?” हर दवा बोलकर समझाता है, फिर मरीज़ से कहता है कि वही बात अपने शब्दों में दोहराएँ। जो छूट गया, वह आपको दिखता है।", intro: "अपना सवाल हिंदी, तेलुगू या अंग्रेज़ी में बोलिए। आपके अपने डॉक्टर उसे आपकी रिपोर्ट के साथ देखकर जवाब देते हैं। जवाब आप अपनी भाषा में सुनते हैं और अपने शब्दों में दोहराते हैं, ताकि डॉक्टर को पता चले कि आप समझ गए।",
+    explainIntro: "क्लिनिक के स्टाफ़ के लिए। “समझे?” हर दवा बोलकर समझाता है, फिर मरीज़ से कहता है कि वही बात अपने शब्दों में दोहराएँ। जो छूट गया, वह आपको दिखता है।", three: ["क्लिनिक आपको एक लिंक भेजता है।", "लिंक खोलिए और बोलकर पूछिए।", "आपके डॉक्टर जवाब देते हैं। वे व्यस्त हों, तो दूसरे डॉक्टर।"],
     photo: "पर्चे की फ़ोटो लीजिए",
     type: "लिखकर भरिए",
     privacy: "पहले मरीज़ का नाम और फ़ोन नंबर ढक दीजिए। फ़ोटो Sarvam AI पढ़ता है। यह ऐप फ़ोटो नहीं रखता।",
@@ -26,6 +26,7 @@ const WORDS = {
     paperSays: "लक्ष्मी अम्मा के काग़ज़ों में लिखा है (उदाहरण)", patientName: "लक्ष्मी अम्मा", appName: "उनके डॉक्टर", hearIt: "सुनिए",
     // The recordings in static/voices say exactly these lines.
     demo: ["डॉक्टर साहब, मेरे घुटनों में दर्द है। मेरे पास आइबुप्रोफेन की गोली है। क्या मैं ले लूँ?", "मैंने आपकी रिपोर्ट देखी है। आइबुप्रोफेन मत लीजिए, वह आपके गुर्दों को नुकसान पहुँचा सकती है। उसकी जगह, खाने के बाद पैरासिटामोल की एक गोली लीजिए।", "आइबुप्रोफेन नहीं लूँगी। खाने के बाद पैरासिटामोल की एक गोली लूँगी।"],
+    tryNowButton: "आज़माकर देखिए", docSettings: "सेटिंग", docOthers: "दूसरे सवाल", tryMore: "और मरीज़, और डॉक्टर",
     tryIt: "डेमो मरीज़ के साथ आज़माइए",
     footer: "आवाज़ AI की है। जवाब डॉक्टर देते हैं। “समझे?” ख़ुद कभी इलाज की सलाह नहीं देता। इमरजेंसी में 112 पर फ़ोन कीजिए।",
 
@@ -77,6 +78,8 @@ const WORDS = {
     sureText: (n) => `${n ? `${n} ${n === 1 ? "दवा" : "दवाएँ"} और सारे जवाब मिट जाएँगे` : "फ़ोटो और उसकी दवाएँ मिट जाएँगी"}। कुछ भी सेव नहीं है, इसलिए वापस नहीं आएगा।`,
 
     tryAgain: "फिर कोशिश कीजिए",
+    openingAsk: "डॉक्टर ढूँढ रहे हैं…", openingDoctor: "मरीज़ों के सवाल ला रहे हैं…", openingClinic: "मरीज़ों की सूची ला रहे हैं…", openingFamily: "देख रहे हैं कि फ़ोन करना है या नहीं…", openingSlow: "इंटरनेट धीमा है। अब भी कोशिश जारी है…",
+    showMore: (n) => `और दिखाइए (${n})`, clinicFind: "नाम, बीमारी या फ़ोन नंबर से ढूँढिए", clinicNobody: (words) => `“${words}” से कोई मरीज़ नहीं मिला।`,
     offline: "इंटरनेट नहीं चल रहा। इंटरनेट चालू करके फिर कोशिश कीजिए।",
     lost: "संपर्क टूट गया। अपना इंटरनेट देखिए, फिर कोशिश कीजिए।",
     unknown: "यहाँ कुछ गड़बड़ हुई। फिर कोशिश कीजिए।",
@@ -126,7 +129,7 @@ const WORDS = {
 
     // Asking the doctor. The patient reads and hears these.
     tryDemo: "डेमो: ये मरीज़ और डॉक्टर असली नहीं हैं", practiceName: "डेमो डॉक्टर", practiceInside: "डेमो डॉक्टर", notReal: "ये असली डॉक्टर नहीं हैं। यह सिर्फ़ साइट आज़माने के लिए है।", registration: (n) => `रजिस्ट्रेशन नंबर ${n}`,
-    askDoctor: (name) => `${name} से पूछिए`, askWhat: "आपको क्या पूछना है?", askPress: "बटन दबाकर बोलिए", askListening: "सुन रही हूँ। बात पूरी हो तो बटन दबाइए",
+    askDoctor: (name) => `${name} से पूछिए`, askIn: "आप इस भाषा में बोलेंगे और सुनेंगे", askWhat: "आपको क्या पूछना है?", askPress: "बटन दबाकर बोलिए", askListening: "सुन रही हूँ। बात पूरी हो तो बटन दबाइए",
     askKept: "डॉक्टर को आपकी बात उनकी अपनी भाषा में, आपके काग़ज़ों के साथ दिखती है। आपका सवाल ज़्यादा से ज़्यादा 30 दिन रखा जाता है।", askUrgent: "इमरजेंसी में यहाँ इंतज़ार मत कीजिए। 112 पर फ़ोन कीजिए।", askTurnOff: "रोकिए, मत भेजिए",
     askSending: "भेज रहे हैं…", askSent: (name) => `${name} को भेज दिया`, askHere: "डॉक्टर के पास यह साइट अभी खुली है। जवाब यहीं दिखेगा।", askAway: "डॉक्टर के पास यह साइट अभी खुली नहीं है। जब वे इसे खोलेंगे, तब उन्हें आपका सवाल दिखेगा। इंतज़ार न कर सकें, तो उन्हें फ़ोन कीजिए।",
     askAnswered: (name) => `${name} का जवाब आ गया`, askHear: "जवाब सुनिए", askBack: "अब अपने शब्दों में बताइए कि डॉक्टर ने क्या कहा", askChecking: "डॉक्टर देख रहे हैं कि आपने क्या कहा",
@@ -134,10 +137,10 @@ const WORDS = {
 
     // The doctor's page.
     tryDoctor: "डॉक्टर वाला पेज देखिए", doctorAnswered: "डॉक्टर ने उनके सवाल का जवाब दे दिया।", askedWaiting: "डॉक्टर ने अभी उनके सवाल का जवाब नहीं दिया।",
-    docTitle: "आपके मरीज़ों के सवाल", docInvited: "डॉक्टरों और क्लिनिक के लिए", docWhy: "यहाँ कोई साइन-अप नहीं है। मेडिकल रजिस्टर में रजिस्ट्रेशन नंबर जाँचने के बाद ही डॉक्टर को निजी लिंक मिलता है। फिर डॉक्टर के पेज से असिस्टेंट को उनका लिंक मिलता है। अभी कोई असली क्लिनिक यह साइट इस्तेमाल नहीं करता।", docPractice: "डेमो डॉक्टर बनकर देखिए",
+    docTitle: "आपके मरीज़ों के सवाल", docInvited: "डॉक्टरों और क्लिनिक के लिए", docWhy: "यहाँ कोई साइन-अप नहीं है। मेडिकल रजिस्टर में रजिस्ट्रेशन नंबर जाँचने के बाद ही डॉक्टर को निजी लिंक मिलता है। फिर डॉक्टर के पेज से असिस्टेंट को उनका लिंक मिलता है। अभी कोई असली क्लिनिक यह साइट इस्तेमाल नहीं करता।", docPractice: "डेमो डॉक्टर बनकर देखिए", docPracticeClinic: "डेमो क्लिनिक बनकर देखिए",
     docNone: "अभी कोई सवाल नहीं। सवाल यहाँ अपने आप दिखेंगे।", docWaiting: (n) => `${n} सवाल बाकी`,
     docWords: (language) => `उनके शब्द, ${language} में`, docUntranslated: "इसका अनुवाद नहीं हो पाया। ये मरीज़ के अपने शब्द हैं।", docLost: "हो सकता है कि अनुवाद में कोई संख्या, समय, “पहले” या “बाद” छूट गया हो। पक्का न हो, तो मरीज़ से फिर पूछिए।",
-    docSpeak: "बोलकर जवाब दीजिए", docStop: "बात पूरी हुई", docType: "या यहाँ लिखिए", docCheck: "अनुवाद देखिए", docWorking: "अनुवाद हो रहा है…",
+    docSpeak: "बोलकर जवाब दीजिए", docStop: "बात पूरी हुई", docCheck: "अनुवाद देखिए", docWorking: "अनुवाद हो रहा है…",
     docYou: "आपका जवाब", docTheyHear: (language) => `मरीज़ यह सुनेंगे, ${language} में`, docMeans: "आपकी भाषा में इसका मतलब", docUnsure: "यह अनुवाद ग़लत हो सकता है। पक्का न हो, तो मरीज़ से कहिए कि दूसरे शब्दों में फिर से बताएँ।", docMeaning: "शायद मतलब बदल गया है। हो सकता है कि “नहीं” छूट गया हो, या बात उलटी हो गई हो। भेजने से पहले दोनों मिलाइए।", docUnchecked: "मतलब की जाँच नहीं हो पाई। भेजने से पहले दोनों को ध्यान से मिलाइए।", docDiffers: "हो सकता है कि कोई संख्या, समय, “पहले” या “बाद” बदल गया हो। भेजने से पहले दोनों मिलाइए।",
     docSendAnswer: "मरीज़ को भेजिए", docChange: "बदलिए", docSentWaiting: "भेज दिया। अब मरीज़ इसे अपने शब्दों में बताएँगे।", docUnderstood: "मरीज़ ने यह समझा",
     docBack: "वापस", docRight: "हाँ, यह सही है", docAgain: "फिर से समझाइए", docDone: "सही समझा",
@@ -145,13 +148,13 @@ const WORDS = {
 
     // The assistant's page.
     clinicTitle: "मरीज़ जोड़िए", clinicInvited: "यह पेज डॉक्टर के सहायक के लिए है", clinicWhy: "डॉक्टर का पेज सहायक को एक निजी लिंक देता है। आपके पास लिंक है, तो उसे खोलिए।",
-    clinicOnlyMadeUp: "यह असली नहीं, डेमो क्लिनिक है। सिर्फ़ मनगढ़ंत जानकारी डालिए, असली रिपोर्ट कभी नहीं। यहाँ सब कुछ एक दिन बाद मिट जाता है।",
+    clinicOnlyMadeUp: "डेमो क्लिनिक: सिर्फ़ मनगढ़ंत जानकारी डालिए। एक दिन बाद सब मिट जाता है।",
     clinicName: "मरीज़ का नाम", clinicNote: "डॉक्टर को क्या याद रखना है", clinicNoteHint: "उम्र, बीमारी, एलर्जी, गर्भावस्था", clinicLanguage: "मरीज़ कौन सी भाषा बोलते हैं?",
     clinicFiles: "पर्चा और रिपोर्ट", clinicPhoto: "काग़ज़ों की फ़ोटो लीजिए", clinicChoose: "फ़ाइलें चुनिए", clinicPicked: (n) => `${n} ${n === 1 ? "फ़ाइल" : "फ़ाइलें"} तैयार`, clinicDrop: "यह फ़ाइल हटाइए",
     clinicAgreed: "मरीज़ राज़ी हैं कि क्लिनिक ये काग़ज़ यहाँ 30 दिन रखे, और Sarvam AI उनके सवालों का अनुवाद करे।", clinicSave: "सेव करके लिंक बनाइए", clinicSaving: "सेव हो रहा है…",
     clinicReady: (name) => `${name} का लिंक तैयार है`, clinicReadyAbout: "इसे मरीज़ को या घर के किसी सदस्य को भेजिए। वे इसे खोलकर पूछेंगे। डॉक्टर सवाल के साथ ये काग़ज़ देखेंगे।",
-    clinicSend: "लिंक भेजिए", clinicOpen: "मरीज़ वाला पेज खोलिए", clinicExplain: "अभी दवाएँ समझाइए", clinicNext: "एक और मरीज़ जोड़िए",
-    clinicPatients: "मरीज़", clinicNone: "अभी कोई मरीज़ नहीं।", clinicReports: (n) => (n ? `${n} ${n === 1 ? "फ़ाइल" : "फ़ाइलें"}` : "कोई काग़ज़ नहीं"), clinicDays: (n) => `${n} दिन में सब मिट जाएगा`,
+    clinicSend: "लिंक भेजिए", clinicOpen: "मरीज़ वाला पेज खोलिए", clinicExplain: "अभी दवाएँ समझाइए",
+    clinicPatients: "मरीज़", back: "वापस", goOn: "आगे", clinicSetup: "अभी बाकी है: सूचनाएँ और क्लिनिक का फ़ोन नंबर", clinicNone: "अभी कोई मरीज़ नहीं। मरीज़ को जोड़ने के बाद उनका लिंक यहाँ से भेजिए।", clinicReports: (n) => (n ? `${n} ${n === 1 ? "फ़ाइल" : "फ़ाइलें"}` : "कोई काग़ज़ नहीं"), clinicDays: (n) => `${n} दिन में सब मिट जाएगा`,
     clinicMore: "काग़ज़ जोड़िए", clinicRemove: "हटाइए", clinicSure: (name) => `${name} को हटाएँ?`, clinicSureText: "उनके काग़ज़, सवाल और जवाब मिट जाएँगे, और उनका लिंक नहीं चलेगा। मिटने के बाद कुछ भी वापस नहीं आएगा।",
     clinicNeedName: "मरीज़ का नाम लिखिए।", clinicNeedAgreed: "पहले मरीज़ से पूछिए, फिर इस पर निशान लगाइए।",
 
@@ -164,19 +167,19 @@ const WORDS = {
     pasteLink: "या अपना निजी लिंक यहाँ डालिए", pasteOpen: "खोलिए",
 
     // The front page and the page that shows both sides.
-    demoNote: "उम्र 71 साल। शुगर है। गुर्दे कमज़ोर हैं।", noSignUp: "मरीज़ को खाता नहीं बनाना पड़ता। क्लिनिक हर मरीज़ को उसका अपना लिंक देता है।", forDoctors: "डॉक्टर और क्लिनिक के लिए",
+    demoNote: "उम्र 71 साल। शुगर है। गुर्दे कमज़ोर हैं।", forDoctors: "डॉक्टर और क्लिनिक के लिए",
     explainLink: "क्लिनिक में पर्चा समझाइए", explainBack: "पहले पेज पर जाइए",
     tryBothTitle: "दोनों तरफ़ से आज़माइए: मरीज़ और डॉक्टर", tryBothWait: "डेमो क्लिनिक बन रहा है…",
     tryPatient: "मरीज़", tryFirst: "डॉक्टर", trySecond: "दूसरे डॉक्टर", tryClinic: "क्लिनिक", trySides: "किसकी स्क्रीन",
 
     // Guides for people who see the site for the first time.
-    nameMeans: "",
-    flowTitle: "एक सवाल के साथ क्या होता है", flowAi: "हर जवाब डॉक्टर का होता है। AI सिर्फ़ लिखता है, अनुवाद करता है और बोलता है।",
+    flowTitle: "सवाल जवाब मिलने तक रुकता नहीं", flowAi: "हर जवाब डॉक्टर का होता है। AI सिर्फ़ लिखता है, अनुवाद करता है और बोलता है।",
     flow: [
-      ["पहले उनके अपने डॉक्टर से पूछा जाता है", "डॉक्टर सवाल अपनी भाषा में पढ़ते हैं, और साथ में मरीज़ की रिपोर्ट देखते हैं।"],
-      ["वे व्यस्त हों, तो दूसरे डॉक्टर जवाब दे सकते हैं", "सिर्फ़ वे डॉक्टर जिनका रजिस्ट्रेशन हमने जाँचा है, और तभी जब मरीज़ राज़ी हों। हाँ कहने से पहले उन्हें मरीज़ के बारे में कुछ नहीं दिखता।"],
-      ["कोई डॉक्टर ख़ाली न हो, तो क्लिनिक को बताया जाता है कि मरीज़ को फ़ोन करे", "मरीज़ चाहें तो घरवालों को भी बताया जाता है। मरीज़ की स्क्रीन पर एक बड़ा बटन आता है, जिससे क्लिनिक को फ़ोन लगता है।"],
-      ["मरीज़ जवाब अपने शब्दों में दोहराते हैं", "डॉक्टर पढ़ते हैं कि क्या समझा गया, और कुछ ग़लत हो तो फिर से समझाते हैं। इसीलिए नाम है “समझे?”"],
+      ["क्लिनिक उन्हें एक लिंक भेजता है", "न खाता, न पासवर्ड। लिंक उनके फ़ोन में रहता है, अगले सवाल के लिए भी।"],
+      ["सवाल पहले उनके अपने डॉक्टर के पास जाता है", "डॉक्टर को अलर्ट मिलता है। वे सवाल अपनी भाषा में पढ़ते हैं, और साथ में मरीज़ की रिपोर्ट देखते हैं।"],
+      ["वे व्यस्त हों, तो उसी क्लिनिक के दूसरे डॉक्टर से पूछा जाता है", "डॉक्टर एक बटन दबाकर सवाल आगे भेजते हैं। वे कुछ न करें, तो थोड़ी देर बाद वह अपने-आप आगे जाता है।"],
+      ["वहाँ भी कोई ख़ाली न हो, तो क्लिनिक के बाहर के डॉक्टर से", "सिर्फ़ वे डॉक्टर जिनका रजिस्ट्रेशन जाँचा गया है, और तभी जब मरीज़ राज़ी हों। हाँ कहने से पहले उन्हें मरीज़ के बारे में कुछ नहीं दिखता।"],
+      ["फिर भी कोई न मिले, तो क्लिनिक से फ़ोन करने को कहा जाता है", "मरीज़ चाहें तो घरवालों को भी बताया जाता है। मरीज़ को एक बड़ा बटन दिखता है, जिससे क्लिनिक को फ़ोन लगता है।"],
     ],
     demoHears: "वे अपनी भाषा में सुनती हैं:",
     docGets: [
@@ -186,8 +189,8 @@ const WORDS = {
     ],
     // What visitors can use instead of inventing something: an answer, and saying it back right or wrong.
     docExample: "मैंने आपकी रिपोर्ट देखी है। आइबुप्रोफेन मत लीजिए, वह आपके गुर्दों को नुकसान पहुँचा सकती है। उसकी जगह, खाने के बाद पैरासिटामोल की एक गोली लीजिए।", docUseExample: "नमूने का जवाब लीजिए",
-    askRight: "दर्द की गोली नहीं लेनी है। कल सुबह आपसे मिलने आना है।", askUseRight: "नमूना: सही समझे",
-    askWrong: "दर्द की गोली ले सकते हैं। दर्द रहे, तो कल आना है।", askUseWrong: "नमूना: ग़लत समझे",
+    askRight: "आइबुप्रोफेन नहीं लेनी है। खाने के बाद पैरासिटामोल की एक गोली लेनी है।", askUseReply: "नमूने के शब्द लीजिए",
+    askWrong: "खाने के बाद आइबुप्रोफेन ले सकते हैं।",
     trySteps: ["पूछिए", "जवाब दीजिए", "दोहराइए", "पक्का कीजिए"],
     tryOpen: (name) => `“${name}” खोलिए।`,
     tryNow: {
@@ -197,7 +200,7 @@ const WORDS = {
       taken: () => `अब आप दूसरे डॉक्टर हैं, और सवाल और रिपोर्ट खुल गए हैं। “${t("docUseExample")}” दबाइए, फिर “${t("docCheck")}”, और भेजिए।`,
       nobody: () => "कोई डॉक्टर ख़ाली नहीं है, इसलिए अब ज़रूरी है कि क्लिनिक मरीज़ को फ़ोन करे। क्लिनिक को सिर्फ़ यही दिखता है, सवाल कभी नहीं। डॉक्टर अब भी जवाब दे सकते हैं।",
       called: () => `क्लिनिक ने फ़ोन कर लिया। सवाल खुला रहता है, इसलिए डॉक्टर अब भी जवाब दे सकते हैं। फिर से शुरू करने के लिए मरीज़ की स्क्रीन पर “${t("askAnother")}” दबाइए।`,
-      answered: () => `मरीज़ जवाब सुनते हैं और दोहराते हैं। ग़लती कैसे पकड़ी जाती है, यह देखने के लिए “${t("askUseWrong")}” दबाइए, फिर “${t("send")}”।`,
+      answered: () => `मरीज़ जवाब सुनते हैं और दोहराते हैं। “${t("askUseReply")}” दबाइए, फिर “${t("send")}”। पहले नमूने में जान-बूझकर ग़लती है, ताकि आप देखें कि डॉक्टर उसे कैसे पकड़ते हैं।`,
       said_back: (name) => `डॉक्टर पढ़ते हैं कि ${name} ने क्या समझा। ग़लत हो, तो “${t("docAgain")}” दबाइए। सही हो, तो “${t("docRight")}”।`,
       again: () => `फिर से समझाइए, और आसान शब्दों में। फिर “${t("docCheck")}” दबाइए और भेजिए।`,
       understood: () => `पूरा हुआ। डॉक्टर को पता है कि मरीज़ समझ गए। डॉक्टर व्यस्त हों तो क्या होता है, यह देखने के लिए “${t("askAnother")}” दबाइए, फिर से पूछिए, और डॉक्टर बनकर “${t("docBusy")}” दबाइए।`,
@@ -243,7 +246,7 @@ const WORDS = {
     days: (n) => `${n} day${s(n)}`,
 
     explainTitle: "“Yes, I understood” is not the same as understanding.", headline: "Ask your doctor from home, in your language.",
-    explainIntro: "For clinic staff. Samjhe? explains each medicine aloud, then asks the patient to say it back. You see what they missed.", intro: "Speak your question in Hindi, Telugu or English. Your own doctor sees it beside your reports and answers. You hear the answer in your language and say it back, so the doctor knows you understood.",
+    explainIntro: "For clinic staff. Samjhe? explains each medicine aloud, then asks the patient to say it back. You see what they missed.", three: ["Your clinic sends you a link.", "Open it and ask by voice.", "Your doctor answers. If they are busy, another doctor can."],
     photo: "Photograph the prescription",
     type: "Type it instead",
     privacy: "Cover the patient’s name and phone number first. Sarvam AI reads the photo. This app does not keep it.",
@@ -253,6 +256,7 @@ const WORDS = {
     paperSays: "Lakshmi Amma’s papers say (made-up)", patientName: "Lakshmi Amma, in Telugu", appName: "Her doctor, in English", hearIt: "Listen",
     // The recordings in static/voices say exactly these lines.
     demo: ["Doctor, my knees hurt. I have an ibuprofen tablet. Can I take it?", "I have read your reports. Do not take ibuprofen. It can harm your kidneys. Take one paracetamol tablet after food instead.", "I will not take ibuprofen. I will take one paracetamol tablet after food."],
+    tryNowButton: "Try it now", docSettings: "Settings", docOthers: "Other questions", tryMore: "More patients and doctors",
     tryIt: "Try it with a made-up patient",
     footer: "The voice is AI. The answers come from doctors. Samjhe? never gives medical advice itself. In an emergency, call 112.",
 
@@ -304,6 +308,8 @@ const WORDS = {
     sureText: (n) => `${n ? `${n} medicine${s(n)} and any answers` : "The photo and its medicines"} will be removed. Nothing is saved, so this cannot be undone.`,
 
     tryAgain: "Try again",
+    openingAsk: "Finding your doctor…", openingDoctor: "Getting your patients’ questions…", openingClinic: "Getting your patients…", openingFamily: "Checking if somebody should call…", openingSlow: "The internet is slow. Still trying…",
+    showMore: (n) => `Show more (${n})`, clinicFind: "Find by name, illness or phone number", clinicNobody: (words) => `No patient matches “${words}”.`,
     offline: "This device is offline. Reconnect, then try again.",
     lost: "The connection was lost. Check your internet, then try again.",
     unknown: "Something went wrong here. Try again.",
@@ -340,7 +346,7 @@ const WORDS = {
 
     // Asking the doctor. The patient reads and hears these.
     tryDemo: "Demo: these patients and doctors are not real", practiceName: "Demo doctor", practiceInside: "the demo doctor", notReal: "For trying the site. Not a real doctor.", registration: (n) => `Registration number ${n}`,
-    askDoctor: (name) => `Ask ${name}`, askWhat: "What do you want to ask?", askPress: "Press the button and speak", askListening: "Listening. Press when you finish",
+    askDoctor: (name) => `Ask ${name}`, askIn: "You speak and hear", askWhat: "What do you want to ask?", askPress: "Press the button and speak", askListening: "Listening. Press when you finish",
     askKept: "The doctor reads your words in their own language, next to your papers. Your question is kept for up to 30 days.", askUrgent: "In an emergency, do not wait here. Call 112.", askTurnOff: "Stop and do not send",
     askSending: "Sending…", askSent: (name) => `Sent to ${name}`, askHere: "The doctor has this site open now. The answer will appear here.", askAway: "The doctor does not have this site open now. They will see your question when they open it. If you cannot wait, call them.",
     askAnswered: (name) => `${start(name)} answered`, askHear: "Hear the answer", askBack: "Now say in your own words what the doctor told you", askChecking: "The doctor is checking what you said",
@@ -348,10 +354,10 @@ const WORDS = {
 
     // The doctor's page.
     tryDoctor: "Try the doctor’s page", doctorAnswered: "The doctor answered their question.", askedWaiting: "The doctor has not answered their question yet.",
-    docTitle: "Your patients’ questions", docInvited: "For doctors and clinics", docWhy: "There is no sign-up. A doctor gets a private link only after their registration number has been checked in the medical register. The doctor’s page then gives the assistant a link. No real clinic uses this site yet.", docPractice: "Try it as a demo doctor",
+    docTitle: "Your patients’ questions", docInvited: "For doctors and clinics", docWhy: "There is no sign-up. A doctor gets a private link only after their registration number has been checked in the medical register. The doctor’s page then gives the assistant a link. No real clinic uses this site yet.", docPractice: "Try it as a demo doctor", docPracticeClinic: "Try it as a demo clinic",
     docNone: "No questions yet. They appear here by themselves.", docWaiting: (n) => `${n} waiting`,
     docWords: (language) => `Their words, in ${language}`, docUntranslated: "This could not be translated. These are the patient’s own words.", docLost: "The translation may have lost a number, a time, or “before” or “after”. If you are not sure, ask the patient again.",
-    docSpeak: "Speak your answer", docStop: "Finish", docType: "Or type it here", docCheck: "Check the translation", docWorking: "Translating…",
+    docSpeak: "Speak your answer", docStop: "Finish", docCheck: "Check the translation", docWorking: "Translating…",
     docYou: "Your answer", docTheyHear: (language) => `The patient will hear this, in ${language}`, docMeans: "In your language, that means", docUnsure: "This translation may be wrong. If you are not sure, ask the patient to say it again in other words.", docMeaning: "The meaning may have changed. A “not” may be lost, or something may be turned around. Compare the two before sending.", docUnchecked: "The meaning could not be checked this time. Compare the two carefully before sending.", docDiffers: "A number, a time, or “before” or “after” may have changed. Compare the two before sending.",
     docSendAnswer: "Send to the patient", docChange: "Change it", docSentWaiting: "Sent. The patient will now say it back in their own words.", docUnderstood: "The patient understood it as",
     docBack: "Back", docRight: "Yes, that is right", docAgain: "Explain again", docDone: "Understood correctly",
@@ -359,13 +365,13 @@ const WORDS = {
 
     // The assistant's page.
     clinicTitle: "Add a patient", clinicInvited: "This page is for a doctor’s assistant", clinicWhy: "The doctor’s page gives the assistant a private link. If you have one, open that link.",
-    clinicOnlyMadeUp: "Demo clinic. Use made-up details only, never a real report. Everything here is deleted after a day.",
+    clinicOnlyMadeUp: "Demo clinic: made-up details only. Deleted after a day.",
     clinicName: "Patient’s name", clinicNote: "What the doctor must remember", clinicNoteHint: "Age, illness, allergies, pregnancy", clinicLanguage: "Which language does the patient speak?",
     clinicFiles: "Prescription and reports", clinicPhoto: "Photograph the papers", clinicChoose: "Choose files", clinicPicked: (n) => `${n} file${s(n)} ready`, clinicDrop: "Remove this file",
     clinicAgreed: "The patient agreed that the clinic keeps these papers here for 30 days, and that Sarvam AI translates their questions.", clinicSave: "Save and make their link", clinicSaving: "Saving…",
     clinicReady: (name) => `${name}’s link is ready`, clinicReadyAbout: "Send it to the patient, or to someone in the family. They open it and ask. The doctor sees these papers next to the question.",
-    clinicSend: "Send the link", clinicOpen: "Open the patient’s page", clinicExplain: "Explain their medicines now", clinicNext: "Add another patient",
-    clinicPatients: "Patients", clinicNone: "No patients yet.", clinicReports: (n) => (n ? `${n} file${s(n)}` : "No papers"), clinicDays: (n) => `deleted in ${n} day${s(n)}`,
+    clinicSend: "Send the link", clinicOpen: "Open the patient’s page", clinicExplain: "Explain their medicines now",
+    clinicPatients: "Patients", back: "Back", goOn: "Next", clinicSetup: "Still to do: alerts and the clinic’s phone number", clinicNone: "No patients yet. Add one, then send them their link from here.", clinicReports: (n) => (n ? `${n} file${s(n)}` : "No papers"), clinicDays: (n) => `deleted in ${n} day${s(n)}`,
     clinicMore: "Add papers", clinicRemove: "Remove", clinicSure: (name) => `Remove ${name}?`, clinicSureText: "Their papers, questions and answers will be deleted, and their link will stop working. This cannot be undone.",
     clinicNeedName: "Write the patient’s name.", clinicNeedAgreed: "Ask the patient first, then tick this.",
 
@@ -378,19 +384,19 @@ const WORDS = {
     pasteLink: "Or paste your private link here", pasteOpen: "Open",
 
     // The front page and the page that shows both sides.
-    demoNote: "71 years. Diabetes. Her kidneys are weak.", noSignUp: "Patients do not sign up. Their clinic gives each of them a private link.", forDoctors: "For doctors and clinics",
+    demoNote: "71 years. Diabetes. Her kidneys are weak.", forDoctors: "For doctors and clinics",
     explainLink: "Explain a prescription at the clinic", explainBack: "Back to the front page",
     tryBothTitle: "Try both sides: patient and doctor", tryBothWait: "Setting up a made-up clinic…",
     tryPatient: "Patient", tryFirst: "Doctor", trySecond: "Second doctor", tryClinic: "Clinic", trySides: "Whose screen",
 
     // Guides for people who see the site for the first time.
-    nameMeans: "Samjhe? means “understood?”",
-    flowTitle: "What happens to a question", flowAi: "Every answer comes from a doctor. The AI only writes down, translates and speaks.",
+    flowTitle: "A question keeps going until someone answers", flowAi: "Every answer comes from a doctor. The AI only writes down, translates and speaks.",
     flow: [
-      ["The patient’s own doctor is asked first", "The doctor reads the question in their own language, with the patient’s reports beside it."],
-      ["If that doctor is busy, another one can answer", "Only a registered doctor, and only if the patient said yes. They see nothing about the patient until they accept."],
-      ["If no doctor is free, the clinic is asked to call", "The family is told too, if the patient wants. The patient gets one big button that calls the clinic."],
-      ["The patient says the answer back", "The doctor reads what was understood, and explains again if something is wrong. That is the name: Samjhe? means “understood?”"],
+      ["The clinic sends her a link", "No sign-up and no password. The link stays on her phone, for the next question too."],
+      ["Her own doctor gets the question first", "The doctor gets an alert, and reads the question in their own language with her reports beside it."],
+      ["Busy? Another doctor in the same clinic is asked", "The doctor passes it on with one tap. If they do nothing, it moves on by itself after a few minutes."],
+      ["Nobody free there? A doctor outside the clinic is asked", "Only a registered doctor, and only if she agreed. They see nothing about her until they accept."],
+      ["Still nobody? The clinic is asked to call her", "Her family is told too, if she wants. She gets one big button that calls the clinic."],
     ],
     demoHears: "She hears it in Telugu:",
     docGets: [
@@ -400,8 +406,8 @@ const WORDS = {
     ],
     // What visitors can use instead of inventing something: an answer, and saying it back right or wrong.
     docExample: "I have read your reports. Do not take ibuprofen. It can harm your kidneys. Take one paracetamol tablet after food instead.", docUseExample: "Use an example answer",
-    askRight: "I will not take the painkiller. I will come and see you tomorrow morning.", askUseRight: "Example: understood",
-    askWrong: "I can take the painkiller, and come tomorrow if it still hurts.", askUseWrong: "Example: misunderstood",
+    askRight: "I will not take ibuprofen. I will take one paracetamol tablet after food.", askUseReply: "Use an example reply",
+    askWrong: "I can take the ibuprofen after food.",
     trySteps: ["Ask", "Answer", "Say it back", "Confirm"],
     tryOpen: (name) => `Open “${name}”.`,
     tryNow: {
@@ -411,7 +417,7 @@ const WORDS = {
       taken: () => `Now you are the second doctor, and the question and the reports are open. Press “${t("docUseExample")}”, then “${t("docCheck")}”, and send it.`,
       nobody: () => "No doctor is free, so the clinic has to call the patient. The clinic sees only that, never the question. A doctor can still answer.",
       called: () => `The clinic has called. The question stays open, so a doctor can still answer it. To start again, press “${t("askAnother")}” on the patient’s screen.`,
-      answered: () => `The patient hears the answer and says it back. To see a mistake being caught, press “${t("askUseWrong")}”, then “${t("send")}”.`,
+      answered: () => `The patient hears the answer and says it back. Press “${t("askUseReply")}”, then “${t("send")}”. The first one has a mistake on purpose, so you can see the doctor catch it.`,
       said_back: (name) => `The doctor reads what ${name} understood. If it is wrong, press “${t("docAgain")}”. If it is right, press “${t("docRight")}”.`,
       again: () => `Now explain it again in simpler words. Then press “${t("docCheck")}” and send it.`,
       understood: () => `Done. The doctor knows that the patient understood. To see what happens when a doctor is busy, press “${t("askAnother")}”, ask again, and then press “${t("docBusy")}” as the doctor.`,
@@ -457,7 +463,7 @@ const WORDS = {
     days: (n) => `${n} ${n === 1 ? "రోజు" : "రోజులు"}`,
 
     explainTitle: "“అర్థమైంది” అనడం, నిజంగా అర్థం కావడం ఒకటి కాదు.", headline: "ఇంటి నుంచే మీ డాక్టర్‌ని అడగండి, మీ భాషలో.",
-    explainIntro: "క్లినిక్ సిబ్బంది కోసం. Samjhe? ప్రతి మందు గురించి మాటల్లో వివరించి, అదే విషయాన్ని పేషెంట్‌ని తిరిగి చెప్పమంటుంది. వారు ఏది మర్చిపోయారో మీకు కనిపిస్తుంది.", intro: "మీ ప్రశ్నను తెలుగు, హిందీ లేదా ఇంగ్లీష్‌లో చెప్పండి. మీ సొంత డాక్టర్ దాన్ని మీ రిపోర్టులతో పాటు చూసి జవాబిస్తారు. మీరు జవాబును మీ భాషలో విని, మీ మాటల్లో తిరిగి చెప్తారు. అప్పుడు మీకు అర్థమైందని డాక్టర్‌కి తెలుస్తుంది.",
+    explainIntro: "క్లినిక్ సిబ్బంది కోసం. Samjhe? ప్రతి మందు గురించి మాటల్లో వివరించి, అదే విషయాన్ని పేషెంట్‌ని తిరిగి చెప్పమంటుంది. వారు ఏది మర్చిపోయారో మీకు కనిపిస్తుంది.", three: ["క్లినిక్ మీకు ఒక లింక్ పంపుతుంది.", "దాన్ని తెరిచి, మాట్లాడి అడగండి.", "మీ డాక్టర్ జవాబిస్తారు. వారు బిజీగా ఉంటే, వేరే డాక్టర్."],
     photo: "మందుల చీటీ ఫోటో తీయండి",
     type: "టైప్ చేయండి",
     privacy: "ముందు పేషెంట్ పేరు, ఫోన్ నంబర్ కనిపించకుండా కప్పండి. ఫోటోను Sarvam AI చదువుతుంది. ఈ యాప్ ఫోటోను సేవ్ చేయదు.",
@@ -467,6 +473,7 @@ const WORDS = {
     paperSays: "లక్ష్మి అమ్మ కాగితాల్లో ఇలా రాసి ఉంది (కల్పితం)", patientName: "లక్ష్మి అమ్మ", appName: "ఆమె డాక్టర్", hearIt: "వినండి",
     // The recordings in static/voices say exactly these lines.
     demo: ["డాక్టర్ గారూ, నా మోకాళ్ళు నొప్పిగా ఉన్నాయి. నా దగ్గర ఐబుప్రొఫెన్ మాత్ర ఉంది. అది వేసుకోవచ్చా?", "మీ రిపోర్టులు చూశాను. ఐబుప్రొఫెన్ వేసుకోకండి, అది మీ కిడ్నీలకు హాని చేయవచ్చు. దాని బదులు, భోజనం తర్వాత ఒక పారాసిటమాల్ మాత్ర వేసుకోండి.", "ఐబుప్రొఫెన్ వేసుకోను. భోజనం తర్వాత ఒక పారాసిటమాల్ మాత్ర వేసుకుంటాను."],
+    tryNowButton: "ఇప్పుడే ప్రయత్నించండి", docSettings: "సెట్టింగ్స్", docOthers: "ఇతర ప్రశ్నలు", tryMore: "మరికొందరు పేషెంట్లు, డాక్టర్లు",
     tryIt: "కల్పిత పేషెంట్‌తో ప్రయత్నించండి",
     footer: "వాయిస్ AIది. జవాబులు డాక్టర్లవి. Samjhe? తనంతట తాను ఎప్పుడూ వైద్య సలహా ఇవ్వదు. ఎమర్జెన్సీ అయితే 112కి ఫోన్ చేయండి.",
 
@@ -518,6 +525,8 @@ const WORDS = {
     sureText: (n) => `${n ? `${n} ${n === 1 ? "మందు" : "మందులు"}, జవాబులు అన్నీ` : "ఫోటో, అందులోని మందులు"} పోతాయి. ఏదీ సేవ్ కాలేదు, కాబట్టి తిరిగి రావు.`,
 
     tryAgain: "మళ్ళీ ప్రయత్నించండి",
+    openingAsk: "మీ డాక్టర్‌ని వెతుకుతున్నాం…", openingDoctor: "పేషెంట్ల ప్రశ్నలు తెస్తున్నాం…", openingClinic: "పేషెంట్ల వివరాలు తెస్తున్నాం…", openingFamily: "ఫోన్ చేయాలా అని చూస్తున్నాం…", openingSlow: "ఇంటర్నెట్ నెమ్మదిగా ఉంది. ఇంకా ప్రయత్నిస్తున్నాం…",
+    showMore: (n) => `ఇంకా చూపించండి (${n})`, clinicFind: "పేరు, జబ్బు లేదా ఫోన్ నంబర్‌తో వెతకండి", clinicNobody: (words) => `“${words}”తో పేషెంట్ ఎవరూ దొరకలేదు.`,
     offline: "ఇంటర్నెట్ లేదు. కనెక్ట్ చేసి మళ్ళీ ప్రయత్నించండి.",
     lost: "కనెక్షన్ తెగిపోయింది. మీ ఇంటర్నెట్ చూసి మళ్ళీ ప్రయత్నించండి.",
     unknown: "ఏదో తప్పు జరిగింది. మళ్ళీ ప్రయత్నించండి.",
@@ -566,7 +575,7 @@ const WORDS = {
 
     // Asking the doctor. The patient reads and hears these.
     tryDemo: "డెమో: ఈ పేషెంట్లు, డాక్టర్లు నిజమైన వాళ్ళు కాదు", practiceName: "డెమో డాక్టర్", practiceInside: "డెమో డాక్టర్", notReal: "సైట్ చూడటానికి మాత్రమే. నిజమైన డాక్టర్ కాదు.", registration: (n) => `రిజిస్ట్రేషన్ నంబర్ ${n}`,
-    askDoctor: (name) => `${name} గారిని అడగండి`, askWhat: "మీరు ఏం అడగాలనుకుంటున్నారు?", askPress: "బటన్ నొక్కి మాట్లాడండి", askListening: "వింటున్నాను. పూర్తయ్యాక బటన్ నొక్కండి",
+    askDoctor: (name) => `${name} గారిని అడగండి`, askIn: "మీరు మాట్లాడే, వినే భాష", askWhat: "మీరు ఏం అడగాలనుకుంటున్నారు?", askPress: "బటన్ నొక్కి మాట్లాడండి", askListening: "వింటున్నాను. పూర్తయ్యాక బటన్ నొక్కండి",
     askKept: "డాక్టర్ మీ మాటలను తన భాషలో చదువుతారు, పక్కనే మీ కాగితాలు చూస్తారు. మీ ప్రశ్నను 30 రోజుల వరకే ఇక్కడ ఉంచుతాం.", askUrgent: "ఎమర్జెన్సీ అయితే ఇక్కడ జవాబు కోసం ఎదురు చూడకండి. 112కి ఫోన్ చేయండి.", askTurnOff: "ఆపండి, పంపకండి",
     askSending: "పంపుతున్నాం…", askSent: (name) => `${name} గారికి పంపాం`, askHere: "డాక్టర్ ఇప్పుడు ఆన్‌లైన్‌లో ఉన్నారు. జవాబు ఇక్కడే కనిపిస్తుంది.", askAway: "డాక్టర్ ఇప్పుడు ఆన్‌లైన్‌లో లేరు. ఆన్‌లైన్‌లోకి వచ్చినప్పుడు వారికి మీ ప్రశ్న కనిపిస్తుంది. అప్పటి వరకు ఆగలేకపోతే, డాక్టర్‌కి ఫోన్ చేయండి.",
     askAnswered: (name) => `${name} గారు జవాబిచ్చారు`, askHear: "జవాబు వినండి", askBack: "ఇప్పుడు డాక్టర్ ఏం చెప్పారో మీ మాటల్లో చెప్పండి", askChecking: "మీరు చెప్పింది డాక్టర్ చూస్తున్నారు",
@@ -574,24 +583,24 @@ const WORDS = {
 
     // The doctor's page.
     tryDoctor: "డాక్టర్ పేజీ చూడండి", doctorAnswered: "వారి ప్రశ్నకు డాక్టర్ జవాబు ఇచ్చారు.", askedWaiting: "వారి ప్రశ్నకు డాక్టర్ ఇంకా జవాబు ఇవ్వలేదు.",
-    docTitle: "మీ పేషెంట్ల ప్రశ్నలు", docInvited: "డాక్టర్లు, క్లినిక్‌ల కోసం", docWhy: "ఇక్కడ సైన్-అప్ లేదు. మెడికల్ రిజిస్టర్‌లో రిజిస్ట్రేషన్ నంబర్ చూసిన తర్వాతే డాక్టర్‌కి ప్రైవేట్ లింక్ ఇస్తాం. అసిస్టెంట్‌కి లింక్ డాక్టర్ పేజీ నుంచి వస్తుంది. ప్రస్తుతం ఏ నిజమైన క్లినిక్ ఈ సైట్ వాడటం లేదు.", docPractice: "డెమో డాక్టర్‌గా ప్రయత్నించి చూడండి",
+    docTitle: "మీ పేషెంట్ల ప్రశ్నలు", docInvited: "డాక్టర్లు, క్లినిక్‌ల కోసం", docWhy: "ఇక్కడ సైన్-అప్ లేదు. మెడికల్ రిజిస్టర్‌లో రిజిస్ట్రేషన్ నంబర్ చూసిన తర్వాతే డాక్టర్‌కి ప్రైవేట్ లింక్ ఇస్తాం. అసిస్టెంట్‌కి లింక్ డాక్టర్ పేజీ నుంచి వస్తుంది. ప్రస్తుతం ఏ నిజమైన క్లినిక్ ఈ సైట్ వాడటం లేదు.", docPractice: "డెమో డాక్టర్‌గా ప్రయత్నించి చూడండి", docPracticeClinic: "డెమో క్లినిక్‌గా ప్రయత్నించి చూడండి",
     docNone: "ఇంకా ప్రశ్నలు లేవు. అవి ఇక్కడ వాటంతట అవే కనిపిస్తాయి.", docWaiting: (n) => (n === 1 ? "1 ప్రశ్న ఉంది" : `${n} ప్రశ్నలు ఉన్నాయి`),
     docWords: (language) => `వారి మాటలు (${language})`, docUntranslated: "ఇది అనువాదం కాలేదు. ఇవి పేషెంట్ సొంత మాటలు.", docLost: "అనువాదంలో ఒక సంఖ్య, సమయం, “ముందు” లేదా “తర్వాత” తప్పిపోయి ఉండవచ్చు. మీకు కచ్చితంగా తెలియకపోతే, పేషెంట్‌ని మళ్ళీ అడగండి.",
-    docSpeak: "మాట్లాడి జవాబు ఇవ్వండి", docStop: "పూర్తయింది", docType: "లేదా ఇక్కడ టైప్ చేయండి", docCheck: "అనువాదం చూడండి", docWorking: "అనువాదం అవుతోంది…",
+    docSpeak: "మాట్లాడి జవాబు ఇవ్వండి", docStop: "పూర్తయింది", docCheck: "అనువాదం చూడండి", docWorking: "అనువాదం అవుతోంది…",
     docYou: "మీ జవాబు", docTheyHear: (language) => `పేషెంట్ వినేది (${language})`, docMeans: "మీ భాషలో దీని అర్థం", docUnsure: "ఈ అనువాదం తప్పు కావచ్చు. మీకు కచ్చితంగా తెలియకపోతే, వేరే మాటల్లో మళ్ళీ చెప్పమని పేషెంట్‌ని అడగండి.", docMeaning: "అర్థం మారి ఉండవచ్చు. “వద్దు” లేదా “కాదు” పోయి ఉండవచ్చు, లేదా మాట తిరగబడి ఉండవచ్చు. పంపే ముందు రెండూ పోల్చి చూడండి.", docUnchecked: "ఈసారి అర్థాన్ని సరిచూడలేకపోయాం. పంపే ముందు రెండూ జాగ్రత్తగా పోల్చి చూడండి.", docDiffers: "ఏదైనా సంఖ్య, సమయం, లేదా “ముందు”, “తర్వాత” మారి ఉండవచ్చు. పంపే ముందు రెండూ పోల్చి చూడండి.",
     docSendAnswer: "పేషెంట్‌కి పంపండి", docChange: "మార్చండి", docSentWaiting: "పంపాం. ఇప్పుడు పేషెంట్ తమ మాటల్లో చెబుతారు.", docUnderstood: "పేషెంట్‌కి ఇలా అర్థమైంది",
     docBack: "వెనక్కి", docRight: "అవును, ఇది సరైనది", docAgain: "మళ్ళీ వివరించండి", docDone: "సరిగ్గా అర్థమైంది",
     askAlerted: "డాక్టర్ ఫోన్‌కి అలర్ట్ పంపాం. జవాబు ఇక్కడే కనిపిస్తుంది.", forPatient: (name) => `${name} కోసం`, askEarlier: "మీరు ఇంతకు ముందు అడిగినవి", askTitle: "మీ డాక్టర్‌ని అడగండి",
 
     // The assistant's page.
-    clinicTitle: "కొత్త పేషెంట్ వివరాలు రాయండి", clinicInvited: "ఈ పేజీ డాక్టర్ అసిస్టెంట్ కోసం", clinicWhy: "డాక్టర్ పేజీ నుంచి అసిస్టెంట్‌కి ఒక ప్రైవేట్ లింక్ వస్తుంది. మీ దగ్గర లింక్ ఉంటే దాన్ని తెరవండి.",
-    clinicOnlyMadeUp: "డెమో క్లినిక్. కల్పిత వివరాలు మాత్రమే ఇవ్వండి, నిజమైన రిపోర్ట్ ఎప్పుడూ పెట్టకండి. ఇక్కడ ఉన్నదంతా ఒక రోజు తర్వాత డిలీట్ అవుతుంది.",
+    clinicTitle: "కొత్త పేషెంట్‌ని చేర్చండి", clinicInvited: "ఈ పేజీ డాక్టర్ అసిస్టెంట్ కోసం", clinicWhy: "డాక్టర్ పేజీ నుంచి అసిస్టెంట్‌కి ఒక ప్రైవేట్ లింక్ వస్తుంది. మీ దగ్గర లింక్ ఉంటే దాన్ని తెరవండి.",
+    clinicOnlyMadeUp: "డెమో క్లినిక్: కల్పిత వివరాలు మాత్రమే ఇవ్వండి. ఒక రోజు తర్వాత అంతా డిలీట్ అవుతుంది.",
     clinicName: "పేషెంట్ పేరు", clinicNote: "డాక్టర్ గుర్తుంచుకోవాల్సినవి", clinicNoteHint: "వయసు, జబ్బు, అలర్జీలు, గర్భం", clinicLanguage: "పేషెంట్ ఏ భాష మాట్లాడతారు?",
     clinicFiles: "ప్రిస్క్రిప్షన్, రిపోర్టులు", clinicPhoto: "కాగితాల ఫోటో తీయండి", clinicChoose: "ఫైళ్లు ఎంచుకోండి", clinicPicked: (n) => (n === 1 ? "1 ఫైల్ సిద్ధం" : `${n} ఫైళ్లు సిద్ధం`), clinicDrop: "ఈ ఫైల్ తీసేయండి",
     clinicAgreed: "క్లినిక్ ఈ కాగితాలను ఇక్కడ 30 రోజులు ఉంచడానికి, పేషెంట్ ప్రశ్నలను Sarvam AI వేరే భాషలోకి మార్చడానికి, ఈ రెండిటికీ పేషెంట్ ఒప్పుకున్నారు.", clinicSave: "సేవ్ చేసి లింక్ తయారు చేయండి", clinicSaving: "సేవ్ అవుతోంది…",
     clinicReady: (name) => `${name} లింక్ సిద్ధం`, clinicReadyAbout: "దీన్ని పేషెంట్‌కి గానీ ఇంట్లో ఒకరికి గానీ పంపండి. వారు తెరిచి అడుగుతారు. డాక్టర్ ప్రశ్నతో పాటు ఈ కాగితాలు చూస్తారు.",
-    clinicSend: "లింక్ పంపండి", clinicOpen: "పేషెంట్ పేజీ తెరవండి", clinicExplain: "ఇప్పుడు మందులు వివరించండి", clinicNext: "ఇంకో పేషెంట్ వివరాలు రాయండి",
-    clinicPatients: "పేషెంట్లు", clinicNone: "ఇంకా పేషెంట్లు లేరు.", clinicReports: (n) => (n ? (n === 1 ? "1 ఫైల్" : `${n} ఫైళ్లు`) : "కాగితాలు లేవు"), clinicDays: (n) => (n === 1 ? "1 రోజులో డిలీట్ అవుతుంది" : `${n} రోజుల్లో డిలీట్ అవుతుంది`),
+    clinicSend: "లింక్ పంపండి", clinicOpen: "పేషెంట్ పేజీ తెరవండి", clinicExplain: "ఇప్పుడు మందులు వివరించండి",
+    clinicPatients: "పేషెంట్లు", back: "వెనక్కి", goOn: "తర్వాత", clinicSetup: "ఇంకా చేయాల్సినవి: అలర్ట్‌లు, క్లినిక్ ఫోన్ నంబర్", clinicNone: "ఇంకా పేషెంట్లు లేరు. ఒకరిని చేర్చాక, వారి లింక్ ఇక్కడి నుంచి పంపండి.", clinicReports: (n) => (n ? (n === 1 ? "1 ఫైల్" : `${n} ఫైళ్లు`) : "కాగితాలు లేవు"), clinicDays: (n) => (n === 1 ? "1 రోజులో డిలీట్ అవుతుంది" : `${n} రోజుల్లో డిలీట్ అవుతుంది`),
     clinicMore: "కాగితాలు చేర్చండి", clinicRemove: "తీసేయండి", clinicSure: (name) => `${name} గారి వివరాలు తీసేయాలా?`, clinicSureText: "వారి కాగితాలు, ప్రశ్నలు, జవాబులు డిలీట్ అవుతాయి, వారి లింక్ పనిచేయదు. వీటిని తిరిగి తెచ్చుకోలేరు.",
     clinicNeedName: "పేషెంట్ పేరు రాయండి.", clinicNeedAgreed: "ముందు పేషెంట్‌ని అడిగి, తర్వాత దీనికి టిక్ పెట్టండి.",
 
@@ -604,19 +613,19 @@ const WORDS = {
     pasteLink: "లేదా మీ ప్రైవేట్ లింక్ ఇక్కడ పెట్టండి", pasteOpen: "తెరవండి",
 
     // The front page and the page that shows both sides.
-    demoNote: "71 ఏళ్ళు. షుగర్ ఉంది. కిడ్నీలు బలహీనంగా ఉన్నాయి.", noSignUp: "పేషెంట్లు సైన్-అప్ చేయనక్కర్లేదు. క్లినిక్ ప్రతి ఒక్కరికీ వారి సొంత లింక్ ఇస్తుంది.", forDoctors: "డాక్టర్లు, క్లినిక్‌ల కోసం",
+    demoNote: "71 ఏళ్ళు. షుగర్ ఉంది. కిడ్నీలు బలహీనంగా ఉన్నాయి.", forDoctors: "డాక్టర్లు, క్లినిక్‌ల కోసం",
     explainLink: "క్లినిక్‌లో మందుల చీటీ వివరించండి", explainBack: "మొదటి పేజీకి వెళ్ళండి",
     tryBothTitle: "రెండు వైపులా ప్రయత్నించండి: పేషెంట్, డాక్టర్", tryBothWait: "కల్పిత క్లినిక్ సిద్ధమవుతోంది…",
     tryPatient: "పేషెంట్", tryFirst: "డాక్టర్", trySecond: "రెండో డాక్టర్", tryClinic: "క్లినిక్", trySides: "ఎవరి స్క్రీన్",
 
     // Guides for people who see the site for the first time.
-    nameMeans: "Samjhe? అంటే “అర్థమైందా?”",
-    flowTitle: "ప్రశ్న అడిగాక ఏం జరుగుతుంది", flowAi: "ప్రతి జవాబు డాక్టర్‌దే. AI కేవలం రాస్తుంది, అనువదిస్తుంది, చదివి వినిపిస్తుంది.",
+    flowTitle: "జవాబు దొరికే వరకు ప్రశ్న ఆగదు", flowAi: "ప్రతి జవాబు డాక్టర్‌దే. AI కేవలం రాస్తుంది, అనువదిస్తుంది, చదివి వినిపిస్తుంది.",
     flow: [
-      ["ముందు పేషెంట్ సొంత డాక్టర్‌ని అడుగుతాం", "డాక్టర్ ప్రశ్నను తన భాషలో చదువుతారు, పక్కనే పేషెంట్ రిపోర్టులు చూస్తారు."],
-      ["ఆ డాక్టర్ బిజీగా ఉంటే, వేరే డాక్టర్ జవాబివ్వవచ్చు", "మేం రిజిస్ట్రేషన్ సరిచూసిన డాక్టర్లు మాత్రమే, అదీ పేషెంట్ ఒప్పుకుంటేనే. ఆ డాక్టర్ సరే అనే వరకు వారికి పేషెంట్ గురించి ఏమీ కనిపించదు."],
-      ["డాక్టర్లు ఎవరూ ఖాళీగా లేకపోతే, ఫోన్ చేయమని క్లినిక్‌కి చెప్తాం", "పేషెంట్ కోరుకుంటే ఇంట్లో వాళ్ళకి కూడా చెప్తాం. క్లినిక్‌కి ఫోన్ చేసే ఒక బటన్ పేషెంట్‌కి కనిపిస్తుంది."],
-      ["పేషెంట్ జవాబును తన మాటల్లో తిరిగి చెప్తారు", "ఏం అర్థమైందో డాక్టర్ చదివి, తప్పు ఉంటే మళ్ళీ వివరిస్తారు. అందుకే ఈ పేరు: Samjhe? అంటే “అర్థమైందా?”"],
+      ["క్లినిక్ ఆమెకు ఒక లింక్ పంపుతుంది", "సైన్-అప్ లేదు, పాస్‌వర్డ్ లేదు. లింక్ ఆమె ఫోన్‌లోనే ఉంటుంది, తర్వాతి ప్రశ్నకి కూడా."],
+      ["ప్రశ్న ముందు ఆమె సొంత డాక్టర్‌కి వెళ్తుంది", "డాక్టర్‌కి అలర్ట్ వస్తుంది. ప్రశ్నను తన భాషలో చదువుతారు, పక్కనే ఆమె రిపోర్టులు చూస్తారు."],
+      ["ఆ డాక్టర్ బిజీగా ఉంటే, అదే క్లినిక్‌లో వేరే డాక్టర్‌ని అడుగుతాం", "డాక్టర్ ఒక్క బటన్‌తో ప్రశ్నను పంపిస్తారు. ఏమీ చేయకపోతే, కొన్ని నిమిషాల తర్వాత అదే ముందుకు వెళ్తుంది."],
+      ["అక్కడ ఎవరూ ఖాళీగా లేకపోతే, క్లినిక్ బయటి డాక్టర్‌ని అడుగుతాం", "రిజిస్ట్రేషన్ సరిచూసిన డాక్టర్లు మాత్రమే, అదీ ఆమె ఒప్పుకుంటేనే. సరే అనే వరకు వారికి ఆమె గురించి ఏమీ కనిపించదు."],
+      ["అప్పటికీ ఎవరూ లేకపోతే, ఫోన్ చేయమని క్లినిక్‌కి చెప్తాం", "ఆమె కోరుకుంటే ఇంట్లో వాళ్ళకి కూడా చెప్తాం. క్లినిక్‌కి ఫోన్ చేసే ఒక పెద్ద బటన్ ఆమెకి కనిపిస్తుంది."],
     ],
     demoHears: "ఆమె తన భాషలో వింటుంది:",
     docGets: [
@@ -626,8 +635,8 @@ const WORDS = {
     ],
     // What visitors can use instead of inventing something: an answer, and saying it back right or wrong.
     docExample: "మీ రిపోర్టులు చూశాను. ఐబుప్రొఫెన్ వేసుకోకండి, అది మీ కిడ్నీలకు హాని చేయవచ్చు. దాని బదులు, భోజనం తర్వాత ఒక పారాసిటమాల్ మాత్ర వేసుకోండి.", docUseExample: "ఉదాహరణ జవాబు వాడండి",
-    askRight: "నొప్పి మాత్ర వేసుకోను. రేపు ఉదయం వచ్చి మిమ్మల్ని కలుస్తాను.", askUseRight: "ఉదాహరణ: సరిగ్గా అర్థమైంది",
-    askWrong: "నొప్పి మాత్ర వేసుకోవచ్చు. నొప్పి తగ్గకపోతే రేపు రావాలి.", askUseWrong: "ఉదాహరణ: తప్పుగా అర్థమైంది",
+    askRight: "ఐబుప్రొఫెన్ వేసుకోను. భోజనం తర్వాత ఒక పారాసిటమాల్ మాత్ర వేసుకుంటాను.", askUseReply: "ఉదాహరణ మాటలు వాడండి",
+    askWrong: "భోజనం తర్వాత ఐబుప్రొఫెన్ వేసుకోవచ్చు.",
     trySteps: ["అడగండి", "జవాబివ్వండి", "తిరిగి చెప్పండి", "సరిచూడండి"],
     tryOpen: (name) => `“${name}” తెరవండి.`,
     tryNow: {
@@ -637,7 +646,7 @@ const WORDS = {
       taken: () => `ఇప్పుడు మీరు రెండో డాక్టర్. ప్రశ్న, రిపోర్టులు తెరుచుకున్నాయి. “${t("docUseExample")}” నొక్కి, తర్వాత “${t("docCheck")}” నొక్కి పంపండి.`,
       nobody: () => "డాక్టర్లు ఎవరూ ఖాళీగా లేరు, కాబట్టి క్లినిక్ పేషెంట్‌కి ఫోన్ చేయాలి. క్లినిక్‌కి ఇది మాత్రమే కనిపిస్తుంది, ప్రశ్న ఎప్పుడూ కనిపించదు. డాక్టర్ ఇప్పటికీ జవాబివ్వవచ్చు.",
       called: () => `క్లినిక్ ఫోన్ చేసింది. ప్రశ్న అలాగే ఉంటుంది, కాబట్టి డాక్టర్ ఇప్పటికీ జవాబివ్వవచ్చు. మళ్ళీ మొదలుపెట్టడానికి పేషెంట్ స్క్రీన్‌లో “${t("askAnother")}” నొక్కండి.`,
-      answered: () => `పేషెంట్ జవాబు విని, తిరిగి చెప్తారు. తప్పు ఎలా పట్టుబడుతుందో చూడటానికి “${t("askUseWrong")}” నొక్కి, తర్వాత “${t("send")}” నొక్కండి.`,
+      answered: () => `పేషెంట్ జవాబు విని, తిరిగి చెప్తారు. “${t("askUseReply")}” నొక్కి, తర్వాత “${t("send")}” నొక్కండి. డాక్టర్ తప్పును ఎలా పట్టుకుంటారో చూడటానికి, మొదటి దానిలో కావాలనే ఒక తప్పు ఉంది.`,
       said_back: (name) => `${name} గారికి ఏం అర్థమైందో డాక్టర్ చదువుతారు. తప్పుగా ఉంటే “${t("docAgain")}” నొక్కండి. సరిగ్గా ఉంటే “${t("docRight")}” నొక్కండి.`,
       again: () => `ఇంకా సులువైన మాటల్లో మళ్ళీ వివరించండి. తర్వాత “${t("docCheck")}” నొక్కి పంపండి.`,
       understood: () => `పూర్తయింది. పేషెంట్‌కి అర్థమైందని డాక్టర్‌కి తెలుసు. డాక్టర్ బిజీగా ఉంటే ఏం జరుగుతుందో చూడటానికి “${t("askAnother")}” నొక్కి, మళ్ళీ అడిగి, డాక్టర్‌గా “${t("docBusy")}” నొక్కండి.`,
@@ -684,7 +693,7 @@ const WORDS = {
     days: (n) => `${n} ${n === 1 ? "நாள்" : "நாட்கள்"}`,
 
     explainTitle: "“புரிந்தது” என்று சொல்வதும், உண்மையில் புரிவதும் ஒன்றல்ல.", headline: "வீட்டிலிருந்தே உங்கள் டாக்டரிடம் கேளுங்கள், உங்கள் மொழியில்.",
-    explainIntro: "கிளினிக் ஊழியர்களுக்கு. Samjhe? ஒவ்வொரு மருந்தையும் குரலில் விளக்கி, அதையே நோயாளியைத் திரும்பச் சொல்லச் சொல்லும். எது விடுபட்டது என்று உங்களுக்குத் தெரியும்.", intro: "உங்கள் கேள்வியைத் தமிழ், தெலுங்கு, இந்தி அல்லது ஆங்கிலத்தில் பேசுங்கள். உங்கள் சொந்த டாக்டர் அதை உங்கள் அறிக்கைகளுடன் பார்த்து பதில் சொல்கிறார். பதிலை உங்கள் மொழியில் கேட்டு, உங்கள் சொற்களில் திரும்பச் சொல்கிறீர்கள். அப்போது நீங்கள் புரிந்துகொண்டது டாக்டருக்குத் தெரியும்.",
+    explainIntro: "கிளினிக் ஊழியர்களுக்கு. Samjhe? ஒவ்வொரு மருந்தையும் குரலில் விளக்கி, அதையே நோயாளியைத் திரும்பச் சொல்லச் சொல்லும். எது விடுபட்டது என்று உங்களுக்குத் தெரியும்.", three: ["கிளினிக் உங்களுக்கு ஒரு இணைப்பை அனுப்பும்.", "அதைத் திறந்து, பேசிக் கேளுங்கள்.", "உங்கள் டாக்டர் பதில் சொல்வார். அவர் வேலையாக இருந்தால், வேறு டாக்டர்."],
     photo: "மருந்துச் சீட்டைப் படம் எடுங்கள்",
     type: "டைப் செய்யுங்கள்",
     privacy: "முதலில் நோயாளியின் பெயரையும் போன் எண்ணையும் மறைத்துவிடுங்கள். படத்தை Sarvam AI படிக்கிறது. இந்த ஆப் படத்தைச் சேமிக்காது.",
@@ -694,6 +703,7 @@ const WORDS = {
     paperSays: "லக்ஷ்மி அம்மாவின் தாள்களில் உள்ளது (கற்பனை)", patientName: "லக்ஷ்மி அம்மா", appName: "அவரது டாக்டர்", hearIt: "கேளுங்கள்",
     // The recordings in static/voices say exactly these lines.
     demo: ["டாக்டர், என் முழங்கால்கள் வலிக்கின்றன. என்னிடம் ஐப்யூபுரூஃபன் மாத்திரை இருக்கிறது. அதைப் போடலாமா?", "உங்கள் அறிக்கைகளைப் பார்த்தேன். ஐப்யூபுரூஃபன் போடாதீர்கள், அது உங்கள் சிறுநீரகங்களுக்குத் தீங்கு செய்யலாம். அதற்குப் பதிலாக, சாப்பாட்டுக்குப் பிறகு ஒரு பாராசிட்டமால் மாத்திரை போடுங்கள்.", "ஐப்யூபுரூஃபன் போட மாட்டேன். சாப்பாட்டுக்குப் பிறகு ஒரு பாராசிட்டமால் மாத்திரை போடுவேன்."],
+    tryNowButton: "இப்போதே முயலுங்கள்", docSettings: "அமைப்புகள்", docOthers: "மற்ற கேள்விகள்", tryMore: "மேலும் நோயாளிகள், டாக்டர்கள்",
     tryIt: "கற்பனை நோயாளியுடன் முயற்சி செய்யுங்கள்",
     footer: "குரல் AI உடையது. பதில்கள் டாக்டர்களுடையவை. Samjhe? தானாக ஒருபோதும் மருத்துவ ஆலோசனை தராது. அவசரம் என்றால் 112ஐ அழையுங்கள்.",
 
@@ -745,6 +755,8 @@ const WORDS = {
     sureText: (n) => `${n ? `${n} ${n === 1 ? "மருந்தும்" : "மருந்துகளும்"} எல்லாப் பதில்களும்` : "படமும் அதில் உள்ள மருந்துகளும்"} நீக்கப்படும். எதுவும் சேமிக்கப்படவில்லை, அதனால் திரும்பக் கிடைக்காது.`,
 
     tryAgain: "மீண்டும் முயற்சி செய்யுங்கள்",
+    openingAsk: "உங்கள் டாக்டரைத் தேடுகிறோம்…", openingDoctor: "நோயாளிகளின் கேள்விகளைப் பெறுகிறோம்…", openingClinic: "நோயாளிகளின் பட்டியலைப் பெறுகிறோம்…", openingFamily: "அழைக்க வேண்டுமா என்று பார்க்கிறோம்…", openingSlow: "இன்டர்நெட் மெதுவாக உள்ளது. இன்னும் முயல்கிறோம்…",
+    showMore: (n) => `மேலும் காட்டு (${n})`, clinicFind: "பெயர், நோய் அல்லது தொலைபேசி எண்ணால் தேடுங்கள்", clinicNobody: (words) => `“${words}” என்று எந்த நோயாளியும் இல்லை.`,
     offline: "இன்டர்நெட் இல்லை. இணைத்துவிட்டு மீண்டும் முயற்சி செய்யுங்கள்.",
     lost: "தொடர்பு துண்டிக்கப்பட்டது. உங்கள் இன்டர்நெட்டைப் பார்த்துவிட்டு மீண்டும் முயலுங்கள்.",
     unknown: "ஏதோ தவறு நடந்தது. மீண்டும் முயற்சி செய்யுங்கள்.",
@@ -793,7 +805,7 @@ const WORDS = {
 
     // Asking the doctor. The patient reads and hears these.
     tryDemo: "டெமோ: இந்த நோயாளிகளும் டாக்டர்களும் உண்மையானவர்கள் அல்ல", practiceName: "டெமோ டாக்டர்", practiceInside: "டெமோ டாக்டர்", notReal: "தளத்தைப் பார்க்க மட்டுமே. உண்மையான டாக்டர் இல்லை.", registration: (n) => `பதிவு எண் ${n}`,
-    askDoctor: (name) => `${name} அவர்களிடம் கேளுங்கள்`, askWhat: "நீங்கள் என்ன கேட்க விரும்புகிறீர்கள்?", askPress: "பட்டனை அழுத்திப் பேசுங்கள்", askListening: "கேட்கிறேன். முடிந்ததும் பட்டனை அழுத்துங்கள்",
+    askDoctor: (name) => `${name} அவர்களிடம் கேளுங்கள்`, askIn: "நீங்கள் பேசும், கேட்கும் மொழி", askWhat: "நீங்கள் என்ன கேட்க விரும்புகிறீர்கள்?", askPress: "பட்டனை அழுத்திப் பேசுங்கள்", askListening: "கேட்கிறேன். முடிந்ததும் பட்டனை அழுத்துங்கள்",
     askKept: "டாக்டர் உங்கள் வார்த்தைகளைத் தங்கள் மொழியில், உங்கள் காகிதங்களுடன் படிப்பார். உங்கள் கேள்வி அதிகபட்சம் 30 நாட்கள் வைக்கப்படும்.", askUrgent: "அவசரம் என்றால் இங்கே காத்திருக்க வேண்டாம். 112-ஐ அழையுங்கள்.", askTurnOff: "நிறுத்துங்கள், அனுப்ப வேண்டாம்",
     askSending: "அனுப்புகிறோம்…", askSent: (name) => `${name} அவர்களுக்கு அனுப்பினோம்`, askHere: "டாக்டரிடம் இந்தத் தளம் இப்போது திறந்திருக்கிறது. பதில் இங்கேயே தெரியும்.", askAway: "டாக்டரிடம் இந்தத் தளம் இப்போது திறந்திருக்கவில்லை. திறக்கும்போது உங்கள் கேள்வி தெரியும். காத்திருக்க முடியாவிட்டால் அவரை அழையுங்கள்.",
     askAnswered: (name) => `${name} பதில் வந்தது`, askHear: "பதிலைக் கேளுங்கள்", askBack: "டாக்டர் என்ன சொன்னார் என்று இப்போது உங்கள் வார்த்தைகளில் சொல்லுங்கள்", askChecking: "நீங்கள் சொன்னதை டாக்டர் பார்க்கிறார்",
@@ -801,10 +813,10 @@ const WORDS = {
 
     // The doctor's page.
     tryDoctor: "டாக்டர் பக்கத்தைப் பாருங்கள்", doctorAnswered: "அவர்களின் கேள்விக்கு டாக்டர் பதில் சொல்லிவிட்டார்.", askedWaiting: "அவர்களின் கேள்விக்கு டாக்டர் இன்னும் பதில் சொல்லவில்லை.",
-    docTitle: "உங்கள் நோயாளிகளின் கேள்விகள்", docInvited: "டாக்டர்கள், கிளினிக்குகளுக்கு", docWhy: "இங்கே பதிவு செய்யும் வசதி இல்லை. மருத்துவப் பதிவேட்டில் பதிவு எண்ணைச் சரிபார்த்த பிறகே டாக்டருக்குத் தனிப்பட்ட இணைப்பு கிடைக்கும். உதவியாளரின் இணைப்பு டாக்டரின் பக்கத்திலிருந்து கிடைக்கும். இப்போது எந்த உண்மையான கிளினிக்கும் இந்தத் தளத்தைப் பயன்படுத்தவில்லை.", docPractice: "டெமோ டாக்டராகப் பாருங்கள்",
+    docTitle: "உங்கள் நோயாளிகளின் கேள்விகள்", docInvited: "டாக்டர்கள், கிளினிக்குகளுக்கு", docWhy: "இங்கே பதிவு செய்யும் வசதி இல்லை. மருத்துவப் பதிவேட்டில் பதிவு எண்ணைச் சரிபார்த்த பிறகே டாக்டருக்குத் தனிப்பட்ட இணைப்பு கிடைக்கும். உதவியாளரின் இணைப்பு டாக்டரின் பக்கத்திலிருந்து கிடைக்கும். இப்போது எந்த உண்மையான கிளினிக்கும் இந்தத் தளத்தைப் பயன்படுத்தவில்லை.", docPractice: "டெமோ டாக்டராகப் பாருங்கள்", docPracticeClinic: "டெமோ கிளினிக்காகப் பாருங்கள்",
     docNone: "இன்னும் கேள்விகள் இல்லை. அவை இங்கே தானாகவே தெரியும்.", docWaiting: (n) => (n === 1 ? "1 கேள்வி உள்ளது" : `${n} கேள்விகள் உள்ளன`),
     docWords: (language) => `அவர்களின் வார்த்தைகள், ${language}`, docUntranslated: "இதை மொழிபெயர்க்க முடியவில்லை. இவை நோயாளியின் சொந்த வார்த்தைகள்.", docLost: "மொழிபெயர்ப்பில் ஒரு எண், நேரம், “முன்” அல்லது “பின்” விடுபட்டிருக்கலாம். உறுதியாகத் தெரியாவிட்டால், நோயாளியிடம் மீண்டும் கேளுங்கள்.",
-    docSpeak: "பேசிப் பதில் சொல்லுங்கள்", docStop: "முடிந்தது", docType: "அல்லது இங்கே எழுதுங்கள்", docCheck: "மொழிபெயர்ப்பைப் பாருங்கள்", docWorking: "மொழிபெயர்க்கிறோம்…",
+    docSpeak: "பேசிப் பதில் சொல்லுங்கள்", docStop: "முடிந்தது", docCheck: "மொழிபெயர்ப்பைப் பாருங்கள்", docWorking: "மொழிபெயர்க்கிறோம்…",
     docYou: "உங்கள் பதில்", docTheyHear: (language) => `நோயாளி இதைக் கேட்பார், ${language}`, docMeans: "உங்கள் மொழியில் இதன் பொருள்", docUnsure: "இந்த மொழிபெயர்ப்பு தவறாக இருக்கலாம். உறுதியாகத் தெரியாவிட்டால், வேறு வார்த்தைகளில் மீண்டும் சொல்லச் சொல்லுங்கள்.", docMeaning: "அர்த்தம் மாறியிருக்கலாம். “வேண்டாம்” அல்லது “இல்லை” விடுபட்டிருக்கலாம், அல்லது தலைகீழாக மாறியிருக்கலாம். அனுப்பும் முன் இரண்டையும் ஒப்பிடுங்கள்.", docUnchecked: "இந்த முறை அர்த்தத்தைச் சரிபார்க்க முடியவில்லை. அனுப்பும் முன் இரண்டையும் கவனமாக ஒப்பிடுங்கள்.", docDiffers: "ஒரு எண், நேரம், அல்லது “முன்”, “பின்” மாறியிருக்கலாம். அனுப்பும் முன் இரண்டையும் ஒப்பிடுங்கள்.",
     docSendAnswer: "நோயாளிக்கு அனுப்புங்கள்", docChange: "மாற்றுங்கள்", docSentWaiting: "அனுப்பினோம். இப்போது நோயாளி தன் வார்த்தைகளில் சொல்வார்.", docUnderstood: "நோயாளி இப்படிப் புரிந்துகொண்டார்",
     docBack: "பின்செல்", docRight: "ஆம், இது சரி", docAgain: "மீண்டும் விளக்குங்கள்", docDone: "சரியாகப் புரிந்தது",
@@ -812,13 +824,13 @@ const WORDS = {
 
     // The assistant's page.
     clinicTitle: "நோயாளியைச் சேருங்கள்", clinicInvited: "இந்தப் பக்கம் டாக்டரின் உதவியாளருக்கு", clinicWhy: "டாக்டரின் பக்கம் உதவியாளருக்கு ஒரு தனிப்பட்ட இணைப்பைத் தரும். உங்களிடம் இருந்தால் அதைத் திறங்கள்.",
-    clinicOnlyMadeUp: "டெமோ கிளினிக். கற்பனை விவரங்களை மட்டும் பயன்படுத்துங்கள், உண்மையான அறிக்கை வேண்டாம். இங்குள்ள அனைத்தும் ஒரு நாளில் நீக்கப்படும்.",
+    clinicOnlyMadeUp: "டெமோ கிளினிக்: கற்பனை விவரங்கள் மட்டும். ஒரு நாளில் அனைத்தும் நீக்கப்படும்.",
     clinicName: "நோயாளியின் பெயர்", clinicNote: "டாக்டர் நினைவில் வைக்க வேண்டியது", clinicNoteHint: "வயது, நோய், ஒவ்வாமை, கர்ப்பம்", clinicLanguage: "நோயாளி எந்த மொழி பேசுகிறார்?",
     clinicFiles: "மருந்துச் சீட்டும் அறிக்கைகளும்", clinicPhoto: "காகிதங்களைப் படம் எடுங்கள்", clinicChoose: "கோப்புகளைத் தேர்ந்தெடுங்கள்", clinicPicked: (n) => `${n} கோப்பு தயார்`, clinicDrop: "இந்தக் கோப்பை நீக்குங்கள்",
     clinicAgreed: "கிளினிக் இந்தக் காகிதங்களை 30 நாட்கள் இங்கே வைத்திருக்கவும், Sarvam AI கேள்விகளை மொழிபெயர்க்கவும் நோயாளி சம்மதித்தார்.", clinicSave: "சேமித்து இணைப்பை உருவாக்குங்கள்", clinicSaving: "சேமிக்கிறோம்…",
     clinicReady: (name) => `${name} அவர்களின் இணைப்பு தயார்`, clinicReadyAbout: "இதை நோயாளிக்கு அல்லது குடும்பத்தில் ஒருவருக்கு அனுப்புங்கள். அவர்கள் திறந்து கேட்பார்கள். டாக்டர் கேள்வியுடன் இந்தக் காகிதங்களையும் பார்ப்பார்.",
-    clinicSend: "இணைப்பை அனுப்புங்கள்", clinicOpen: "நோயாளி பக்கத்தைத் திறங்கள்", clinicExplain: "இப்போது மருந்துகளை விளக்குங்கள்", clinicNext: "இன்னொரு நோயாளியைச் சேருங்கள்",
-    clinicPatients: "நோயாளிகள்", clinicNone: "இன்னும் நோயாளிகள் இல்லை.", clinicReports: (n) => (n ? `${n} கோப்பு` : "காகிதங்கள் இல்லை"), clinicDays: (n) => `${n} நாளில் நீக்கப்படும்`,
+    clinicSend: "இணைப்பை அனுப்புங்கள்", clinicOpen: "நோயாளி பக்கத்தைத் திறங்கள்", clinicExplain: "இப்போது மருந்துகளை விளக்குங்கள்",
+    clinicPatients: "நோயாளிகள்", back: "பின்செல்", goOn: "அடுத்து", clinicSetup: "இன்னும் செய்ய வேண்டியவை: அறிவிப்புகள், கிளினிக் எண்", clinicNone: "இன்னும் நோயாளிகள் இல்லை. ஒருவரைச் சேர்த்த பிறகு, அவரின் இணைப்பை இங்கிருந்து அனுப்புங்கள்.", clinicReports: (n) => (n ? `${n} கோப்பு` : "காகிதங்கள் இல்லை"), clinicDays: (n) => `${n} நாளில் நீக்கப்படும்`,
     clinicMore: "காகிதங்களைச் சேருங்கள்", clinicRemove: "நீக்குங்கள்", clinicSure: (name) => `${name} அவர்களை நீக்கவா?`, clinicSureText: "அவர்களின் காகிதங்கள், கேள்விகள், பதில்கள் நீக்கப்படும், இணைப்பும் வேலை செய்யாது. திரும்பப் பெற முடியாது.",
     clinicNeedName: "நோயாளியின் பெயரை எழுதுங்கள்.", clinicNeedAgreed: "முதலில் நோயாளியிடம் கேட்டு, பிறகு இதைக் குறியிடுங்கள்.",
 
@@ -831,19 +843,19 @@ const WORDS = {
     pasteLink: "அல்லது உங்கள் தனிப்பட்ட இணைப்பை இங்கே ஒட்டுங்கள்", pasteOpen: "திறங்கள்",
 
     // The front page and the page that shows both sides.
-    demoNote: "71 வயது. சர்க்கரை நோய். சிறுநீரகங்கள் பலவீனமாக உள்ளன.", noSignUp: "நோயாளிகள் கணக்கு தொடங்க வேண்டாம். கிளினிக் ஒவ்வொருவருக்கும் சொந்த இணைப்பைத் தருகிறது.", forDoctors: "டாக்டர்கள், கிளினிக்குகளுக்கு",
+    demoNote: "71 வயது. சர்க்கரை நோய். சிறுநீரகங்கள் பலவீனமாக உள்ளன.", forDoctors: "டாக்டர்கள், கிளினிக்குகளுக்கு",
     explainLink: "கிளினிக்கில் மருந்துச் சீட்டை விளக்குங்கள்", explainBack: "முதல் பக்கத்துக்குச் செல்லுங்கள்",
     tryBothTitle: "இரு பக்கமும் முயலுங்கள்: நோயாளி, டாக்டர்", tryBothWait: "கற்பனை கிளினிக் தயாராகிறது…",
     tryPatient: "நோயாளி", tryFirst: "டாக்டர்", trySecond: "இரண்டாவது டாக்டர்", tryClinic: "கிளினிக்", trySides: "யாருடைய திரை",
 
     // Guides for people who see the site for the first time.
-    nameMeans: "Samjhe? என்றால் “புரிந்ததா?”",
-    flowTitle: "ஒரு கேள்விக்கு என்ன நடக்கிறது", flowAi: "ஒவ்வொரு பதிலும் டாக்டருடையது. AI எழுதுகிறது, மொழிபெயர்க்கிறது, பேசுகிறது, அவ்வளவுதான்.",
+    flowTitle: "பதில் கிடைக்கும் வரை கேள்வி நிற்காது", flowAi: "ஒவ்வொரு பதிலும் டாக்டருடையது. AI எழுதுகிறது, மொழிபெயர்க்கிறது, பேசுகிறது, அவ்வளவுதான்.",
     flow: [
-      ["முதலில் அவரது சொந்த டாக்டரைக் கேட்கிறோம்", "டாக்டர் கேள்வியைத் தன் மொழியில் படிக்கிறார், பக்கத்தில் நோயாளியின் அறிக்கைகளைப் பார்க்கிறார்."],
-      ["அந்த டாக்டர் வேலையாக இருந்தால், வேறு டாக்டர் பதில் சொல்லலாம்", "நாங்கள் சரிபார்த்த டாக்டர்கள் மட்டும், அதுவும் நோயாளி ஒப்புக்கொண்டால் மட்டும். ஏற்கும் வரை நோயாளியைப் பற்றி எதுவும் தெரியாது."],
-      ["எந்த டாக்டரும் ஓய்வாக இல்லாவிட்டால், அழைக்கும்படி கிளினிக்குக்குச் சொல்கிறோம்", "நோயாளி விரும்பினால் குடும்பத்தினருக்கும் சொல்கிறோம். கிளினிக்கை அழைக்கும் ஒரு பொத்தான் நோயாளிக்குத் தெரியும்."],
-      ["நோயாளி பதிலைத் தன் சொற்களில் திரும்பச் சொல்கிறார்", "என்ன புரிந்தது என்று டாக்டர் படித்து, தவறு இருந்தால் மீண்டும் விளக்குகிறார். அதனால்தான் இந்தப் பெயர்: Samjhe? என்றால் “புரிந்ததா?”"],
+      ["கிளினிக் அவருக்கு ஒரு இணைப்பை அனுப்புகிறது", "கணக்கு வேண்டாம், கடவுச்சொல் வேண்டாம். அடுத்த கேள்விக்கும் இணைப்பு அவர் போனிலேயே இருக்கும்."],
+      ["கேள்வி முதலில் அவரது சொந்த டாக்டருக்குச் செல்கிறது", "டாக்டருக்கு அறிவிப்பு வருகிறது. கேள்வியைத் தன் மொழியில் படித்து, பக்கத்தில் அறிக்கைகளைப் பார்க்கிறார்."],
+      ["அவர் வேலையாக இருந்தால், அதே கிளினிக்கின் வேறு டாக்டரைக் கேட்கிறோம்", "டாக்டர் ஒரு பொத்தானால் கேள்வியை அனுப்புகிறார். எதுவும் செய்யாவிட்டால், சில நிமிடங்களில் அது தானாகவே செல்லும்."],
+      ["அங்கும் யாரும் இல்லாவிட்டால், கிளினிக்குக்கு வெளியே உள்ள டாக்டரைக் கேட்கிறோம்", "பதிவு சரிபார்க்கப்பட்ட டாக்டர்கள் மட்டும், அதுவும் அவர் ஒப்புக்கொண்டால் மட்டும். ஏற்கும் வரை அவரைப் பற்றி எதுவும் தெரியாது."],
+      ["அப்போதும் யாரும் இல்லாவிட்டால், அழைக்கும்படி கிளினிக்குக்குச் சொல்கிறோம்", "அவர் விரும்பினால் குடும்பத்தினருக்கும் சொல்கிறோம். கிளினிக்கை அழைக்கும் ஒரு பெரிய பொத்தான் அவருக்குத் தெரியும்."],
     ],
     demoHears: "அவர் தன் மொழியில் கேட்கிறார்:",
     docGets: [
@@ -853,8 +865,8 @@ const WORDS = {
     ],
     // What visitors can use instead of inventing something: an answer, and saying it back right or wrong.
     docExample: "உங்கள் அறிக்கைகளைப் பார்த்தேன். ஐப்யூபுரூஃபன் போடாதீர்கள், அது உங்கள் சிறுநீரகங்களுக்குத் தீங்கு செய்யலாம். அதற்குப் பதிலாக, சாப்பாட்டுக்குப் பிறகு ஒரு பாராசிட்டமால் மாத்திரை போடுங்கள்.", docUseExample: "மாதிரி பதிலைப் பயன்படுத்துங்கள்",
-    askRight: "வலி மாத்திரை போட மாட்டேன். நாளை காலை உங்களை வந்து பார்க்கிறேன்.", askUseRight: "மாதிரி: சரியாகப் புரிந்தது",
-    askWrong: "வலி மாத்திரை போடலாம். வலி இருந்தால் நாளை வர வேண்டும்.", askUseWrong: "மாதிரி: தவறாகப் புரிந்தது",
+    askRight: "ஐப்யூபுரூஃபன் போட மாட்டேன். சாப்பாட்டுக்குப் பிறகு ஒரு பாராசிட்டமால் மாத்திரை போடுவேன்.", askUseReply: "மாதிரிச் சொற்களைப் பயன்படுத்துங்கள்",
+    askWrong: "சாப்பாட்டுக்குப் பிறகு ஐப்யூபுரூஃபன் போடலாம்.",
     trySteps: ["கேளுங்கள்", "பதில் சொல்லுங்கள்", "திரும்பச் சொல்லுங்கள்", "உறுதி செய்யுங்கள்"],
     tryOpen: (name) => `“${name}” திறக்கவும்.`,
     tryNow: {
@@ -864,7 +876,7 @@ const WORDS = {
       taken: () => `இப்போது நீங்கள் இரண்டாவது டாக்டர், கேள்வியும் அறிக்கைகளும் திறந்துள்ளன. “${t("docUseExample")}”, பிறகு “${t("docCheck")}” தொட்டு அனுப்புங்கள்.`,
       nobody: () => "எந்த டாக்டரும் ஓய்வாக இல்லை, அதனால் கிளினிக் நோயாளியை அழைக்க வேண்டும். கிளினிக்குக்கு இது மட்டும் தெரியும், கேள்வி ஒருபோதும் தெரியாது. டாக்டர் இன்னும் பதில் சொல்லலாம்.",
       called: () => `கிளினிக் அழைத்துவிட்டது. கேள்வி திறந்தே இருக்கும், அதனால் டாக்டர் இன்னும் பதில் சொல்லலாம். மீண்டும் தொடங்க நோயாளியின் திரையில் “${t("askAnother")}” தொடுங்கள்.`,
-      answered: () => `நோயாளி பதிலைக் கேட்டு, திரும்பச் சொல்கிறார். தவறு எப்படிப் பிடிபடுகிறது என்று பார்க்க “${t("askUseWrong")}”, பிறகு “${t("send")}” தொடுங்கள்.`,
+      answered: () => `நோயாளி பதிலைக் கேட்டு, திரும்பச் சொல்கிறார். “${t("askUseReply")}”, பிறகு “${t("send")}” தொடுங்கள். டாக்டர் தவறை எப்படிப் பிடிக்கிறார் என்று காட்ட, முதல் மாதிரியில் வேண்டுமென்றே ஒரு தவறு உள்ளது.`,
       said_back: (name) => `${name} அவர்களுக்கு என்ன புரிந்தது என்று டாக்டர் படிக்கிறார். தவறாக இருந்தால் “${t("docAgain")}” தொடுங்கள். சரியாக இருந்தால் “${t("docRight")}” தொடுங்கள்.`,
       again: () => `இன்னும் எளிய சொற்களில் மீண்டும் விளக்குங்கள். பிறகு “${t("docCheck")}” தொட்டு அனுப்புங்கள்.`,
       understood: () => `முடிந்தது. நோயாளி புரிந்துகொண்டது டாக்டருக்குத் தெரியும். டாக்டர் வேலையாக இருந்தால் என்ன நடக்கும் என்று பார்க்க “${t("askAnother")}” தொட்டு, மீண்டும் கேட்டு, டாக்டராக “${t("docBusy")}” தொடுங்கள்.`,
@@ -908,7 +920,7 @@ let helper = "en", patient = "en", reads = "en";
 const t = (key, ...values) => { const words = WORDS[helper][key]; return typeof words === "function" ? words(...values) : words; };
 const p = (key, ...values) => { const words = WORDS[reads][key]; return typeof words === "function" ? words(...values) : words; };
 
-// data-t is for the helper and data-p for the patient's screens. data-t-label and data-t-hint fill in attributes.
+// data-t is for the helper and data-p for the patient's screens. data-t-label, data-t-hint and data-p-hint fill in attributes.
 function fillWords() {
   document.documentElement.lang = helper;
   document.title = t("title");
@@ -917,6 +929,7 @@ function fillWords() {
   }
   for (const el of document.querySelectorAll("[data-t-label]")) el.setAttribute(el.tagName === "IMG" ? "alt" : "aria-label", t(el.dataset.tLabel));
   for (const el of document.querySelectorAll("[data-t-hint]")) el.placeholder = t(el.dataset.tHint);
+  for (const el of document.querySelectorAll("[data-p-hint]")) el.placeholder = p(el.dataset.pHint);
   for (const el of document.querySelectorAll("[data-t-slot]")) el.textContent = t("slots")[el.dataset.tSlot];
   for (const el of document.querySelectorAll("[data-t-unit]")) el.textContent = t("units")[el.dataset.tUnit][0];
   for (const el of document.querySelectorAll("[data-t-food]")) el.textContent = t("foods")[el.dataset.tFood];

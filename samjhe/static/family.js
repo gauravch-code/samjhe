@@ -3,6 +3,7 @@
 const pass = ownLink("family");
 let news = null, timer = null, seen = "";
 const alerts = alertsFor("family", pass, { ask: "alertsAsk", why: "familyAlertsWhy", on: "alertsOn" });
+const wait = pass ? opening("openingFamily", () => look()) : null;
 
 function draw() {
   const now = JSON.stringify([helper, news]);
@@ -22,12 +23,14 @@ async function look() {
   try {
     const first = !news;
     news = await (await post("/api/family/open", json({ family: pass }))).json();
+    if (first) wait.done();
     $("familyError").textContent = "";
     $("familyHere").hidden = false;
     draw();
     if (first) alerts.find();
   } catch (error) {
-    $("familyError").textContent = explainFailure(error);
+    if (!news && error.code !== "pass") wait.failed(error);
+    else { wait.done(); $("familyError").textContent = explainFailure(error); }
     if (error.code === "pass") { $("familyHere").hidden = true; $("visit").hidden = false; forgetPage("family", pass); return; }
   }
   timer = setTimeout(look, 8000);

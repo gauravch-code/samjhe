@@ -79,19 +79,20 @@ function drawAsk(words = "") {
     note(whereItIs(asked), nobody ? "where" : "");
     if (nobody) body.push(...calls(true), hearButton(asked, "second"));
     note(p("youSaid", asked.said), "mine");
-    if (!nobody) body.push(...calls(false));
     if (askInline) body.push(answerAlerts());
+    if (!nobody) body.push(...calls(false));
     body.push(askAnother());
   } else if (step === "answered") {
     title.textContent = p("askAnswered", whoAnswers(asked));
     body.push(answerText(asked), hearButton(asked, "solid big"));
     note(p("askBack"), "next");
     const examples = make("div", "", "actions");
-    examples.append(example("askUseWrong", "askWrong", asked.language), example("askUseRight", "askRight", asked.language));
+    // The first example is wrong on purpose, so that visitors see the doctor catch it. After that comes a right one.
+    examples.append(example("askUseReply", saidBack.has(asked.id) ? "askRight" : "askWrong", asked.language));
     if (doctor.practice && framed) body.push(examples);
-    body.push(...speakOrType((fields) => askSend("/api/ask/back", { to: doctor.to, question: asked.id, ...fields })));
-    if (doctor.practice && !framed) body.push(examples);
+    body.push(...speakOrType((fields) => saidBack.add(asked.id) && askSend("/api/ask/back", { to: doctor.to, question: asked.id, ...fields })));
     body.push(button(p("askMore"), "second", () => askSend("/api/ask/back", { to: doctor.to, question: asked.id, text: WORDS[asked.language].askMore })));
+    if (doctor.practice && !framed) body.push(examples);
   } else {
     title.textContent = step === "said_back" ? p("askChecking") : p("askDone");
     body.push(answerText(asked), hearButton(asked, "second"), askAnother());
@@ -105,8 +106,9 @@ function drawAsk(words = "") {
 }
 // Visitors who try the site have nothing to ask. This types something for them, and says what it means.
 const framed = document.documentElement.classList.contains("framed");
+const saidBack = new Set();
 function example(label, words, language) {
-  return button(p(label), "second small", () => {
+  return button(p(label), framed ? "second small" : "plain", () => {
     const form = typeForThem(WORDS[language][words]);
     form.querySelector(".inMyWords")?.remove();
     if (language !== reads) form.append(make("p", p(words), "fine inMyWords"));
@@ -114,10 +116,10 @@ function example(label, words, language) {
   });
 }
 function typeForThem(words) {
-  const typing = askBox.querySelector("details"), form = typing?.querySelector("form");
+  const form = askBox.querySelector(".typing");
   if (!form) return null;
-  typing.open = true;
   form.querySelector("textarea").value = words;
+  grow(form.querySelector("textarea"));
   return form;
 }
 // Where the question is now, in one sentence. It promises only what has really happened.
@@ -139,11 +141,11 @@ function answerAlerts() {
   const box = make("div", "", "answerAlerts"), text = make("p"), b = button("", "second", () => {});
   [text.id, b.id] = ["alertsText", "alertsButton"];
   box.append(b, text);
-  if (canAlert) queueMicrotask(() => { if (box.isConnected) alertsFor("ask", doctor.to, { ask: "answerAlerts", why: "", on: "answerAlertsOn", cls: "second" }, p).find(); });
+  if (canAlert) queueMicrotask(() => { if (box.isConnected) alertsFor("ask", doctor.to, { ask: "answerAlerts", why: "", on: "answerAlertsOn" }, p).find(); });
   else box.hidden = true;  // the page itself still shows and says the answer
   return box;
 }
-const askAnother = () => button(p("askAnother"), "second", () => { asked = null; drawAsk(); askBox.querySelector("h2").focus({ preventScroll: true }); });
+const askAnother = () => button(p("askAnother"), "plain", () => { asked = null; drawAsk(); askBox.querySelector("h2").focus({ preventScroll: true }); });
 // The other questions, on the patient's own page only. An answer nobody has listened to yet opens in the box.
 function drawEarlier() {
   if (!askInline) return;
@@ -156,7 +158,7 @@ function drawEarlier() {
     return li;
   });
   // An answer nobody has heard yet comes first on the page. Whoever is speaking or typing stays where they are.
-  const news = list.some((q) => q.state === "answered"), here = $("askHere"), before = here.getBoundingClientRect().top;
+  const news = list.some((q) => q.state === "answered"), here = $("askNew"), before = here.getBoundingClientRect().top;
   if (news !== Boolean(here.previousElementSibling === $("earlier"))) here[news ? "before" : "after"]($("earlier"));
   $("earlier").hidden = !list.length;
   $("earlierList").replaceChildren(...items);
@@ -174,7 +176,7 @@ function answerText(q) {
 const MIC = '<svg viewBox="0 0 48 48" aria-hidden="true"><g class="m"><rect x="18" y="6" width="12" height="23" rx="6"/><path d="M11 23a13 13 0 0 0 26 0M24 36v7"/></g><rect class="s" x="14" y="14" width="20" height="20"/></svg>';
 function speakOrType(send, words = "") {
   const row = make("div", "", "speak"), mic = make("button", "", "mic"), now = make("div", "", "now"), status = make("span", p("askPress"));
-  const drop = make("button", p("askTurnOff"), "second small"), typing = make("details"), form = make("form"), text = make("textarea");
+  const drop = make("button", p("askTurnOff"), "second small"), typing = make("form", "", "typing"), text = make("textarea");
   mic.type = drop.type = "button";
   mic.innerHTML = MIC;
   mic.setAttribute("aria-label", p("speak"));
@@ -200,15 +202,13 @@ function speakOrType(send, words = "") {
       row.dataset.voice = "recording";
       mic.setAttribute("aria-label", p("stopSpeaking"));
       drop.hidden = false;
-    } catch (error) { typing.open = true; $("askError").textContent = p("mic")[error.name] ?? p("mic").other; }
+    } catch (error) { $("askError").textContent = p("mic")[error.name] ?? p("mic").other; }
     mic.disabled = false;
   };
-  Object.assign(text, { rows: 2, maxLength: 600, value: words });
+  Object.assign(text, { rows: 1, maxLength: 600, value: words, placeholder: p("typeInstead") });
   text.setAttribute("aria-label", p("yourAnswer"));
-  typing.open = Boolean(words);
-  form.append(text, make("p", p("typeHint"), "note"), make("button", p("send"), "solid"));
-  form.onsubmit = (event) => { event.preventDefault(); if (text.value.trim()) send({ text: text.value }); else text.focus(); };
-  typing.append(make("summary", p("typeInstead")), form);
+  typing.append(text, make("p", p("typeHint"), "note"), make("button", p("send"), "solid"));
+  typing.onsubmit = (event) => { event.preventDefault(); if (text.value.trim()) send({ text: text.value }); else text.focus(); };
   now.append(status, drop);
   row.append(mic, now);
   return words ? [typing, row] : [row, typing];

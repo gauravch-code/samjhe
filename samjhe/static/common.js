@@ -10,6 +10,39 @@ function make(tag, text = "", cls = "") {
   return el;
 }
 function button(label, cls, act) { const b = make("button", label, cls); b.type = "button"; b.onclick = act; return b; }
+// While a page gets its first news: what it is waiting for, and another try when that did not work.
+// Nothing is shown for the first moment, so that a quick page does not flicker.
+function opening(what, again) {
+  const box = make("div", "", "opening"), text = make("p"), retry = button("", "solid", () => { api.wait(); again(); });
+  let timer = null, late = null, redo = () => {};  // `redo` says it again after a change of language
+  text.setAttribute("role", "status");
+  box.append(text, retry);
+  const say = (words, failed) => {
+    redo = () => say(words, failed);
+    box.hidden = false;
+    box.classList.toggle("failed", failed);
+    if (text.textContent !== words()) text.textContent = words();  // the same news is not read out twice
+    retry.textContent = t("tryAgain");
+    retry.hidden = !failed;
+  };
+  $("languages").addEventListener("click", () => { if (!box.hidden) redo(); });
+  const stop = () => { clearTimeout(timer); clearTimeout(late); };
+  const api = {
+    wait() { stop(); box.hidden = true; timer = setTimeout(() => say(() => t(what), false), 350); late = setTimeout(() => say(() => t("openingSlow"), false), 9000); },
+    failed(error) { stop(); say(() => explainFailure(error), true); },
+    done() { stop(); box.remove(); },
+  };
+  document.querySelector("main").prepend(box);
+  api.wait();
+  return api;
+}
+// A long list shows its first few, and more on request.
+function fewer(list, size, more) {
+  const left = list.length - size.now;
+  more.hidden = left <= 0;
+  more.textContent = t("showMore", left);
+  return list.slice(0, size.now);
+}
 const json = (body) => ({ headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 // Phones offer their own list of apps. Elsewhere the link is copied, and `done` says so.
 async function sendLink(url, title, done) {
@@ -17,6 +50,12 @@ async function sendLink(url, title, done) {
   try { await navigator.clipboard.writeText(url); done.textContent = t("linkCopied"); }
   catch { done.textContent = url; }
 }
+// A field for typing is as tall as its words, so nobody has to scroll inside it.
+function grow(field) {
+  field.style.height = "auto";
+  if (field.scrollHeight) field.style.height = `${field.scrollHeight + field.offsetHeight - field.clientHeight}px`;
+}
+for (const event of ["input", "focusin", "toggle"]) document.addEventListener(event, ({ target }) => { for (const field of target.tagName === "TEXTAREA" ? [target] : event === "toggle" ? target.querySelectorAll("textarea") : []) grow(field); }, true);
 // How long ago, in the language of the page.
 function ago(minutes, say = helper) {
   const words = new Intl.RelativeTimeFormat(say, { numeric: "auto" });

@@ -3,7 +3,7 @@
 const TYPES = ["image/jpeg", "image/png", "application/pdf"];
 
 let medicines = [], inPerson = [];          // the sheet
-let drafts = [], draftCount = 0, correcting = false, editing = null; // the form
+let drafts = [], draftCount = 0, correcting = false, editing = null, adding = false; // the form
 let turn = 0, state = null, busy = false;   // the conversation
 
 const chosen = () => [...document.querySelectorAll("[name=times]:checked")].map((box) => box.value);
@@ -13,6 +13,7 @@ function show(id) {
   $("stop").hidden = id !== "talk";
   $("languages").hidden = id !== "start";
   document.body.dataset.screen = id;
+  document.body.classList.toggle("town", id === "start");  // the town stands behind the front page, not behind the work
   scrollTo(0, 0);
   if (id === "start") drawStory(); else demoVoice.pause();
   $(id).querySelector("h1:not([hidden] h1)")?.focus({ preventScroll: true });
@@ -24,7 +25,6 @@ function setHelper(code) {
   $("languages").replaceChildren(...OFFERED.map((other) => choice(other, other === code, () => { rememberLanguage(other); setHelper(other); $("languages").querySelector("[aria-pressed=true]").focus(); })));
   fillWords();
   setPatient(code);
-  labelStory();
   fillDemo();
 }
 // The writing starts in the helper's language, which someone in the room can surely read.
@@ -122,8 +122,8 @@ function fillForm() {
   $("formTitle").textContent = editing ? t("correctThis") : draft ? t("compare", ...place) : medicines.length ? t("another") : t("first");
   $("written").textContent = !editing && draft ? draft.written : "";
   $("add").textContent = editing ? t("save") : draft ? t("matches") : t("add");
-  $("skip").hidden = !editing && !draft;
-  $("skip").textContent = editing ? t("cancel") : t("skip");
+  $("skip").hidden = !editing && !draft && !adding;
+  $("skip").textContent = editing || !draft ? t("cancel") : t("skip");
   if (from) {
     $("name").value = from.name;
     $("amount").value = from.amount ?? "";
@@ -139,13 +139,22 @@ function fillForm() {
   drawPath();
   growName();
 }
+// One thing at a time: first every medicine that was read, then the finished list. The form comes back only when it is asked for.
+function rest() {
+  const done = medicines.length + inPerson.length > 0 && !drafts.length && !editing && !adding;
+  $("desk").classList.toggle("resting", done);
+  document.querySelector(".ready").hidden = drafts.length > 0;
+  $("more").hidden = !done;
+  if (done) $("form").hidden = true;
+}
 function moveOn() {
+  adding = false;
   if (editing) editing = null; else { drafts.shift(); correcting = false; }
   fillForm();
   drawList();
   if (drafts.length) { scrollTo(0, 0); ($("form").hidden ? $("manualTitle") : $("formTitle")).focus({ preventScroll: true }); }
   else if (draftCount) { draftCount = 0; $("listTitle").scrollIntoView({ block: "start" }); $("confirm").focus({ preventScroll: true }); }
-  else $("name").focus();
+  else { $("listTitle").scrollIntoView({ block: "start" }); $("listTitle").focus({ preventScroll: true }); }
 }
 $("form").onsubmit = (event) => {
   event.preventDefault();
@@ -171,7 +180,7 @@ function drawList() {
   const button = (label, name, act) => { const b = make("button", label, "second small"); b.setAttribute("aria-label", `${label} ${name}`); b.onclick = act; return b; };
   $("list").replaceChildren(
     ...medicines.map((m) => row(m, describe(m, t), [
-      button(t("correct"), m.name, () => { editing = m; fillForm(); $("form").scrollIntoView({ block: "start" }); $("name").focus({ preventScroll: true }); }),
+      button(t("correct"), m.name, () => { editing = m; adding = false; fillForm(); rest(); growName(); $("form").scrollIntoView({ block: "start" }); $("name").focus({ preventScroll: true }); }),
       button(t("remove"), m.name, () => { medicines = medicines.filter((other) => other !== m); if (editing === m) { editing = null; fillForm(); } drawList(); $("listTitle").focus(); })])),
     ...inPerson.map((m) => row(m, `${t("inPerson")} ${t("why")[m.why]}`, [button(t("remove"), m.name, () => { inPerson = inPerson.filter((other) => other !== m); drawList(); $("listTitle").focus(); })])));
   const total = medicines.length + inPerson.length;
@@ -181,7 +190,9 @@ function drawList() {
   $("confirmText").textContent = t("confirm", total);
   $("confirm").checked = false;  // any change must be confirmed again
   $("begin").disabled = true;
+  rest();
 }
+$("more").onclick = () => { adding = true; fillForm(); rest(); growName(); $("form").scrollIntoView({ block: "start" }); $("name").focus({ preventScroll: true }); };
 $("listTitle").tabIndex = -1;
 $("confirm").onchange = () => { $("begin").disabled = !$("confirm").checked; };
 $("type").onclick = openDesk;
@@ -226,7 +237,7 @@ function setStatus(name) {
   $("mic").setAttribute("aria-label", name === "recording" ? p("stopSpeaking") : p("speak"));
   $("mic").disabled = busy || !state.facts.length;
   $("again").disabled = busy || name === "recording" || !state.voice?.clips.length;
-  $("mic").hidden = $("typing").hidden = Boolean(state.over);
+  $("mic").hidden = $("typed").hidden = Boolean(state.over);
   $("next").hidden = !state.over;
 }
 // The first line is the answer. The rest are voice clips.
@@ -287,7 +298,8 @@ function introduce() {
   $("count").textContent = medicines.length > 1 ? p("count", turn + 1, medicines.length) : "";
   $("medicine").textContent = medicine.name;
   $("note").textContent = $("words").textContent = $("said").textContent = "";
-  $("typing").open = false;
+  $("answer").value = "";  // what was typed belongs to the medicine before
+  grow($("answer"));
   $("askNow").className = "second small askNow";
   $("facts").replaceChildren();
   show("talk");
@@ -319,7 +331,7 @@ function answer(fields) {
     $("said").textContent = body.said ? p("youSaid", body.said) : "";
     // The microphone was switched off while thinking, which drops keyboard focus.
     setStatus("loading");
-    ($("typing").open ? $("answer") : $("mic")).focus({ preventScroll: true });
+    ($("answer").value ? $("answer") : $("mic")).focus({ preventScroll: true });
     const showQuestion = () => $("words").scrollIntoView({ block: "nearest" });
     if (body.next === "again") return showQuestion();
     if (body.ask) state.ask = body.ask;
@@ -376,7 +388,6 @@ async function record() {
   } catch (error) {
     if (state !== mine) return;
     setStatus("ready");
-    $("typing").open = true;
     $("talkError").textContent = t("mic")[error.name] ?? t("mic").other;
   }
 }
@@ -388,6 +399,7 @@ $("typed").onsubmit = (event) => {
   if (!text) return $("answer").focus();
   if (busy || recorder || !state.facts.length) return;
   $("answer").value = "";
+  grow($("answer"));
   answer({ text });
 };
 // Seeing the answer again is fine, but it hides as soon as they start to speak.
@@ -476,7 +488,7 @@ $("sureNo").onclick = () => $("sure").close();
 $("sureYes").onclick = () => { $("sure").close(); clearAll(); };
 function clearAll() {
   leaveTalk();
-  medicines = []; inPerson = []; drafts = []; draftCount = 0; editing = null; correcting = false;
+  medicines = []; inPerson = []; drafts = []; draftCount = 0; editing = null; correcting = adding = false;
   $("answer").value = $("warning").textContent = $("startError").textContent = "";
   // The next patient must not get this one's link, on the screen or in what they take home.
   doctor = asked = null;

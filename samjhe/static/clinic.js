@@ -3,13 +3,47 @@
 const LONGEST = 2000;  // pixels: small print stays readable, and the photo stays small enough to send
 const pass = ownLink("clinic");
 const PHONE = /^[+\d][\d -]{4,18}$/;  // the server checks the same
-let clinic = null, language = "en", ready = null, busy = false, preparing = 0;
+let clinic = null, language = "en", busy = false, preparing = 0;
 let picked = [];       // the papers for the new patient
 let addingTo = null;   // or a patient who is already here
 
 const askLink = (patient) => `${location.origin}/ask#${patient.link}`;
 const familyLink = (patient) => `${location.origin}/family#${patient.family}`;
 const send = (patient, done) => sendLink(askLink(patient), "Samjhe?", done);
+
+/* ---------- One thing on the screen at a time: the list, a new patient, or one patient ---------- */
+const framed = document.documentElement.classList.contains("framed");
+let now = { view: "home" }, step = 1;  // which half of the form for a new patient
+const VIEWS = { home: "everyone", new: "newPatient", one: "one" };
+const shown = () => clinic.patients.find((patient) => patient.id === now.id);
+function show(next, focus = true) {
+  now = next;
+  if (now.view === "one" && !shown()) now = { view: "home" };
+  for (const [view, id] of Object.entries(VIEWS)) $(id).hidden = view !== now.view;
+  $("who").hidden = step !== 1;
+  $("papersStep").hidden = step !== 2;
+  $("papersFor").textContent = $("name").value.trim();
+  if (now.view === "one") drawOne();
+  if (!focus) return;
+  [...$(VIEWS[now.view]).querySelectorAll("h1")].find((title) => title.offsetParent)?.focus({ preventScroll: true });
+  scrollTo({ top: 0 });
+}
+// The phone's own back button works too. Inside the demo page there is no history of its own.
+function go(next, instead = false) {
+  if (!framed) history[instead ? "replaceState" : "pushState"](next, "");
+  show(next);
+}
+function goBack() {
+  if (now.view === "new" && step === 2) { step = 1; return true; }
+  return false;
+}
+addEventListener("popstate", ({ state }) => {
+  if (!clinic) return;
+  if (goBack()) { history.pushState(now, ""); return show(now); }
+  show(state?.view ? state : { view: "home" });
+});
+for (const b of document.querySelectorAll(".goBack")) b.onclick = () => { if (!framed) history.back(); else show(goBack() ? now : { view: "home" }); };
+$("add").onclick = () => { go({ view: "new" }); if (step === 1 && !$("name").value) $("name").focus(); };
 
 /* ---------- Papers ---------- */
 // Drawing the photo again makes it smaller, and leaves behind the place and time that phones hide in photos.
@@ -75,6 +109,7 @@ async function addPapers(patient, papers) {
   try {
     Object.assign(patient, await (await post("/api/clinic/reports", filled({ patient: patient.id }, papers))).json());
     drawPatients();
+    drawOne();
   } finally { $("knownDone").textContent = ""; }
 }
 
@@ -82,14 +117,9 @@ async function addPapers(patient, papers) {
 $("newPatient").onsubmit = async (event) => {
   event.preventDefault();
   if (busy || preparing) return;
-  const name = $("name").value.trim(), agreed = $("agreed").checked, phone = $("phone").value.trim(), goodPhone = !phone || PHONE.test(phone);
-  $("nameError").textContent = name ? "" : t("clinicNeedName");
+  if (step === 1) return toPapers();
+  const name = $("name").value.trim(), phone = $("phone").value.trim(), agreed = $("agreed").checked;
   $("agreedError").textContent = agreed ? "" : t("clinicNeedAgreed");
-  $("name").toggleAttribute("aria-invalid", !name);
-  $("phoneError").textContent = goodPhone ? "" : t("clinicBadPhone");
-  $("phone").toggleAttribute("aria-invalid", !goodPhone);
-  if (!name) return $("name").focus();
-  if (!goodPhone) return $("phone").focus();
   if (!agreed) return $("agreed").focus();
   busy = true;
   canSave();
@@ -99,47 +129,64 @@ $("newPatient").onsubmit = async (event) => {
     const patient = await (await post("/api/clinic/patient", filled({ name, note: $("remember").value, language, agreed: true, share: $("share").checked, phone }, picked))).json();
     clinic.patients.unshift(patient);
     drawPatients();
-    showReady(patient);
+    startAgain();
+    go({ view: "one", id: patient.id, fresh: true }, true);
   } catch (error) { $("saveError").textContent = explainFailure(error); }
   busy = false;
   canSave();
   $("save").textContent = t("clinicSave");
 };
-function showReady(patient) {
-  ready = patient;
-  $("newPatient").hidden = true;
-  $("ready").hidden = false;
-  $("readyDone").textContent = "";
-  $("readyTitle").textContent = t("clinicReady", patient.name);
-  $("readyOpen").href = askLink(patient);
-  $("readyExplain").href = `${location.origin}/#to=${patient.link}`;
-  $("readyTitle").focus({ preventScroll: true });
-  scrollTo({ top: 0 });
+function toPapers() {
+  const name = $("name").value.trim(), phone = $("phone").value.trim(), goodPhone = !phone || PHONE.test(phone);
+  $("nameError").textContent = name ? "" : t("clinicNeedName");
+  $("name").toggleAttribute("aria-invalid", !name);
+  $("phoneError").textContent = goodPhone ? "" : t("clinicBadPhone");
+  $("phone").toggleAttribute("aria-invalid", !goodPhone);
+  if (!name) return $("name").focus();
+  if (!goodPhone) return $("phone").focus();
+  step = 2;
+  show(now);
 }
 function startAgain() {
-  ready = null;
   for (const paper of picked) URL.revokeObjectURL(paper.url);
   picked = [];
+  step = 1;
   $("newPatient").reset();
+  setSpeaks(helper);
   drawPicked();
-  $("ready").hidden = true;
-  $("newPatient").hidden = false;
 }
-$("next").onclick = () => { startAgain(); $("name").focus(); };
-$("readySend").onclick = () => send(ready, $("readyDone"));
-$("readyFamily").onclick = () => sendLink(familyLink(ready), "Samjhe?", $("readyDone"));
+
+/* ---------- One patient ---------- */
+function drawOne() {
+  const patient = shown();
+  if (!patient) return;
+  $("oneName").textContent = now.fresh ? t("clinicReady", patient.name) : patient.name;
+  $("oneNew").hidden = !now.fresh;
+  $("oneNote").textContent = patient.note;
+  $("onePapers").textContent = [t("clinicReports", patient.reports.length), t("clinicDays", patient.days_left)].join(", ");
+  $("oneOpen").href = askLink(patient);
+  $("oneExplain").href = `${location.origin}/#to=${patient.link}`;
+  $("knownDone").textContent = $("knownError").textContent = "";
+}
+$("oneSend").onclick = () => send(shown(), $("knownDone"));
+$("oneFamily").onclick = () => sendLink(familyLink(shown()), "Samjhe?", $("knownDone"));
+$("oneAdd").onclick = () => { addingTo = shown(); $("files").click(); };
+$("oneRemove").onclick = () => sure(shown());
 
 /* ---------- Patients who are already here ---------- */
+const FEW = 6, listed = { now: FEW };
+$("find").oninput = () => { listed.now = FEW; drawPatients(); };
+$("morePatients").onclick = () => { const from = listed.now; listed.now += 20; drawPatients(); $("patients").children[from]?.querySelector("button").focus(); };
 function drawPatients() {
-  $("knownNone").hidden = Boolean(clinic.patients.length);
-  $("patients").replaceChildren(...clinic.patients.map((patient) => {
-    const li = make("li"), row = make("div", "", "tools");
-    row.append(
-      button(t("clinicSend"), "second small", () => send(patient, $("knownDone"))),
-      button(t("clinicFamily"), "second small", () => sendLink(familyLink(patient), "Samjhe?", $("knownDone"))),
-      button(t("clinicMore"), "second small", () => { addingTo = patient; $("files").click(); }),
-      button(t("clinicRemove"), "plain", () => sure(patient)));
-    li.append(make("b", patient.name), make("p", patient.note), make("p", [t("clinicReports", patient.reports.length), t("clinicDays", patient.days_left)].join(", "), "fine"), row);
+  // Looking for one of a few patients is quicker with the eyes.
+  $("find").hidden = clinic.patients.length <= FEW;
+  const looked = $("find").hidden ? "" : $("find").value.trim().toLocaleLowerCase();
+  const found = clinic.patients.filter((patient) => `${patient.name} ${patient.note} ${patient.phone}`.toLocaleLowerCase().includes(looked));
+  $("knownNone").textContent = found.length ? "" : looked ? t("clinicNobody", $("find").value.trim()) : t("clinicNone");
+  $("patients").replaceChildren(...fewer(found, listed, $("morePatients")).map((patient) => {
+    const li = make("li"), row = button("", "person", () => go({ view: "one", id: patient.id }));
+    row.append(make("b", patient.name), make("span", patient.note || t("clinicReports", patient.reports.length)));
+    li.append(row);
     return li;
   }));
 }
@@ -152,8 +199,8 @@ function sure(patient) {
     try {
       await post("/api/clinic/remove", json({ clinic: pass, patient: patient.id }));
       clinic.patients = clinic.patients.filter((other) => other !== patient);
-      if (ready === patient) startAgain();
       drawPatients();
+      if (now.view === "one") { if (framed) show({ view: "home" }); else history.back(); }
     } catch (error) { $("knownError").textContent = explainFailure(error); }
   };
   $("sure").showModal();
@@ -161,12 +208,14 @@ function sure(patient) {
 }
 
 /* ---------- Patients whom somebody should call, because no doctor has answered ---------- */
-let callTimer = null, callsSeen = "";
+let callTimer = null, callsSeen = "", hasNumber = true;
 async function lookForCalls() {
   clearTimeout(callTimer);
   try {
     const { calls, phone } = await (await post("/api/clinic/calls", json({ clinic: pass }))).json();
     if (document.activeElement !== $("clinicNumber") && !$("clinicNumber").value) $("clinicNumber").value = phone;
+    hasNumber = Boolean(phone);
+    drawSetup();
     drawCalls(calls);
   } catch { /* the next look may work */ }
   clearTimeout(callTimer);
@@ -176,7 +225,7 @@ function drawCalls(calls) {
   const seen = JSON.stringify([helper, calls]);
   if (seen === callsSeen) return;
   callsSeen = seen;
-  document.title = `${calls.length ? `(${calls.length}) ` : ""}${t("clinicTitle")}`;
+  document.title = `${calls.length ? `(${calls.length}) ` : ""}${t("clinicPatients")}`;
   $("calls").hidden = !calls.length;
   $("callsDone").textContent = "";
   $("callList").replaceChildren(...calls.map((call) => {
@@ -197,11 +246,16 @@ $("number").onsubmit = async (event) => {
   $("numberDone").className = good ? "" : "error";
   $("numberDone").textContent = good ? "" : t("clinicBadPhone");
   if (!good) return $("clinicNumber").focus();
-  try { await post("/api/clinic/phone", json({ clinic: pass, phone })); $("numberDone").textContent = t("clinicNumberSaved"); }
+  try { await post("/api/clinic/phone", json({ clinic: pass, phone })); hasNumber = Boolean(phone); drawSetup(); $("numberDone").textContent = t("clinicNumberSaved"); }
   catch (error) { $("numberDone").className = "error"; $("numberDone").textContent = explainFailure(error); }
 };
-const alerts = alertsFor("clinic", pass, { ask: "alertsAsk", why: "clinicAlertsWhy", on: "alertsOn" });
+const alerts = alertsFor("clinic", pass, { ask: "alertsAsk", why: "clinicAlertsWhy", on: "alertsOn", cls: "second" });
 if (canAlert) navigator.serviceWorker.addEventListener("message", () => { lookForCalls(); scrollTo({ top: 0 }); });
+// A real clinic has two things to set up once. Until then, one line on the first screen says so.
+function drawSetup() { $("setup").hidden = clinic.practice || (hasNumber && (!canAlert || kept("alerts-clinic") === pass)); }
+$("setup").onclick = $("openSettings").onclick = () => $("settings").showModal();
+$("settingsClose").onclick = () => $("settings").close();
+$("settings").onclose = drawSetup;
 
 /* ---------- The page ---------- */
 function setSpeaks(code) {
@@ -213,8 +267,8 @@ function setLanguage(code) {
   helper = reads = code;
   $("languages").replaceChildren(...OFFERED.map((other) => choice(other, other === code, () => { rememberLanguage(other); setLanguage(other); $("languages").querySelector("[aria-pressed=true]").focus(); })));
   fillWords();
-  document.title = t("clinicTitle");
-  for (const id of ["nameError", "agreedError", "filesError", "saveError", "phoneError", "numberDone", "knownError", "knownDone", "readyDone"]) $(id).textContent = "";
+  document.title = t("clinicPatients");
+  for (const id of ["nameError", "agreedError", "filesError", "saveError", "phoneError", "numberDone", "knownError", "knownDone"]) $(id).textContent = "";
   if (!clinic) return;
   $("clinicOf").textContent = nameOf(clinic);
   drawPicked();
@@ -222,20 +276,31 @@ function setLanguage(code) {
   alerts.draw();
   callsSeen = "";
   lookForCalls();
-  if (ready) $("readyTitle").textContent = t("clinicReady", ready.name);
+  if (now.view === "one") drawOne();
 }
+let wait = null;
 async function open() {
   setLanguage(firstLanguage());
   setSpeaks(helper);
   if (!pass) return void ($("gate").hidden = false);
+  wait ??= opening("openingClinic", open);
   try {
     clinic = await (await post("/api/clinic/open", json({ clinic: pass }))).json();
+    wait.done();
     $("madeUp").hidden = !clinic.practice;
-    $("clinic").hidden = false;
+    $("clinic").hidden = $("openSettings").hidden = false;
+    $("settingsLanguages").append($("languages"));
     setLanguage(helper);
+    if (!framed) history.replaceState(now, "");
+    show(now, false);
     alerts.find();
-  } catch (error) { $("gate").hidden = false; $("gateError").textContent = explainFailure(error); }
+  } catch (error) {
+    if (error.code !== "pass") return wait.failed(error);
+    wait.done();
+    $("gate").hidden = false;
+    $("gateError").textContent = explainFailure(error);
+  }
 }
 open();
 addEventListener("hashchange", () => location.reload());
-addEventListener("beforeunload", (event) => { if (picked.length && !ready) event.preventDefault(); });
+addEventListener("beforeunload", (event) => { if (picked.length) event.preventDefault(); });
