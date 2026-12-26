@@ -70,7 +70,8 @@ async function begin() {
     askBox.className = "ask patient inline";
     askBox.show();
     // The clinic knows which language this person speaks. A choice made on this phone comes first.
-    setReads(FOR_PATIENTS.includes(remembered) ? remembered : patient);
+    // In a demo the page is read by a visitor, who may not know the language of the made-up patient.
+    setReads(FOR_PATIENTS.includes(remembered) ? remembered : doctor.practice ? firstLanguage() : patient);
     if (doctor.practice) showPages("patient");
     if (wanted && (asked = mine.find((q) => q.id === wanted) ?? asked)) drawAsk();  // an alert was tapped
   } catch (error) {
