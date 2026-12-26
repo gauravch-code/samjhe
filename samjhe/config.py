@@ -11,7 +11,7 @@ load_dotenv(ROOT / ".env", encoding="utf-8-sig")
 
 API_KEY = os.getenv("SARVAM_API_KEY", "").strip()
 TTS_MODEL = os.getenv("TTS_MODEL", "").strip() or "bulbul:v4-flash"
-TTS_SPEAKER = os.getenv("TTS_SPEAKER", "").strip() or "ritu_hi_medical"
+TTS_SPEAKER = os.getenv("TTS_SPEAKER", "").strip() or "kavitha_te_narration"  # soft and calm, and clear in every language
 STT_MODEL = "saaras:v4"
 CHAT_MODEL = "sarvam-105b"
 DECIDE_MODEL = "sarvam-prism"

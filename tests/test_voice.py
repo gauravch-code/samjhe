@@ -105,7 +105,7 @@ def test_another_model_translates_back(site):
     site.models.clear()
     given = draft(site, question).json()
     assert given["second"] and given["back"] == IN_ENGLISH
-    assert site.models == [config.CHAT_MODEL, config.CHECK_MODEL]
+    assert site.models[0] == config.CHAT_MODEL and set(site.models[1:]) == {config.CHECK_MODEL}
     assert site.passed_on[-1] == {"said": IN_TELUGU, "say_it_in": "English"}  # never what the doctor said
 
 

@@ -13,7 +13,7 @@ function phrases(code) {
   const partly = { stillUnclear: (words) => [words.parts.times], secondTry: (words) => [words.parts.times] };
   const flat = (value, words, key) => typeof value === "function" ? [value(...(partly[key]?.(words) ?? samples[key] ?? [2]))]
     : typeof value === "object" ? Object.entries(value).flatMap(([k, v]) => flat(v, words, k)) : [value];
-  const keys = Object.keys(WORDS.en).filter((key) => !["language", "title", "errors", "mic", "unchecked"].includes(key));
+  const keys = Object.keys(WORDS.en).filter((key) => !["language", "title", "errors", "mic", "byMachine", "byMachineNote"].includes(key));
   const lines = (words) => keys.flatMap((key) => flat(words[key], words, key));
   const english = lines(WORDS.en), other = lines(WORDS[code]);
   return english.map((text, i) => ({ english: text, text: other[i] })).filter((line) => /\p{L}/u.test(line.text));

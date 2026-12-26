@@ -92,7 +92,8 @@ function describe(m, say, withTimes = true) {
 }
 // Only a language that somebody chose is remembered, not one that the page guessed.
 function rememberLanguage(code) { try { localStorage.setItem("language", code); } catch { /* the choice still works for now */ } }
-const translated = (code, message) => t("errors")[code] ?? message;
+// A patient's language has only the errors a patient can meet. For any other one, it says that something went wrong.
+const translated = (code, message) => t("errors")[code] ?? (PATIENTS_ONLY.has(helper) ? t("unknown") : message);
 function explainFailure(error) {
   if (!navigator.onLine) return t("offline");
   if (error instanceof TypeError || error instanceof SyntaxError) return t("lost");
@@ -112,6 +113,18 @@ function choice(code, chosen, act) {
   b.setAttribute("aria-pressed", chosen);
   b.onclick = act;
   return b;
+}
+
+// Ten languages as buttons would fill the screen of a phone, so here they are one list to choose from.
+function languageList(codes, chosen, act, named = (code) => WORDS[code].language) {
+  const list = make("select", "", "languageList");
+  for (const code of codes) {
+    const option = new Option(named(code), code, false, code === chosen);
+    option.lang = code;
+    list.append(option);
+  }
+  list.onchange = () => act(list.value);
+  return list;
 }
 
 // What to take at each time of day, in the patient's language.

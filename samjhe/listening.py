@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from . import config
-from .languages import VOICES, Language
+from .languages import VOICES, FullLanguage, Language
 from .models import Food, Heard, Medicine, Part, Slot, Unit, Verdict
 
 router = APIRouter()
@@ -21,7 +21,7 @@ MARKS = config.ROOT / "tmp"
 
 
 class Mark(BaseModel):
-    language: Language
+    language: FullLanguage
     english: Annotated[str, Field(max_length=1_000)]
     text: Annotated[str, Field(max_length=1_000)]
     verdict: Literal["right", "wrong"]
@@ -29,7 +29,7 @@ class Mark(BaseModel):
 
 
 class Line(BaseModel):
-    language: Language
+    language: FullLanguage
     text: Annotated[str, Field(min_length=1, max_length=1_000)]
 
 
@@ -70,7 +70,7 @@ async def page():
 
 
 @router.get("/api/listening/{language}")
-async def lines(language: Language):
+async def lines(language: FullLanguage):
     pairs = zip(spoken(VOICES[Language.ENGLISH].words), spoken(VOICES[language].words), strict=True)
     file = MARKS / f"marks-{language}.jsonl"
     marks = [json.loads(row) for row in file.read_text("utf-8").splitlines()] if file.exists() else []

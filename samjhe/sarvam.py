@@ -6,6 +6,7 @@ import hashlib
 import json
 import re
 from collections.abc import AsyncIterator
+from contextlib import suppress
 from difflib import SequenceMatcher
 
 import httpx
@@ -39,6 +40,7 @@ DECIDE = 4 / 1_000_000
 SURE_LANGUAGE = 0.7  # Prism must be this sure before typed words are written in another script
 VERY_SURE_LANGUAGE = 0.9  # below this, words that are not English count as the language that this person speaks
 CHECK_SECONDS = 10  # a check that takes longer is left out, so that nobody waits for it
+NAMES_SECONDS = 4  # after this, the voice reads a medicine name in English letters
 OWN_VOICE_SECONDS = 15  # after this, the answer comes in the usual voice
 ALIKE = 0.6  # how much of a sentence in a doctor's own voice must be heard again
 MOST_PAGES = 20  # the most Sarvam reads from one file
@@ -145,7 +147,27 @@ SCRIPTS = {
     Language.ENGLISH: ("English", "a-zA-Z"),
     Language.TELUGU: ("Telugu", "\u0c00-\u0c7f"),
     Language.TAMIL: ("Tamil", "\u0b80-\u0bff"),
+    Language.BENGALI: ("Bengali", "\u0980-\u09ff"),
+    Language.MARATHI: ("Marathi", "\u0900-\u097f"),
+    Language.GUJARATI: ("Gujarati", "\u0a80-\u0aff"),
+    Language.KANNADA: ("Kannada", "\u0c80-\u0cff"),
+    Language.MALAYALAM: ("Malayalam", "\u0d00-\u0d7f"),
+    Language.PUNJABI: ("Punjabi", "\u0a00-\u0a7f"),
 }
+# Hindi and Marathi have the same letters. These small words tell them apart.
+SAME_LETTERS = {
+    Language.HINDI: set("है हैं हूँ हूं था थी थे नहीं मत मैं मुझे मेरा मेरी मेरे आप आपका आपकी आपके को से का के की में और या लीजिए लें कीजिए करें यह वह क्या पर भी तो बाद पहले".split()),
+    Language.MARATHI: set("आहे आहेत आहोत नाही नाहीत नको नका मी मला माझा माझी माझे माझ्या तुम्ही तुमचा तुमची तुमचे तुमच्या आणि किंवा घ्या घेऊ घ्यायची करा हे ही ते ती का काय पण नंतर आधी आहात होते होता होती असेल".split()),
+}
+
+
+def _the_other_one(text: str, language: Language) -> int:
+    """Above 0 if Devanagari text looks like Hindi where it should be Marathi, or the other way round."""
+    if language not in SAME_LETTERS:
+        return 0
+    words = re.findall(r"[\u0900-\u097f]+", text)
+    own = sum(word in SAME_LETTERS[language] for word in words)
+    return sum(word in words_of for word in words for other, words_of in SAME_LETTERS.items() if other != language) - own
 
 
 # Words that are English, and are not Hindi, Telugu or Tamil words typed in English letters.
@@ -181,6 +203,8 @@ def already_in(text: str, language: Language, chosen: Language | None = None) ->
     """
     if language is Language.ENGLISH:
         return looks_english(text) or (chosen is language and _share(text, language) > 0.5)
+    if (chosen in SAME_LETTERS and chosen is not language and _the_other_one(text, language) >= 0) or _the_other_one(text, language) > 0:
+        return False
     return _share(text, language) >= (0.3 if chosen is language else 0.6)
 
 
@@ -318,6 +342,20 @@ class Sarvam:
         rewritten = dict(zip(words, await asyncio.gather(*map(rewrite, words)), strict=True))
         return {name: names.spoken(name, rewritten, voice.units) for name in printed}
 
+    async def _for_voice(self, text: str, voice: Voice) -> str:
+        """A doctor's answer as the voice should read it. The screen keeps the names as they are on the packet.
+
+        In nine languages, five medicine names in English letters were understood 33 times out of 45, and
+        43 times in the language's own letters. "ibuprofen" was wrong in every one.
+        """
+        said = aloud(text, voice)
+        if voice.code == "en-IN":
+            return said
+        words = {word for word in re.findall(r"(?<![A-Za-z0-9])[A-Za-z]{4,}(?![A-Za-z0-9])", said)}
+        with suppress(SarvamError):
+            said = names.put_in(said, await _soon(self._spoken_names(voice, sorted(words)), NAMES_SECONDS))
+        return said
+
     async def speak(
         self, voice: Voice, *texts: str, printed: list[str] | None = None
     ) -> AsyncIterator[str]:
@@ -357,7 +395,7 @@ class Sarvam:
         """
 
         async def sure(piece: str) -> list[str]:
-            if not misspoken(piece, ""):
+            if not misspoken(piece, "", voice.code[:2]):
                 return await self._say(voice, piece)  # it has nothing of that kind
             for pace in (0.9, 0.85):
                 clips = await self._say(voice, piece, pace)
@@ -367,11 +405,11 @@ class Sarvam:
                 except SarvamError as error:
                     print(f"[sarvam] the voice could not be checked: {error.code}")
                     return clips  # the voice itself is fine as far as we know, and the text is on the screen too
-                if not misspoken(piece, heard):
+                if not misspoken(piece, heard, voice.code[:2]):
                     return clips
             raise SarvamError("garbled", "The voice did not say a number or a time clearly, so it was stopped. Please call the clinic.")
 
-        said = await asyncio.gather(*(sure(piece) for piece in split_speech(aloud(text, voice), CHECKED_CHARS)))
+        said = await asyncio.gather(*(sure(piece) for piece in split_speech(await self._for_voice(text, voice), CHECKED_CHARS)))
         return [clip for clips in said for clip in clips]
 
     async def _say_like(self, voice: Voice, piece: str, sample: bytes) -> bytes:
@@ -395,11 +433,11 @@ class Sarvam:
             for _ in range(2):
                 sound = await self._say_like(voice, piece, sample)
                 heard = await self.listen(voice, sound, "answer.mp3", "audio/mpeg", len(sound) / SOUND_BYTES)
-                if not misspoken(piece, heard) and alike(piece, heard) >= ALIKE:
+                if not misspoken(piece, heard, voice.code[:2]) and alike(piece, heard) >= ALIKE:
                     return base64.b64encode(sound).decode()
             raise SarvamError("garbled", "Your voice did not come out clearly. Please try again.")
 
-        pieces = split_speech(aloud(text, voice), CHECKED_CHARS)
+        pieces = split_speech(await self._for_voice(text, voice), CHECKED_CHARS)
         return list(await _soon(asyncio.gather(*map(sure, pieces)), OWN_VOICE_SECONDS))
 
     async def dictate(
@@ -502,23 +540,27 @@ class Sarvam:
         name, letters = SCRIPTS[target]
         plain = {"said": said, "say_it_in": name}
         both = {**plain, "the_same_as_typed_in_english_letters": typed} if typed else plain
-        incomplete = ""
+        second_best = ()
         for effort, question in (("medium", both), ("low", plain)):
             words = json.dumps(question, ensure_ascii=False)
             try:
                 answer = (await self._ask("pass_on.md", words, PASS_ON_SCHEMA, PassedOn, "passing on", effort, model)).answer.strip()
             except SarvamError as error:
-                if error.code != "answer" and not incomplete:
+                if error.code != "answer" and not second_best:
                     raise
                 continue
             # Now and then the model copies the sentence instead of translating it. Medicine names stay in English.
             right, all_letters = len(re.findall(f"[{letters}]", answer)), len(re.findall(r"[^\W\d_]|[\u0900-\u0d7f]", answer))
-            if right and right >= all_letters * (0.9 if target is Language.ENGLISH else 0.4):
-                if not lost_yes_or_no(said, answer):
-                    return said_once(answer, said)
-                incomplete = incomplete or said_once(answer, said)
-        if incomplete:
-            return incomplete  # whoever shows it says that something may be missing
+            if right and right >= all_letters * (0.9 if target is Language.ENGLISH else 0.4) and _the_other_one(answer, target) <= 0:
+                answer = said_once(answer, said)
+                lost = lost_yes_or_no(said, answer, source, target)
+                if not lost and not differs(said, answer, source, target):
+                    return answer
+                # "Afternoon" once became "evening" in four languages. A second try often gets it right.
+                if not second_best or second_best[0] and not lost:
+                    second_best = lost, answer
+        if second_best:
+            return second_best[1]  # whoever shows it says that something may be missing
         raise SarvamError("translate", "That could not be translated. Please say it another way.")
 
     async def pass_back(self, answer: str, source: Language, target: Language) -> tuple[str, bool]:

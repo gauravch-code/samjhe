@@ -15,7 +15,7 @@ from pydantic import BaseModel
 
 from . import passes, relay
 from .doctors import Given, allowed, now
-from .languages import VOICES, Language
+from .languages import VOICES, FullLanguage, Language
 from .sarvam import alike
 from .store import DAY, KEEP_PRACTICE
 
@@ -72,7 +72,7 @@ def shortened(sound: bytes) -> tuple[bytes, float]:
 async def record(
     request: Request,
     doctor: Annotated[str, Form(max_length=2_000)],
-    language: Annotated[Language, Form()],
+    language: Annotated[FullLanguage, Form()],
     audio: Annotated[UploadFile, File()],
 ):
     """Keep a sample. No patient hears it before the doctor has listened to it and said yes."""

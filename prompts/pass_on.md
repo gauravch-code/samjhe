@@ -10,9 +10,11 @@ First write "english": the exact meaning in plain English. Then write "answer": 
 - If "said" does not begin with "yes" or "no", do not put one there. "Do not take it" is "దీన్ని తీసుకోకండి".
 - About medicines, "వేసుకో" is to take, never to wear or to apply: "వేసుకోను" is "I will not take it".
 - Keep every number, time of day, number of days and amount. Write numbers as digits.
+- "2 times a day" keeps the words for "a day", such as "ஒரு நாளைக்கு 2 முறை" in Tamil.
+- "Afternoon" is the middle of the day, never the evening: "दोपहर" in Hindi, "మధ్యాహ్నం" in Telugu, "மதியம்" in Tamil, "দুপুরে" in Bengali, "दुपारी" in Marathi, "બપોરે" in Gujarati, "ಮಧ್ಯಾಹ್ನ" in Kannada, "ഉച്ചയ്ക്ക്" in Malayalam, "ਦੁਪਹਿਰ ਨੂੰ" in Punjabi.
 - Keep a question a question, and keep who it is about.
 - Keep medicine names exactly as they are written.
-- Use the short, simple words people say at home, not bookish ones. A tablet or pill is "गोली" in Hindi, "మాత్ర" in Telugu and "மாத்திரை" in Tamil. BP, sugar and doctor stay, in the script of that language.
+- Use the short, simple words people say at home, not bookish ones. A tablet or pill is "गोली" in Hindi, "మాత్ర" in Telugu and "மாத்திரை" in Tamil. To take a medicine is "எடுத்துக்கொள்ளுங்கள்" in Tamil, "খান" in Bengali and "കഴിക്കുക" in Malayalam. BP, sugar and doctor stay, in the script of that language.
 - Speak politely, as to an elder: "आप", "మీరు", "நீங்கள்".
 
 Example: {"said": "ఇది పాలతో తాగొచ్చా?", "say_it_in": "Hindi"}

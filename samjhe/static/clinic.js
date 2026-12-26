@@ -258,16 +258,22 @@ $("settingsClose").onclick = () => $("settings").close();
 $("settings").onclose = drawSetup;
 
 /* ---------- The page ---------- */
+// The assistant may not be able to read the name in its own letters.
+const inBoth = (code) => {
+  const [own, theirs] = [WORDS[code].language, new Intl.DisplayNames([reads], { type: "language" }).of(code)];
+  return own === theirs ? own : `${own} (${theirs})`;
+};
 function setSpeaks(code) {
   language = code;
   const row = $("speaks");
-  row.replaceChildren(row.querySelector("legend"), ...OFFERED.map((other) => choice(other, other === code, () => { setSpeaks(other); row.querySelector("[aria-pressed=true]").focus(); })));
+  row.replaceChildren(row.querySelector("legend"), languageList(FOR_PATIENTS, code, (other) => { language = other; }, inBoth));
 }
 function setLanguage(code) {
   helper = reads = code;
   $("languages").replaceChildren(...OFFERED.map((other) => choice(other, other === code, () => { rememberLanguage(other); setLanguage(other); $("languages").querySelector("[aria-pressed=true]").focus(); })));
   fillWords();
   document.title = t("clinicPatients");
+  if (language) setSpeaks(language);
   for (const id of ["nameError", "agreedError", "filesError", "saveError", "phoneError", "numberDone", "knownError", "knownDone"]) $(id).textContent = "";
   if (!clinic) return;
   $("clinicOf").textContent = nameOf(clinic);

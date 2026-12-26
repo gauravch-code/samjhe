@@ -1,6 +1,7 @@
 """The web app. Explaining medicines keeps nothing. Only a clinic's patients and questions are kept, in store.py."""
 
 import asyncio
+import json
 from contextlib import asynccontextmanager
 from typing import Annotated
 
@@ -14,11 +15,12 @@ from pydantic import ValidationError
 
 from . import alerts, clinic, config, handover, listening, mail, questions, relay, take_home, team, voice
 from .check import check, only_spoken_times
-from .languages import VOICES, Language
+from .languages import VOICES, FullLanguage, Language
 from .limits import KnowVisitor
 from .models import Medicine, Part, TakeHome, Verdict
 from .reply import say, words_from
 from .sarvam import Sarvam, SarvamError
+from .spoken import CODES, written
 from .store import Store
 
 MAX_TRIES = 2
@@ -93,8 +95,8 @@ async def home():
 async def explain(
     request: Request,
     medicine: Medicine,
-    language: Language = Language.HINDI,
-    reading: Language | None = None,
+    language: FullLanguage = Language.HINDI,
+    reading: FullLanguage | None = None,
 ):
     """`language` is what the patient hears. `reading` is what the screen shows."""
     parts = medicine.parts()
@@ -153,11 +155,17 @@ async def both_sides():
 
 
 @app.get("/ask.webmanifest")
-async def ask_icon(language: Language = Language.ENGLISH):
-    """The icon on the patient's phone. It has no start address, so it opens the page it was made from."""
+async def ask_icon(language: Language = Language.ENGLISH, android: bool = False):
+    """The icon on the patient's phone.
+
+    Android installs an app only if it has a start address. There the app finds the patient's link in the browser's
+    own storage. On an iPhone the icon has storage of its own, so it must open the page it was made from.
+    """
     name = VOICES[language].words.ICON
     icons = [{"src": f"/static/icons/icon-{size}.png", "sizes": f"{size}x{size}", "type": "image/png"} for size in (192, 512)]
     look = {"display": "standalone", "background_color": "#dcecd2", "theme_color": "#dcecd2", "icons": icons}
+    if android:
+        look |= {"id": "/ask", "start_url": "/ask", "scope": "/ask"}
     return JSONResponse({"name": name, "short_name": name, **look}, media_type="application/manifest+json")
 
 
@@ -167,6 +175,13 @@ async def family_page():
     return FileResponse(STATIC / "family.html")
 
 
+@app.get("/patient-words.js")
+async def patient_words():
+    """The patient's page in the languages of `patient_languages/`."""
+    words = json.dumps({code: written(code)["screen"] for code in CODES}, ensure_ascii=False)
+    return Response(f"const PATIENT_WORDS = {words};", media_type="text/javascript", headers={"Cache-Control": "no-cache"})
+
+
 @app.get("/alerts.js")
 async def alert_worker():
     """A page may receive alerts only through a script served from the top of the site."""
@@ -174,7 +189,7 @@ async def alert_worker():
 
 
 @app.post("/api/note")
-async def note(request: Request, wanted: TakeHome, language: Language = Language.HINDI):
+async def note(request: Request, wanted: TakeHome, language: FullLanguage = Language.HINDI):
     """The confirmed medicines as one spoken message, in MP3 so that phones and WhatsApp can play it."""
     text = take_home.message(VOICES[language].words, wanted)
     printed = [medicine.name for medicine in wanted.medicines] + wanted.in_person
@@ -199,8 +214,8 @@ async def read(request: Request, photo: Annotated[UploadFile, File()]):
 async def check_answer(
     request: Request,
     medicine: Annotated[str, Form(max_length=2_000)],
-    language: Language = Language.HINDI,
-    reading: Language | None = None,
+    language: FullLanguage = Language.HINDI,
+    reading: FullLanguage | None = None,
     attempt: Annotated[int, Form(ge=1, le=MAX_TRIES)] = 1,
     already_correct: Annotated[str, Form(max_length=100)] = "",
     seconds: Annotated[float, Form(ge=0, le=60)] = 10,

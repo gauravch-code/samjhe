@@ -2,7 +2,7 @@
    The deep green is only for the bar at the top and the one thing to press. The yellow of the sun is only for the button in that bar. Every button is a capsule.
    Red is only for medicine and for things that need a person's attention. Orange is the question on its way.
    The serif is for headings. Everything a person must read and act on is in the plain letters, at 17px or more. */
-:root{color-scheme:light;--bg:#dcecd2;--deep:#c5dfb9;--lift:#f6fbf1;--paper:#fffcf7;--ink:#173a2c;--soft:#3f5c4c;--red:#b0151c;--rule:#173a2c2e;--main:#1d5c43;--main-over:#17493a;--on:#fff;--alarm:#b80d19;--line:#173a2c2e;--edge-line:#5c8567;--way:#d9742f;--sun:#ffd27a;--bar:76px;--edge:max(6vw,20px);--t1:clamp(39px,5vw,68px);--t2:clamp(34px,4.2vw,56px);--t3:clamp(29px,3.5vw,48px);--t4:clamp(28px,3vw,40px);--t5:clamp(24px,2.3vw,30px);--serif:"Tiro Devanagari Hindi","Tiro Telugu","Tiro Tamil","Nirmala UI",Georgia,serif;--plain:"Anek Devanagari","Anek Telugu","Anek Tamil","Nirmala UI",system-ui,sans-serif}
+:root{color-scheme:light;--bg:#dcecd2;--deep:#c5dfb9;--lift:#f6fbf1;--paper:#fffcf7;--ink:#173a2c;--soft:#3f5c4c;--red:#b0151c;--rule:#173a2c2e;--main:#1d5c43;--main-over:#17493a;--on:#fff;--alarm:#b80d19;--line:#173a2c2e;--edge-line:#5c8567;--way:#d9742f;--sun:#ffd27a;--bar:76px;--edge:max(6vw,20px);--t1:clamp(39px,5vw,68px);--t2:clamp(34px,4.2vw,56px);--t3:clamp(29px,3.5vw,48px);--t4:clamp(28px,3vw,40px);--t5:clamp(24px,2.3vw,30px);--serif:"Tiro Devanagari Hindi","Tiro Telugu","Tiro Tamil","Anek Bangla","Anek Gujarati","Anek Kannada","Anek Malayalam","Anek Gurmukhi","Nirmala UI",Georgia,serif;--plain:"Anek Devanagari","Anek Telugu","Anek Tamil","Anek Bangla","Anek Gujarati","Anek Kannada","Anek Malayalam","Anek Gurmukhi","Nirmala UI",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{background:var(--bg);scrollbar-color:var(--ink) var(--bg);-webkit-text-size-adjust:100%}
@@ -64,6 +64,8 @@ button:disabled{cursor:not-allowed;opacity:.42}
 .language{min-height:44px;padding:5px 20px 1px;border-radius:999px;font-size:18px;font-weight:600;text-align:center}
 .language[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 #languages{box-shadow:inset 0 0 0 1.5px #f6fbf180;background:none}#languages [aria-pressed=true]{background:var(--lift);color:var(--ink)}
+.languageList{appearance:none;min-height:54px;max-width:100%;padding:11px 48px 5px 22px;border:2px solid currentColor;border-radius:999px;background:var(--lift) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' fill='none' stroke='%23173a2c' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 2l6 6 6-6'/%3E%3C/svg%3E") right 20px center no-repeat;color:var(--ink);font:600 20px/1.3 var(--plain);cursor:pointer}
+#languages .languageList{min-height:44px;padding:7px 40px 1px 18px;border:0;background-position:right 16px center;font-size:17px}#languages:has(select){padding:0;box-shadow:none}
 #speaks,#reads{display:flex;flex-wrap:wrap;gap:10px;width:100%;margin:0;padding:0;border:0}
 :is(#speaks,#reads) legend{margin-bottom:10px;padding:0;font-size:20px;font-weight:600}
 :is(#speaks,#reads) .language{min-height:54px;min-width:120px;border-radius:999px;font-size:20px;box-shadow:inset 0 0 0 2px currentColor}

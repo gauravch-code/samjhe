@@ -21,7 +21,7 @@ from .asked import GONE, Answer, Question, changing, every, find, locks, save, u
 from .changes import differs, lost_yes_or_no
 from .clinic import MADE_UP, NO_PATIENT, Patient, find_patient, keep_for, medicines_of, patients_of, show_report
 from .doctors import BAD_PASS, Given, allowed, listed_doctor, still_answers
-from .languages import VOICES, Language
+from .languages import VOICES, FullLanguage, Language
 from .models import Medicine
 from .relay import TAKEN, Key
 from .reply import dictated, say, words_from
@@ -52,7 +52,7 @@ MEDICINES = TypeAdapter(Annotated[list[Medicine], Field(max_length=30)])
 
 class Opened(BaseModel):
     doctor: Given
-    language: Language
+    language: FullLanguage
 
 
 class Chosen(BaseModel):
@@ -194,12 +194,12 @@ async def inbox(request: Request, opened: Opened):
             "language": question.language,
             "said": question.said,
             "shown": question.shown.get(language, ""),
-            "said_differs": _lost(question.written or question.said, question.shown.get(language, "")),
+            "said_differs": _lost(question.written or question.said, question.shown.get(language, ""), question.language, language),
             "said_unsure": language in question.unsure,
             "answer": question.answer.said if question.answer else "",
             "back": question.back,
             "back_shown": question.back_shown.get(language, ""),
-            "back_differs": _lost(question.back_written or question.back, question.back_shown.get(language, "")),
+            "back_differs": _lost(question.back_written or question.back, question.back_shown.get(language, ""), question.language, language),
             "back_unsure": language in question.back_unsure,
             "of": None if ours else owner.about(),  # whose patient this really is
             "by": question.helper.about() if ours and question.helper else None,  # who is answering instead
@@ -263,7 +263,7 @@ class OneQuestion(BaseModel):
 
 
 class Note(OneQuestion):
-    language: Language
+    language: FullLanguage
     text: Annotated[str, Field(min_length=1, max_length=MAX_TEXT)]
 
 
@@ -315,9 +315,9 @@ def _answering(question: Question, owner: passes.Pass, who: passes.Pass) -> None
         raise HTTPException(409, DONE)
 
 
-def _lost(said: str, shown: str) -> bool:
+def _lost(said: str, shown: str, speaks: Language, reads: Language) -> bool:
     """The same check for what a patient said, so that the doctor does not trust a translation that lost something."""
-    return bool(said and shown) and differs(said, shown)
+    return bool(said and shown) and differs(said, shown, speaks, reads)
 
 
 async def _meaning(request: Request, said: str, answer: str) -> str:
@@ -334,7 +334,7 @@ async def draft(
     request: Request,
     doctor: Annotated[str, Form(max_length=2_000)],
     question: Annotated[str, Form(max_length=60)],
-    language: Annotated[Language, Form()],
+    language: Annotated[FullLanguage, Form()],
     seconds: Annotated[float, Form(ge=0, le=60)] = 10,
     text: Annotated[str, Form(max_length=MAX_TEXT)] = "",
     audio: Annotated[UploadFile | None, File()] = None,
@@ -355,7 +355,7 @@ async def draft(
     answer = await sarvam.pass_on(plain, language, asked.language, typed if typed != said else "")
     # The second model never sees what the doctor said, only what the patient would hear.
     (back, second), meaning = await asyncio.gather(sarvam.pass_back(answer, asked.language, language), _meaning(request, plain, answer))
-    if lost_yes_or_no(plain, answer):  # Prism lets a lost "no" pass
+    if lost_yes_or_no(plain, answer, language, asked.language):  # Prism lets a lost "no" pass
         meaning = "changed"
     key = secrets.token_urlsafe(9)
     async with changing(request, owner, question) as asked:
@@ -363,7 +363,7 @@ async def draft(
         asked.since = time.time()  # nobody else is asked while this doctor is writing
         asked.drafts = {key: Answer(said=plain, language=language, answer=answer)}  # only the newest can be sent
     # Either translation can slip. If only the one back did, the doctor must still look twice.
-    changed = differs(plain, answer) or differs(plain, back)
+    changed = differs(plain, answer, language, asked.language) or differs(plain, back)
     return {"draft": key, "said": said, "answer": answer, "back": back, "differs": changed, "meaning": meaning, "second": second, "fixes": fixes}
 
 

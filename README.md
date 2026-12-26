@@ -61,7 +61,7 @@ flowchart TB
 | Prism | Says how sure it is that the meaning stayed the same | It only decides and never writes, so it cannot put words into the doctor's mouth |
 | Bulbul | Reads everything aloud | She does not need to read |
 | Content Studio (voice cloning) | Reads the answer in the doctor's own voice, in her language | She knows that voice. The doctor chooses it, and she is told each time that a computer speaks |
-| Transliterate | Turns "paalatho" into పాలతో | People type Telugu in English letters |
+| Transliterate | Turns "paalatho" into పాలతో | Many people type their language in English letters |
 | Document AI | Reads a prescription, and the medicine names on the clinic's papers | Nobody has to type them |
 
 If Dictate, the second model or the doctor's voice cannot be reached, Saaras, Sarvam 105B or the usual voice takes over, and the answer still arrives.
@@ -80,7 +80,7 @@ It is off until the doctor wants it. In Settings, the doctor reads a sentence al
 
 The third check runs while she hears who is speaking, so it adds almost no waiting. If check 2 or 3 cannot run, the answer still goes through. For check 2 the doctor is told so.
 
-She can also type, and need not know the Telugu keyboard: "paalatho vesukovacha?" is understood as పాలతో వేసుకోవచ్చా? The same works for Hindi, also on a Telugu page. Her words stay on both screens as she typed them.
+She can also type, and need not know the Telugu keyboard: "paalatho vesukovacha?" is understood as పాలతో వేసుకోవచ్చా? The same works in the other languages, also on a Telugu page. Her words stay on both screens as she typed them.
 
 Her words are checked too. If their translation may be wrong, the doctor reads in red: "If you are not sure, ask the patient to say it again in other words."
 
@@ -190,9 +190,25 @@ Prescriptions follow the same rule. A field that cannot be traced to words on th
 
 The person holding the phone and the patient can use different languages. A nurse can work in English while the patient hears Telugu. Many people speak a language that they cannot read, so the voice and the writing are chosen separately.
 
-Each language is one block in `samjhe/static/words.js` and one file of spoken sentences, such as `samjhe/speech_hi.py`. A test fails if a language is missing a word. Tamil is written but not offered, because no fluent speaker has checked it. It is marked `unchecked` in `words.js`; removing that line turns it on.
+| Who | Languages |
+| --- | --- |
+| Patients who ask their doctor | Hindi, Telugu, Tamil, Bengali, Marathi, Gujarati, Kannada, Malayalam, Punjabi, English |
+| Doctors, clinics, and the page that explains a prescription | Hindi, Telugu, English |
 
-A Telugu voice reads English letters badly, so medicine names are rewritten in Telugu script for the voice. The rewriting makes mistakes: it once turned Metformin into "Metaformal". Each word is therefore turned back into English letters, and used only if its consonants still match. If not, the voice reads the printed name. The screen always shows the printed name.
+**No person has checked Tamil, Bengali, Marathi, Gujarati, Kannada, Malayalam and Punjabi yet.** The patient's page says so, in that language. Nobody in this project reads them, so machines checked each other:
+
+1. Gemma 4 wrote the lines, except in Tamil. GLM 5.3 and DeepSeek V4.1, which had not seen the English, each translated them back and named what had changed. Sarvam 105B looked for sentences that sound wrong.
+2. To see whether that works at all, we hid mistakes in the lines, such as "before food" for "after food". Both found all 70 in these seven languages. In Hindi and Telugu, which we could compare, they found 28 of 28, and wrongly objected to 3 and 4 of 54 good lines.
+3. They objected together to 14 of about 1,040 real lines. Those were rewritten and checked again.
+4. The word lists for numbers, times, "before" and "after" were written separately, because a mistake there would switch off a safety check.
+5. We sent 14 answers from a doctor through the app's own translation into each language. Four times "afternoon" became "evening". The app noticed each one. It now asks for a second translation when a number or a time differs, and all four came out right.
+6. In every language we then went the whole way in the running app: a question by voice, the answer in English, the voice, and the patient saying it back. The questions were spoken by an AI voice, so this says little about a real person in a noisy room.
+
+Hindi, Telugu, Tamil and English are blocks in `samjhe/static/words.js`, with a file of spoken sentences each, such as `samjhe/speech_hi.py`. The other six are one file each in `samjhe/patient_languages/`. A test fails if a language is missing a word.
+
+One calm voice speaks all ten languages. We compared several by how sharp they sound and by how much Saaras understood.
+
+The voices read English letters badly, so medicine names are rewritten in the patient's script for the voice. In nine languages, five names were understood 33 times out of 45 in English letters, and 43 times in the patient's. In English letters, "ibuprofen" was wrong in every one. The rewriting makes mistakes: it once turned Metformin into "Metaformal". Each word is therefore turned back into English letters, and used only if its consonants still match. If not, the voice reads the printed name. The screen always shows the printed name.
 
 ## How to run
 
@@ -290,7 +306,7 @@ uv run python -m evals.meaning
 
 The same question to Prism gave no false alarm on 30 translations that the app itself had made.
 
-**The voice.** We had 96 sentences spoken and written down again, in Telugu, Hindi and English, with awkward numbers such as "½-0-½", "7:45" and phone numbers. This found a real mistake: the voice silently leaves out "½", in all three languages, so "take ½ tablet" was heard as "take tablet". The app now writes "half" before it speaks. "1.5 tablets" is said as people say it, ఒకటిన్నర or डेढ़, while "creatinine 1.5" stays "one point five". It also gave false alarms, such as "eight a.m." for "8 am". Those are fixed on these same sentences, so new ones may still turn up. Then we changed or removed a number or a time in what was heard, 190 times. The check noticed all of them.
+**The voice.** We had 96 sentences spoken and written down again, in Telugu, Hindi and English, with awkward numbers such as "½-0-½", "7:45" and phone numbers. This found a real mistake: the voice silently leaves out "½", in all three languages, so "take ½ tablet" was heard as "take tablet". The app now writes "half" before it speaks. "1.5 tablets" is said as people say it, ఒకటిన్నర or डेढ़, while "creatinine 1.5" stays "one point five". It also gave false alarms, such as "eight a.m." for "8 am". Those are fixed on these same sentences, so new ones may still turn up. Then we changed or removed a number or a time in what was heard, 190 times. The check noticed all of them. These sentences were spoken by the voices we used before. The calmer voice of today has been tried on fewer: in the six newest languages on 12 sentences, and every number and time was right.
 
 **Typing in English letters.** We tried 81 short Telugu and Hindi messages, many of them hard ones with "not". The first version turned "paalu taganu", "I will not drink milk", into "I will drink milk", because one short vowel was written wrongly. That is fixed. In our own reading 12 of the 81 translations are still wrong. The doctor is warned about 10 of them, and also about 6 right ones.
 
@@ -322,7 +338,8 @@ The same question to Prism gave no false alarm on 30 translations that the app i
 - The voice check listens for numbers, times, "before" and "after", and not for other words. If Saaras cannot be reached, the answer is played unchecked.
 - Telugu and Hindi typed in English letters are often unclear. "vellanu" may be "I went" or "I will not go", so the doctor is always warned about such words. Speaking works better, and is the big button.
 - Only common shorthand is written out: OD, BD, TDS, QID, HS, SOS, "1-0-1" and "x 3 days".
-- No doctor and no fluent Hindi reader has checked the translations.
+- No doctor and no fluent Hindi reader has checked the translations. In seven of the ten languages no person has checked anything, see [Languages](#languages).
+- Real translations into the newer languages were tried on 14 answers each. The checks for numbers and times were corrected on those same answers, so new false warnings may turn up.
 - Checked medicine words are kept in memory until the server restarts, without any link to a patient.
 - On Android, a link cannot set when the alert sounds, so the page asks the person to set it. Some other calendar apps ignore the alarm in a calendar file. On one real iPhone, reminders, sharing the voice note, opening the camera and the front page all worked. Android has not been tested on a real phone yet.
 - A home link is not signed, so a changed link would show changed medicines. Open only links from someone you trust.

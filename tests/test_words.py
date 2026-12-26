@@ -8,7 +8,8 @@ import subprocess
 import pytest
 
 from samjhe import config, sarvam
-from samjhe.languages import Language
+from samjhe.languages import FOR_PATIENTS, Language
+from samjhe.spoken import CODES, written
 
 STATIC = config.ROOT / "samjhe" / "static"
 SHAPE = """
@@ -22,7 +23,8 @@ console.log(JSON.stringify(Object.fromEntries(Object.entries(WORDS).map(([code, 
 def words():
     if not shutil.which("node"):
         pytest.skip("Node.js is needed to read words.js")
-    script = (STATIC / "words.js").read_text(encoding="utf-8") + SHAPE
+    patients = json.dumps({code: written(code)["screen"] for code in CODES})
+    script = f"const PATIENT_WORDS = {patients};\n" + (STATIC / "words.js").read_text(encoding="utf-8") + SHAPE
     done = subprocess.run(["node", "-"], input=script.encode(), capture_output=True, check=True)
     return json.loads(done.stdout)
 
@@ -33,7 +35,7 @@ def test_page_and_server_know_the_same_languages(words):
 
 def test_no_language_is_missing_a_word(words):
     def screen(code):
-        return {word for word in words[code] if not word.startswith(("errors.", "unchecked:"))}
+        return {word for word in words[code] if not word.startswith(("errors.", "byMachine"))}
 
     for code in words:
         assert screen(code) == screen("en"), code
@@ -51,7 +53,7 @@ def test_every_error_is_translated(words):
     sent |= set(re.findall(r'^[A-Z_]+ = \("(\w+)", "[A-Z]', server, re.M)) | set(re.findall(r'"code": "(\w+)"', server))
     sent |= set(re.findall(r'SarvamError\(\s*"(\w+)"', (STATIC.parent / "sarvam.py").read_text(encoding="utf-8")))
     assert {"pass", "gone", "store", "phones", "no_space", "credits", "kind", "unreachable"} <= sent
-    for code in set(words) - {"en"}:  # the server already writes English
+    for code in set(words) - {"en", *FOR_PATIENTS}:  # the server already writes English
         assert {f"errors.{name}:string" for name in sent} <= set(words[code]), code
 
 
@@ -74,7 +76,9 @@ def test_every_specialty_has_a_name(words):
 
 
 def test_a_language_nobody_has_checked_is_not_offered(words):
-    assert {code for code in words if "unchecked:boolean" in words[code]} == {"ta"}
+    """Doctors and clinics are not offered these. Patients are, and the page says that no person checked them."""
+    by_machine = {code for code in words if "byMachine:boolean" in words[code]}
+    assert by_machine == {"ta", *CODES} == {code for code in words if "byMachineNote:string" in words[code]}
 
 
 @pytest.mark.parametrize("name", ["index.html", "home.html", "doctor.html", "clinic.html", "ask.html", "family.html", "try.html", "team.html", "listening.html"])

@@ -7,14 +7,18 @@ try { remembered = localStorage.getItem("language"); } catch { /* storage can be
 function setReads(code) {
   if (askRecorder) return;
   helper = reads = code;
-  $("languages").replaceChildren(...OFFERED.map((other) => choice(other, other === code, () => {
-    if (askRecorder) return;  // a new language would throw away what is being said
+  const list = languageList(FOR_PATIENTS, code, (other) => {
+    if (askRecorder) return void (list.value = code);  // a new language would throw away what is being said
     rememberLanguage(other);
     setReads(other);
-    $("languages").querySelector("[aria-pressed=true]").focus();
-  })));
+    $("languages").firstChild.focus();
+  });
+  list.setAttribute("aria-label", WORDS[code].chooseLanguage);
+  $("languages").replaceChildren(list);
   fillWords();
-  $("icon").href = `/ask.webmanifest?language=${code}`;
+  $("byMachine").hidden = !WORDS[code].byMachine;
+  $("byMachine").textContent = WORDS[code].byMachineNote ?? "";
+  $("icon").href = `/ask.webmanifest?language=${code}${isApple ? "" : "&android=1"}`;
   document.title = p("askTitle");
   $("askTitle").textContent = doctor ? p("askDoctor", inSentence()) : p(link ? "askTitle" : "noLinkTitle");
   if (!doctor) return;
@@ -28,23 +32,23 @@ function setReads(code) {
 }
 // The language they speak and hear. It is chosen before asking: the doctor checks the answer in exactly this language.
 function chooseVoice(code) {
-  if (askRecorder) return;
+  if (askRecorder) return void ($("speaks").querySelector("select").value = patient);
   const example = WORDS[patient].askExample;
   setVoice(code);
   const typed = askBox.querySelector("textarea")?.value;
   drawAsk();
   if (typed) typeForThem(typed === example ? WORDS[code].askExample : typed);
-  $("speaks").querySelector("[aria-pressed=true]").focus({ preventScroll: true });
+  $("speaks").querySelector("select").focus({ preventScroll: true });
 }
 function setVoice(code) {
   if (askRecorder) return;
   patient = code;
   const row = $("speaks");
-  row.replaceChildren(row.querySelector("legend"), ...OFFERED.map((other) => choice(other, other === code, () => chooseVoice(other))));
+  row.replaceChildren(row.querySelector("legend"), languageList(FOR_PATIENTS, code, chooseVoice));
 }
 let wait = null;
 async function begin() {
-  setReads(firstLanguage());
+  setReads(firstLanguage(FOR_PATIENTS));
   if (!link) {  // say where links come from, and let visitors try the page
     $("noLink").hidden = false;
     $("whereLink").hidden = !($("forgotten").hidden = location.hash !== "#forgotten");
@@ -54,14 +58,14 @@ async function begin() {
   try {
     const { language } = await meetDoctor(link, { about: () => [], quiet: () => {} });
     wait.done();
-    setVoice(OFFERED.includes(language) ? language : reads);
+    setVoice(FOR_PATIENTS.includes(language) ? language : reads);
     $("askHere").hidden = $("speaks").hidden = false;
     rememberQuestions();
     drawKeep();
     askBox.className = "ask patient inline";
     askBox.show();
     // The clinic knows which language this person speaks. A choice made on this phone comes first.
-    setReads(OFFERED.includes(remembered) ? remembered : patient);
+    setReads(FOR_PATIENTS.includes(remembered) ? remembered : patient);
     if (wanted && (asked = mine.find((q) => q.id === wanted) ?? asked)) drawAsk();  // an alert was tapped
   } catch (error) {
     if (!doctor && error.code !== "pass") return wait.failed(error);
@@ -78,6 +82,8 @@ async function begin() {
 /* ---------- An icon on this phone, so that there is no link to remember ---------- */
 let install = null;  // some phones can add the icon by themselves
 addEventListener("beforeinstallprompt", (event) => { event.preventDefault(); install = event; });
+// Installed from the browser's own menu: the app has to find this link too.
+addEventListener("appinstalled", () => { if (link) keep("ask", link); });
 const isIcon = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
 function drawKeep() {
   $("keep").hidden = isIcon || window !== window.top;

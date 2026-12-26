@@ -7,6 +7,12 @@
       "hi": "Hindi or Urdu words written with English letters",
       "te": "Telugu words written with English letters",
       "ta": "Tamil words written with English letters",
+      "bn": "Bengali words written with English letters",
+      "mr": "Marathi words written with English letters",
+      "gu": "Gujarati words written with English letters",
+      "kn": "Kannada words written with English letters",
+      "ml": "Malayalam words written with English letters",
+      "pa": "Punjabi words written with English letters",
       "other": "Words of another language, or no words at all"
     }
   },

@@ -3,8 +3,12 @@
 from dataclasses import dataclass, field
 from enum import StrEnum
 from types import ModuleType
+from typing import Annotated
+
+from pydantic import AfterValidator
 
 from . import config, speech_en, speech_hi, speech_ta, speech_te
+from .spoken import Spoken
 
 
 class Language(StrEnum):
@@ -12,12 +16,18 @@ class Language(StrEnum):
     ENGLISH = "en"
     TELUGU = "te"
     TAMIL = "ta"
+    BENGALI = "bn"
+    MARATHI = "mr"
+    GUJARATI = "gu"
+    KANNADA = "kn"
+    MALAYALAM = "ml"
+    PUNJABI = "pa"
 
 
 @dataclass(frozen=True)
 class Voice:
     code: str  # the language code Sarvam uses
-    words: ModuleType  # the sentences, built only from confirmed facts
+    words: ModuleType | Spoken  # the sentences, built only from confirmed facts
     model: str = config.TTS_MODEL
     speaker: str = config.TTS_SPEAKER
     # Units as words. A voice that has them also gets medicine names in its own script.
@@ -30,6 +40,20 @@ TAMIL_UNITS = {"mg": "மில்லிகிராம்", "mcg": "மைக�
 VOICES = {
     Language.HINDI: Voice("hi-IN", speech_hi),
     Language.ENGLISH: Voice("en-IN", speech_en),
-    Language.TELUGU: Voice("te-IN", speech_te, speaker="kavitha_te_narration", units=TELUGU_UNITS),
-    Language.TAMIL: Voice("ta-IN", speech_ta, speaker="gokul_ta_narration", units=TAMIL_UNITS),
+    Language.TELUGU: Voice("te-IN", speech_te, units=TELUGU_UNITS),
+    Language.TAMIL: Voice("ta-IN", speech_ta, units=TAMIL_UNITS),
 }
+
+# In these, a patient can ask their doctor and hear the answer. Doctors, clinics and the page for prescriptions
+# stay in the languages above.
+FOR_PATIENTS = (Language.BENGALI, Language.MARATHI, Language.GUJARATI, Language.KANNADA, Language.MALAYALAM, Language.PUNJABI)
+VOICES |= {one: Voice(f"{one}-IN", Spoken(one)) for one in FOR_PATIENTS}
+
+
+def _everywhere(language: Language) -> Language:
+    if language in FOR_PATIENTS:
+        raise ValueError("only the page for asking a doctor has this language")
+    return language
+
+
+FullLanguage = Annotated[Language, AfterValidator(_everywhere)]

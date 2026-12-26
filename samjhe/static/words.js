@@ -16,7 +16,7 @@ const WORDS = {
     days: (n) => `${n} दिन`,
 
     explainTitle: "“हाँ, समझ में आ गया” कहना और सच में समझना, एक ही बात नहीं है।", headline: "घर बैठे अपने डॉक्टर से पूछिए, अपनी भाषा में।",
-    explainIntro: "क्लिनिक के स्टाफ़ के लिए। “समझे?” हर दवा बोलकर समझाता है, फिर मरीज़ से कहता है कि वही बात अपने शब्दों में दोहराएँ। जो छूट गया, वह आपको दिखता है।", three: ["क्लिनिक आपको एक लिंक भेजता है।", "लिंक खोलिए और बोलकर पूछिए।", "आपके डॉक्टर जवाब देते हैं। वे व्यस्त हों, तो दूसरे डॉक्टर।"],
+    explainIntro: "क्लिनिक के स्टाफ़ के लिए। “समझे?” हर दवा बोलकर समझाता है, फिर मरीज़ से कहता है कि वही बात अपने शब्दों में दोहराएँ। जो छूट गया, वह आपको दिखता है।", three: ["क्लिनिक आपको एक लिंक भेजता है।", "लिंक खोलिए और अपनी भाषा में बोलकर पूछिए। 10 भाषाएँ हैं।", "आपके डॉक्टर जवाब देते हैं। वे व्यस्त हों, तो दूसरे डॉक्टर।"],
     photo: "पर्चे की फ़ोटो लीजिए",
     type: "लिखकर भरिए",
     privacy: "पहले मरीज़ का नाम और फ़ोन नंबर ढक दीजिए। फ़ोटो Sarvam AI पढ़ता है। यह ऐप फ़ोटो नहीं रखता।",
@@ -273,7 +273,7 @@ const WORDS = {
     days: (n) => `${n} day${s(n)}`,
 
     explainTitle: "“Yes, I understood” is not the same as understanding.", headline: "Ask your doctor from home, in your language.",
-    explainIntro: "For clinic staff. Samjhe? explains each medicine aloud, then asks the patient to say it back. You see what they missed.", three: ["Your clinic sends you a link.", "Open it and ask by voice.", "Your doctor answers. If they are busy, another doctor can."],
+    explainIntro: "For clinic staff. Samjhe? explains each medicine aloud, then asks the patient to say it back. You see what they missed.", three: ["Your clinic sends you a link.", "Open it and ask by voice, in any of 10 languages.", "Your doctor answers. If they are busy, another doctor can."],
     photo: "Photograph the prescription",
     type: "Type it instead",
     privacy: "Cover the patient’s name and phone number first. Sarvam AI reads the photo. This app does not keep it.",
@@ -520,7 +520,7 @@ const WORDS = {
     days: (n) => `${n} ${n === 1 ? "రోజు" : "రోజులు"}`,
 
     explainTitle: "“అర్థమైంది” అనడం, నిజంగా అర్థం కావడం ఒకటి కాదు.", headline: "ఇంటి నుంచే మీ డాక్టర్‌ని అడగండి, మీ భాషలో.",
-    explainIntro: "క్లినిక్ సిబ్బంది కోసం. Samjhe? ప్రతి మందు గురించి మాటల్లో వివరించి, అదే విషయాన్ని పేషెంట్‌ని తిరిగి చెప్పమంటుంది. వారు ఏది మర్చిపోయారో మీకు కనిపిస్తుంది.", three: ["క్లినిక్ మీకు ఒక లింక్ పంపుతుంది.", "దాన్ని తెరిచి, మాట్లాడి అడగండి.", "మీ డాక్టర్ జవాబిస్తారు. వారు బిజీగా ఉంటే, వేరే డాక్టర్."],
+    explainIntro: "క్లినిక్ సిబ్బంది కోసం. Samjhe? ప్రతి మందు గురించి మాటల్లో వివరించి, అదే విషయాన్ని పేషెంట్‌ని తిరిగి చెప్పమంటుంది. వారు ఏది మర్చిపోయారో మీకు కనిపిస్తుంది.", three: ["క్లినిక్ మీకు ఒక లింక్ పంపుతుంది.", "దాన్ని తెరిచి, మీ భాషలో మాట్లాడి అడగండి. 10 భాషలు ఉన్నాయి.", "మీ డాక్టర్ జవాబిస్తారు. వారు బిజీగా ఉంటే, వేరే డాక్టర్."],
     photo: "మందుల చీటీ ఫోటో తీయండి",
     type: "టైప్ చేయండి",
     privacy: "ముందు పేషెంట్ పేరు, ఫోన్ నంబర్ కనిపించకుండా కప్పండి. ఫోటోను Sarvam AI చదువుతుంది. ఈ యాప్ ఫోటోను సేవ్ చేయదు.",
@@ -766,7 +766,8 @@ const WORDS = {
   },
 
   ta: {
-    unchecked: true,  // no fluent speaker has checked it yet, so it is not offered
+    byMachine: true,  // no fluent speaker has checked it, so only patients are offered it, with this note
+    byMachineNote: "இந்தப் பக்கத்தைக் கணினி மொழிபெயர்த்தது. இதை இன்னும் எந்த மனிதரும் சரிபார்க்கவில்லை. ஏதாவது புரியவில்லை என்றால் கிளினிக்கிற்கு போன் செய்யுங்கள்.",
     language: "தமிழ்",
     title: "Samjhe? வீட்டிலிருந்தே உங்கள் டாக்டரிடம் கேளுங்கள்",
     chooseLanguage: "மொழியைத் தேர்ந்தெடுங்கள்",
@@ -777,7 +778,7 @@ const WORDS = {
     days: (n) => `${n} ${n === 1 ? "நாள்" : "நாட்கள்"}`,
 
     explainTitle: "“புரிந்தது” என்று சொல்வதும், உண்மையில் புரிவதும் ஒன்றல்ல.", headline: "வீட்டிலிருந்தே உங்கள் டாக்டரிடம் கேளுங்கள், உங்கள் மொழியில்.",
-    explainIntro: "கிளினிக் ஊழியர்களுக்கு. Samjhe? ஒவ்வொரு மருந்தையும் குரலில் விளக்கி, அதையே நோயாளியைத் திரும்பச் சொல்லச் சொல்லும். எது விடுபட்டது என்று உங்களுக்குத் தெரியும்.", three: ["கிளினிக் உங்களுக்கு ஒரு இணைப்பை அனுப்பும்.", "அதைத் திறந்து, பேசிக் கேளுங்கள்.", "உங்கள் டாக்டர் பதில் சொல்வார். அவர் வேலையாக இருந்தால், வேறு டாக்டர்."],
+    explainIntro: "கிளினிக் ஊழியர்களுக்கு. Samjhe? ஒவ்வொரு மருந்தையும் குரலில் விளக்கி, அதையே நோயாளியைத் திரும்பச் சொல்லச் சொல்லும். எது விடுபட்டது என்று உங்களுக்குத் தெரியும்.", three: ["கிளினிக் உங்களுக்கு ஒரு இணைப்பை அனுப்பும்.", "அதைத் திறந்து, உங்கள் மொழியில் பேசிக் கேளுங்கள். 10 மொழிகள் உள்ளன.", "உங்கள் டாக்டர் பதில் சொல்வார். அவர் வேலையாக இருந்தால், வேறு டாக்டர்."],
     photo: "மருந்துச் சீட்டைப் படம் எடுங்கள்",
     type: "டைப் செய்யுங்கள்",
     privacy: "முதலில் நோயாளியின் பெயரையும் போன் எண்ணையும் மறைத்துவிடுங்கள். படத்தை Sarvam AI படிக்கிறது. இந்த ஆப் படத்தைச் சேமிக்காது.",
@@ -853,10 +854,10 @@ const WORDS = {
       other: "இந்தப் பிரவுசரில் பதிவு செய்ய முடியாது. கீழே பதிலை டைப் செய்யுங்கள்.",
     },
     errors: {
-      not_checked: "உங்கள் பதிவு இன்னும் சரிபார்க்கப்படவில்லை.", stopped: "இந்த டாக்டரின் பக்கம் மூடப்பட்டது. உங்கள் கிளினிக்கில் Samjhe? நடத்துபவரிடம் கேளுங்கள்.", away: "இந்த டாக்டர் இப்போது இங்கே பதில் சொல்வதில்லை. உங்கள் கிளினிக்கை அழையுங்கள்.", no_doctor: "இந்த டாக்டர் இப்போது பட்டியலில் இல்லை.", joins: "சேர நிறைய பேர் கேட்டுள்ளனர். நாளை மீண்டும் முயலுங்கள்.", both: "முதலில் இரண்டையும் சரிபார்த்து, பிறகு இரண்டிலும் குறியிடுங்கள்.", let_in: "இந்த டாக்டர் ஏற்கனவே அனுமதிக்கப்பட்டார். அதற்குப் பதில் அவர் பக்கத்தை மூடுங்கள்.",
+      not_checked: "உங்கள் பதிவு இன்னும் சரிபார்க்கப்படவில்லை.", stopped: "இந்த டாக்டரின் பக்கம் மூடப்பட்டது. உங்கள் கிளினிக்கில் Samjhe? நடத்துபவரிடம் கேளுங்கள்.", away: "இந்த டாக்டர் இனி இங்கே பதில் சொல்ல மாட்டார். உங்கள் கிளினிக்கை அழையுங்கள்.", no_doctor: "இந்த டாக்டர் இப்போது பட்டியலில் இல்லை.", joins: "சேர நிறைய பேர் கேட்டுள்ளனர். நாளை மீண்டும் முயலுங்கள்.", both: "முதலில் இரண்டையும் சரிபார்த்து, பிறகு இரண்டிலும் குறியிடுங்கள்.", let_in: "இந்த டாக்டர் ஏற்கனவே அனுமதிக்கப்பட்டார். அதற்குப் பதில் அவர் பக்கத்தை மூடுங்கள்.",
       taken: "வேறு டாக்டர் ஏற்கனவே இதற்குப் பதில் சொல்கிறார்.",
       agree: "நோயாளியின் பெயரை எழுதி, சம்மதமா என்று கேளுங்கள்.", patient: "இந்த நோயாளி இப்போது இங்கே இல்லை.", voice_sound: "இந்தப் பதிவைப் பயன்படுத்த முடியவில்லை. மீண்டும் பதிவு செய்யுங்கள்.", voice_short: "அது மிகவும் சிறியது. முழுவதையும் வாசியுங்கள்.", voice_words: "அந்த வார்த்தைகள் கேட்கவில்லை. எழுதியுள்ளபடியே சத்தமாக வாசியுங்கள்.", voice_none: "உங்கள் குரல் பதிவு இங்கே இல்லை. முதலில் பதிவு செய்யுங்கள்.", big_report: "ஒரு கோப்பு 5 MB-ஐ விடப் பெரியது. அதைப் படம் எடுங்கள்.", many_reports: "ஒரு நோயாளிக்கு அதிகபட்சம் 12 கோப்புகள்.", no_space: "அறிக்கைகளுக்கு இடமில்லை. தேவையற்ற நோயாளிகளை நீக்குங்கள்.", store: "சேமித்த தகவல் இப்போது திறக்கவில்லை. ஒரு நிமிடம் கழித்து முயலுங்கள்.", alerts: "இந்த உலாவியில் அறிவிப்புகள் வராது. Chrome அல்லது iPhone-ல் Safari பயன்படுத்துங்கள்.", phones: "ஏற்கனவே 5 சாதனங்களில் அறிவிப்புகள் உள்ளன. முதலில் ஒன்றை நிறுத்துங்கள்.", mail_failed: "முதல் மின்னஞ்சலை அனுப்ப முடியவில்லை. முகவரியைப் பார்த்து மீண்டும் முயலுங்கள்.", mail_demo: "மாதிரிப் பக்கம் மின்னஞ்சல் அனுப்பாது.", alerts_failed: "முதல் அறிவிப்பு வரவில்லை. மீண்டும் முயலுங்கள்.",
-      pass: "இந்த இணைப்பு வேலை செய்யவில்லை. புதியதைக் கேளுங்கள்.", gone: "இந்தக் கேள்வி இப்போது இங்கே இல்லை. மீண்டும் கேளுங்கள்.", again: "வேறொருவர் இதை இப்போதுதான் மாற்றினார். மீண்டும் முயலுங்கள்.", done: "இந்தக் கேள்வி முடிந்தது.", nothing: "எதுவும் கேட்கவில்லை. மீண்டும் சொல்லுங்கள்.", full: "நிறைய கேள்விகள் உள்ளன. டாக்டரை அழையுங்கள்.", translate: "இதை மொழிபெயர்க்க முடியவில்லை. வேறு வார்த்தைகளில் சொல்லுங்கள்.",
+      pass: "இந்த இணைப்பு வேலை செய்யவில்லை. புதியதைக் கேளுங்கள்.", gone: "இந்தக் கேள்வி இப்போது இங்கே இல்லை. மீண்டும் கேளுங்கள்.", again: "வேறொருவர் இதை இப்போதுதான் மாற்றினார். மீண்டும் முயலுங்கள்.", done: "இந்தக் கேள்வி முடிந்தது.", nothing: "எதுவும் கேட்கவில்லை. மீண்டும் சொல்லுங்கள்.", full: "நிறைய கேள்விகள் காத்திருக்கின்றன. அதற்குப் பதிலாக டாக்டரை அழையுங்கள்.", translate: "இதை மொழிபெயர்க்க முடியவில்லை. வேறு வார்த்தைகளில் சொல்லுங்கள்.",
       today: "இன்றைய இலவச வரம்பு முடிந்துவிட்டது. இரவு 12 மணிக்கு (இந்திய நேரம்) மீண்டும் தொடங்கும்.",
       visitor: "இந்த இணைப்புக்கான இந்த மணிநேர வரம்பு முடிந்துவிட்டது. அடுத்த மணிநேரத்தில் மீண்டும் முயற்சி செய்யுங்கள்.",
       file: "இந்தக் கோப்பு அல்லது பதிவு வேலை செய்யவில்லை. வேறொன்றை முயற்சி செய்யுங்கள்.", key: "Sarvam API key சரியாக இல்லை. .env கோப்பில் SARVAM_API_KEY பாருங்கள்.",
@@ -973,7 +974,7 @@ const WORDS = {
     // When the doctor is busy.
     justNow: "இப்போதுதான்",
     practiceSecond: "இரண்டாவது டெமோ டாக்டர்", practiceSecondInside: "இரண்டாவது டெமோ டாக்டர்", askExample: "டாக்டர், என் முழங்கால்கள் வலிக்கின்றன. என்னிடம் ஐப்யூபுரூஃபன் மாத்திரை இருக்கிறது. அதைப் போடலாமா?", askUseExample: "மாதிரிக் கேள்வியைப் பயன்படுத்துங்கள்",
-    askLooking: "உங்கள் டாக்டர் வேலையாக இருக்கிறார். வேறு டாக்டர்களைக் கேட்கிறோம்.", askTaken: (own, other) => `${own} வேலையாக இருக்கிறார். ${other} உங்களுக்குப் பதில் சொல்கிறார்.`, askNobodyTitle: "இப்போது எந்த டாக்டரும் ஓய்வாக இல்லை",
+    askLooking: "உங்கள் டாக்டர் வேலையாக இருக்கிறார். இப்போது வேறு டாக்டர்களைக் கேட்கிறோம்.", askTaken: (own, other) => `${own} வேலையாக இருக்கிறார். ${other} உங்களுக்குப் பதில் சொல்கிறார்.`, askNobodyTitle: "இப்போது எந்த டாக்டரும் ஓய்வாக இல்லை",
     askNobody: (told) => `${{ "clinic,family": "உங்களை அழைக்கும்படி உங்கள் கிளினிக்கிடமும் வீட்டில் இருப்பவர்களிடமும் சொல்லியிருக்கிறோம்.", clinic: "உங்களை அழைக்கும்படி உங்கள் கிளினிக்கிடம் சொல்லியிருக்கிறோம்.", family: "உங்களை அழைக்கும்படி வீட்டில் இருப்பவர்களிடம் சொல்லியிருக்கிறோம்.", "": "கிளினிக்கை அழையுங்கள், அல்லது வீட்டில் யாரிடமாவது உதவி கேளுங்கள்." }[told.join()]} பதில் வந்தால் இங்கேயே தெரியும்.`,
     callClinic: "கிளினிக்கை அழையுங்கள்", callEmergency: "அவசரம்: 112ஐ அழையுங்கள்", callPractice: "இது முயற்சி செய்து பார்க்கும் கிளினிக், அதனால் அழைப்பு செல்லவில்லை.",
     noLinkTitle: "இந்தப் பக்கத்துக்கு உங்கள் தனிப்பட்ட இணைப்பு தேவை", noLinkAsk: "இதை உங்கள் கிளினிக் தரும். ஒருமுறை திறந்தால், இந்தப் பக்கத்தை உங்கள் போனில் வைத்துக்கொள்ளலாம்.",
@@ -1023,7 +1024,22 @@ const WORDS = {
   },
 };
 
-const OFFERED = Object.keys(WORDS).filter((code) => !WORDS[code].unchecked);
+const OFFERED = Object.keys(WORDS).filter((code) => !WORDS[code].byMachine);
+// More languages for patients only, from /patient-words.js. A machine wrote and checked them, and the page says so.
+// Their sentences have places such as {name}. What a patient never sees stays in English.
+for (const [code, said] of Object.entries(typeof PATIENT_WORDS === "undefined" ? {} : PATIENT_WORDS)) {
+  const words = WORDS[code] = { ...WORDS.en, errors: {}, byMachine: true };
+  const fill = (text, ...values) => text.replace(/\{(\w+)\}/g, (place, name) => values[name === "other" ? 1 : 0] ?? place);
+  for (const [key, line] of Object.entries(said)) {
+    const text = line.replace("}-", "}-\u2060");  // a line never ends between a name and its ending
+    const [name, part] = key.split(/\.(.*)/s);
+    if (part !== undefined && typeof WORDS.en[name] === "object") words[name] = { ...words[name], [part]: text };
+    else if (part === undefined) words[name] = text.includes("{") ? (...values) => fill(text, ...values) : text;
+  }
+  words.askNobody = (told) => said[`askNobody.${told.join()}`];
+}
+const PATIENTS_ONLY = new Set(Object.keys(typeof PATIENT_WORDS === "undefined" ? {} : PATIENT_WORDS));
+const FOR_PATIENTS = [...OFFERED, ...Object.keys(WORDS).filter((code) => WORDS[code].byMachine)];
 
 // What the helper reads, what the patient hears, and what the patient's screens are written in.
 // Many people speak a language that they cannot read, so the last two are separate.
@@ -1049,9 +1065,9 @@ function fillWords() {
 }
 
 // Only the language is remembered on this device. Nothing about medicines or people is.
-function firstLanguage() {
+function firstLanguage(offered = OFFERED) {
   let saved = null;
   try { saved = localStorage.getItem("language"); } catch { /* storage can be blocked */ }
   const wanted = [saved, ...(navigator.languages ?? [])].map((code) => (code ?? "").slice(0, 2));
-  return wanted.find((code) => OFFERED.includes(code)) ?? "en";
+  return wanted.find((code) => offered.includes(code)) ?? "en";
 }

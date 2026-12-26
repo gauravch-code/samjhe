@@ -7,6 +7,7 @@ a "not" lost in the middle, for example. Sarvam Prism is asked about that, and t
 import re
 
 from .check import DAYS, FOOD_WORDS, NUMBERS, SLOT_WORDS, WEEKS, _numbers, _plain, every_number, numbers_said, slots_in_order
+from .known import in_english_words
 from .models import Food, Slot
 
 # People say these in many ways, and a translation often swaps one for another.
@@ -159,12 +160,12 @@ def _turned(one: list, two: list) -> bool:
     return one != two and len(set(one)) > 1 and sorted(one) == sorted(two)
 
 
-def differs(said: str, answer: str) -> bool:
+def differs(said: str, answer: str, said_in: str = "", answer_in: str = "") -> bool:
     """True if a number, a time of day or a "before" or "after" may have changed on the way.
 
     "One" is left out, because "a tablet" and "one tablet" mean the same.
     """
-    said, answer = _plainer(said), _plainer(answer)
+    said, answer = _plainer(in_english_words(said, said_in, answer)), _plainer(in_english_words(answer, answer_in, said))
     if every_number(said) - {1.0} != every_number(answer) - {1.0}:
         return True
     times, times_after = _times(said), _times(answer)
@@ -187,8 +188,9 @@ OPENS = re.compile(rf"\s*(?:(?P<yes>{YES})|(?P<no>{NO}))\s*(?:[.,!;:।–—-]|
 BEGINS = re.compile(rf"\s*(?:(?P<yes>{YES})|(?P<no>{NO}|do not|don['’]t))(?![\w\u0900-\u0d7f])", re.IGNORECASE)
 
 
-def lost_yes_or_no(said: str, answer: str) -> bool:
+def lost_yes_or_no(said: str, answer: str, said_in: str = "", answer_in: str = "") -> bool:
     """True if somebody began with a clear "yes" or "no" and the translation does not."""
+    said, answer = in_english_words(said, said_in), in_english_words(answer, answer_in)
     opened = OPENS.match(said)
     begins = opened and BEGINS.match(answer)
     return bool(opened) and (not begins or begins.lastgroup != opened.lastgroup)
@@ -207,9 +209,9 @@ def _in_order(text: str) -> list[float | str]:
     return [number for number, _ in _numbers(text) if number != 1] + [name for name in named if name]
 
 
-def misspoken(text: str, heard: str) -> bool:
+def misspoken(text: str, heard: str, code: str = "") -> bool:
     """Did the AI voice say what is written? Both are in the same language, so everything must be there, in order.
 
     Speech recognition sets commas as it likes, so they do not count.
     """
-    return _in_order(text) != _in_order(heard)
+    return _in_order(in_english_words(text, code)) != _in_order(in_english_words(heard, code))

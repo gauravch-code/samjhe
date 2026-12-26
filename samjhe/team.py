@@ -20,7 +20,7 @@ from .alerts import forget_phones
 from .asked import changing, every
 from .clinic import PHONE
 from .doctors import Change, Doctor, Given, Specialty, allowed, changing_doctor, everyone, keep_doctor, new_room
-from .languages import Language
+from .languages import FullLanguage, Language
 from .limits import now, visitor
 from .mail import Address, send
 from .store import KEEP_PRACTICE
@@ -44,7 +44,7 @@ class Joining(BaseModel):
     clinic: Words
     phone: Annotated[str, Field(min_length=5, max_length=20, pattern=PHONE)]
     email: Address
-    language: Language = Language.ENGLISH
+    language: FullLanguage = Language.ENGLISH
 
 
 def _count_visitor() -> None:
