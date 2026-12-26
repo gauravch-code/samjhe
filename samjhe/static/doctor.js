@@ -164,7 +164,7 @@ function drawReply(card) {
   box.append(mic, card.error, typing, others);  // "type the answer below" has to stand above the place for typing
   if (card.again) others.append(button(t("docBack"), "plain", () => { Object.assign(card, { again: false, draft: null, text: "" }); drawCard(card); card.el.focus({ preventScroll: true }); }));
   // The patient's own doctor can pass a question on once, and a helping doctor can give it back.
-  if (card.q.state === "waiting" && (card.q.of || card.q.stage === "own")) others.append(button(t("docBusy"), "plain", () => act(card, () => post("/api/doctor/busy", json({ doctor: pass, question: card.q.id })))));
+  if (card.q.state === "waiting" && (card.q.of || card.q.stage === "own")) others.append(button(t("docBusy"), "plain busyOne", () => act(card, () => post("/api/doctor/busy", json({ doctor: pass, question: card.q.id })))));
   return box;
 }
 function drawDraft(card) {

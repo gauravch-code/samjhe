@@ -98,7 +98,7 @@ addEventListener("pageshow", () => { for (const door of document.querySelectorAl
 const GUIDE = {
   start: [["#tryNow", "guideTry"], [".pages [data-page=patient]", "guidePatient"], [".pages [data-page=doctor]", "guideDoctor"], [".pages [data-page=clinic]", "guideClinic"], [".pages [data-page=family]", "guideFamily"], ["#languages", "guideLanguage"]],
   patient: [["#askHere .mic", "guideMic"], ["#askHere .typing", "guideType"], ["#speaks", "guideVoice"], [".pages [data-page=doctor]", "guideToDoctor"]],
-  doctor: [["#cards .question", "guideQuestion"], ["#cards .about", "guidePapers"], ["#cards .speakIt", "guideSpeak"], ["#cards .less button", "guideBusy"], [".pages [data-page=patient]", "guideToPatient"]],
+  doctor: [["#cards .question", "guideQuestion"], ["#cards .about", "guidePapers"], ["#cards .speakIt", "guideSpeak"], ["#cards .busyOne", "guideBusy"], [".pages [data-page=patient]", "guideToPatient"]],
   clinic: [["#add", "guideAdd"], ["#patients .person", "guidePerson"], [".pages [data-page=family]", "guideToFamily"]],
 };
 let box = null, stops = [], at = 0, lit = null;

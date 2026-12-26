@@ -163,7 +163,7 @@ async def ask_icon(language: Language = Language.ENGLISH, android: bool = False)
     """
     name = VOICES[language].words.ICON
     icons = [{"src": f"/static/icons/icon-{size}.png", "sizes": f"{size}x{size}", "type": "image/png"} for size in (192, 512)]
-    look = {"display": "standalone", "background_color": "#f1f5fb", "theme_color": "#f1f5fb", "icons": icons}
+    look = {"display": "standalone", "background_color": "#dce8f4", "theme_color": "#dce8f4", "icons": icons}
     if android:
         look |= {"id": "/ask", "start_url": "/ask", "scope": "/ask"}
     return JSONResponse({"name": name, "short_name": name, **look}, media_type="application/manifest+json")
