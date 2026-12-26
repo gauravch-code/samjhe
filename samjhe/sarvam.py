@@ -38,7 +38,7 @@ CHECK_SECONDS = 10  # a check that takes longer is left out, so that nobody wait
 MOST_PAGES = 20  # the most Sarvam reads from one file
 
 MAX_PAGE_CHARS = 12_000
-READ_SECONDS = 75
+READ_SECONDS = 60
 POLL_SECONDS = 1.5
 
 
@@ -217,6 +217,7 @@ class Sarvam:
         self.spent = 0.0
         self.limits = Limits(config.DAILY_LIMIT, config.VISITOR_LIMIT)
         self._turns = asyncio.Semaphore(AT_ONCE)
+        self._sending: set[asyncio.Task] = set()
         self._checked_names: dict[tuple[str, str], str] = {}  # medicine words only, until restart
 
     async def close(self) -> None:
@@ -226,6 +227,29 @@ class Sarvam:
         self.spent += rupees
         self.limits.add(rupees)
         print(f"[cost] {label}: about ₹{rupees:.3f} (this run: ₹{self.spent:.3f})")
+
+    async def _send(self, method: str, path: str, booked: bool, **request) -> httpx.Response:
+        """Wait for a turn, then send. What has been sent is always finished, even if nobody waits for it any more.
+
+        People press "Stop the voice" or close the page. Breaking off a request at that moment can leave its
+        connection open for good, and after a hundred of those nothing could be sent at all.
+        """
+        await self._turns.acquire()
+        try:
+            if method != "GET" and not booked and (limit := self.limits.reached()):
+                raise SarvamError(limit, LIMITS[limit], 429)
+            sending = asyncio.create_task(self.http.request(method, path, **request))
+        except BaseException:
+            self._turns.release()
+            raise
+
+        def done(task: asyncio.Task) -> None:
+            self._sending.discard(task)
+            self._turns.release()
+
+        self._sending.add(sending)
+        sending.add_done_callback(done)
+        return await asyncio.shield(sending)
 
     async def _call(self, method: str, path: str, *, booked: bool = False, **request) -> dict:
         """Send one request. Checking on a job is free, and `booked` means it is already counted."""
@@ -242,10 +266,7 @@ class Sarvam:
         headers = {"api-subscription-key": config.API_KEY}
         for attempt in range(3):
             try:
-                async with self._turns:
-                    if method != "GET" and not booked and (limit := self.limits.reached()):
-                        raise SarvamError(limit, LIMITS[limit], 429)
-                    response = await self.http.request(method, path, headers=headers, **request)
+                response = await self._send(method, path, booked, headers=headers, **request)
             except httpx.HTTPError:
                 raise SarvamError("unreachable", "Could not reach Sarvam. Check the internet connection, then try again.") from None
             if response.status_code not in (429, 503) or attempt == 2:
@@ -501,21 +522,20 @@ class Sarvam:
         if limit := self.limits.reached():
             raise SarvamError(limit, LIMITS[limit], 429)
         self.limits.add(most)
-        job = await self._call(
-            "POST",
-            "/doc-ai/v1/job/parse",
-            booked=True,
-            files={"file": (filename, photo, content_type)},
-            data={"language": "hi-IN", "output_format": "md", "content_type": "mixed"},
-        )
-        path = f"/doc-ai/v1/job/{job['job_id']}"
-        for _ in range(int(READ_SECONDS / POLL_SECONDS)):
-            status = (await self._call("GET", f"{path}/status")).get("status")
-            if status not in ("pending", "running"):
-                break
-            await asyncio.sleep(POLL_SECONDS)
-        else:
-            raise SarvamError("slow", "Reading took longer than a minute, so it was stopped. Try again, or type the medicines.")
+        try:
+            async with asyncio.timeout(READ_SECONDS):  # by the clock: the page says that it stops after about a minute
+                job = await self._call(
+                    "POST",
+                    "/doc-ai/v1/job/parse",
+                    booked=True,
+                    files={"file": (filename, photo, content_type)},
+                    data={"language": "hi-IN", "output_format": "md", "content_type": "mixed"},
+                )
+                path = f"/doc-ai/v1/job/{job['job_id']}"
+                while (status := (await self._call("GET", f"{path}/status")).get("status")) in ("pending", "running"):
+                    await asyncio.sleep(POLL_SECONDS)
+        except TimeoutError:
+            raise SarvamError("slow", "Reading took longer than a minute, so it was stopped. Try again, or type the medicines.") from None
         if status not in ("completed", "partially_completed"):
             raise SarvamError("blurry", "The text in that photo is not clear enough. Try again in bright light with the page flat, or type the medicines.")
 
