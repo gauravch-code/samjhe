@@ -19,6 +19,7 @@ from .languages import VOICES, FullLanguage, Language
 from .limits import KnowVisitor
 from .models import Medicine, Part, TakeHome, Verdict
 from .reply import say, words_from
+from .safety import Safe
 from .sarvam import Sarvam, SarvamError
 from .spoken import CODES, written
 from .store import Store
@@ -53,6 +54,7 @@ class FreshFiles(StaticFiles):
 
 
 app = FastAPI(title="Samjhe?", lifespan=lifespan, docs_url=None, redoc_url=None)
+app.add_middleware(Safe)
 app.add_middleware(KnowVisitor, header=config.VISITOR_HEADER)
 if config.CACHE_TEST_DATA:
     app.include_router(listening.router)
@@ -148,6 +150,12 @@ async def ask_page():
     return FileResponse(STATIC / "ask.html")
 
 
+@app.get("/privacy")
+async def privacy_page():
+    """What is kept, where, for how long, and whom to ask."""
+    return FileResponse(STATIC / "privacy.html")
+
+
 @app.get("/try")
 async def both_sides():
     """A practice clinic with the patient's phone and the doctor's screen next to each other."""
@@ -167,12 +175,6 @@ async def ask_icon(language: Language = Language.ENGLISH, android: bool = False)
     if android:
         look |= {"id": "/ask", "start_url": "/ask", "scope": "/ask"}
     return JSONResponse({"name": name, "short_name": name, **look}, media_type="application/manifest+json")
-
-
-@app.get("/family")
-async def family_page():
-    """Tells a patient's family when the patient needs a call."""
-    return FileResponse(STATIC / "family.html")
 
 
 @app.get("/patient-words.js")

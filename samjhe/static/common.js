@@ -99,9 +99,13 @@ function explainFailure(error) {
   if (error instanceof TypeError || error instanceof SyntaxError) return t("lost");
   return translated(error.code, error.message);
 }
+const ONLY_LOOKS = /\/(inbox|calls|open|draft|report|record|hear|doctor)$/;
 async function post(url, options, signal) {
   const response = await fetch(url, { method: "POST", signal, ...options });
-  if (response.ok) return response;
+  if (response.ok) {
+    if (window !== window.top && !ONLY_LOOKS.test(url)) parent.catchUp?.(window);  // in the demo, the other screens know at once
+    return response;
+  }
   const body = await response.json();
   throw Object.assign(new Error(body.error || t("unknown")), { code: body.code });
 }

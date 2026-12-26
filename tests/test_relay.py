@@ -6,7 +6,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from samjhe import main, passes, relay, speech_te
+from samjhe import cities, main, passes, relay, speech_te
+from samjhe.asked import Question
 from tests.clinic_site import ASSISTANT, DOCTOR, add, ask, draft, inbox, phone, report, site, turn_on  # noqa: F401
 
 NEAR, OWN = "Example Clinic, Warangal", passes.invite("Dr. Asha Rao", "TSMC 1", "Example Clinic, Warangal", "kidneys")
@@ -20,9 +21,9 @@ def post(site, url, doctor, **more):
 
 
 def on_call(site, *doctors):
-    """These doctors said that they can help, and have their page open."""
+    """These doctors can be asked, also about patients of other clinics, and have their page open."""
     for doctor in doctors:
-        post(site, "helps", doctor, on=True)
+        post(site, "helps", doctor, whose="elsewhere", on=True)
         inbox(site, doctor)
 
 
@@ -152,29 +153,26 @@ def test_no_other_doctor_is_asked_without_the_patients_agreement(site):
     assert mine(site, patient["link"])["reach"] == "nobody"
 
 
-def test_when_nobody_answers_the_clinic_and_the_family_are_told(site, phone):  # noqa: F811
+def test_when_nobody_answers_the_clinic_is_told(site, phone):  # noqa: F811
     address, read = phone
     patient, question = asked(site, phone="+91 99999 00000")
     staff = passes.read(OWN, "doctor").for_assistant()
     turn_on(site, address, staff)
-    turn_on(site, address, patient["family"])
     site.sent.clear()
     later(site, 4)
     told = [read(request) for request in site.sent]
-    assert len(told) == 2 and "Test Patient" not in str(told) and "పాలతో" not in str(told)
-    assert mine(site, patient["link"])["told"] == ["clinic", "family"]
+    assert len(told) == 1 and "Test Patient" not in str(told) and "పాలతో" not in str(told)
+    assert mine(site, patient["link"])["told"] == ["clinic"]
 
     calls = site.post("/api/clinic/calls", json={"clinic": staff}).json()["calls"]
     assert calls == [{"question": question, "name": "Test Patient", "phone": "+91 99999 00000", "minutes": 0}]
-    family = site.post("/api/family/open", json={"family": patient["family"]}).json()
-    assert family["minutes"] == 0 and "పాలతో" not in json.dumps(family) and "kidney" not in json.dumps(family)
     site.post("/api/clinic/called", json={"clinic": staff, "question": question})
     assert site.post("/api/clinic/calls", json={"clinic": staff}).json()["calls"] == []
 
     # The question is still open to her own doctor.
     ready = draft(site, question, OWN).json()
     assert post(site, "send", OWN, question=question, draft=ready["draft"]).status_code == 200
-    assert site.post("/api/family/open", json={"family": patient["family"]}).json()["minutes"] is None
+    assert mine(site, patient["link"])["state"] == "answered"
 
 
 def test_the_patient_is_not_told_that_help_is_coming_when_it_is_not(site):
@@ -226,12 +224,96 @@ def test_a_phone_number_is_only_a_phone_number(site, number):
     assert site.post("/api/clinic/phone", json={"clinic": ASSISTANT, "phone": number}).status_code == 422
 
 
-def test_links_of_the_family_and_the_patient_open_nothing_else(site):
+def test_the_link_of_a_patient_opens_nothing_else(site):
     patient, _ = asked(site)
-    for link in (patient["family"], patient["link"]):
-        assert inbox(site, link).status_code == 403
-        assert site.post("/api/clinic/calls", json={"clinic": link}).status_code == 403
-        assert post(site, "helps", link, on=True).status_code == 403
-    assert site.post("/api/ask/doctor", json={"to": patient["family"]}).status_code == 403
-    assert site.post("/api/family/open", json={"family": patient["link"]}).status_code == 403
+    link = patient["link"]
+    assert inbox(site, link).status_code == 403
+    assert site.post("/api/clinic/calls", json={"clinic": link}).status_code == 403
+    assert post(site, "helps", link, whose="colleagues", on=True).status_code == 403
     assert DOCTOR != OWN
+
+
+# ---------- Same clinic, same city, then everywhere ----------
+
+HERE = passes.invite("Dr. Nila Das", "TSMC 4", "City Kidney Care", "kidneys", "Hyderabad")
+NEARBY = passes.invite("Dr. Omar Ali", "TSMC 5", "Another Clinic", "kidneys", " hyderabad ")
+
+
+def reach(site, doctor):
+    return len(inbox(site, doctor).json()["offers"])
+
+
+def test_a_colleague_is_asked_without_switching_anything_on(site):
+    inbox(site, COLLEAGUE)  # only has the page open
+    seen = inbox(site, COLLEAGUE).json()
+    assert seen["colleagues"] and not seen["elsewhere"]
+    _, question = asked(site)
+    assert post(site, "busy", OWN, question=question).json() == {"stage": "clinic"}
+    assert post(site, "accept", COLLEAGUE, question=question).status_code == 200
+
+
+def test_a_colleague_who_does_not_want_to_is_not_asked(site):
+    inbox(site, COLLEAGUE)
+    assert post(site, "helps", COLLEAGUE, whose="colleagues", on=False).status_code == 200
+    _, question = asked(site)
+    assert post(site, "busy", OWN, question=question).json() == {"stage": "nobody"}
+    assert reach(site, COLLEAGUE) == 0
+    assert post(site, "accept", COLLEAGUE, question=question).json()["code"] == "taken"
+    post(site, "helps", COLLEAGUE, whose="colleagues", on=True)
+    assert reach(site, COLLEAGUE) == 1  # changed their mind, and the question is still open
+
+
+def test_a_doctor_of_another_clinic_must_have_said_yes(site):
+    inbox(site, FAR)
+    _, question = asked(site)
+    assert post(site, "busy", OWN, question=question).json() == {"stage": "nobody"}
+    assert reach(site, FAR) == 0
+    assert post(site, "accept", FAR, question=question).json()["code"] == "taken"
+
+
+def test_the_same_city_is_asked_before_everywhere(site):
+    on_call(site, NEARBY, FAR)
+    question = ask(site, add(site, clinic=HERE, **SHARED).json()["link"]).json()["id"]
+    assert post(site, "busy", HERE, question=question).json() == {"stage": "city"}
+    assert (reach(site, NEARBY), reach(site, FAR)) == (1, 0)
+    later(site, 2)
+    assert reach(site, FAR) == 0
+    later(site, 4)
+    assert (reach(site, NEARBY), reach(site, FAR)) == (1, 1)  # whoever was asked first can still accept
+    assert post(site, "accept", NEARBY, question=question).status_code == 200
+
+
+def test_all_three_steps_come_one_after_the_other(site):
+    colleague = passes.invite("Dr. Uma Sen", "TSMC 6", "city kidney care", "kidneys", "Hyderabad")
+    on_call(site, colleague, NEARBY, FAR)
+    question = ask(site, add(site, clinic=HERE, **SHARED).json()["link"]).json()["id"]
+    assert post(site, "busy", HERE, question=question).json() == {"stage": "clinic"}
+    for doctor, stage in ((colleague, "city"), (NEARBY, "all"), (FAR, "nobody")):
+        assert post(site, "accept", doctor, question=question).status_code == 200
+        assert post(site, "busy", doctor, question=question).json() == {"stage": stage}
+
+
+def test_without_a_city_nobody_counts_as_near(site):
+    on_call(site, FAR)
+    _, question = asked(site)  # neither of the two has a city
+    assert post(site, "busy", OWN, question=question).json() == {"stage": "all"}
+
+
+@pytest.mark.parametrize(
+    ("one", "other", "yes"),
+    [("Bangalore", "BENGALURU ", True), ("New  Delhi", "delhi", True), ("Warangal", "Hyderabad", False), ("", "", False)],
+)
+def test_one_city_can_be_written_in_two_ways(one, other, yes):
+    assert cities.same(one, other) is yes
+
+
+def test_a_question_saved_when_families_were_told_still_opens():
+    old = {"patient": "p", "medicines": [], "language": "te", "said": "?", "told": ["clinic", "family"]}
+    old["log"] = [{"what": "told", "to": ["family"]}, {"what": "told", "to": ["clinic", "family"]}, {"what": "asked"}]
+    found = Question.model_validate(old)
+    assert found.told == ["clinic"] and [event.to for event in found.log] == [["clinic"], []]
+
+
+def test_there_is_no_family_page(site):
+    assert "family" not in add(site).json()
+    assert site.get("/family").status_code == 404

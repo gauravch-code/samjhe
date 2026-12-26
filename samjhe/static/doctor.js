@@ -1,6 +1,7 @@
 // The doctor's page: questions arrive by themselves, and nothing is sent before the doctor has checked it.
 "use strict";
 const EVERY = 4000;  // milliseconds between looks for news
+const SOON = 1200;  // while something is still being translated
 const pass = ownLink("doctor");
 const cards = new Map();  // question id -> what is on the screen, and what the doctor has typed so far
 let news = null, timer = null, talking = null;
@@ -109,12 +110,14 @@ function drawCard(card) {
   card.error = make("p", "", "error");
   card.error.setAttribute("role", "alert");
   const asks = [];
-  if (!q.shown) asks.push(make("p", t("docUntranslated"), "error"));
+  if (q.translating && !q.shown) asks.push(make("p", t("docWorking"), "note"));
+  else if (!q.shown) asks.push(make("p", t("docUntranslated"), "error"));
   else if (q.said !== q.shown) asks.push(said(t("docWords", inWords(q.language)), q.said, q.language));
   if (q.said_unsure) asks.push(make("p", t("docUnsure"), "error"));
   else if (q.said_differs) asks.push(make("p", t("docLost"), "error"));
   const understood = q.back ? [said(t("docUnderstood"), q.back_shown || q.back, q.back_shown ? helper : q.language, "strong")] : [];
-  if (q.back && !q.back_shown) understood.push(make("p", t("docUntranslated"), "error"));
+  if (q.back && q.translating && !q.back_shown) understood.push(make("p", t("docWorking"), "note"));
+  else if (q.back && !q.back_shown) understood.push(make("p", t("docUntranslated"), "error"));
   else if (q.back !== q.back_shown) understood.push(said(t("docWords", inWords(q.language)), q.back, q.language));
   if (q.back_unsure) understood.push(make("p", t("docUnsure"), "error"));
   else if (q.back_differs) understood.push(make("p", t("docLost"), "error"));
@@ -270,7 +273,7 @@ async function look() {
     if (news) $("inboxError").textContent = explainFailure(error); else wait.failed(error);
   }
   clearTimeout(timer);
-  timer = setTimeout(look, EVERY);
+  timer = setTimeout(look, news?.questions.some((q) => q.translating) ? SOON : EVERY);
 }
 function drawDoctor() {
   $("doctorName").textContent = nameOf(news);
@@ -282,8 +285,9 @@ function drawDoctor() {
   $("trying").hidden = !news.tries.length;
   $("openSecond").href = `${location.origin}/doctor#${news.second_link}`;
   $("openBoth").href = `${location.origin}/try#${pass}`;
-  $("helpsText").textContent = t(news.helps ? "docHelpsOn" : "docHelpsWhy");
-  $("helpsButton").textContent = t(news.helps ? "docHelpsStop" : "docHelpsStart");
+  $("helpsNear").checked = news.colleagues;
+  $("helpsFar").checked = news.elsewhere;
+  $("helpsElse").hidden = news.practice;  // the demo has one clinic
   drawWaits();
   drawMail();
   drawVoice();
@@ -304,7 +308,7 @@ async function choose(url, fields) {
   try { await post(url, json({ doctor: pass, ...fields })); } catch (error) { sayProblem(error); }
   await look();
 }
-$("helpsButton").onclick = async () => { $("helpsButton").disabled = true; await choose("/api/doctor/helps", { on: !news.helps }); $("helpsButton").disabled = false; };
+for (const [id, whose] of [["helpsNear", "colleagues"], ["helpsFar", "elsewhere"]]) $(id).onchange = async () => { $(id).disabled = true; await choose("/api/doctor/helps", { whose, on: $(id).checked }); $(id).checked = news[whose]; $(id).disabled = false; };
 const isEmail = (text) => /^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+$/.test(text.trim());
 // Only where the site can send emails, and never in the demo.
 function drawMail() {
@@ -482,8 +486,12 @@ function drawCards() {
   // The next patient's question starts at the top, so that the doctor sees whose it is.
   if (before && opened !== before && $("cards").getBoundingClientRect().top < 0) $("cards").scrollIntoView({ block: "start" });
   const waiting = list.filter(needsMe).length + news.offers.length;
-  const text = list.length || news.offers.length ? (waiting ? t("docWaiting", waiting) : "") : t("docNone");
+  const text = list.length || news.offers.length ? (waiting ? t("docWaiting", waiting) : "") : t(framed ? "tryWaits" : "docNone");
   if ($("waiting").textContent !== text) $("waiting").textContent = text;
+  // In the demo the other side is empty until somebody asks.
+  const none = framed && !list.length && !news.offers.length;
+  $("inbox").classList.toggle("none", none);
+  if (!none) $("inbox").querySelector(":scope>.ic")?.remove(); else if (!$("inbox").querySelector(":scope>.ic")) $("waiting").before(lineIcon("doctor"));
   $("waiting").classList.toggle("quiet", waiting === 1 && list.length > 0);  // one question needs no counting, but screen readers say that it came
   document.title = `${waiting ? `(${waiting}) ` : ""}${t("docTitle")}`;
 }
@@ -537,15 +545,17 @@ function openJoin(yes) {
 }
 $("openJoin").onclick = () => openJoin(true);
 $("joinBack").onclick = () => openJoin(false);
+// A field that is being corrected is not marked as wrong any more.
+$("join").oninput = ({ target }) => { target.removeAttribute("aria-invalid"); $("joinError").textContent = ""; };
 $("join").onsubmit = async (event) => {
   event.preventDefault();
-  const fields = [...$("join").querySelectorAll("input, select")], empty = fields.find((field) => field.value.trim().length < (field.tagName === "SELECT" ? 1 : 2));
+  const fields = [...$("join").querySelectorAll(".field :is(input, select)")], empty = fields.find((field) => field.value.trim().length < (field.tagName === "SELECT" ? 1 : 2));
   const phone = $("joinPhone").value.trim(), bad = empty ?? (!/^[+\d][\d -]{4,18}$/.test(phone) ? $("joinPhone") : isEmail($("joinEmail").value) ? null : $("joinEmail"));
   for (const field of fields) if (field === bad) field.setAttribute("aria-invalid", "true"); else field.removeAttribute("aria-invalid");
   $("joinError").textContent = bad ? t(empty ? "joinMissing" : bad === $("joinEmail") ? "joinBadEmail" : "clinicBadPhone") : "";
   if (bad) return bad.focus();
   $("joinSend").disabled = true;
-  try { location.hash = (await (await post("/api/team/join", json({ language: helper, ...Object.fromEntries(fields.map((field) => [field.name, field.value.trim()])) }))).json()).doctor; }
+  try { location.hash = (await (await post("/api/team/join", json({ language: helper, elsewhere: $("joinHelps").checked, ...Object.fromEntries(fields.map((field) => [field.name, field.value.trim()])) }))).json()).doctor; }
   catch (error) { $("joinError").textContent = explainFailure(error); }
   $("joinSend").disabled = false;
 };
@@ -554,12 +564,7 @@ $("paste").querySelector("form").onsubmit = (event) => {
   const given = $("pasted").value.trim().split("#").pop();
   if (given.includes(".")) location.hash = given; else $("pasted").focus();
 };
-$("practice").onclick = async () => {
-  $("practice").disabled = true;
-  try { await openDemo("doctor"); }
-  catch (error) { $("gateError").textContent = explainFailure(error); }
-  $("practice").disabled = false;
-};
+$("practice").onclick = () => openDemo("doctor");
 function setLanguage(code) {
   if (talking) return;
   helper = reads = code;

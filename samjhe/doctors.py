@@ -65,9 +65,11 @@ class Doctor(BaseModel):
     council: str = ""  # where they are registered
     specialty: Specialty | None = None
     clinic: str = ""
+    city: str = ""
     phone: str = ""
     email: str = ""  # for alerts
     language: str = "en"  # of those emails
+    elsewhere: bool = False  # wants to help patients of other clinics, from the day they are let in
     state: Literal["waiting", "checked", "stopped"] = "waiting"
     turn: int = 0  # goes up with each new link, and then the older ones no longer work
     made: float = Field(default_factory=time.time)
@@ -76,6 +78,10 @@ class Doctor(BaseModel):
     def link(self) -> str:
         about = passes.Pass("doctor", self.name, self.registration, False, self.room, clinic=self.clinic)
         return passes.write(replace(about, turn=self.turn, listed=True))
+
+    def today(self) -> passes.Pass:
+        """This doctor with everything the list knows now, to compare with others."""
+        return _as_listed(passes.Pass("doctor", "", "", False, self.room, turn=self.turn, listed=True), self)
 
 
 def shelf(practice_room: str = "") -> str:
@@ -101,7 +107,7 @@ async def listed_doctor(request: Request, who: passes.Pass) -> Doctor | None:
         return None  # refused, or never checked
     # Made by hand with `python -m samjhe.passes`, which is done only after checking the medical register.
     known = who.specialty if who.specialty in set(Specialty) else None
-    doctor = Doctor(room=who.room, name=who.name, registration=who.registration, specialty=known, clinic=who.clinic, state="checked")
+    doctor = Doctor(room=who.room, name=who.name, registration=who.registration, specialty=known, clinic=who.clinic, city=who.city, state="checked")
     await keep_doctor(request, doctor)
     return doctor
 
@@ -115,7 +121,7 @@ async def now(request: Request, who: passes.Pass) -> passes.Pass | None:
 
 
 def _as_listed(who: passes.Pass, doctor: Doctor) -> passes.Pass:
-    return replace(who, name=doctor.name, registration=doctor.registration, clinic=doctor.clinic, specialty=doctor.specialty or "")
+    return replace(who, name=doctor.name, registration=doctor.registration, clinic=doctor.clinic, city=doctor.city, specialty=doctor.specialty or "")
 
 
 async def allowed(request: Request, given: str, *kinds: str) -> passes.Pass:
@@ -130,7 +136,7 @@ async def allowed(request: Request, given: str, *kinds: str) -> passes.Pass:
         raise HTTPException(403, BAD_PASS)
     if doctor.state == "waiting":
         raise HTTPException(403, NOT_CHECKED)
-    # The clinic, the patient and the family keep their pages: somebody may still have to call.
+    # The clinic and the patient keep their pages: somebody may still have to call.
     if doctor.state == "stopped" and who.kind == "doctor":
         raise HTTPException(403, STOPPED)
     return _as_listed(who, doctor)

@@ -8,13 +8,14 @@ import json
 import re
 import secrets
 import time
-from typing import Annotated
+from contextlib import asynccontextmanager
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, File, Form, HTTPException, Request, Response, UploadFile
 from pydantic import BaseModel, Field
 
 from . import config, passes
-from .doctors import Given, allowed, still_answers
+from .doctors import AGAIN, Given, allowed, still_answers
 from .languages import Language
 from .sarvam import SarvamError
 from .store import DAY, KEEP, KEEP_PRACTICE
@@ -27,6 +28,7 @@ SAMPLES = config.ROOT / "samjhe" / "static" / "practice"
 
 PHONE = r"^[+\d][\d -]{4,18}$|^$"
 
+NO_NAME = ("agree", "Write the patient's name, and ask if they agree.")
 NO_PATIENT = ("patient", "This patient is no longer here.")
 
 router = APIRouter()
@@ -35,6 +37,19 @@ router = APIRouter()
 class Report(BaseModel):
     id: str
     kind: str
+
+
+class Entry(BaseModel):
+    """What a patient agreed to, or what the clinic corrected. Entries are only ever added.
+
+    It says when, and from which page. It cannot say which person, because pages open with a link and not a sign-in.
+    """
+
+    at: float = Field(default_factory=time.time)
+    what: Literal["agreed", "shares", "shares_not", "corrected"]
+    page: str = ""  # assistant or doctor
+    words: str = ""  # the sentence that was ticked, exactly as the page showed it
+    before: dict[str, str] = {}  # what was corrected, as it was
 
 
 class Patient(BaseModel):
@@ -46,7 +61,11 @@ class Patient(BaseModel):
     share: bool = False  # may another checked doctor see the papers and answer?
     phone: str = ""
     read: bool = False  # the patient agreed that Sarvam reads the medicine names in their papers
+    history: list[Entry] = []
     made: float = Field(default_factory=time.time)
+
+    def noted(self, who: passes.Pass, what: str, **more) -> None:
+        self.history.append(Entry(what=what, page=who.kind, **more))
 
 
 def keep_for(who: passes.Pass) -> float:
@@ -69,6 +88,20 @@ async def _patient(request: Request, who: passes.Pass, key: str) -> Patient:
     return found
 
 
+@asynccontextmanager
+async def changing_patient(request: Request, who: passes.Pass, key: str):
+    """One change to one patient. Refused if somebody else changed or removed them at the same moment."""
+    store = request.app.state.store
+    if not (found := await store.look("patient", who.room, key)):
+        raise HTTPException(404, NO_PATIENT)
+    patient = Patient.model_validate_json(found[0])
+    yield patient
+    data = patient.model_dump_json().encode()
+    if not await store.save("patient", who.room, key, data, made=patient.made, keep=keep_for(who), old=found[1]):
+        await _patient(request, who, key)  # says so if they were removed
+        raise HTTPException(409, AGAIN)
+
+
 def kind_of(data: bytes) -> str | None:
     """What a file really is, whatever its name says."""
     for start, kind in ((b"\xff\xd8\xff", "image/jpeg"), (b"\x89PNG\r\n\x1a\n", "image/png"), (b"%PDF-", "application/pdf")):
@@ -77,7 +110,8 @@ def kind_of(data: bytes) -> str | None:
     return None
 
 
-async def _add_reports(request: Request, who: passes.Pass, patient: Patient, files: list[UploadFile]) -> None:
+async def _save_reports(request: Request, who: passes.Pass, patient: Patient, files: list[UploadFile]) -> list[Report]:
+    """Saves the files, but not yet that they belong to this patient."""
     ready = []
     for file in files:
         data = await file.read(MAX_REPORT_BYTES + 1)
@@ -95,11 +129,13 @@ async def _add_reports(request: Request, who: passes.Pass, patient: Patient, fil
         whole = report.kind.encode() + b"\n" + data
         # A report never outlives its patient.
         await store.save("report", who.room, report.id, whole, parent=patient.id, made=patient.made, keep=keep_for(who))
-        patient.reports.append(report)
-    await save_patient(request, who, patient)
+    return [report for report, _ in ready]
+
+
+def _start_reading(request: Request, who: passes.Pass, patient: Patient, reports: list[Report]) -> None:
     if patient.read:
-        for report, data in ready:
-            reading = asyncio.create_task(_read_names(request, who, patient, report, data))
+        for report in reports:
+            reading = asyncio.create_task(_read_names(request, who, patient, report))
             _readings.add(reading)
             reading.add_done_callback(_readings.discard)
 
@@ -110,12 +146,20 @@ _readings: set[asyncio.Task] = set()
 MOST_NAMES = 60
 
 
-async def _read_names(request: Request, who: passes.Pass, patient: Patient, report: Report, data: bytes) -> None:
-    """Only the names are kept. The doctor still sees the paper itself, and never what was read from it."""
-    try:
-        found, _ = await request.app.state.sarvam.read_prescription(data, f"paper.{report.kind.split('/')[-1]}", report.kind)
-    except SarvamError:
-        return  # most papers have no medicines on them. The doctor can answer without this.
+async def _read_names(request: Request, who: passes.Pass, patient: Patient, report: Report) -> None:
+    """Only the names are kept. The doctor still sees the paper itself, and never what was read from it.
+
+    A clinic can add hundreds of papers in a morning. They wait here for their turn, so that questions do not wait
+    behind them. The paper is opened only then: hundreds of them would fill the memory, and some are removed by then.
+    """
+    sarvam = request.app.state.sarvam
+    async with sarvam.papers:
+        if not (whole := await request.app.state.store.load("report", who.room, report.id)):
+            return
+        try:
+            found, _ = await sarvam.read_prescription(whole.partition(b"\n")[2], f"paper.{report.kind.split('/')[-1]}", report.kind)
+        except SarvamError:
+            return  # most papers have no medicines on them. The doctor can answer without this.
     if (names := [draft.name for draft in found]) and await find_patient(request, who.room, patient.id):
         kept = json.dumps(names).encode()
         await request.app.state.store.save("names", who.room, f"names-{report.id}", kept, parent=patient.id, made=patient.made, keep=keep_for(who))
@@ -151,6 +195,8 @@ async def fill_practice(request: Request, who: passes.Pass) -> None:
     await store.save("filled", who.room, f"filled-{who.room}", b"yes", made=now, keep=KEEP_PRACTICE)
     for at, (name, note, language, samples) in enumerate(MADE_UP):
         patient = Patient(name=name, note=note, language=language, share=True, made=now - at)
+        patient.noted(who, "agreed")
+        patient.noted(who, "shares")
         for sample in samples:
             report = Report(id=secrets.token_urlsafe(12), kind="image/png")
             # The picture itself is part of the site, so only its name is kept.
@@ -170,9 +216,9 @@ class About(Opened):
     patient: str = Field(max_length=60)
 
 
-def _shown(who: passes.Pass, patient: Patient) -> dict:
+def shown(who: passes.Pass, patient: Patient) -> dict:
     left = (patient.made + keep_for(who) - time.time()) / DAY
-    return {**patient.model_dump(exclude={"made", "read"}), "link": who.for_patient(patient.id), "family": who.for_family(patient.id), "days_left": max(1, round(left))}
+    return {**patient.model_dump(exclude={"made", "read"}), "link": who.for_patient(patient.id), "days_left": max(1, round(left))}
 
 
 async def patients_of(request: Request, who: passes.Pass) -> list[Patient]:
@@ -184,7 +230,7 @@ async def patients_of(request: Request, who: passes.Pass) -> list[Patient]:
 async def open_clinic(request: Request, opened: Opened):
     who = await allowed(request, opened.clinic, "assistant", "doctor")
     patients = sorted(await patients_of(request, who), key=lambda patient: -patient.made)
-    return {**who.about(), "patients": [_shown(who, patient) for patient in patients]}
+    return {**who.about(), "patients": [shown(who, patient) for patient in patients]}
 
 
 @router.post("/api/clinic/patient")
@@ -197,17 +243,24 @@ async def add_patient(
     note: Annotated[str, Form(max_length=400)] = "",
     share: Annotated[bool, Form()] = False,
     phone: Annotated[str, Form(max_length=20, pattern=PHONE)] = "",
+    words: Annotated[str, Form(max_length=1_000)] = "",
+    share_words: Annotated[str, Form(max_length=1_000)] = "",
     files: Annotated[list[UploadFile], File()] = [],  # noqa: B006
 ):
     who = await allowed(request, clinic, "assistant", "doctor")
     await still_answers(request, who)
     patient = Patient(name=" ".join(name.split()), note=note.strip(), language=language, share=share, phone=phone, read=agreed)
     if not patient.name or not agreed:
-        raise HTTPException(422, ("agree", "Write the patient's name, and ask if they agree."))
+        raise HTTPException(422, NO_NAME)
     if len(await request.app.state.store.all("patient", who.room)) >= (MOST_IN_PRACTICE if who.practice else MOST_PATIENTS):
         raise HTTPException(507, ("no_space", "There is no space left for reports. Remove patients you no longer need."))
-    await _add_reports(request, who, patient, files)
-    return _shown(who, patient)
+    patient.noted(who, "agreed", words=words)
+    if share:
+        patient.noted(who, "shares", words=share_words)
+    patient.reports = await _save_reports(request, who, patient, files)
+    await save_patient(request, who, patient)
+    _start_reading(request, who, patient, patient.reports)
+    return shown(who, patient)
 
 
 @router.post("/api/clinic/reports")
@@ -218,9 +271,34 @@ async def add_reports(
     files: Annotated[list[UploadFile], File()],
 ):
     who = await allowed(request, clinic, "assistant", "doctor")
-    found = await _patient(request, who, patient)
-    await _add_reports(request, who, found, files)
-    return _shown(who, found)
+    added = await _save_reports(request, who, await _patient(request, who, patient), files)
+    async with changing_patient(request, who, patient) as found:
+        found.reports += added
+    _start_reading(request, who, found, added)
+    return shown(who, found)
+
+
+class Details(About):
+    name: str = Field(max_length=80)
+    phone: str = Field(max_length=20, pattern=PHONE)
+    language: Language
+    note: str = Field(max_length=400)
+
+
+@router.post("/api/clinic/correct")
+async def correct_patient(request: Request, wanted: Details):
+    """Corrects what was written about a patient. Their papers, questions and link stay as they are."""
+    who = await allowed(request, wanted.clinic, "assistant", "doctor")
+    if not (name := " ".join(wanted.name.split())):
+        raise HTTPException(422, NO_NAME)
+    now = {"name": name, "phone": wanted.phone.strip(), "language": wanted.language, "note": wanted.note.strip()}
+    async with changing_patient(request, who, wanted.patient) as patient:
+        before = {field: str(getattr(patient, field)) for field, value in now.items() if getattr(patient, field) != value}
+        if before:
+            patient.noted(who, "corrected", before=before)
+            for field, value in now.items():
+                setattr(patient, field, value)
+    return shown(who, patient)
 
 
 async def show_report(request: Request, room: str, key: str) -> Response:

@@ -38,8 +38,10 @@
     <div class="field"><label for="joinNumber" data-t="joinNumber"></label><input id="joinNumber" name="registration" maxlength="100" autocomplete="off" required></div>
     <div class="field"><label for="joinSpecialty" data-t="joinSpecialty"></label><select id="joinSpecialty" name="specialty" required></select></div>
     <div class="field"><label for="joinClinic" data-t="joinClinic"></label><input id="joinClinic" name="clinic" maxlength="100" autocomplete="organization" required></div>
+    <div class="field"><label for="joinCity" data-t="joinCity"></label><input id="joinCity" name="city" maxlength="100" autocomplete="address-level2" required></div>
     <div class="field"><label for="joinPhone" data-t="joinPhone"></label><input id="joinPhone" name="phone" type="tel" maxlength="20" autocomplete="tel" required></div>
     <div class="field"><label for="joinEmail" data-t="joinEmail"></label><input id="joinEmail" name="email" type="email" maxlength="200" autocomplete="email" required></div>
+    <label class="check"><input type="checkbox" id="joinHelps"><span data-t="joinHelps"></span></label>
     <p class="error" id="joinError" role="alert"></p>
     <div class="actions"><button id="joinSend" class="solid big" data-t="joinSend"></button></div>
     </div>
@@ -81,7 +83,7 @@
         <p id="voiceKept" class="fine" data-t="voiceKept"></p><p id="voiceDone" role="status"></p>
       </details>
       <details id="assistant"><summary data-t="docAssistant"></summary><p data-t="docAssistantAbout"></p><div class="actions"><button id="sendAssistant" class="second" data-t="docAssistantSend"></button><a id="openAssistant" class="second" target="_blank" data-t="docAssistantOpen"></a></div><p id="assistantDone" role="status"></p></details>
-      <details id="helping"><summary data-t="docHelps"></summary><p id="helpsText"></p><div class="actions"><button id="helpsButton" class="second"></button></div></details>
+      <details id="helping"><summary data-t="docHelps"></summary><p data-t="docHelpsWhy"></p><label class="check"><input type="checkbox" id="helpsNear"><span data-t="docHelpsNear"></span></label><label class="check" id="helpsElse"><input type="checkbox" id="helpsFar"><span data-t="docHelpsFar"></span></label></details>
       <details><summary data-t="docWait"></summary><fieldset id="waits"><legend class="quiet" data-t="docWait"></legend><p data-t="docWaitWhy"></p><div></div></fieldset></details>
       <details id="trying" hidden><summary data-t="docTry"></summary><p data-t="docTryAbout"></p><ul id="tries"></ul><p id="tryDone" role="status"></p><div class="actions"><a id="openSecond" class="second" target="_blank" data-t="docSecond"></a><a id="openBoth" class="second" target="_blank" data-t="docBothSides"></a></div></details>
     </aside>

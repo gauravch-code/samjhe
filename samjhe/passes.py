@@ -2,8 +2,7 @@
 
 - A doctor asks to join. Their link opens nothing until a person has checked them (team.py).
 - The doctor's page makes a link for their assistant, who can add patients but not answer them.
-- The assistant's page makes a link for each patient, who can only ask, and one for their family,
-  who are only told when the patient needs a call.
+- The assistant's page makes a link for each patient, who can only ask.
 
 Each link says who it is for, sealed with a secret that only the server knows. Changing one letter
 breaks the seal, so a patient cannot turn their own link into a doctor's. A doctor who is somebody's
@@ -18,6 +17,7 @@ It can also make a doctor's link directly, after you have checked them yourself:
     uv run python -m samjhe.passes "Dr. Asha Rao" "TSMC 12345" "Example Clinic, Warangal" cardiology
 
 Doctors given the same clinic name are colleagues: they are asked first when one of them is busy.
+The city can follow the specialty. Then doctors of the same city are asked before others.
 """
 
 import base64
@@ -38,7 +38,7 @@ TEAM_DAYS = 90  # the link that lets doctors in is the most powerful one, so it 
 
 @dataclass(frozen=True)
 class Pass:
-    kind: str  # doctor, assistant, person, family, or team: whoever checks the doctors
+    kind: str  # doctor, assistant, person, or team: whoever checks the doctors
     name: str  # the doctor's
     registration: str
     practice: bool  # a pretend doctor, for trying the site. Every screen says so.
@@ -50,6 +50,7 @@ class Pass:
     turn: int = 0  # which of the doctor's links this is. Only the newest works.
     listed: bool = False  # opens nothing unless this doctor is on the list
     until: float = 0
+    city: str = ""  # as the doctor wrote it
 
     def about(self) -> dict:
         # A practice clinic has two pretend doctors, so that a question can go from one to the other.
@@ -75,9 +76,6 @@ class Pass:
     def for_patient(self, patient: str) -> str:
         return write(replace(self, kind="person", patient=patient))
 
-    def for_family(self, patient: str) -> str:
-        return write(replace(self, kind="family", patient=patient))
-
 
 def _seal(body: str) -> str:
     seal = hmac.new(config.DOCTOR_SECRET.encode(), body.encode(), hashlib.sha256).digest()
@@ -97,9 +95,9 @@ def read(text: str, *kinds: str) -> Pass | None:
     return found if found.kind in kinds and not 0 < found.until < time.time() else None
 
 
-def invite(name: str, registration: str, clinic: str = "", specialty: str = "") -> str:
+def invite(name: str, registration: str, clinic: str = "", specialty: str = "", city: str = "") -> str:
     """The private link of a real doctor whom we have checked ourselves."""
-    return write(Pass("doctor", name, registration, False, secrets.token_urlsafe(12), clinic=" ".join(clinic.split()), specialty=specialty))
+    return write(Pass("doctor", name, registration, False, secrets.token_urlsafe(12), clinic=" ".join(clinic.split()), specialty=specialty, city=" ".join(city.split())))
 
 
 def team(name: str, practice: bool = False) -> str:
@@ -122,10 +120,11 @@ if __name__ == "__main__":
         sys.exit("Set DOCTOR_SECRET in .env first, to the same value as on the website.")
     if len(given) == 2 and given[0] == "team" and given[1]:
         print(f"{config.SITE_URL}/team#{team(given[1])}")
-    elif len(given) == 4 and all(given) and given[3] in set(Specialty):
+    elif len(given) in (4, 5) and all(given) and given[3] in set(Specialty):
         print(f"{config.SITE_URL}/doctor#{invite(*given)}")
     else:
         sys.exit(f"""Give either of these:
   team "Your name"
-  "Dr. Asha Rao" "TSMC 12345" "Example Clinic" cardiology
+  "Dr. Asha Rao" "TSMC 12345" "Example Clinic" cardiology "Hyderabad"
+The city is optional: with it, doctors of the same city are asked before others.
 The specialty is one of: {", ".join(Specialty)}""")

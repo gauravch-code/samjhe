@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,viewport-fit=cover">
-<meta name="robots" content="noindex">
 <title>Samjhe?</title>
 <link rel="icon" href="/static/mark.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,31 +10,23 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Hanken+Grotesk:wght@400..700&family=Anek+Devanagari:wght@400..700&family=Anek+Telugu:wght@400..700&family=Anek+Tamil:wght@400..700&family=Tiro+Devanagari+Hindi&family=Tiro+Telugu&family=Tiro+Tamil&display=swap">
 <link rel="stylesheet" href="/static/style.css">
 <style>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
-<link rel="manifest" href="/static/doctor.webmanifest">
-<link rel="apple-touch-icon" href="/static/icons/icon-180.png">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#dce8f4">
 </head>
-<body data-screen="family">
+<body data-screen="privacy">
 <header><a class="brand" href="/" lang="en">Samjhe?</a><nav><div id="languages" role="group" data-t-label="chooseLanguage"></div></nav></header>
 <main>
-  <section id="family" class="door">
-    <div id="noLink" hidden><h1 data-t="noLinkTitle"></h1><p data-t="noLinkFamily"></p></div>
-    <p class="error" id="familyError" role="alert"></p>
-    <div id="familyHere" hidden>
-      <h1 id="familyTitle" tabindex="-1"></h1>
-      <div id="familyNow" role="status"></div>
-      <div id="reach"><p id="alertsText" role="status"></p><div class="actions"><button id="alertsButton" class="solid big" hidden></button></div></div>
-      <p class="fine" data-t="familyFine"></p>
-    </div>
-    <div id="visit" class="actions" hidden><button id="tryFamily" class="solid big" data-t="openFamily"></button></div>
-  </section>
+  <article id="privacy">
+    <button id="goBack" class="plain" data-t="back" hidden></button>
+    <h1 data-t="privacyLink"></h1>
+    <p id="byMachine" class="fine" hidden></p>
+    <p id="privacyLead"></p>
+    <div id="privacyParts"></div>
+    <p><a id="privacyAsk" class="plain" href="https://github.com/gauravch-code/samjhe/issues" rel="noopener"></a></p>
+    <p id="privacyPublic" class="fine"></p>
+  </article>
 </main>
 <script src="/static/words.js"></script>
 <script src="/static/common.js"></script>
-<script src="/static/pages.js"></script>
-<script src="/static/phone.js"></script>
-<script src="/static/family.js"></script>
+<script src="/static/privacy.js"></script>
 </body>
 </html>

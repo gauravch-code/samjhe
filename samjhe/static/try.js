@@ -1,7 +1,12 @@
-// The patient's phone and the doctor's screen next to each other, in one made-up clinic.
+// The demo: a visitor takes the place of the patient, the doctor or the clinic, all in one made-up clinic.
+// That place has the wide side of the page, and who is on the other end is beside it.
 // On a phone there is room for one screen at a time.
 "use strict";
-let doctor = location.hash.slice(1), places = [], open = { left: "", right: "first" }, onPhone = "left";
+let doctor = location.hash.slice(1) || demoDoctor(), places = [], open = { left: "", right: "first" };
+const ROLES = ["patient", "doctor", "clinic"], wanted = new URLSearchParams(location.search).get("as");
+let role = ROLES.includes(wanted) ? wanted : "patient";
+const side = () => (role === "patient" ? "left" : "right");
+const roleOf = (place) => (place.side === "left" ? "patient" : place.id === "clinic" ? "clinic" : "doctor");
 let more = false;  // show every patient and every doctor, not only the two this is about
 let next = "";  // the screen to open now, if it is not the one on view
 const frames = new Map();  // each page opens once and stays open, so nothing is lost when switching
@@ -37,23 +42,39 @@ function tab(place, chosen, act) {
   return b;
 }
 function draw() {
-  // A second doctor and the clinic appear when the story needs them.
-  const needed = (place) => more || place.id === "first" || place.id === open[place.side] || place.id === next || place.waiting;
-  const people = places.filter((place) => place.side === "left"), rooms = places.filter((place) => place.side === "right" && needed(place));
+  // The second doctor appears when the story needs one.
+  const needed = (place) => roleOf(place) === "doctor" && (more || place.id === "first" || place.id === open.right || place.id === next || place.waiting);
+  const people = places.filter((place) => place.side === "left"), rooms = places.filter(needed);
   $("people").hidden = !more;
-  $("rooms").hidden = rooms.length < 2;
+  $("rooms").hidden = rooms.length < 2 || role === "clinic";
   $("more").hidden = more;
   for (const place of places) if (place.id === open[place.side]) frame(place);
   for (const [id, box] of frames) box.hidden = !Object.values(open).includes(id);
   const focused = document.activeElement?.dataset?.id;
-  const pick = (place) => () => { open[place.side] = place.id; onPhone = place.side; draw(); guide(); toScreens(); };
+  const pick = (place) => () => { open[place.side] = place.id; draw(); guide(); toScreens(); };
   $("people").replaceChildren(...people.map((place) => tab(place, place.id === open.left, pick(place))));
   $("rooms").replaceChildren(...rooms.map((place) => tab(place, place.id === open.right, pick(place))));
-  // On a phone: the patient, then everyone else.
-  const patient = people.find((place) => place.id === open.left);
-  $("sides").replaceChildren(...[patient, ...rooms].map((place) => tab(place, place.side === onPhone && place.id === open[place.side], pick(place))));
-  $("screens").dataset.side = onPhone;
+  $("sides").replaceChildren(...ROLES.map(roleButton));
+  $("screens").dataset.main = side();
   if (focused) [...document.querySelectorAll(`[data-id="${focused}"]`)].find((b) => b.offsetParent)?.focus();
+}
+function roleButton(who) {
+  const wants = places.find((place) => place.id === next), waiting = who === role ? 0 : places.reduce((sum, place) => sum + (roleOf(place) === who && place.waiting || 0), 0);
+  const b = button("", `as${wants && roleOf(wants) === who && who !== role ? " next" : ""}`, () => take(who)), words = make("span");
+  b.setAttribute("aria-pressed", who === role);
+  b.dataset.id = who;
+  words.append(make("b", t(`go${start(who)}`)), make("small", t("asLine")[who]));
+  b.append(lineIcon(who), words, ...(waiting ? [make("span", String(waiting), "count")] : []));
+  return b;
+}
+function take(who) {
+  role = who;
+  if (who === "clinic") open.right = "clinic";
+  else if (open.right === "clinic" || who === "doctor") open.right = next === "second" ? "second" : "first";
+  if (who === "patient" && next.startsWith("person")) open.left = next;
+  history.replaceState(null, "", `?as=${who}${location.hash}`);
+  draw();
+  guide();
 }
 // A new step starts at the top of the screens, under the line that says what to do.
 function toScreens(down = 0) {  // `down` is how far down in the screen the wanted place is
@@ -62,7 +83,7 @@ function toScreens(down = 0) {  // `down` is how far down in the screen the want
 }
 // What to do next, in one sentence. It follows the patient whose screen is open.
 let lastStep = "";
-const STEPS = { say: 0, here: 1, alerted: 1, away: 1, looking: 1, taken: 1, nobody: 1, called: 1, answered: 2, said_back: 3, again: 3, helped: 4, understood: 4 };
+const LAST = 4, STEPS = { say: 0, here: 1, alerted: 1, away: 1, looking: 1, taken: 1, nobody: 1, called: 1, answered: 2, said_back: 3, again: 3, helped: 4, understood: 4 };
 function guide() {
   const person = places.find((place) => place.id === open.left), { step: now, by } = frames.get(open.left)?.contentDocument?.body?.dataset ?? {};
   if (!(now in STEPS)) return;
@@ -73,21 +94,18 @@ function guide() {
   const explains = now === "said_back" && ["first", "second"].some((id) => frames.get(id)?.contentWindow.explaining?.(person.name()));
   const step = now === "nobody" && clinic.had && !clinic.waiting ? "called" : explains ? "again" : now === "understood" && frames.get("first")?.contentWindow.unread?.(person.name()) ? "helped" : now;
   const who = { say: person.id, answered: person.id, understood: person.id, looking: "second", taken: "second", nobody: "clinic", called: "clinic", said_back: by, again: by }[step] ?? "first";
-  const place = places.find((other) => other.id === who), onView = open[place.side] === who && (!small.matches || onPhone === place.side);
+  const place = places.find((other) => other.id === who), idle = role === "clinic" && ["say", "understood"].includes(step);
+  const onView = idle || open[place.side] === who && (!small.matches || side() === place.side);  // nobody has to ask first to look around in the clinic
   if (next !== (onView ? "" : who)) { next = onView ? "" : who; draw(); }
-  const seen = [helper, person.id, step, next, small.matches].join(), at = STEPS[step], names = t("trySteps");
-  if ($("guide").dataset.seen === seen) return;
-  $("guide").dataset.seen = seen;
-  $("guide").hidden = false;
-  $("steps").replaceChildren(...names.map((name, i) => {
-    const li = make("li", name, i < at ? "done" : "");
-    if (i === at) li.setAttribute("aria-current", "step");
-    return li;
-  }));
-  const say = t("tryNow")[step] ?? t("tryNow").own, tabName = place.name();
+  const seen = [helper, role, person.id, step, next, small.matches].join(), at = STEPS[step] + 1;
+  if ($("now").dataset.seen === seen) return;
+  $("now").dataset.seen = seen;
+  $("now").hidden = false;
+  const say = t("tryNow")[step] ?? t("tryNow").own, tabName = roleOf(place) === role ? place.name() : t(`go${start(roleOf(place))}`);
   if (lastStep && lastStep !== `${person.id} ${step}`) setTimeout(toScreens, 60);  // once the new words have their place
   lastStep = `${person.id} ${step}`;
-  $("now").textContent = `${next ? `${t("tryOpen", tabName)} ` : ""}${say(person.name())}`;
+  const line = idle ? t("tryClinicNow") : next && step !== "understood" ? t("tryOpen", tabName) : say(person.name());
+  $("now").replaceChildren(...(at > LAST || idle ? [] : [make("b", t("stepOf", at, LAST)), " "]), line);
 }
 // The number of waiting questions is in each page's title already.
 function count() {
@@ -98,14 +116,18 @@ function count() {
   }
   if (changed) draw();
 }
+// Something was sent on one screen: the others look for it now, and not at their next turn.
+function catchUp(from) {
+  for (const { contentWindow: page } of frames.values()) if (page !== from) (page.askLook ?? page.look ?? page.lookForCalls)?.();
+}
 async function begin() {
   $("tryError").textContent = "";
   $("tryWait").textContent = t("tryBothWait");
   try {
     if (!doctor) {
       ({ doctor } = await (await post("/api/doctor/practice", {})).json());
-      history.replaceState(null, "", `#${doctor}`);
     }
+    history.replaceState(null, "", `?as=${role}#${doctor}`);
     const { tries, second_link: second, assistant } = await (await post("/api/doctor/inbox", json({ doctor, language: helper }))).json();
     places = [
       ...tries.map((person, i) => ({ id: `person${i}`, side: "left", url: `/ask#${person.link}`, name: () => person.name })),
@@ -114,14 +136,19 @@ async function begin() {
       { id: "clinic", side: "right", url: `/clinic#${assistant}`, name: () => t("tryClinic") },
     ];
     open.left = "person0";
+    if (role === "clinic") open.right = "clinic";
     $("screens").hidden = $("sides").hidden = false;
     draw();
-    for (const id of ["second", "clinic"]) frame(places.find((place) => place.id === id)).hidden = true;  // so that they count what waits
+    for (const id of ["second", "clinic"]) frame(places.find((place) => place.id === id)).hidden = open.right !== id;  // so that they count what waits
     setInterval(() => { count(); guide(); }, 500);
-    rememberDemo(doctor, { tries, assistant }).catch(() => {});  // then the menu opens this clinic, and not another one
+    rememberDemo(doctor);
   } catch (error) {
     $("tryError").textContent = explainFailure(error);
-    if (error.code === "pass") { doctor = ""; history.replaceState(null, "", "/try"); }  // a practice clinic lasts one day
+    if (error.code === "pass" && doctor) {  // a demo clinic lasts one day, so here is a new one
+      doctor = "";
+      rememberDemo("");
+      return begin();
+    }
   }
   $("tryWait").textContent = "";
 }
@@ -135,11 +162,11 @@ function setLanguage(code) {
     $("languages").querySelector("[aria-pressed=true]").focus();
   })));
   fillWords();
-  document.title = t("tryBothTitle");
+  document.title = `${t("goDemo")}. Samjhe?`;
   if (places.length) { draw(); guide(); }
 }
 $("more").onclick = () => { more = true; draw(); guide(); $("people").querySelector("button")?.focus(); };
 setLanguage(firstLanguage());
-showPages("");
+showPages("demo");
 begin();
 small.addEventListener("change", () => { if (places.length) { draw(); guide(); } });

@@ -42,8 +42,10 @@ class Joining(BaseModel):
     council: Words
     specialty: Specialty
     clinic: Words
+    city: Words
     phone: Annotated[str, Field(min_length=5, max_length=20, pattern=PHONE)]
     email: Address
+    elsewhere: bool = False
     language: FullLanguage = Language.ENGLISH
 
 
@@ -63,7 +65,7 @@ async def join(request: Request, wanted: Joining):
         raise HTTPException(429, ("joins", "Too many requests to join. Please try again tomorrow."))
     _count_visitor()
     doctor = Doctor(room=new_room(), history=[Change(what="asked")], **wanted.model_dump())
-    doctor.clinic = " ".join(doctor.clinic.split())
+    doctor.clinic, doctor.city = " ".join(doctor.clinic.split()), " ".join(doctor.city.split())
     await keep_doctor(request, doctor)
     return {"doctor": doctor.link()}
 
@@ -81,6 +83,7 @@ class One(ByTeam):
 
 class Checked(One):
     specialty: Specialty
+    city: Annotated[str, StringConstraints(strip_whitespace=True, max_length=100)] | None = None  # corrected, if somebody wrote it in another way
     in_register: bool  # found the name and number in the medical register
     is_them: bool  # and reached this doctor through a number that they did not give us themselves
 
@@ -105,7 +108,7 @@ async def _fill(request: Request, room: str) -> None:
     await store.save("filled", room, f"filled-team-{room}", b"yes", made=time.time(), keep=KEEP_PRACTICE)
     for name, registration, council, specialty, state in MADE_UP:
         history = [Change(what="asked")] + ([Change(what="checked")] if state == "checked" else [])
-        about = {"council": council, "specialty": specialty, "clinic": "Example Hospital", "phone": "00000 00000", "email": "doctor@example.com"}
+        about = {"council": council, "specialty": specialty, "clinic": "Example Hospital", "city": "Hyderabad", "phone": "00000 00000", "email": "doctor@example.com"}
         await keep_doctor(request, Doctor(room=new_room(), name=name, registration=registration, state=state, history=history, **about), room)
 
 
@@ -132,9 +135,12 @@ async def check_doctor(request: Request, wanted: Checked):
         if doctor.state == "waiting" or doctor.specialty != wanted.specialty:
             doctor.history.append(Change(what="checked", by=who.name))
         doctor.specialty = wanted.specialty
+        if wanted.city is not None:
+            doctor.city = " ".join(wanted.city.split())
         if let_in := doctor.state == "waiting":
             doctor.state = "checked"
     if let_in and not room:
+        await relay.set_elsewhere(request, passes.read(doctor.link(), "doctor"), doctor.elsewhere)
         await send(request, doctor, "MAIL_LET_IN")
     # Questions that are waiting already must go to the right kind of doctor too.
     owner = passes.read(doctor.link(), "doctor")
@@ -183,7 +189,6 @@ async def stop(request: Request, wanted: One):
     if room:
         return {}
     owner = passes.read(doctor.link(), "doctor")
-    await relay.set_helps(request, owner, False)
     await voice.forget(request, owner)
     waiting = [(owner, q) for q in await every(request, owner) if q.open and q.stage == "own" and not q.helper]
     waiting += [(other, q) for other, q in await relay.taken(request, owner) if q.open]

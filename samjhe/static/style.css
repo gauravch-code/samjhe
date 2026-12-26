@@ -52,6 +52,7 @@ button,.solid,.second{font:inherit;color:inherit;cursor:pointer;background:none;
 button:disabled{cursor:not-allowed;opacity:.42}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:26px}
+.actions:has(>.big)>:is(.solid,.second){min-height:62px}/* One row, one height. */
 .error{color:var(--red);font-weight:600}.error:empty{display:none}.quiet{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#settingsError{position:sticky;top:0;z-index:1;padding:10px 0;background:var(--paper)}
 .fine{text-wrap:pretty;font-size:18px;color:var(--soft);max-width:60ch}
 
@@ -63,8 +64,8 @@ button:disabled{cursor:not-allowed;opacity:.42}
 #languages{box-shadow:inset 0 0 0 1.5px var(--edge-line)}
 .languageList{appearance:none;min-height:54px;max-width:100%;padding:8px 48px 8px 20px;border:1.5px solid currentColor;border-radius:var(--r);background:var(--lift) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' fill='none' stroke='%23242a1e' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 2l6 6 6-6'/%3E%3C/svg%3E") right 20px center no-repeat;color:var(--ink);font:600 20px/1.3 var(--plain);cursor:pointer}
 #languages .languageList{min-height:46px;padding:4px 40px 4px 16px;background-position:right 16px center;font-size:17px}#languages:has(select){padding:0;box-shadow:none}
-#speaks,#reads{display:flex;flex-wrap:wrap;gap:10px;width:100%;margin:0;padding:0;border:0}
-:is(#speaks,#reads) legend{margin-bottom:10px;padding:0;font-size:20px;font-weight:600}
+#speaks,#reads,#fixSpeaks{display:flex;flex-wrap:wrap;gap:10px;width:100%;margin:0;padding:0;border:0}
+:is(#speaks,#reads,#fixSpeaks) legend{margin-bottom:10px;padding:0;font-size:20px;font-weight:600}
 :is(#speaks,#reads) .language{min-height:54px;min-width:120px;border-radius:999px;font-size:20px;box-shadow:inset 0 0 0 2px currentColor}
 /* Indian letters carry marks above and below the line, so they need more room. */
 :is(:lang(hi),:lang(te),:lang(ta)) :is(h1,h2){line-height:1.34}
@@ -87,11 +88,11 @@ body[data-screen=start] header{background:var(--wall)}
 body[data-screen=start] footer{padding-block:52px 30px;background:var(--deep);color:var(--ink)}
 /* One question in six steps. Her phone and the clinic's screen stand on a table, with a voice in the air behind them. */
 #tour{position:relative;display:grid;justify-items:center;gap:10px;padding:clamp(6px,2vh,22px) var(--edge) 22px;background:linear-gradient(#0000 calc(100% - 84px),#ffffffcc 0,#ffffffcc calc(100% - 81px),var(--deep) 0);background-color:var(--wall);overflow:clip}
-.waves{position:absolute;inset:0 0 84px;background:url(/static/voice.svg) 50% 60%/cover no-repeat}
+.waves{position:absolute;grid-area:4/1;inset:0 calc(-1*var(--edge)) 62px;-webkit-mask:linear-gradient(#0000,#000 34%);mask:linear-gradient(#0000,#000 34%);background:url(/static/voice.svg) 50% 60%/cover no-repeat}
 .speaking .waves{animation:sway 1.5s ease-in-out infinite alternate}@keyframes sway{from{transform:scaleY(.97)}to{transform:scaleY(1.09) translateX(1.2%)}}
 #tour>:not(.waves){position:relative}
 #tour h1{max-width:21em;font-size:var(--t1);line-height:1.12;text-align:center}
-#tourWords{display:grid;width:min(100%,640px);text-align:center}#tourWords>*{grid-area:1/1;display:grid;justify-items:center;align-content:start;visibility:hidden;opacity:0;transition:opacity .3s}#tourWords>.on{visibility:visible;opacity:1}
+#tourWords{display:grid;width:min(100%,860px);text-align:center}#tourWords>*{grid-area:1/1;display:grid;justify-items:center;align-content:center;visibility:hidden;opacity:0;transition:opacity .3s}#tourWords>.on{visibility:visible;opacity:1}
 #tourWords h2{font-size:26px}#tourWords p{margin-top:2px;text-wrap:balance}
 #tour .hear{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:4px;padding:4px 18px 4px 12px;border-radius:999px;background:var(--paper);font-size:17px;font-weight:600}#tour .hear:hover{background:var(--lift)}#tour .hear .ic{fill:currentColor}
 .scene{display:grid;grid-template-columns:auto minmax(0,850px) auto;align-items:center;justify-content:space-between;gap:12px clamp(12px,3vw,40px);width:100%;max-width:1180px;margin-top:4px}
@@ -103,6 +104,7 @@ body[data-screen=start] footer{padding-block:52px 30px;background:var(--deep);co
 .phone{position:relative;flex:none;width:232px;margin-right:-30px;padding:9px;border-radius:34px;background:var(--paper)}.phone>div{display:flex;flex-direction:column;gap:10px;min-height:306px;padding:20px 16px 18px;border-radius:26px;background:var(--bg)}
 .phone .head{font-weight:600}.phone .round{margin:auto auto 0}.round{display:grid;place-items:center;width:78px;height:78px;border-radius:50%;background:var(--main);color:var(--on)}.round .ic{width:32px;height:32px}
 .desk{flex:1;max-width:580px;border-radius:var(--r);background:var(--paper)}.desk .bar{display:flex;align-items:center;gap:9px;padding:12px 24px;border-bottom:1px solid var(--rule);font-weight:600}.desk .pad{display:grid;justify-items:start;gap:7px;min-height:262px;align-content:start;padding:18px 24px 22px}
+.phone.near{width:290px}
 .phone~.desk .bar,.phone~.desk .pad{padding-left:52px}
 :is(.phone,.desk) small{font-size:16px;color:var(--soft)}.says1{font:400 25px/1.25 var(--serif);text-wrap:pretty}.says1:is(:lang(hi),:lang(te),:lang(ta)){font-size:22px;line-height:1.45}
 .filled{width:100%;padding:8px 14px;border:1px solid var(--edge-line);border-radius:var(--r)}.warn{color:var(--red);font-weight:600}.fits{display:flex;gap:8px;align-items:center;color:var(--main);font-weight:600}
@@ -112,10 +114,16 @@ body[data-screen=start] footer{padding-block:52px 30px;background:var(--deep);co
 .near{z-index:1}.far{filter:opacity(.62)}.phone.near{margin-bottom:-14px}.near:hover{outline:2px solid var(--main);outline-offset:3px}
 #tour .actions{justify-content:center;margin:8px 0 12px}
 /* The ten languages */
-#talks,#flow,#doors{padding:clamp(52px,7vw,92px) var(--edge) 0;text-align:center}
-:is(#talks,#flow,#doors) h2{font-size:var(--t3);line-height:1.18}
+#talks,#flow,#ready{padding:clamp(52px,7vw,92px) var(--edge) 0;text-align:center}
+:is(#talks,#flow,#ready) h2{font-size:var(--t3);line-height:1.18}
 #tongues{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 6px;max-width:820px;margin:26px auto 0}#tongues .language{padding:5px 17px;font-size:20px;font-weight:500}#tongues .language:not([aria-pressed=true]):hover{background:var(--paper)}
-#tongueLine{margin:20px 0 22px;font:400 var(--t2)/1.4 var(--serif);text-wrap:balance}
+#tongueLine{display:grid;place-items:center;max-width:30em;min-height:3.1em;margin:24px auto 20px;font:400 var(--t5)/1.5 var(--serif);text-wrap:balance}#tongueTry{gap:10px}#tongueTry .ic{fill:currentColor}
+#ready{padding-bottom:20px}#ready p{margin:14px auto 0;text-wrap:balance}
+/* Three ways into the demo, and the page that explains a prescription. */
+.arches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:38px}
+.arches a{display:grid;justify-items:center;align-content:start;gap:8px;padding:54px 16px 34px;border-radius:999px 999px 0 0;background:var(--paper);color:inherit;text-decoration:none;transition:background .2s,color .2s}.arches a:hover{background:var(--main);color:var(--on)}
+.arches .ic{width:44px;height:44px;stroke-width:1.3}.arches b{font:400 26px/1.3 var(--serif)}.arches span{font-size:17px;line-height:1.45;text-wrap:balance}
+.arches a,.arches a,.pages,#tour .hear,.showMe,.person,#toCheck .card,#list li,dl,#note,#warning,.helped,.times>div,#clocks,.doctorSlip,#voice blockquote{box-shadow:0 0 0 1px var(--hair)}dl:empty,.card dl,#note:empty{box-shadow:none}.phone,.desk{box-shadow:0 0 0 1px var(--hair),0 36px 44px -26px var(--cast)}.door{box-shadow:0 0 0 1px var(--hair),0 30px 60px -40px var(--cast)}.framed .door{box-shadow:none}
 /* What happens to a question that nobody answers at once: five pictures on one rail. */
 #flow{scroll-margin-top:10px}#flow>p{margin-top:10px}#hang{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:26px;margin:48px 0 0;padding:0;border-top:3px solid var(--main);list-style:none;text-align:start}
 #hang li{--drop:70px;position:relative;padding-top:var(--drop)}#hang li:nth-child(2){--drop:110px}#hang li:nth-child(3){--drop:54px}#hang li:nth-child(4){--drop:96px}
@@ -125,18 +133,15 @@ body[data-screen=start] footer{padding-block:52px 30px;background:var(--deep);co
 #hang h3{margin-top:20px;font:400 22px/1.25 var(--serif);text-wrap:balance}#hang h3:is(:lang(hi),:lang(te),:lang(ta)){font-size:20px;line-height:1.45}#hang p{margin-top:8px;font-size:17px;line-height:1.5}#hang .plain{display:inline-block;font-size:17px}
 #flow>.yes{margin:34px auto 0;max-width:34em;font:400 24px/1.4 var(--serif);text-wrap:balance}
 /* The doors: each one opens into its page. */
-.arches{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;margin-top:38px}
-.arches a{display:grid;justify-items:center;align-content:start;gap:8px;padding:54px 16px 34px;border-radius:999px 999px 0 0;background:var(--paper);color:inherit;text-decoration:none;transition:background .2s,color .2s}.arches a:hover{background:var(--main);color:var(--on)}
-.arches .ic{width:44px;height:44px;stroke-width:1.3}.arches b{font:400 26px/1.3 var(--serif)}.arches span{font-size:17px;line-height:1.45;text-wrap:balance}
-body[data-screen=start]:has(#hello:not([hidden])) main{padding-bottom:clamp(52px,7vw,92px)}
+body[data-screen=start]:has(#hello:not([hidden])) main{padding-bottom:20px}
 body[data-screen=start]:not(.visitor) footer{margin-top:0}
 
 /* ---------- An arch: every page that has one thing to say ---------- */
-.door{--paper:var(--lift);flex:1;width:min(920px,100% - 2*max(2.5vw,14px));max-width:none!important;margin:clamp(6px,2vh,20px) auto 0;padding:clamp(76px,9vw,118px) clamp(20px,8vw,110px) 56px!important;border-radius:clamp(130px,24vw,460px) clamp(130px,24vw,460px) 0 0;background:#fcfdff;view-transition-name:door}
+.door{--paper:var(--lift);flex:1;width:min(920px,100% - 2*max(2.5vw,14px));max-width:none!important;margin:clamp(6px,2vh,20px) auto 0;padding:clamp(76px,9vw,118px) clamp(20px,8vw,110px) 56px!important;border-radius:clamp(130px,24vw,460px) clamp(130px,24vw,460px) 0 0;background:#fcfdff}
 .door:not([hidden]){display:block}
 body:not([data-screen=desk],[data-screen=talk],[data-screen=end],[data-screen=reading]):has(.door:not([hidden]))::before{background:url(/static/voice.svg) 50% 30%/cover no-repeat,var(--wall)}
-#gate .actions+p{margin-top:16px}:is(#gate,#explain,#checking,#family) .actions,.door:has(>#noLink:not([hidden])) .actions{justify-content:center}
-:is(#gate,#explain,#checking,#noLink,#family),#asking>:is(#askFor,h1,#askIs),#home>h1{text-align:center}
+#gate .actions+p{margin-top:16px}:is(#gate,#explain,#checking) .actions,.door:has(>#noLink:not([hidden])) .actions{justify-content:center}
+:is(#gate,#explain,#checking,#noLink),#asking>:is(#askFor,h1,#askIs),#home>h1{text-align:center}
 :is(#gate,#explain,#checking,#noLink) p{margin-inline:auto;text-wrap:balance}
 #explain{scroll-margin-top:200px}#explain h1+p{margin-top:18px;max-width:34em}#startError{margin-top:16px}#explain .fine{margin-top:20px}
 .on-touch{display:none}
@@ -198,7 +203,7 @@ textarea{display:block;resize:none}
 #handover{gap:24px}#more{margin-top:14px}.resting .work:not(:has(#warning:not(:empty))){display:none}
 @media(min-width:821px){.resting:has(#paper:not([hidden])) .ready{grid-column:2;grid-row:1/3}.resting:has(#paper:not([hidden])) .work{grid-column:1}}
 .check{display:flex;gap:16px;align-items:center;min-height:58px;margin-right:auto;cursor:pointer;font-size:20px}
-.check input{width:32px;height:32px;flex:none;margin:0;accent-color:var(--red)}
+.check input{width:32px;height:32px;flex:none;margin:0;accent-color:var(--main)}
 
 /* ---------- Talking with the patient ---------- */
 #day svg{width:min(100%,520px)}
@@ -273,7 +278,6 @@ summary{padding:12px 0;cursor:pointer;font-weight:600}
 .doctorSlip span,.askHead span{font-size:18px;color:var(--soft)}
 .pretend{color:var(--red)!important;font-weight:600}
 /* On the demo page one strip stays at the top, so the screens inside need not say it again. */
-#demoStrip{margin:4px 0 0;color:var(--red)!important;font-size:18px;font-weight:600}
 .framed .pretend,.framed body[data-step]:not([data-step=say]) :is(#askFor,#askTitle){display:none}
 .also{display:flex;flex-wrap:wrap;gap:12px}
 dialog.ask{width:min(620px,100vw);max-width:none;max-height:min(860px,100dvh);padding:24px 28px 32px;overflow-y:auto}
@@ -288,7 +292,7 @@ dialog.ask{width:min(620px,100vw);max-width:none;max-height:min(860px,100dvh);pa
 .ask .next{margin-top:28px;padding-top:22px;border-top:1px solid var(--rule);font-size:20px;font-weight:600}
 
 .ask .where{font-size:24px;font-weight:600;line-height:1.4}
-.ask .calls{margin-top:14px}.ask .calls+.fine:empty{display:none}.ask .actions+#tour .hear{margin-top:14px}
+.ask .calls{margin-top:14px}.ask .where+.hear{margin-top:14px}.ask .where~.calls{margin-top:26px}.ask .where~.mine{margin-top:22px}.ask .calls+.fine:empty{display:none}.ask .actions+#tour .hear{margin-top:14px}
 .answerAlerts{margin:20px 0}.answerAlerts p:empty{display:none}.answerAlerts p{margin-top:8px;color:var(--soft);font-size:18px}
 
 /* ---------- Before a page has its first news ---------- */
@@ -334,12 +338,12 @@ a.brand{display:inline-flex;align-items:center;min-height:44px;color:inherit;tex
 #viewer figure{margin:0;padding:16px 24px 28px;scroll-margin-top:80px}#viewer img{display:block;width:100%;margin-bottom:14px;border:1px solid var(--rule)}
 .taking{margin-top:16px;padding-top:12px;border-top:1px solid var(--rule)}.taking li{padding:3px 0}.taking span{margin-left:12px;color:var(--soft)}
 .card .note{margin-top:16px;color:var(--soft)}.card .done{color:var(--main);font-size:20px;font-weight:600}.card .does>.solid{margin-top:22px}
-.reply{display:grid;gap:8px;justify-items:start;margin-top:26px}.reply .speakIt{width:min(100%,420px);min-height:78px;border-radius:999px;font-size:24px}.reply .typing{max-width:560px}.reply textarea{margin-bottom:12px}.less{display:flex;flex-wrap:wrap;gap:0 26px}.speakIt:not(.on)::before{content:"";width:28px;height:32px;margin:-6px 12px 0 0;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='4 1 16 21'%3E%3Cpath d='M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4zM5 11a1.2 1.2 0 0 1 2.4 0 4.6 4.6 0 0 0 9.2 0 1.2 1.2 0 0 1 2.4 0 7 7 0 0 1-5.8 6.9V21h-2.4v-3.1A7 7 0 0 1 5 11z'/%3E%3C/svg%3E") center/contain no-repeat}
+.reply{display:grid;gap:14px;justify-items:start;margin-top:26px}.reply .speakIt{width:min(100%,420px);min-height:78px;border-radius:999px;font-size:24px}.reply .typing{max-width:560px}.reply textarea{margin-bottom:12px}.less{display:flex;flex-wrap:wrap;gap:0 26px}.speakIt:not(.on)::before{content:"";width:28px;height:32px;margin:-6px 12px 0 0;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='4 1 16 21'%3E%3Cpath d='M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4zM5 11a1.2 1.2 0 0 1 2.4 0 4.6 4.6 0 0 0 9.2 0 1.2 1.2 0 0 1 2.4 0 7 7 0 0 1-5.8 6.9V21h-2.4v-3.1A7 7 0 0 1 5 11z'/%3E%3C/svg%3E") center/contain no-repeat}
 .speakIt{--level:0}
 /* Whoever types has one filled button too: the one that goes on. */
 .reply:has(.typing textarea:not(:placeholder-shown)) .speakIt:not(.on){color:var(--ink);background:none;box-shadow:inset 0 0 0 2px var(--ink)}.speakIt.on,.speakIt.on:hover{color:var(--on);background:var(--alarm)!important;box-shadow:0 0 0 calc(3px + 10px*var(--level)) #a3222838}
 .draft{margin-top:20px;padding-top:6px;border-top:1px solid var(--rule)}.draft>.error,.card>.error{margin-top:14px}
-#settings{width:min(620px,100vw);max-width:none;max-height:min(900px,100dvh);overflow-y:auto}#settings aside{display:grid;gap:26px}#settings aside>*{padding-top:22px;border-top:1px solid var(--rule)}#settingsLanguages{display:flex;margin-bottom:26px}
+#settings{width:min(620px,100vw);max-width:none;max-height:min(900px,100dvh);overflow-y:auto}#settings aside{display:grid;gap:26px}#settings aside>*{padding-top:22px;border-top:1px solid var(--rule)}#settingsLanguages{display:flex;margin-bottom:26px}#settingsLanguages+.error:empty{display:none}
 #alertsSettled:empty{display:none}#mail label{display:block;margin-top:14px;font-weight:600}#mail .actions{margin-top:14px}#mailDone:not(:empty){margin-top:14px!important}#settings aside h2{font-size:24px}#settings aside>details{padding-top:0}#settings aside>details+details{margin-top:-26px}#settings aside>details[open]{padding-bottom:22px}#settings aside summary{padding:18px 0;font-size:20px}#settings aside details p{margin-top:0}#settings aside p{margin-top:8px;overflow-wrap:anywhere}#settings aside .actions{margin-top:16px}
 #voice blockquote{margin:12px 0 0;padding:16px 20px;border-left:4px solid var(--way);background:var(--paper);font:400 24px/1.45 var(--serif)}#voice blockquote:is(:lang(hi),:lang(te),:lang(ta)){line-height:1.65}
 #voice .actions{margin-top:16px}#voiceRecord{min-width:min(100%,300px)}#voiceTries{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}#voiceTries .language{box-shadow:inset 0 0 0 2px var(--ink)}#voiceState.note.done{color:var(--main);font-weight:600}#settings #voice :is(#voiceReading,#voiceState+p,#voiceKept,#voiceError){margin-top:18px}#settings #voice #voiceMine{margin-top:18px}#voice :is(#voiceDone,#voiceError):empty{display:none}
@@ -351,7 +355,7 @@ a.brand{display:inline-flex;align-items:center;min-height:44px;color:inherit;tex
 #clinic{display:grid;gap:22px;padding:34px var(--edge) 60px}#clinic h1{font-size:var(--t3);line-height:1.2}#newPatient,#one{max-width:620px}.goBack{margin-bottom:8px}
 #madeUp{color:var(--alarm);font-weight:600;font-size:18px}.reply .error:empty{display:none}
 #clinicOf{margin-bottom:6px;color:var(--soft);font-size:18px}
-#clinic #speaks{margin-top:22px}.label{display:block;margin-bottom:8px;font-size:18px;font-weight:600}
+#clinic :is(#speaks,#fixSpeaks){margin-top:22px}.label{display:block;margin-bottom:8px;font-size:18px;font-weight:600}
 .starts{display:flex;flex-wrap:wrap;gap:12px}
 #picked{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px}#picked:empty{display:none}
 #picked li{display:grid;gap:8px;width:170px;align-content:start}#picked img,#picked .pdf{width:100%;height:150px;object-fit:cover;object-position:top;border-radius:var(--r);border:2px solid var(--edge-line);background:var(--paper)}#picked .pdf{display:grid;place-items:center;font-weight:600}
@@ -362,6 +366,9 @@ a.brand{display:inline-flex;align-items:center;min-height:44px;color:inherit;tex
 body:has(#files:focus-visible) .starts [for=files],body:has(#camera:focus-visible) .starts [for=camera]{outline:3px solid var(--ink);outline-offset:3px}
 #calls{grid-column:1/-1;padding:22px 26px 26px;background:var(--paper);border-top:6px solid var(--red);border-radius:var(--r)}#callList li{padding:16px 0}#callList li+li{border-top:1px solid var(--rule)}#callList b{font-size:24px}#calls .actions{margin-top:14px}#callsDone:empty{display:none}
 #oneMore{margin-top:30px}#oneMore li{padding:8px 0;border-top:1px solid var(--rule)}#oneMore a{display:inline-block}#oneMore p{padding-bottom:8px}
+#oneAgreed{border:solid var(--rule);border-width:1px 0}#oneAgreed summary{padding:16px 0;font-size:18px}#oneAgreed[open]{padding-bottom:20px}#oneAgreed>p{margin-top:16px;font-size:18px}
+#history li{padding:12px 0}#history li+li{border-top:1px solid var(--rule)}#history :is(b,p,span,q){display:block;font-size:18px}#history span{color:var(--soft)}#history q{margin-top:4px}
+#fixPatient{max-width:620px}
 #number h2 label{font:inherit}
 #number div{display:flex;gap:12px;margin-top:16px}#numberDone:empty{display:none}
 #patients{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:12px;margin-top:22px}
@@ -389,55 +396,63 @@ body:has(#files:focus-visible) .starts [for=files],body:has(#camera:focus-visibl
   #join:not([hidden]){display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0 6vw;max-width:none}#join .about{position:sticky;top:30px;align-self:start}.boxes>.field:first-child{margin-top:0}
   #team{max-width:none}#toCheck .card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 5vw}#toCheck h2{grid-column:1/-1}#toCheck .also{grid-column:2}#toCheck .field{margin-top:12px}
 }
-@media(min-width:1280px){.boxes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px;align-items:end}.boxes>:is(.field:nth-child(-n+2),.field:nth-child(5),.error,.actions){grid-column:1/-1}}
+@media(min-width:1280px){.boxes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px;align-items:end}.boxes>.check{margin-top:22px}.boxes>:is(.field:nth-child(-n+2),.check,.error,.actions){grid-column:1/-1}}
 
 /* ---------- The patient's record, and what another doctor did ---------- */
 .helped{margin:18px 0 4px;padding:18px 20px 20px;background:var(--paper);border-radius:var(--r);font-size:18px}.helped p{font-weight:600}.helped .solid{margin-top:14px}
 .record{grid-column:1/-1;margin-top:26px;border-top:1px solid var(--rule)}.record>summary{padding:16px 0 14px;font-size:18px;font-weight:600;cursor:pointer}
-.record .typing{max-width:620px;margin-bottom:10px;padding-bottom:22px}.record textarea{margin:8px 0 6px}.record .typing .note{margin:0 0 12px;color:var(--soft);font-size:18px}.record .error:empty{display:none}
+.record .typing{max-width:620px;margin-bottom:10px;padding-bottom:22px}.record textarea{margin:8px 0 12px}.record .typing .note{margin:0 0 12px;color:var(--soft);font-size:18px}.record .error:empty{display:none}
 .lines{max-width:760px}.lines h3{margin-top:22px;font-size:18px}.lines ol{margin:8px 0 0;padding:0;list-style:none}
 .lines li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:0 18px;padding:11px 0 9px;border-top:1px solid var(--rule);font-size:18px;overflow-wrap:anywhere}.lines time{color:var(--soft);white-space:nowrap}
 .lines b{font-weight:600}.lines .who{display:block;color:var(--soft)}.lines p{margin-top:4px}.lines .exact{color:var(--soft)}
 @media(max-width:560px){.facts div{grid-template-columns:minmax(0,1fr)}#toCheck .card{padding:20px 18px 20px}.checks>button,.helped .solid,.record .typing button{width:100%}.lines li{grid-template-columns:minmax(0,1fr)}}
 
-/* ---------- What the family sees ---------- */
+/* ---------- A page without its link ---------- */
 #gets{margin:28px auto 0;padding:0;text-align:start;list-style:none;counter-reset:gets;display:grid;gap:14px;max-width:52ch;font-size:20px;line-height:1.35}#gets li{counter-increment:gets;display:grid;grid-template-columns:34px minmax(0,1fr);gap:13px;align-items:center}#gets li::before{content:counter(gets);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--main);color:var(--on);font-weight:600;font-size:18px;line-height:1}#gets+p{margin-top:14px;max-width:52ch}
 .inMyWords{flex-basis:100%}
 #explain .doctorSlip{text-align:start}.else{display:flex;flex-wrap:wrap;justify-content:center;gap:0 26px;margin-top:10px}
 #noLink p{margin-top:14px;max-width:34em}
-#familyNow{margin-top:20px;font-size:20px}#familyNow .solid{margin-top:18px}#familyNow .fine:empty{display:none}#familyNow.waiting~#reach{margin-top:34px}#family .fine{margin-top:34px}
 
 /* ---------- Both sides on one page: the patient's phone, and the doctor's screen ---------- */
 /* The pages inside are as tall as their words, on one plain colour. */
-.framed body{min-height:0}.framed body::before{display:none}.framed .door{width:auto;margin:0;border-radius:0;background:none;view-transition-name:none}
-#pilot{position:sticky;top:0;z-index:4;margin:0 calc(-1*max(2.5vw,16px));padding:14px max(2.5vw,16px) 12px;background:var(--bg)}#pilot:not(:has(>:not([hidden]))){display:none}
+.framed body{min-height:0}.framed body::before{display:none}.framed .door{width:auto;margin:0;border-radius:0;background:none}
+#pilot{position:sticky;top:0;z-index:4;margin:0 calc(-1*max(2.5vw,16px));padding:16px max(2.5vw,16px) 12px;background:var(--bg)}#pilot:not(:has(>:not([hidden]))){display:none}#now{max-width:92ch;font-size:20px;line-height:1.4;text-wrap:pretty}#now b{font-weight:700}
 #try{flex:1;display:flex;flex-direction:column;padding:20px max(2.5vw,16px) 24px}
 body:has(#try) header{padding-inline:max(2.5vw,16px)}  /* the logo starts on the same line as the page under it */
-#tryAbout h1{font-size:32px}#tryAbout p{margin-top:4px;color:var(--soft)}#tryAbout p:empty{display:none}
+.titled{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-bottom:14px}.titled h1{font-size:32px}#demoStrip{padding:4px 14px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--edge-line);font-size:17px;font-weight:600}#tryAbout>p:empty{display:none}
+/* The three places in the demo. The chosen one is filled, and a ring shows where the story goes on. */
+#sides{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:4px}
+.as{position:relative;display:flex;align-items:center;gap:16px;min-height:80px;padding:12px 22px;border-radius:var(--r);background:var(--paper);box-shadow:0 0 0 1px var(--hair);text-align:start;transition:background .15s}
+.as .ic{width:34px;height:34px;stroke-width:1.5}.as b{display:block;font:400 24px/1.2 var(--serif)}.as small{display:block;margin-top:2px;color:var(--soft);font-size:16px;line-height:1.35}
+.as:hover{background:var(--lift)}.as[aria-pressed=true]{background:var(--main);color:var(--on)}.as[aria-pressed=true] small{color:inherit}.as.next{box-shadow:0 0 0 3px var(--main)}.as .count{margin-left:auto}
+.framed #inbox.none{position:relative;display:grid;align-content:center;justify-items:center;gap:16px;min-height:420px;text-align:center}.none>.ic{width:52px;height:52px;stroke-width:1.2;color:var(--main)}.none #whose{position:absolute;inset:22px auto auto 28px}.none #waiting{max-width:24em;font:400 23px/1.45 var(--serif);color:var(--ink);text-wrap:balance}
+.sees{color:var(--soft);font:400 18px/1.4 var(--plain)}[data-main=left] .patientSide .sees,[data-main=right] .doctorSide .sees{display:none}
 body:has(#screens){overflow-anchor:none}  /* a box that grows must not move the page */
-#screens{flex:1;display:grid;grid-template-columns:minmax(330px,410px) minmax(0,1fr);gap:28px;align-items:start;align-content:start;margin-top:14px;min-height:480px}
+#screens{flex:1;display:grid;grid-template-columns:minmax(380px,460px) minmax(0,1fr);gap:28px;align-items:start;align-content:start;margin-top:14px;min-height:480px}
 /* Each box is as tall as what is in it. The shorter one stays in view while the longer one scrolls (try.js says where). */
-.side{position:sticky;display:flex;flex-direction:column;gap:12px}#people,#rooms,#sides{display:flex;flex-wrap:wrap;gap:4px}
-.side>:last-child{flex:1;position:relative;overflow:hidden;background:var(--bg);border:3px solid var(--edge-line);border-radius:var(--r)}#more{align-self:center}
+.side{position:sticky;display:flex;flex-direction:column;gap:12px}#people,#rooms{display:flex;flex-wrap:wrap;gap:4px}
+.side>:last-child{position:relative;overflow:hidden;background:var(--bg);border:3px solid var(--edge-line);border-radius:var(--r)}#more{align-self:center}
 #phoneScreen{border-width:10px!important;border-radius:36px!important}
+#screens[data-main=right]{grid-template-columns:minmax(0,1fr) minmax(330px,390px)}[data-main=right] .doctorSide{order:-1}
 #screens iframe{display:block;width:100%;height:480px;border:0}
 .framed .inline .mic{width:92px;height:92px}.framed .inline .mic svg{width:42px}.framed .inline .speak{flex-direction:row;margin:18px 0 10px;gap:18px;text-align:start}.framed .inline .speak .now span{font-size:20px}
 #people{flex-wrap:nowrap}#people .language{flex:1 1 auto;padding-inline:8px;font-size:18px;white-space:nowrap}
 @media (max-width:350px){#people .language{padding-inline:3px;font-size:16px}}
-.framed :is(header,#inbox>h1,#keep,#forget,.answerAlerts),#sides{display:none}.framed #asking{padding:18px 16px 14px!important}.framed #askHere{margin-top:16px}.framed #inbox{padding:22px 28px 40px}.framed #clinic{padding:22px 28px 40px}
-#steps{display:flex;flex-wrap:wrap;gap:6px 26px;margin:0;padding:0;list-style:none;counter-reset:step}
-#steps li{counter-increment:step;color:var(--soft);font-size:18px}#steps li::before{content:counter(step);display:inline-grid;place-items:center;width:28px;height:28px;margin-right:9px;border-radius:50%;box-shadow:inset 0 0 0 2px currentColor;font-size:16px;font-weight:600;line-height:1}
-#steps [aria-current]{color:var(--ink);font-weight:600}#steps [aria-current]::before,#steps .done::before{background:var(--main);color:var(--on);box-shadow:none}
-#guide #now{margin-top:12px;max-width:80ch;font-size:20px;font-weight:600;line-height:1.4;text-wrap:pretty}
-:is(#sides,#rooms,#people) .next{box-shadow:0 0 0 3px var(--main)}#sides .next,#rooms .next,#people .next{margin:0 4px}#sides{padding:4px 0}
+.framed :is(header,#inbox>h1,#keep,#forget,.answerAlerts,#madeUp){display:none}.framed #asking{padding:18px 16px 14px!important}.framed #askHere{margin-top:16px}.framed #inbox{padding:22px 28px 40px}.framed #clinic{padding:22px 28px 40px}
+:is(#rooms,#people) .next{margin:0 4px;box-shadow:0 0 0 3px var(--main)}
 .count{display:inline-grid;place-items:center;min-width:26px;height:26px;margin-left:8px;padding:0 6px;border-radius:999px;background:var(--alarm);color:var(--on);font-size:16px;line-height:1}
 
 /* ---------- The patient's own page for asking ---------- */
 /* When somebody has to call, the call is the only filled button. */
-:is(#calls:not([hidden])~#everyone,#familyNow.waiting~#reach,.calls:has(.solid)~.answerAlerts) .solid{color:var(--ink);background:none;box-shadow:inset 0 0 0 2px var(--ink)}
+:is(#calls:not([hidden])~#everyone,.calls:has(.solid)~.answerAlerts) .solid{color:var(--ink);background:none;box-shadow:inset 0 0 0 1.5px var(--ink)}
 /* What a patient needs once, or never, stays folded. */
 #keep{margin-top:32px;border:solid var(--rule);border-width:1px 0}#keep summary{padding:16px 0;font-size:18px}#keep[open]{padding-bottom:20px}/* The language is chosen before asking. After that it cannot change any more, so it is not shown. */body:not([data-step=say]) #asking #speaks{display:none}#keep p{margin-top:0}#keep .actions{margin-top:16px}#keepHow:empty{display:none}#keepHow{font-weight:600}
 #forget{margin-top:26px}
+.aboutData{display:block;width:fit-content;margin-top:18px;padding:10px 0;color:inherit;font-size:18px;text-underline-offset:5px}
+/* What is kept, where and for how long: each heading beside its answer. */
+#privacy{width:min(980px,100% - 2*var(--edge));margin:0 auto;padding:34px 0 60px}#privacy h1{margin-top:8px;font-size:var(--t3)}#privacyLead{max-width:44em;margin:14px 0 26px;color:var(--alarm);font-weight:600}
+#privacyParts section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:8px 40px;padding:22px 0;border-top:1px solid var(--rule)}#privacyParts h2{font-size:24px}#privacyParts p+p{margin-top:10px}#privacyParts section:last-child{border-bottom:1px solid var(--rule);margin-bottom:18px}
+@media(max-width:700px){#privacyParts section{grid-template-columns:1fr}}
 #askFor{font-size:20px;font-weight:600}#askIs{margin-top:8px;color:var(--soft)}
 #askHere{margin-top:24px}
 dialog.ask.inline{position:static;width:100%;height:auto;max-height:none;margin:0;padding:0;overflow:visible;background:none;border-radius:0}
@@ -457,10 +472,10 @@ dialog p{margin-top:10px}
   #camera{display:block}
 }
 @media(max-width:980px){
-  #sides:not([hidden]){display:flex;margin:12px 0 0}#sides .language{position:relative;flex:1 1 auto;padding-inline:8px;font-size:18px;white-space:nowrap}#sides .count{position:absolute;top:-15px;right:-3px;margin:0;box-shadow:0 0 0 2px var(--bg)}#sides .next{margin:0 2px}
-  #screens{grid-template-columns:minmax(0,1fr);margin-top:10px;min-height:0}.side{position:static}#rooms{display:none}
-  [data-side=left] .doctorSide,[data-side=right] .patientSide{display:none}
-  #try{padding:12px 10px 12px}#tryAbout h1{display:none}#steps{gap:4px 14px}#pilot{top:0;margin-inline:-10px;padding:6px 10px 8px}  /* while scrolling, the row of steps slides away and the sentence stays */#steps li{font-size:16px}#steps li:not([aria-current]){font-size:0}#steps li:not([aria-current])::before{margin:0}#guide #now{margin-top:8px;font-size:18px}#phoneScreen{border-width:3px!important;border-radius:var(--r)!important}
+  #sides{gap:8px}.as{flex-direction:column;justify-content:center;gap:3px;min-height:74px;padding:8px 4px;text-align:center}.as small{display:none}.as b{font-size:19px}.as .ic{width:26px;height:26px}.as .count{position:absolute;top:-9px;right:-4px;margin:0;box-shadow:0 0 0 2px var(--bg)}
+  #screens[data-main]{grid-template-columns:minmax(0,1fr);margin-top:6px;min-height:0}.side{position:static}.sees{display:none}
+  [data-main=left] .doctorSide,[data-main=right] .patientSide{display:none}
+  #try{padding:12px 10px 12px}.titled{margin-bottom:10px;gap:4px 12px}.titled h1{font-size:25px}#demoStrip{padding:2px 12px;font-size:16px}#pilot{margin-inline:-10px;padding:12px 10px 8px}#now{font-size:18px}#phoneScreen{border-width:3px!important;border-radius:var(--r)!important}
 }
 @media(max-width:820px){
   #inbox{padding-top:22px}
@@ -478,7 +493,7 @@ dialog p{margin-top:10px}
 }
 /* Phones: every button in a stack has the same width and starts on the same line as the words. */
 @media(max-width:560px){
-  #familyNow .solid,.does>.solid,.doctorSlip>button,.also>*,.answerAlerts>button,.reply>button,.typing .solid{width:100%}
+  .does>.solid,.doctorSlip>button,.also>*,.answerAlerts>button,.reply>button,.typing .solid{width:100%}
   dialog.ask{width:100vw;height:100dvh;max-height:none;padding:18px 20px 32px;border-radius:0}.ask>button{width:100%;margin-top:12px}
   dialog.ask.inline{padding:0;height:auto;width:100%}#viewer{height:100dvh;border-radius:0}#viewer figure{padding-inline:12px}#viewer .askHead{padding:14px 16px}
   #paste div{flex-direction:column}#picked li{width:calc(50% - 7px)}
@@ -506,38 +521,34 @@ dialog p{margin-top:10px}
 @media(max-width:560px){:root{--bar:68px}body[data-screen=start] footer{padding-top:36px}.ways4{gap:24px 20px}.ways4 .brand{font-size:34px}body[data-screen=start] .small-print{margin-top:28px}}
 @media(max-width:374px){.brand{font-size:23px}.brand::before{margin-right:.18em}#languages .language{padding-inline:6px;font-size:15px}header{gap:6px;padding-inline:14px}}
 /* Cards are white on pale blue: a thin line shows where they end. */
-.arches a,.pages,#tour .hear,.showMe,.person,#toCheck .card,#list li,dl,#note,#warning,.helped,.times>div,#clocks,.doctorSlip,#voice blockquote{box-shadow:0 0 0 1px var(--hair)}#family .fine{margin-inline:auto}dl:empty,.card dl,#note:empty{box-shadow:none}.phone,.desk{box-shadow:0 0 0 1px var(--hair),0 36px 44px -26px var(--cast)}.door{box-shadow:0 0 0 1px var(--hair),0 30px 60px -40px var(--cast)}.framed .door{box-shadow:none}
 /* ---------- Visitors: the next page, and the small box that points at each place ---------- */
-.walk{display:grid;grid-template-columns:1fr 1fr;gap:20px;width:100%;padding:26px var(--edge);border-top:1px solid var(--rule);background:var(--bg)}
-.walk a{display:flex;align-items:center;gap:16px;color:inherit;text-decoration:none}.walk a:last-child{grid-column:2;justify-content:flex-end;text-align:end}.walk small{display:block;font-size:16px;color:var(--soft)}.walk b{display:block;font:400 25px/1.3 var(--serif)}.walk .arrow{width:52px;height:52px}.walk a:hover .arrow{transform:scale(1.08)}
-body:not([data-screen=start]) .walk{margin-top:auto}body[data-screen]:is([data-screen=desk],[data-screen=talk],[data-screen=end],[data-screen=reading]) :is(.pages,.walk,.showMe),body:has(:is(#gate,#join,#noLink):not([hidden])) .showMe{display:none}
+body[data-screen]:is([data-screen=desk],[data-screen=talk],[data-screen=end],[data-screen=reading]) :is(.pages,.showMe),body:has(:is(#gate,#join,#noLink):not([hidden])) .showMe{display:none}
 .showMe{align-self:center;min-height:48px;margin:26px auto;padding:6px 22px;border-radius:999px;background:var(--paper);font-size:17px;font-weight:600}.showMe:hover{background:var(--deep)}
 .guideBox{position:fixed;z-index:20;width:min(330px,100vw - 24px);padding:18px 20px 16px;border:1.5px solid var(--main);border-radius:10px;background:#fcfdff;color:var(--ink);box-shadow:0 22px 40px -16px var(--cast);animation:come .25s both}
 .guideBox:focus{outline:0}.guideBox h2{padding-right:36px;font-size:25px}.guideBox p{margin-top:6px;font-size:18px;line-height:1.45}
 .guideBox>i{position:absolute;left:var(--point);top:-9px;width:16px;height:16px;margin-left:-8px;border:solid var(--main);border-width:1.5px 0 0 1.5px;background:#fcfdff;transform:rotate(45deg)}.guideBox.over>i{top:auto;bottom:-9px;transform:rotate(225deg)}.guideBox.loose>i{display:none}
 .guideBox>div{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:17px;font-weight:600}.guideBox .arrow{width:48px;height:48px;background:none}.guideBox .arrow.next{background:var(--main)}
 .shut{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:44px;height:44px;border-radius:50%}.shut:hover{background:var(--bg)}
-.lit{outline:3px solid var(--way)!important;outline-offset:4px;border-radius:var(--r)}.pages .lit,.lit#languages,.lit.mic{border-radius:999px}
+.lit{outline:3px solid var(--way)!important;outline-offset:4px;border-radius:var(--r)}.pages .lit,.lit#languages,.lit.mic,.lit.arrow{border-radius:999px}
 /* The one line that turns this on is in each page itself: browsers read it too late from here. */
-::view-transition-group(door){animation-duration:.45s}
 @media(max-width:1180px){
   .visitor{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
-  .pages{position:fixed;z-index:8;inset:auto 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px));border-radius:0;border-top:1px solid var(--line);background:#fcfdff}
+  .pages{position:fixed;z-index:8;inset:auto 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px));border-radius:0;border-top:1px solid var(--line);background:#fcfdff}
   .pages a{flex-direction:column;justify-content:center;gap:2px;min-height:58px;padding:5px 0;border-radius:10px;font-size:15px}
   .visitor #talk .speak{z-index:9}
 }
 @media(max-width:900px){
-  .arches{grid-template-columns:minmax(0,1fr);gap:10px}.arches a{grid-template-columns:44px minmax(0,1fr);justify-items:start;gap:0 18px;padding:16px 18px;border-radius:14px;text-align:start}.arches .ic{grid-row:1/3;align-self:center}
   #hang{grid-template-columns:minmax(0,1fr);gap:0;margin-top:32px;border:0}#hang li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:18px;padding:0 0 32px;align-items:start}#hang li:last-child{padding-bottom:0}
   #hang li::before{display:none}#hang li:not(:last-child)::after{content:"";position:absolute;left:51px;top:104px;bottom:0;border-left:3px solid var(--main)}.frame{border-width:6px}#hang .arrow{display:none}#hang h3{margin-top:0}
 }
 @media(max-width:760px){
+  .arches{grid-template-columns:minmax(0,1fr);gap:10px}.arches a{grid-template-columns:44px minmax(0,1fr);justify-items:start;gap:0 18px;padding:16px 18px;border-radius:14px;text-align:start}.arches .ic{grid-row:1/3;align-self:center}
+  .framed #inbox.none{min-height:300px}#tourViews>div:not(.on){display:none}#tourViews>.on{animation:arrive .35s}@keyframes arrive{from{opacity:0;transform:translateX(26px)}}
   #tour{gap:6px;padding-top:2px}#tourWords h2{font-size:23px}#tourWords p{font-size:18px;line-height:1.4}
   .scene{grid-template-columns:auto 1fr auto;gap:8px 12px}.scene #tourViews{grid-column:1/-1;grid-row:2}#tourBack{grid-row:1}#tourAt{grid-row:1;grid-column:2}#tourNext{grid-row:1;grid-column:3}.scene .arrow{width:50px;height:50px}
   .far{display:none}.phone{margin:0!important;width:250px}.phone>div{min-height:300px}.desk{max-width:none}.phone~.desk .bar,.phone~.desk .pad{padding-left:20px}.desk .pad{padding-inline:20px}.says1{font-size:22px}
   #tour .actions{width:min(100%,420px);margin:6px 0 10px}#tongues .language{font-size:18px;padding-inline:13px}
-  .walk{gap:10px;padding-block:20px}.walk b{font-size:20px}.walk .arrow{width:46px;height:46px}.walk a{gap:11px}
   .door{padding-top:74px!important}
 }
 @media(prefers-reduced-motion:reduce){*,::before{animation:none!important;transition:none!important}}
-@media print{body::before{display:none}header,footer,.pages,.walk,.showMe,.guideBox,.noprint{display:none!important}#end{padding:0}body{font-size:12pt}#end h1{font-size:24pt}}
+@media print{body::before{display:none}header,footer,.pages,.showMe,.guideBox,.noprint{display:none!important}#end{padding:0}body{font-size:12pt}#end h1{font-size:24pt}}

@@ -9,7 +9,7 @@ from typing import Literal
 from weakref import WeakValueDictionary
 
 from fastapi import HTTPException, Request
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from . import passes
 from .clinic import keep_for
@@ -33,7 +33,7 @@ class Event(BaseModel):
     at: float = Field(default_factory=time.time)
     what: Literal[
         "asked", "alerted", "busy", "silent", "closed", "passed", "accepted", "gave_back", "papers",
-        "answered", "heard", "garbled", "said_back", "agreed", "told", "called", "seen", "note",
+        "answered", "heard", "garbled", "said_back", "agreed", "told", "called", "seen", "note", "unshared",
     ]  # fmt: skip
     by: passes.Pass | None = None  # the doctor who did it
     to: list[str] = []  # whom it was passed on to, or who was told
@@ -60,7 +60,7 @@ class Question(BaseModel):
     back_written: str = ""
     back_shown: dict[Language, str] = {}
     back_unsure: list[Language] = []
-    # Who is being asked: their own doctor, then the clinic, then all checked doctors, then nobody is left.
+    # Who is being asked: their own doctor, then the clinic, the city, all checked doctors, and then nobody is left.
     stage: str = "own"
     since: float = Field(default_factory=time.time)
     reached: bool = False  # their own doctor had the page open, or got an alert
@@ -71,9 +71,18 @@ class Question(BaseModel):
     unseen: bool = False  # another doctor helped, and the patient's own has not read it yet
     log: list[Event] = []  # everything that happened. It is saved together with the question, so none can get lost.
     passed: list[str] = []  # the rooms of doctors who said that they are busy, and are not asked again
-    told: list[str] = []  # who knows that nobody has answered: clinic, family
-    tried: int = 0  # how often the clinic and the family were alerted
+    told: list[str] = []  # who knows that nobody has answered: the clinic, or nobody
+    tried: int = 0  # how often the clinic was alerted
     called: bool = False
+
+    @model_validator(mode="after")
+    def _without_families(self):
+        """Questions saved before 27 December 2026 can say that a family was told. That no longer exists."""
+        self.told = [who for who in self.told if who != "family"]
+        for event in self.log:
+            event.to = [who for who in event.to if who != "family"]
+        self.log = [event for event in self.log if event.what != "told" or event.to]
+        return self
 
     def note(self, what: str, **more) -> None:
         self.log.append(Event(what=what, **more))

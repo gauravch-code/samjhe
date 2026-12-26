@@ -8,22 +8,22 @@ let picked = [];       // the papers for the new patient
 let addingTo = null;   // or a patient who is already here
 
 const askLink = (patient) => `${location.origin}/ask#${patient.link}`;
-const familyLink = (patient) => `${location.origin}/family#${patient.family}`;
 const send = (patient, done) => sendLink(askLink(patient), "Samjhe?", done);
 
 /* ---------- One thing on the screen at a time: the list, a new patient, or one patient ---------- */
 const framed = document.documentElement.classList.contains("framed");
 let now = { view: "home" }, step = 1;  // which half of the form for a new patient
-const VIEWS = { home: "everyone", new: "newPatient", one: "one" };
+const VIEWS = { home: "everyone", new: "newPatient", one: "one", fix: "fixPatient" };
 const shown = () => clinic.patients.find((patient) => patient.id === now.id);
 function show(next, focus = true) {
   now = next;
-  if (now.view === "one" && !shown()) now = { view: "home" };
+  if (["one", "fix"].includes(now.view) && !shown()) now = { view: "home" };
   for (const [view, id] of Object.entries(VIEWS)) $(id).hidden = view !== now.view;
   $("who").hidden = step !== 1;
   $("papersStep").hidden = step !== 2;
   $("papersFor").textContent = $("name").value.trim();
   if (now.view === "one") drawOne();
+  if (now.view === "fix") fillFix();
   if (!focus) return;
   [...$(VIEWS[now.view]).querySelectorAll("h1")].find((title) => title.offsetParent)?.focus({ preventScroll: true });
   scrollTo({ top: 0 });
@@ -42,7 +42,7 @@ addEventListener("popstate", ({ state }) => {
   if (goBack()) { history.pushState(now, ""); return show(now); }
   show(state?.view ? state : { view: "home" });
 });
-for (const b of document.querySelectorAll(".goBack")) b.onclick = () => { if (!framed) history.back(); else show(goBack() ? now : { view: "home" }); };
+for (const b of document.querySelectorAll(".goBack")) b.onclick = () => { if (!framed) history.back(); else show(goBack() ? now : now.view === "fix" ? { view: "one", id: now.id } : { view: "home" }); };
 $("add").onclick = () => { go({ view: "new" }); if (step === 1 && !$("name").value) $("name").focus(); };
 
 /* ---------- Papers ---------- */
@@ -126,7 +126,7 @@ $("newPatient").onsubmit = async (event) => {
   $("save").textContent = t("clinicSaving");
   $("saveError").textContent = "";
   try {
-    const patient = await (await post("/api/clinic/patient", filled({ name, note: $("remember").value, language, agreed: true, share: $("share").checked, phone }, picked))).json();
+    const patient = await (await post("/api/clinic/patient", filled({ name, note: $("remember").value, language, agreed: true, share: $("share").checked, phone, words: t("clinicAgreed"), share_words: t("clinicShare") }, picked))).json();
     clinic.patients.unshift(patient);
     drawPatients();
     startAgain();
@@ -136,14 +136,21 @@ $("newPatient").onsubmit = async (event) => {
   canSave();
   $("save").textContent = t("clinicSave");
 };
+// What is being corrected is not marked as wrong any more.
+for (const [field, problem] of [["name", "nameError"], ["phone", "phoneError"], ["agreed", "agreedError"], ["fixName", "fixNameError"], ["fixPhone", "fixPhoneError"]]) $(field).addEventListener("input", () => { $(field).removeAttribute("aria-invalid"); $(problem).textContent = ""; });
+// The name and phone number in one of the two forms. Null if one of them has to be written again.
+function whoIs(nameId, phoneId) {
+  const name = $(nameId).value.trim(), phone = $(phoneId).value.trim(), goodPhone = !phone || PHONE.test(phone);
+  $(`${nameId}Error`).textContent = name ? "" : t("clinicNeedName");
+  $(nameId).toggleAttribute("aria-invalid", !name);
+  $(`${phoneId}Error`).textContent = goodPhone ? "" : t("clinicBadPhone");
+  $(phoneId).toggleAttribute("aria-invalid", !goodPhone);
+  if (name && goodPhone) return { name, phone };
+  $(name ? phoneId : nameId).focus();
+  return null;
+}
 function toPapers() {
-  const name = $("name").value.trim(), phone = $("phone").value.trim(), goodPhone = !phone || PHONE.test(phone);
-  $("nameError").textContent = name ? "" : t("clinicNeedName");
-  $("name").toggleAttribute("aria-invalid", !name);
-  $("phoneError").textContent = goodPhone ? "" : t("clinicBadPhone");
-  $("phone").toggleAttribute("aria-invalid", !goodPhone);
-  if (!name) return $("name").focus();
-  if (!goodPhone) return $("phone").focus();
+  if (!whoIs("name", "phone")) return;
   step = 2;
   show(now);
 }
@@ -166,10 +173,66 @@ function drawOne() {
   $("onePapers").textContent = [t("clinicReports", patient.reports.length), t("clinicDays", patient.days_left)].join(", ");
   $("oneOpen").href = askLink(patient);
   $("oneExplain").href = `${location.origin}/#to=${patient.link}`;
-  $("knownDone").textContent = $("knownError").textContent = "";
+  $("knownDone").textContent = fixed ? t("clinicFixed") : "";
+  $("knownError").textContent = "";
+  fixed = false;
+  drawAgreed(patient);
 }
+// What was agreed or corrected, and when, newest first.
+function drawAgreed(patient) {
+  const day = new Intl.DateTimeFormat(helper, { dateStyle: "medium", timeStyle: "short" });
+  $("history").replaceChildren(...[...patient.history].reverse().map((entry) => {
+    const li = make("li", ""), labels = { name: "clinicName", phone: "clinicPhone", language: "clinicLanguage", note: "clinicNote" };
+    li.append(make("b", t("clinicHistory")[entry.what]));
+    for (const [field, value] of Object.entries(entry.before)) li.append(make("p", `${t(labels[field])}: ${(field === "language" ? inBoth(value) : value) || "–"}`.replace("?:", "?")));
+    li.append(make("span", day.format(entry.at * 1000)));
+    if (entry.words) li.append(make("q", entry.words));
+    return li;
+  }));
+  $("historyNone").hidden = patient.history.some((entry) => entry.what === "agreed");
+  $("shareNow").textContent = t(patient.share ? "clinicShareStop" : "clinicShareStart");
+}
+$("shareNow").onclick = async () => {
+  const patient = shown(), on = !patient.share;
+  $("shareNow").disabled = true;
+  $("knownError").textContent = "";
+  try { Object.assign(patient, await (await post("/api/clinic/share", json({ clinic: pass, patient: patient.id, on, words: on ? t("clinicShare") : "" }))).json()); drawOne(); }
+  catch (error) { $("knownError").textContent = explainFailure(error); }
+  $("shareNow").disabled = false;
+};
+
+/* ---------- Correcting what was written about a patient ---------- */
+let fixing = "";  // the patient whose details are in the form, so that a change of language keeps what was typed
+let fixLanguage = "";
+let fixed = false;  // just corrected, so the patient's own screen says so once
+function fillFix() {
+  const patient = shown();
+  if (fixing !== patient.id) {
+    fixing = patient.id;
+    fixLanguage = patient.language;
+    for (const [field, value] of [["fixName", patient.name], ["fixPhone", patient.phone], ["fixNote", patient.note]]) $(field).value = value;
+    for (const id of ["fixNameError", "fixPhoneError", "fixError"]) $(id).textContent = "";
+  }
+  listSpeaks("fixSpeaks", fixLanguage, (code) => { fixLanguage = code; });
+  grow($("fixNote"));
+}
+$("oneFix").onclick = () => { fixing = ""; go({ view: "fix", id: now.id }); };
+$("fixPatient").onsubmit = async (event) => {
+  event.preventDefault();
+  const who = whoIs("fixName", "fixPhone"), patient = shown();
+  if (!who || $("fixSave").disabled) return;
+  $("fixSave").disabled = true;
+  $("fixError").textContent = "";
+  try {
+    Object.assign(patient, await (await post("/api/clinic/correct", json({ clinic: pass, patient: patient.id, ...who, language: fixLanguage, note: $("fixNote").value }))).json());
+    drawPatients();
+    fixed = true;
+    // Back to the screen before, so that one more press of "Back" leads to the list.
+    if (framed) show({ view: "one", id: patient.id }); else history.back();
+  } catch (error) { $("fixError").textContent = explainFailure(error); }
+  $("fixSave").disabled = false;
+};
 $("oneSend").onclick = () => send(shown(), $("knownDone"));
-$("oneFamily").onclick = () => sendLink(familyLink(shown()), "Samjhe?", $("knownDone"));
 $("oneAdd").onclick = () => { addingTo = shown(); $("files").click(); };
 $("oneRemove").onclick = () => sure(shown());
 
@@ -263,10 +326,13 @@ const inBoth = (code) => {
   const [own, theirs] = [WORDS[code].language, new Intl.DisplayNames([reads], { type: "language" }).of(code)];
   return own === theirs ? own : `${own} (${theirs})`;
 };
+function listSpeaks(id, code, act) {
+  const row = $(id);
+  row.replaceChildren(row.querySelector("legend"), languageList(FOR_PATIENTS, code, act, inBoth));
+}
 function setSpeaks(code) {
   language = code;
-  const row = $("speaks");
-  row.replaceChildren(row.querySelector("legend"), languageList(FOR_PATIENTS, code, (other) => { language = other; }, inBoth));
+  listSpeaks("speaks", code, (other) => { language = other; });
 }
 function setLanguage(code) {
   helper = reads = code;
@@ -274,7 +340,7 @@ function setLanguage(code) {
   fillWords();
   document.title = t("clinicPatients");
   if (language) setSpeaks(language);
-  for (const id of ["nameError", "agreedError", "filesError", "saveError", "phoneError", "numberDone", "knownError", "knownDone"]) $(id).textContent = "";
+  for (const id of ["nameError", "agreedError", "filesError", "saveError", "phoneError", "fixNameError", "fixPhoneError", "fixError", "numberDone", "knownError", "knownDone"]) $(id).textContent = "";
   if (!clinic) return;
   $("clinicOf").textContent = nameOf(clinic);
   drawPicked();
@@ -283,6 +349,7 @@ function setLanguage(code) {
   callsSeen = "";
   lookForCalls();
   if (now.view === "one") drawOne();
+  if (now.view === "fix") fillFix();
 }
 let wait = null;
 async function open() {
@@ -308,12 +375,7 @@ async function open() {
     $("gateError").textContent = explainFailure(error);
   }
 }
-$("tryClinic").onclick = async () => {
-  $("tryClinic").disabled = true;
-  try { await openDemo("clinic"); }
-  catch (error) { $("gateError").textContent = explainFailure(error); }
-  $("tryClinic").disabled = false;
-};
+$("tryClinic").onclick = () => openDemo("clinic");
 open();
 addEventListener("hashchange", () => location.reload());
 addEventListener("beforeunload", (event) => { if (picked.length) event.preventDefault(); });

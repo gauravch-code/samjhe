@@ -76,7 +76,8 @@ function drawAsk(words = "") {
     const nobody = asked.reach === "nobody";
     title.textContent = nobody ? p("askNobodyTitle") : p("askSent", inSentence());
     note(whereItIs(asked), nobody ? "where" : "");
-    if (nobody) body.push(...calls(true), hearButton(asked, "second"));
+    // Listening belongs to the words above it. The calls come after, as a group of their own.
+    if (nobody) body.push(hearButton(asked, "second small"), ...calls(true));
     note(p("youSaid", asked.said), "mine");
     if (askInline) body.push(answerAlerts());
     if (!nobody) body.push(...calls(false));
@@ -132,7 +133,7 @@ function calls(first) {
   const row = make("div", "", "actions calls"), done = make("p", "", "fine"), told = () => { done.textContent = p("callPractice"); };
   done.setAttribute("role", "status");
   if (first && (doctor.phone || doctor.practice)) row.append(callButton(doctor.phone, p("callClinic"), "solid big", doctor.practice, told));
-  row.append(callButton("112", p("callEmergency"), "second", doctor.practice, told));
+  row.append(callButton("112", p("callEmergency"), first ? "second big" : "second", doctor.practice, told));
   return [row, done];
 }
 // The same alerts as on the doctor's page: this phone says when the answer is there.

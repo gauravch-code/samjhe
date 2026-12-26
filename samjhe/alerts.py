@@ -1,6 +1,6 @@
 """Alerts through the phone's own notification service (Web Push).
 
-Doctors, the clinic, a patient's family and the patient can each turn them on for their own page.
+Doctors, the clinic and the patient can each turn them on for their own page.
 A locked phone shows an alert to anyone nearby, so it never has a name, a question or an answer.
 """
 
@@ -68,11 +68,11 @@ class Phone(BaseModel):
     keys: Keys
 
 
-EVERYONE = ("doctor", "assistant", "person", "family")
+EVERYONE = ("doctor", "assistant", "person")
 
 
 def place(who: passes.Pass) -> str:
-    """Whose alerts these are: the doctor's, the clinic's, or those of one patient or their family."""
+    """Whose alerts these are: the doctor's, the clinic's, or those of one patient."""
     return who.room if who.kind == "doctor" else f"{who.room}\n{who.kind}\n{who.patient}"
 
 

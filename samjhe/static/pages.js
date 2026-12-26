@@ -1,14 +1,13 @@
-// The way around, for visitors: one menu on every page, one demo clinic behind all of them, the next page at the end
-// of each, and a small box that points at each place and says what it is for.
-// A real patient, family or clinic, who came with a private link, sees none of this.
+// The way around, for visitors: a menu with the front page and the demo, one demo clinic for the whole visit, and a
+// small box that points at each place and says what it is for.
+// A real patient or clinic, who came with a private link, sees none of this.
 "use strict";
-const { showPages, openDemo, rememberDemo, demoLanguage, readDemoIn, lineIcon, fillLinks } = (() => {
+const { showPages, openDemo, rememberDemo, demoDoctor, lineIcon, fillLinks } = (() => {
 const LINES = {
-  start: '<circle cx="5" cy="6" r="2.4"/><circle cx="19" cy="18" r="2.4"/><path d="M7.500 6H15a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h7.500"/>',
+  start: '<path d="M3.500 11.500L12 4l8.500 7.500M6 9.500V20h12V9.500M10 20v-5.500h4V20"/>', demo: '<circle cx="12" cy="12" r="9"/><path d="M10 8.500l5.500 3.500-5.500 3.500z"/>',
   patient: '<rect x="7" y="2.500" width="10" height="19" rx="2.500"/><path d="M11 18.500h2"/>',
   doctor: '<path d="M5 3v6a5 5 0 0 0 10 0V3M10 14v2a5 5 0 0 0 9 2.600"/><circle cx="19.500" cy="15.500" r="2.200"/>',
   clinic: '<path d="M4 21V7l8-4 8 4v14M2.500 21h19M12 8v5M9.500 10.500h5M10 21v-4h4v4"/>',
-  family: '<path d="M12 20s-7.500-4.600-7.500-10A4.300 4.300 0 0 1 12 7.300 4.300 4.300 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10z"/>',
   explain: '<path d="M6 3h9l4 4v14H6zM9.500 11h6M9.500 15h6M9.500 7H12"/>',
   back: '<path d="M19 12H5M11 6l-6 6 6 6"/>', next: '<path d="M5 12h14M13 6l6 6-6 6"/>', done: '<path d="M5 12l5 5L20 7"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>',
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/>', play: '<path d="M8 5l11 7-11 7z"/>', pause: '<path d="M8 5v14M16 5v14"/>',
@@ -18,37 +17,21 @@ function lineIcon(name) {
   box.innerHTML = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${LINES[name]}</svg>`;
   return box.content.firstChild;
 }
-const PLACES = { start: "/", patient: "/ask", doctor: "/doctor", clinic: "/clinic", family: "/family", explain: "/#explain" }, MENU = ["start", "patient", "doctor", "clinic", "family"];
+const PLACES = { start: "/", demo: "/try", patient: "/try?as=patient", doctor: "/try?as=doctor", clinic: "/try?as=clinic", explain: "/#explain" }, MENU = ["start", "demo"];
 const framedHere = document.documentElement.classList.contains("framed");
 
-/* ---------- One demo clinic for all pages, so that a question asked on one of them arrives on the next ---------- */
-const read = (key) => { try { return JSON.parse(sessionStorage.getItem(key)); } catch { return null; } };
-const write = (key, value) => { try { sessionStorage.setItem(key, JSON.stringify(value)); } catch { /* each page still opens a demo of its own */ } };
-let demo = read("demo");
-if (demo && demo.until < Date.now()) demo = null;
-const hrefOf = (page) => demo?.[page] ?? PLACES[page];
-async function rememberDemo(doctor, { tries, assistant }) {
-  const { patients } = await (await post("/api/clinic/open", json({ clinic: assistant }))).json(), first = patients.find((person) => person.link === tries[0].link) ?? patients[0];
-  demo = { until: Date.now() + 20 * 3600e3, patient: `/ask#${tries[0].link}`, doctor: `/doctor#${doctor}`, clinic: `/clinic#${assistant}`, family: `/family#${first.family}` };
-  write("demo", demo);
-  fillLinks();
+/* ---------- One demo clinic for the whole visit, so that nothing is lost on the way to the front page and back ---------- */
+const DEMO = "demoClinic";
+function demoDoctor() {
+  try { const { doctor, until } = JSON.parse(sessionStorage.getItem(DEMO)); return until > Date.now() ? doctor : ""; } catch { return ""; }
 }
-// Opens that page of the demo clinic, and makes the clinic first if there is none.
-async function openDemo(page, language = "") {
-  write("demoLanguage", language);
-  if (!demo) {
-    const { doctor } = await (await post("/api/doctor/practice", json({ asked: true }))).json();
-    await rememberDemo(doctor, await (await post("/api/doctor/inbox", json({ doctor, language: helper }))).json());
-  }
-  if (language) keep(voiceKey(demo.patient), language);  // a new choice on the front page replaces an older one
-  location.href = demo[page];
+function rememberDemo(doctor) {
+  try { sessionStorage.setItem(DEMO, JSON.stringify({ doctor, until: Date.now() + 20 * 3600e3 })); } catch { /* the demo starts anew next time */ }
 }
-const demoLanguage = () => read("demoLanguage") || "";
-// A visitor who changes the language on the screen keeps it when the page opens again.
-function readDemoIn(code) { if (demoLanguage()) write("demoLanguage", code); }
-function fillLinks() { for (const link of document.querySelectorAll("[data-page]")) link.href = hrefOf(link.dataset.page); }
+const openDemo = (as) => { location.href = PLACES[as]; };
+function fillLinks() { for (const link of document.querySelectorAll("[data-page]")) link.href = PLACES[link.dataset.page]; }
 
-/* ---------- The menu, and the next page ---------- */
+/* ---------- The menu ---------- */
 let current = "", shown = false;
 function menuLink(page) {
   const link = make("a");
@@ -57,16 +40,6 @@ function menuLink(page) {
   const name = make("span");
   name.dataset.t = `go${start(page)}`;
   link.append(lineIcon(page), name);
-  return link;
-}
-function step(page, back) {
-  const link = make("a", "", back ? "backwards" : ""), words = make("span"), small = make("small"), name = make("b"), arrow = make("span", "", back ? "arrow" : "arrow next");
-  link.dataset.page = page;
-  small.dataset.t = back ? "pageBefore" : "pageNext";
-  name.dataset.t = `go${start(page)}`;
-  words.append(small, name);
-  arrow.append(lineIcon(back ? "back" : "next"));
-  link.append(...(back ? [arrow, words] : [words, arrow]));
   return link;
 }
 function showPages(page) {
@@ -78,31 +51,17 @@ function showPages(page) {
   menu.dataset.tLabel = "pagesLabel";
   menu.append(...MENU.map(menuLink));
   document.querySelector("header .brand").after(menu);
-  const at = MENU.indexOf(page);
-  if (at >= 0) {
-    const walk = make("nav", "", "walk");
-    walk.dataset.tLabel = "pageNext";
-    walk.append(...(at ? [step(MENU[at - 1], true)] : []), step(MENU[at + 1] ?? "explain", false));
-    document.querySelector("main").after(walk);
-  }
   fillLinks();
   fillWords();
   if (GUIDE[page]) startGuide(page);
 }
-// The arch that was pressed grows into the page behind it, in browsers that can do this.
-document.addEventListener("click", ({ target }) => {
-  const door = target.closest(".arches a");
-  if (door) door.style.viewTransitionName = "door";
-});
-addEventListener("pageshow", () => { for (const door of document.querySelectorAll(".arches a")) door.style.viewTransitionName = ""; });
-
 /* ---------- The small box that shows the way: where to do what ---------- */
 // For each page, what to point at. What is not on the screen at the moment is left out.
 const GUIDE = {
-  start: [["#tryNow", "guideTry"], [".pages [data-page=patient]", "guidePatient"], [".pages [data-page=doctor]", "guideDoctor"], [".pages [data-page=clinic]", "guideClinic"], [".pages [data-page=family]", "guideFamily"], ["#languages", "guideLanguage"]],
-  patient: [["#askHere .mic", "guideMic"], ["#askHere .typing", "guideType"], ["#speaks", "guideVoice"], [".pages [data-page=doctor]", "guideToDoctor"]],
-  doctor: [["#cards .question", "guideQuestion"], ["#cards .about", "guidePapers"], ["#cards .speakIt", "guideSpeak"], ["#cards .busyOne", "guideBusy"], [".pages [data-page=patient]", "guideToPatient"]],
-  clinic: [["#add", "guideAdd"], ["#patients .person", "guidePerson"], [".pages [data-page=family]", "guideToFamily"]],
+  start: [["#tryNow", "guideTry"], ["#tourNext", "guideTour"], ["#languages", "guideLanguage"]],
+  patient: [["#askHere .mic", "guideMic"], ["#askHere .typing", "guideType"], ["#speaks", "guideVoice"]],
+  doctor: [["#cards .question", "guideQuestion"], ["#cards .about", "guidePapers"], ["#cards .speakIt", "guideSpeak"], ["#cards .busyOne", "guideBusy"]],
+  clinic: [["#add", "guideAdd"], ["#patients .person", "guidePerson"]],
 };
 let box = null, stops = [], at = 0, lit = null;
 const seenKey = (page) => `guide-${page}`;
@@ -111,13 +70,13 @@ const visible = (selector) => [...document.querySelectorAll(selector)].find((el)
 function startGuide(page) {
   const open = button("", "showMe", () => openGuide(page, true));
   open.dataset.t = "guideOpen";
-  document.querySelector(".walk")?.before(open);
+  document.querySelector("main").after(open);
   fillWords();
   if (seen(page)) return;
   // Once the page has its first news and its letters.
   let tries = 0;
   const wait = setInterval(() => {
-    if (GUIDE[page].some(([place]) => !place.startsWith(".pages") && visible(place)) && !document.querySelector(".opening")) { clearInterval(wait); setTimeout(() => openGuide(page, false), 700); }
+    if (GUIDE[page].some(([place]) => visible(place)) && !document.querySelector(".opening")) { clearInterval(wait); setTimeout(() => openGuide(page, false), 700); }
     else if (++tries > 40) clearInterval(wait);
   }, 250);
 }
@@ -199,5 +158,5 @@ document.addEventListener("click", ({ target }) => {
   if (target.closest?.("#languages") || target.matches?.(".language")) return void setTimeout(drawGuide, 60);
   if (target.closest?.("a, button, input, textarea, select, summary")) closeGuide(false);
 });
-return { showPages, openDemo, rememberDemo, demoLanguage, readDemoIn, lineIcon, fillLinks };
+return { showPages, openDemo, rememberDemo, demoDoctor, lineIcon, fillLinks };
 })();

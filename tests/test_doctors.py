@@ -12,7 +12,7 @@ from tests.test_relay import COLLEAGUE, FAR, OWN, SHARED, asked, later, mine, on
 TEAM = passes.team("Meena")
 JOINING = {
     "name": "Dr. Leela Iyer", "registration": "KMC 77", "council": "Karnataka Medical Council",
-    "specialty": "cardiology", "clinic": "Example Clinic, Warangal", "phone": "+91 99999 11111",
+    "specialty": "cardiology", "clinic": "Example Clinic, Warangal", "city": "Warangal", "phone": "+91 99999 11111",
     "email": "leela@example.com",
 }  # fmt: skip
 
@@ -59,7 +59,7 @@ def test_a_link_opens_nothing_until_somebody_has_checked_the_doctor(site):
     assistant = passes.read(link, "doctor").for_assistant()
     assert inbox(site, link).json()["code"] == "not_checked"
     assert add(site, clinic=assistant).json()["code"] == "not_checked"
-    assert post(site, "helps", link, on=True).status_code == 403
+    assert post(site, "helps", link, whose="colleagues", on=True).status_code == 403
     doctor = listed(site)
     for half in ({"in_register": True, "is_them": False}, {"in_register": False, "is_them": True}):
         assert staff(site, "check", room=doctor["room"], specialty="cardiology", **half).json()["code"] == "both"
@@ -84,7 +84,7 @@ def test_nobody_else_can_let_a_doctor_in(site):
     raised = passes.write(replace(passes.read(link, "doctor"), kind="team"))
     forged = raised.split(".")[0] + "." + link.split(".")[1]
     practice = site.post("/api/team/practice").json()["team"]
-    for given in (link, DOCTOR, patient["link"], patient["family"], forged):
+    for given in (link, DOCTOR, patient["link"], forged):
         assert staff(site, "open", given).status_code == 403
         assert staff(site, "check", given, room=room, specialty="cardiology", in_register=True, is_them=True).status_code == 403
     assert staff(site, "check", practice, room=room, specialty="cardiology", in_register=True, is_them=True).status_code == 404
@@ -233,9 +233,22 @@ def test_a_corrected_specialty_counts_at_once(site):
     assert post(site, "accept", link, question=question).status_code == 200
 
 
-def test_the_family_does_not_learn_what_kind_of_doctor_it_is(site):
-    patient, _ = asked(site)
-    assert "kidney" not in site.post("/api/family/open", json={"family": patient["family"]}).text
+def test_the_city_and_the_wish_to_help_count_from_the_first_day(site):
+    link, room = let_in(site, specialty="kidneys", city=" Hyd ", elsewhere=True)
+    seen = inbox(site, link).json()
+    assert seen["colleagues"] and seen["elsewhere"]
+    here = passes.invite("Dr. Nila Das", "TSMC 4", "City Kidney Care", "kidneys", "Hyderabad")
+    question = ask(site, add(site, clinic=here, **SHARED).json()["link"]).json()["id"]
+    assert post(site, "busy", here, question=question).json() == {"stage": "city"}
+
+
+def test_the_team_can_correct_a_city(site):
+    link, room = let_in(site, city="Hyderbad")
+    staff(site, "check", room=room, specialty="kidneys", city="Hyderabad ", in_register=True, is_them=True)
+    listed = [doctor for doctor in staff(site, "open").json()["doctors"] if doctor["room"] == room]
+    assert listed[0]["city"] == "Hyderabad"
+    staff(site, "check", room=room, specialty="kidneys", in_register=True, is_them=True)
+    assert next(doctor for doctor in staff(site, "open").json()["doctors"] if doctor["room"] == room)["city"] == "Hyderabad"
 
 
 # ---------- The record ----------
@@ -314,7 +327,7 @@ def test_only_the_own_doctor_reads_the_record(site):
     patient, question = helped(site)
     clinic = passes.read(OWN, "doctor").for_assistant()
     assert record(site, patient, COLLEAGUE).status_code == record(site, patient, FAR).status_code == 404
-    for link in (clinic, patient["link"], patient["family"]):
+    for link in (clinic, patient["link"]):
         assert record(site, patient, link).status_code == 403
         assert post(site, "seen", link, question=question).status_code == 403
     assert post(site, "seen", COLLEAGUE, question=question).status_code == 404

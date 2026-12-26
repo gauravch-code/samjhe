@@ -35,7 +35,7 @@ class Spoken:
         self._half_past = vocab["half_past"]
 
     def __getattr__(self, name: str):
-        """What only a doctor, a clinic or a family hears or reads is not in this language."""
+        """What only a doctor or a clinic hears or reads is not in this language."""
         return getattr(speech_en, name)
 
     def number(self, value: float) -> str:

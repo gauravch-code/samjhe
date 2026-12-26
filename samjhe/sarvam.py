@@ -75,6 +75,7 @@ LIMITS = {
     "visitor": "This connection has used its share for this hour. Try again in the next hour.",
 }
 AT_ONCE = 8  # requests to Sarvam at the same time, so that a sudden rush cannot run past the limits
+PAPERS_AT_ONCE = 3  # of those, for reading a clinic's papers. The rest stay free for people who are waiting.
 
 
 def _nullable(kind: str, **extra) -> dict:
@@ -253,6 +254,7 @@ class Sarvam:
         self.spent = 0.0
         self.limits = Limits(config.DAILY_LIMIT, config.VISITOR_LIMIT)
         self._turns = asyncio.Semaphore(AT_ONCE)
+        self.papers = asyncio.Semaphore(PAPERS_AT_ONCE)
         self._sending: set[asyncio.Task] = set()
         self._checked_names: dict[tuple[str, str], str] = {}  # medicine words only, until restart
 

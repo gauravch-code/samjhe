@@ -34,6 +34,7 @@ MAX_TEXT = 600
 MOST_EVENTS = 300  # in the record of one question
 SAME_MEANING = 0.5  # below this, the doctor is told that a translation may have changed the meaning
 SAME_QUESTION = 0.6  # the same for the patient's words. Asking again does no harm.
+TRANSLATING_SECONDS = 1  # the page shows what it has after this, and the rest when it asks again
 TRY_AGAIN_SECONDS = 20  # after a translation failed because Sarvam could not be reached
 
 NOT_HEARD = ("nothing", "Nothing was heard. Please say it again.")
@@ -44,6 +45,7 @@ FULL = ("full", "Too many questions are waiting. Please call the doctor instead.
 
 router = APIRouter()
 not_before: dict[str, float] = {}  # when a failed translation may be tried again
+translating: dict[str, asyncio.Task] = {}  # they go on when the page has been answered already
 MEDICINES = TypeAdapter(Annotated[list[Medicine], Field(max_length=30)])
 
 
@@ -82,8 +84,7 @@ class Practice(BaseModel):
 
 @router.post("/api/doctor/practice")
 async def practice_doctor(request: Request, wanted: Practice | None = None):
-    first, second = passes.practice()
-    await relay.set_helps(request, second, True)
+    first, _ = passes.practice()
     if wanted and wanted.asked:
         name, _, language, _ = MADE_UP[0]
         patient = next(patient for patient in await patients_of(request, first) if patient.name == name)
@@ -105,23 +106,48 @@ async def _may_mean_something_else(request: Request, said: str, written: str, sh
         return False  # the doctor always sees the patient's own words too
 
 
-async def _translate(request: Request, owner: passes.Pass, question: Question, language: Language) -> Question:
+def _missing(question: Question, language: Language) -> list[tuple[str, str]]:
+    """What still has to be translated, each as it was said and in its own script."""
+    texts = ((question.said, question.written, question.shown), (question.back, question.back_written, question.back_shown))
+    return [(text, written) for text, written, ready in texts if text and language not in ready]
+
+
+async def _in_language(request: Request, found: list[tuple[passes.Pass, Question]], language: Language) -> tuple[list[Question], set[str]]:
+    """Every question as it is now, and which of them are still being translated.
+
+    A slow translation must not keep the whole page closed. So this waits only a moment for it.
+    """
+    started = {}
+    for owner, question in found:
+        name = f"{question.id} {language}"
+        if not _missing(question, language) or time.monotonic() < not_before.get(name, 0):
+            continue
+        if name not in translating or translating[name].done():
+            translating[name] = task = asyncio.create_task(_translate(request, owner, question, language))
+            task.add_done_callback(lambda task: task.cancelled() or task.exception())  # the page tries again by itself
+        started[question.id] = translating[name]
+    if not started:
+        return [question for _, question in found], set()
+    await asyncio.wait(started.values(), timeout=TRANSLATING_SECONDS)
+    now = []
+    for owner, question in found:
+        if question.id in started:
+            with suppress(HTTPException):  # removed in the meantime
+                question = await find(request, owner, question.id)
+        now.append(question)
+    return now, {key for key, task in started.items() if not task.done()}
+
+
+async def _translate(request: Request, owner: passes.Pass, question: Question, language: Language) -> None:
     """Each text is translated once, however often the page asks."""
-
-    def missing(question: Question) -> list[tuple[str, str]]:
-        texts = ((question.said, question.written, question.shown), (question.back, question.back_written, question.back_shown))
-        return [(text, written) for text, written, ready in texts if text and language not in ready]
-
     name = f"{question.id} {language}"
-    if not missing(question) or time.monotonic() < not_before.get(name, 0):
-        return question
     # Not `changing`: translating takes seconds, and in that time the clinic may remove the patient.
     lock = locks.setdefault(name, asyncio.Lock())
     async with lock:
         ready, unsure = {}, set()
         try:
             question = await find(request, owner, question.id)
-            for text, written in missing(question):
+            for text, written in _missing(question, language):
                 try:
                     typed = text if written else ""
                     ready[text] = await request.app.state.sarvam.pass_on(written or text, question.language, language, typed)
@@ -148,7 +174,8 @@ async def _translate(request: Request, owner: passes.Pass, question: Question, l
                             event.shown.setdefault(language, ready[event.text])
         except HTTPException:
             pass  # removed in the meantime
-    return question
+        finally:
+            translating.pop(name, None)
 
 
 async def _noticed(request: Request, who: passes.Pass, key: str) -> None:
@@ -173,7 +200,7 @@ async def inbox(request: Request, opened: Opened):
         if patient := await find_patient(request, owner.room, question.patient):
             others.append((owner, question))
             patients[question.patient] = patient
-    texts = await asyncio.gather(*(_translate(request, owner, question, language) for owner, question in mine + others))
+    texts, unready = await _in_language(request, mine + others, language)
 
     async def card(owner: passes.Pass, question: Question) -> dict:
         ours = owner.room == who.room
@@ -194,6 +221,7 @@ async def inbox(request: Request, opened: Opened):
             "language": question.language,
             "said": question.said,
             "shown": question.shown.get(language, ""),
+            "translating": question.id in unready,
             "said_differs": _lost(question.written or question.said, question.shown.get(language, ""), question.language, language),
             "said_unsure": language in question.unsure,
             "answer": question.answer.said if question.answer else "",
@@ -207,14 +235,14 @@ async def inbox(request: Request, opened: Opened):
         }
 
     cards = [await card(owner, question) for (owner, _), question in zip(mine + others, texts, strict=True)]
-    helps, chosen = await relay.helps(request, who), await relay.settings(request, who)
+    chosen, elsewhere = await relay.settings(request, who), await relay.elsewhere(request, who)
     # Before accepting, a doctor learns only that somebody needs help, in which language, and since when.
     offers = [
         {"id": q.id, "language": q.language, "specialty": q.specialty, "minutes": int((time.time() - q.made) / 60)}
-        for owner, q in (await unfinished(request) if helps else [])
-        if relay.offered(owner, q, who)
+        for owner, q in await unfinished(request)
+        if relay.offered(owner, q, who) and (chosen.colleagues if owner.group() == who.group() else elsewhere)
     ]
-    answer = {**who.about(), "questions": cards, "offers": offers, "helps": helps, "wait": chosen.wait}
+    answer = {**who.about(), "questions": cards, "offers": offers, "colleagues": chosen.colleagues, "elsewhere": elsewhere, "wait": chosen.wait}
     answer |= {"voice": chosen.voice, "voice_words": VOICES[language].words.MY_VOICE}
     if mail.ready() and not who.practice:
         answer["email"] = (await listed_doctor(request, who)).email
@@ -468,6 +496,7 @@ async def ask(
         raise HTTPException(422, NOT_HEARD)
     ends = patient.made + keep_for(who)
     written = await _written(request, said, language)
+    who, patient = await _asking(request, to)  # hearing them took a while, and the clinic may have changed something
     question = Question(
         patient=patient.id, medicines=taking, language=language, said=said, written=written,
         shared=patient.share, specialty=who.specialty, ends=ends,

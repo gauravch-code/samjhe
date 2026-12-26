@@ -2,17 +2,17 @@
 
 **Ask your own doctor from home, by voice, in your language. The doctor then finds out whether you understood the answer.**
 
-**Patients can ask and listen in ten languages: Hindi, Telugu, Tamil, Bengali, Marathi, Gujarati, Kannada, Malayalam, Punjabi and English.** To try them, open the [demo](https://samjhe.onrender.com/try) and pick a language on the patient's side. [How each one was checked](#languages).
+**Patients can ask and listen in ten languages: Hindi, Telugu, Tamil, Bengali, Marathi, Gujarati, Kannada, Malayalam, Punjabi and English.** To try them, open the [demo](https://samjhe.onrender.com/try) and pick a language on the patient's screen. The [front page](https://samjhe.onrender.com) plays the same question in all ten. [How each one was checked](#languages).
 
 "Samjhe?" is Hindi for "Understood?". Built for the Sarvam Year-End Hackathon, Dec 25 to 30, 2026 (India time).
 
-**Try both sides in two minutes: https://samjhe.onrender.com/try**. You are the patient on the left and the doctor on the right, with made-up patients and reports. A line at the top says what to press next. If nobody has used the site for a while, it takes about a minute to wake up.
+**Try it in two minutes: https://samjhe.onrender.com/try**. Choose to be the patient, the doctor or the clinic, and change places whenever you like. The other side is always next to you, and the patients and reports are made up. One line at the top says what to press next. If nobody has used the site for a while, it takes about a minute to wake up.
 
 [![Watch the film: Samjhe? It means "Understood?"](docs/film.jpg)](https://x.com/Ginzer23/status/2136602668097511889)
 
 **[Watch the film](https://x.com/Ginzer23/status/2136602668097511889)** (under two minutes, with sound). The people are made up, the app screens are real, and all voices are made by Sarvam AI.
 
-![Left: the patient has asked in Telugu whether she can take a pain tablet. Right: her doctor sees the question in English, beside her age, illness and two made-up reports.](docs/both-sides.png)
+![The demo, tried as the doctor. Left: the doctor sees the question in English, beside the patient's age, illness and two made-up reports. Right: the patient's phone, where she asked in Telugu whether she can take a pain tablet.](docs/both-sides.png)
 
 ## The problem
 
@@ -39,9 +39,9 @@ flowchart TB
     Q --> N[Alert on her doctor's phone]
     N --> D[Doctor sees the question in English, beside her reports]
     K --> D
-    N -->|busy, or no answer in time| O[Other doctors are asked]
+    N -->|busy, or no answer in time| O[Doctors of the same specialty are asked: her clinic, then her doctor's city, then elsewhere]
     O -->|one accepts| D
-    O -->|nobody is free| P[Clinic and family are told to phone her]
+    O -->|nobody is free| P[Her clinic is told to phone her]
     D --> T[Doctor speaks or types. Dictate writes it down, Sarvam 105B translates it]
     T --> B[A second model translates it back]
     B --> C{Doctor checks both}
@@ -93,16 +93,18 @@ A doctor may write "Tab Dolo 650 1-0-1 x 3 days". The app writes that out in wor
 | | Who is asked | For how long | What they see |
 | --- | --- | --- | --- |
 | 1 | Her own doctor | 10 minutes, or 3 or 30 if the doctor chooses that | The question, translated, beside her reports |
-| 2 | Doctors of the same specialty at the same clinic | 3 minutes | Only that somebody needs help, the specialty, the language, and how long ago |
-| 3 | Other checked doctors of the same specialty who switched on "I can help" | 3 minutes | The same as in step 2 |
-| 4 | The clinic and her family | Until a doctor answers | Only that she needs a phone call, never what she asked |
+| 2 | Doctors of the same specialty at the same clinic, unless they switched this off | 3 minutes | Only that somebody needs help, the specialty, the language, and how long ago |
+| 3 | Checked doctors of the same specialty in the same city, who said they can help other clinics | 3 minutes | The same as in step 2 |
+| 4 | Such doctors anywhere else | 3 minutes | The same as in step 2 |
+| 5 | Her clinic | Until a doctor answers | Only that she needs a phone call, never what she asked |
 
 - A heart patient's question goes only to heart doctors. The specialty is set when the doctor is checked. If no other doctor has the same one, the clinic is asked to call.
 - "I'm busy, pass it on" skips the waiting.
 - The first doctor to press "I will answer" gets the question and the reports, and nobody else can. If that doctor does nothing for 10 minutes, the question moves on.
-- Steps 2 and 3 happen only if the patient agreed to that at the clinic. If none of the doctors in a step can be reached, the next step starts at once.
-- If the alert to the clinic or the family fails, the app tries again, for up to 17 hours.
-- In step 4 she sees and hears that no doctor is free yet. She gets one big button that calls her clinic, and one for 112. The page says that somebody will call only if somebody was really told. The question stays open, and a doctor can still answer it.
+- Steps 2 to 4 happen only if the patient agreed to that at the clinic. If none of the doctors in a step can be reached, the next step starts at once.
+- The city is the one a doctor gave when they joined, and whoever checks them can correct it. Old and new names count as one, such as Bangalore and Bengaluru.
+- If the alert to the clinic fails, the app tries again, for up to 17 hours.
+- In step 5 she sees and hears that no doctor is free yet. She gets one big button that calls her clinic, and one for 112. The page says that somebody will call only if somebody was really told. The question stays open, and a doctor can still answer it.
 - Her own doctor gets an alert that somebody helped. The question stays at the top of their page until they have read it and pressed "Seen".
 - The app does not phone anyone itself. It tells people who can.
 
@@ -121,12 +123,12 @@ There are no passwords. Each private link opens one page, for one person. The pa
 | Who | Page | Can | Cannot |
 | --- | --- | --- | --- |
 | Doctor | `/doctor` | See their own patients' questions and papers, answer, pass a question on, help other doctors, make the assistant's link | See anything about another doctor's patient before accepting |
-| Whoever checks the doctors | `/team` | Let a doctor in or refuse them, correct the specialty, make a new link, close a doctor's page | See any patient, question or paper |
-| Assistant | `/clinic` | Add patients and papers, send links, see whom to phone, remove a patient | Answer questions, or see them on this page |
+| Whoever checks the doctors | `/team` | Let a doctor in or refuse them, correct the specialty or the city, make a new link, close a doctor's page | See any patient, question or paper |
+| Assistant | `/clinic` | Add patients and papers, send links, see whom to phone, correct a patient's details, write down that a patient changed their mind, remove a patient | Answer questions, or see them on this page |
 | Patient | `/ask` | Ask, hear answers, hear earlier answers again | Open papers, or see anyone else's questions |
-| Family | `/family` | See that the patient needs a call | See the question, the answer or the papers |
 
 - **Nobody becomes a doctor by filling in a form.** A doctor asks to join on `/doctor` and gets a link that opens nothing yet. A person then has to do two things: find the name, number and specialty in [India's medical register](https://www.nmc.org.in/information-desk/indian-medical-register/), and phone the clinic on a number that did not come from the form. The second is needed because anybody can type a real doctor's details. The register has a search page, but we found no official way for a program to ask it, so the app does not pretend to check anyone. It keeps who checked, and when.
+- **Nobody can sign up as a clinic.** A clinic's page opens only with a link from the page of a doctor who was checked. If that doctor's link is replaced, the clinic's old link stops too.
 - **A lost phone.** `/team` makes the doctor a new link. The old links of the doctor and the assistant stop at once, and the patients keep theirs. When a doctor leaves, their page is closed, and questions that wait for them move on to others.
 - **Links are sealed** with a secret that only the server has. A patient cannot turn their own link into a doctor's.
 - **The papers are shown as they are.** The doctor sees the photographs, with the patient's name above them, and never an AI summary. Document AI looks for medicine names on them, only so that the doctor's microphone spells those right. The patient agrees to that at the clinic, and nobody is shown what it found.
@@ -134,6 +136,11 @@ There are no passwords. Each private link opens one page, for one person. The pa
 - **Alerts** use the phone's own notifications, so no page has to stay open. The doctor's and the clinic's pages offer them until they are on. They never show a name or a question, because anyone can see a locked phone. On an iPhone, the page must first be added to the Home Screen.
 - **Emails to doctors** back the alerts up, if the site has an email service. A doctor gives an address when they ask to join, and can change it or stop the emails in Settings. [Brevo](https://www.brevo.com) sends them. It learns the doctor's address and a fixed sentence, never a name, a question or an answer. Nobody is emailed before a person has checked them. There are no text messages.
 - **What is kept.** Names, notes, phone numbers, papers, questions and answers are encrypted before they reach the database. Each is tied to its patient, so a mix-up in the database gives an error, not the wrong report. After 30 days they can no longer be opened, and the site erases them within the hour (the free host may be asleep; then as soon as it wakes). If the clinic removes a patient, everything goes at once, and the link stops working. The assistant must confirm that the patient agreed. Photos are made smaller in the browser, which also removes the place and time hidden inside them.
+- **What the patient agreed to is written down.** The clinic's page keeps the sentence that was ticked, the day and the time. If a patient no longer agrees to other doctors, the clinic presses one button. A doctor who was helping loses the question and the papers at once, and the question goes back to the patient's own doctor.
+- **A mistake in the details can be corrected.** The questions, the papers and the link stay. What was written before stays visible too.
+- **[A page in plain words](https://samjhe.onrender.com/privacy)** says what is kept, where, for how long, and whom to ask.
+- **A busy morning.** Reading papers waits behind live questions, and a doctor's page opens even if a translation is still on its way. Tried on one computer with a stand-in for Sarvam: 600 papers uploaded, then 20 doctors and 60 questions. Before this, 19 of 47 tries to open a doctor's page took more than 25 seconds. Now none of 136 failed, and 95 of 100 opened in about a second or less.
+- **Rules for the browser.** Pages run only the app's own scripts, cannot be shown inside another website, and never pass their address on. Answers with patients' details are not stored by the browser.
 - **Checking the translation.** Sarvam's two translation models each changed the meaning of a test sentence, such as "Should I stop the tablet?". Sarvam 105B, told to write the plain meaning first, did not on the same sentences. It can still be wrong. So the doctor sees the answer translated back before sending it, and always sees the patient's own words beside the translation. Code warns the doctor if a number, a time of day, or "before" or "after" was lost or swapped on the way, in both directions. It knows number words, fractions and clock times in all the languages. Words that are already in the right language are never "translated": the model once turned "my kidneys are weak" into "my kidneys are exact".
 
 To open `/team`, set `DOCTOR_SECRET` to the same value in `.env` and on the website, then make yourself a link. It works for 90 days. Do not share it: it can let doctors in.
@@ -316,7 +323,7 @@ The same question to Prism gave no false alarm on 30 translations that the app i
 
 - One Telugu speaker checked 35 example sentences by ear, corrected some, and approved the final versions. The newer texts, about asking a doctor, have not been checked by a fluent Hindi or Telugu reader. No wording has been reviewed by a health worker yet.
 - It needs a phone with internet. Somebody with a basic phone needs a relative or a neighbour to open the page.
-- The app cannot phone anyone. When no doctor is free, it alerts the clinic and the family. If neither switched alerts on, the patient is told to call, and nothing more. A phone number that patients can call from any phone is the next step. It costs money every month, so it is not built.
+- The app cannot phone anyone. When no doctor is free, it alerts the clinic. If the clinic did not switch alerts on, the patient is told to call, and nothing more. A phone number that patients can call from any phone is the next step. It costs money every month, so it is not built.
 - The waiting times are kept by the server. If it restarts, it carries on with the questions in the database. The free host puts a quiet site to sleep, so the site calls itself every five minutes while a question is waiting.
 - An answer plays by itself only if the phone allows that. If not, the patient presses the button.
 - The name check compares consonants only, so a rewritten name with a wrong vowel can pass.
@@ -327,6 +334,8 @@ The same question to Prism gave no false alarm on 30 translations that the app i
 - The record is deleted with the patient, after 30 days or when the clinic removes them. A hospital has to keep records for years, so it would need longer storage and backups. Whoever runs the database could also delete rows.
 - A doctor who is also a patient could be offered their own question, without a name on it, if they help other doctors of that specialty.
 - Anyone with a patient's link can read that patient's questions and answers. It does not open their papers. The assistant makes these links, so the assistant could open one too.
+- The privacy page is in Hindi, Telugu, Tamil and English. Patients who read one of the other six languages see it in English. No lawyer has read it, and no fluent reader has checked the Hindi, Telugu and Tamil.
+- Uploaded papers are not checked for viruses.
 - The key to the encrypted papers is on the same server that shows them. It protects a stolen copy of the database, not a stolen server.
 - While alerts are on, the private link is kept in that browser, so an alert can open the right page. A patient's page is remembered on their phone after the first question. "Forget me on this phone" removes it.
 - Alerts for all four pages were tested with real notifications in Chrome on a computer, not yet on a real phone. The phone's maker decides when an alert arrives, and it can be late. Google's service sometimes refuses a new device for some seconds, so the app tries again.

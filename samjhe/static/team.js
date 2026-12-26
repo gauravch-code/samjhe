@@ -29,6 +29,7 @@ function details(doctor) {
   add(t("joinNumber"), doctor.registration);
   add(t("joinCouncil"), doctor.council);
   add(t("joinClinic"), doctor.clinic);
+  add(t("joinCity"), doctor.city);
   add(t("teamPhone"), doctor.phone);
   add(t("teamEmail"), doctor.email);
   return list;
@@ -40,8 +41,8 @@ function history(doctor) {
 }
 // Both checks, one after the other, and only then the button.
 function checks(doctor, label, cls) {
-  const form = make("form", "", "checks"), select = make("select"), id = `kind-${doctor.room}`, draft = drafts.get(doctor.room) ?? { specialty: doctor.specialty ?? "", in_register: false, is_them: false };
-  const save = make("button", label, cls), error = make("p", "", "error"), register = make("a", t("teamRegister"), "plain"), field = make("div", "", "field"), name = make("label", t("teamSpecialty"));
+  const form = make("form", "", "checks"), select = make("select"), id = `kind-${doctor.room}`, draft = drafts.get(doctor.room) ?? { specialty: doctor.specialty ?? "", city: doctor.city, in_register: false, is_them: false };
+  const save = make("button", label, cls), error = make("p", "", "error"), register = make("a", t("teamRegister"), "plain"), field = make("div", "", "field"), name = make("label", t("teamSpecialty")), place = make("div", "", "field"), city = make("input"), cityName = make("label", t("joinCity"));
   drafts.set(doctor.room, draft);
   fillSpecialties(select, draft.specialty);
   select.id = name.htmlFor = id;
@@ -49,13 +50,17 @@ function checks(doctor, label, cls) {
   Object.assign(register, { href: REGISTER, target: "_blank", rel: "noopener" });
   error.setAttribute("role", "alert");
   field.append(name, select);
+  Object.assign(city, { id: `city-${doctor.room}`, value: draft.city, maxLength: 100, oninput: () => { draft.city = city.value; } });
+  cityName.htmlFor = city.id;
+  place.append(cityName, city);
   const tick = (key, words) => {
     const row = make("label", "", "check"), box = make("input");
     Object.assign(box, { type: "checkbox", checked: draft[key], onchange: () => { draft[key] = box.checked; } });
     row.append(box, make("span", words));
     return row;
   };
-  form.append(field, register, tick("in_register", t("teamFound")), tick("is_them", t("teamCalled")), error, save);
+  form.append(field, place, register, tick("in_register", t("teamFound")), tick("is_them", t("teamCalled")), error, save);
+  form.oninput = () => { error.textContent = ""; };  // corrected, so it is not wrong any more
   form.onsubmit = async (event) => {
     event.preventDefault();
     if (!draft.specialty) { error.textContent = t("joinMissing"); return select.focus(); }

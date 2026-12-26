@@ -42,7 +42,7 @@ def test_no_language_is_missing_a_word(words):
 
 
 def test_every_word_the_page_asks_for_exists(words):
-    page = "".join((STATIC / name).read_text(encoding="utf-8") for name in ("index.html", "home.html", "doctor.html", "clinic.html", "ask.html", "family.html", "try.html", "team.html"))
+    page = "".join((STATIC / name).read_text(encoding="utf-8") for name in ("index.html", "home.html", "doctor.html", "clinic.html", "ask.html", "try.html", "team.html", "privacy.html"))
     known = {word.split(":")[0].split(".")[0] for word in words["en"]}
     assert set(re.findall(r'data-(?:t|p|t-label|t-hint)="(\w+)"', page)) <= known
 
@@ -63,7 +63,7 @@ def test_every_line_of_the_record_has_words(words):
     from samjhe.asked import Event
 
     kinds = set(get_args(Event.model_fields["what"].annotation)) - {"passed", "told"}
-    kinds |= {f"passed_{stage}" for stage in ("own", "clinic", "all", "nobody")} | {"told_clinic", "told_family"}
+    kinds |= {f"passed_{stage}" for stage in ("own", "clinic", "city", "all", "nobody")} | {"told_clinic"}
     for code in words:
         assert {f"record.{kind}:string" for kind in kinds} <= set(words[code])
 
@@ -81,7 +81,7 @@ def test_a_language_nobody_has_checked_is_not_offered(words):
     assert by_machine == {"ta", *CODES} == {code for code in words if "byMachineNote:string" in words[code]}
 
 
-@pytest.mark.parametrize("name", ["index.html", "home.html", "doctor.html", "clinic.html", "ask.html", "family.html", "try.html", "team.html", "listening.html"])
+@pytest.mark.parametrize("name", ["index.html", "home.html", "doctor.html", "clinic.html", "ask.html", "try.html", "team.html", "listening.html", "privacy.html"])
 def test_no_two_parts_of_a_page_share_a_name(name):
     ids = re.findall(r'\bid="([^"]+)"', (STATIC / name).read_text(encoding="utf-8"))
     assert len(ids) == len(set(ids))

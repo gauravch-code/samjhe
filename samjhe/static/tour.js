@@ -1,5 +1,5 @@
-// Front page only: the way of one question in six steps, the ten languages, what happens when a doctor is busy, and
-// the doors to every page. Nothing here is needed to use the app.
+// Front page only: the way of one question in six steps, the ten languages, and what happens when a doctor is busy.
+// Nothing here is needed to use the app.
 "use strict";
 const { hush, fillFront, chooseStart } = (() => {
 const demoVoice = new Audio();
@@ -40,7 +40,7 @@ function drawTour() {
   hush();
   $("tourWords").replaceChildren(...t("tour").map(([title, text], i) => {
     const words = box("div", "", make("h2", title), make("p", text));
-    if (STEPS[i].hear?.().length) { const b = button("", "hear", () => hear(i)); b.append(lineIcon("play"), make("span", t("hearIt"))); words.append(b); }
+    if (STEPS[i].hear?.().length) { const b = button("", "hear", () => hear("step", STEPS[i].hear())); b.append(lineIcon("play"), make("span", t("hearIt"))); words.append(b); }
     return words;
   }));
   $("tourViews").replaceChildren(...STEPS.map(({ page, phone, screen: desk }, i) => {
@@ -78,49 +78,50 @@ function playNext() {
   demoVoice.src = `/static/voices/${clips.shift()}.mp3?2`;
   demoVoice.play().catch(() => {});  // the words are on the screen as well
 }
-function hear(i) {
-  if (!demoVoice.paused) return hush();
-  clips = STEPS[i].hear();
+let heard = "";  // whose button was pressed: a step, or a language
+function hear(which, names) {
+  const again = heard === which && !demoVoice.paused;
+  hush();
+  if (again) return;
+  heard = which;
+  clips = names;
   playNext();
 }
 const marked = () => {
   const on = !demoVoice.paused && !demoVoice.ended;
-  $("tour").classList.toggle("speaking", on);
-  for (const b of document.querySelectorAll("#tourWords .on .hear")) b.firstChild.replaceWith(lineIcon(on ? "pause" : "play"));
+  $("tour").classList.toggle("speaking", on && heard === "step");
+  for (const b of document.querySelectorAll("#tourWords .on .hear, #tongueTry")) b.firstChild?.replaceWith(lineIcon(on && (b.id === "tongueTry") === (heard === "language") ? "pause" : "play"));
 };
 demoVoice.onplaying = demoVoice.onpause = demoVoice.onerror = marked;
 demoVoice.onended = () => { marked(); if (clips.length) playNext(); };
 
 /* ---------- The ten languages ---------- */
+// The recordings are of this one question in each language.
+const example = (code) => WORDS[code].demo && !WORDS[code].byMachine ? WORDS[code].demo[0] : WORDS[code].askExample;
 function drawTongues() {
-  $("tongues").replaceChildren(...FOR_PATIENTS.map((code) => choice(code, code === tongue, () => { tongue = code; drawTongues(); $("tongues").querySelector("[aria-pressed=true]").focus({ preventScroll: true }); })));
-  Object.assign($("tongueLine"), { textContent: WORDS[tongue].askTitle, lang: tongue });
-  $("tongueTry").textContent = t("tongueTry", new Intl.DisplayNames([helper], { type: "language" }).of(tongue));
-  $("tongueError").textContent = "";
+  $("tongues").replaceChildren(...FOR_PATIENTS.map((code) => choice(code, code === tongue, () => { if (heard === "language") hush(); tongue = code; drawTongues(); $("tongues").querySelector("[aria-pressed=true]").focus({ preventScroll: true }); })));
+  Object.assign($("tongueLine"), { textContent: example(tongue), lang: tongue });
+  $("tongueTry").replaceChildren(lineIcon("play"), make("span", t("hearIn", new Intl.DisplayNames([helper], { type: "language" }).of(tongue))));
 }
-$("tongueTry").onclick = async () => {
-  $("tongueTry").disabled = true;
-  try { await openDemo("patient", tongue); }
-  catch (error) { $("tongueError").textContent = explainFailure(error); }
-  $("tongueTry").disabled = false;
-};
+$("tongueTry").onclick = () => hear("language", [`${tongue}-1`]);
 
-/* ---------- What happens when a doctor is busy, and the doors ---------- */
+/* ---------- What happens when a doctor is busy ---------- */
 const big64 = (inside) => { const el = make("template"); el.innerHTML = `<svg viewBox="0 0 64 64" aria-hidden="true">${inside}</svg>`; return el.content.firstChild; };
 const FRAMES = [
   ["clinic", '<rect x="8" y="5" width="29" height="54" rx="5"/><path d="M19 53h7"/><path class="over" d="M23 18h33v19H38l-8 7v-7h-7z"/><path d="M30 25h18M30 31h11"/>'],
   ["doctor", '<path d="M14 6h-4v17a13 13 0 0 0 26 0V6h-4M23 36v6a11 11 0 0 0 22 0v-5"/><circle cx="45" cy="31" r="6"/><circle cx="45" cy="31" r="2"/>'],
   ["", '<g stroke-dasharray="3 4"><circle cx="19" cy="21" r="8"/><path d="M5 54c0-13 6-19 14-19s14 6 14 19"/></g><circle cx="45" cy="21" r="8"/><path d="M31 54c0-13 6-19 14-19s14 6 14 19M41 36l4 9 4-9"/>'],
   ["", '<path d="M20 58V16h32v42M4 58h56M4 58V34h16M36 24v12M30 30h12M31 58V46h10v12M10 42h4M10 50h4"/>'],
-  ["family", '<path d="M57 45v8a5 5 0 0 1-5.500 5A49 49 0 0 1 6 12.500 5 5 0 0 1 11 7h8l5 13-5.500 4a38 38 0 0 0 17.500 17.500l4-5.500z"/><path d="M39 7a19 19 0 0 1 18 18M39 16a10 10 0 0 1 9 9"/>'],
+  ["", '<path d="M57 45v8a5 5 0 0 1-5.500 5A49 49 0 0 1 6 12.500 5 5 0 0 1 11 7h8l5 13-5.500 4a38 38 0 0 0 17.500 17.500l4-5.500z"/><path d="M39 7a19 19 0 0 1 18 18M39 16a10 10 0 0 1 9 9"/>'],
 ];
 function drawPlaces() {
   $("hang").replaceChildren(...t("flow").map(([title, text], i) => {
     const [page, inside] = FRAMES[i], words = box("div", "", make("h3", title), make("p", text)), li = box("li", "", ...(i ? [box("span", "arrow next", lineIcon("next"))] : []), box("div", "frame", big64(inside)), words);
-    if (page) { const link = make("a", t("tourOpen", t(`go${start(page)}`)), "plain"); link.dataset.page = page; words.append(link); }
+    if (page) { const link = make("a", t("tourTry")[page], "plain"); link.dataset.page = page; words.append(link); }
     return li;
   }));
-  $("arches").replaceChildren(...["patient", "doctor", "clinic", "family", "explain"].map((page) => {
+  // The first three open the demo in that person's place.
+  $("arches").replaceChildren(...["patient", "doctor", "clinic", "explain"].map((page) => {
     const link = box("a", "", lineIcon(page), make("b", t(`go${start(page)}`)), make("span", t("goAbout")[page]));
     link.dataset.page = page;
     return link;

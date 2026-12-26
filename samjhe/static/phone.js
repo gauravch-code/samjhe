@@ -39,7 +39,7 @@ async function forgetPage(key, pass) {
 const lettersOf = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
 
 // Alerts for one page. Each page has its own, so that one device can get them for more than one.
-// `key` is the page's name: doctor, clinic, family or ask. `words` are for: ask, why, on.
+// `key` is the page's name: doctor, clinic or ask. `words` are for: ask, why, on.
 function alertsFor(key, pass, words, say = t) {
   let address = null;  // where alerts for this page reach this device, once they are on
   const b = $("alertsButton"), text = $("alertsText");

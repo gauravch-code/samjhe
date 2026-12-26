@@ -59,6 +59,7 @@
         </div>
         <div class="field"><label for="remember" data-t="clinicNote"></label><textarea id="remember" rows="2" maxlength="400" data-t-hint="clinicNoteHint"></textarea></div>
         <label class="check"><input type="checkbox" id="agreed"><span data-t="clinicAgreed"></span></label>
+        <a class="aboutData" href="/privacy" target="_blank" data-t="privacyLink"></a>
         <p class="error" id="agreedError"></p>
         <label class="check"><input type="checkbox" id="share"><span data-t="clinicShare"></span></label>
         <div class="actions"><button id="save" class="solid big" data-t="clinicSave"></button></div>
@@ -75,12 +76,23 @@
       <p id="knownDone" role="status"></p>
       <p class="error" id="knownError" role="alert"></p>
       <ul id="oneMore">
+        <li><button id="oneFix" class="plain" data-t="clinicFix"></button></li>
         <li><button id="oneAdd" class="plain" data-t="clinicMore"></button></li>
         <li><a id="oneExplain" class="plain" target="_blank" data-t="clinicExplain"></a></li>
-        <li><button id="oneFamily" class="plain" data-t="clinicFamily"></button><p class="fine" data-t="clinicFamilyAbout"></p></li>
         <li><button id="oneRemove" class="plain" data-t="clinicRemove"></button></li>
       </ul>
+      <details id="oneAgreed"><summary data-t="clinicAgreedHead"></summary><ul id="history"></ul><p id="historyNone" data-t="clinicAgreedNone"></p><div class="actions"><button id="shareNow" class="second"></button></div><p data-t="clinicAgreedAll"></p></details>
     </div>
+    <form id="fixPatient" novalidate hidden>
+      <button type="button" class="plain goBack" data-t="back"></button>
+      <h1 tabindex="-1" data-t="clinicFix"></h1>
+      <div class="field"><label for="fixName" data-t="clinicName"></label><input id="fixName" maxlength="80" autocomplete="off"><p class="error" id="fixNameError"></p></div>
+      <div class="field"><label for="fixPhone" data-t="clinicPhone"></label><input id="fixPhone" type="tel" maxlength="20" autocomplete="off" data-t-hint="clinicPhoneHint"><p class="error" id="fixPhoneError"></p></div>
+      <fieldset id="fixSpeaks"><legend data-t="clinicLanguage"></legend></fieldset>
+      <div class="field"><label for="fixNote" data-t="clinicNote"></label><textarea id="fixNote" rows="2" maxlength="400" data-t-hint="clinicNoteHint"></textarea></div>
+      <div class="actions"><button id="fixSave" class="solid big" data-t="clinicFixSave"></button></div>
+      <p class="error" id="fixError" role="alert"></p>
+    </form>
   </section>
 </main>
 <input type="file" id="camera" accept="image/*" capture="environment" tabindex="-1" data-t-label="clinicPhoto">
