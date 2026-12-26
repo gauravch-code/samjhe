@@ -25,7 +25,7 @@ Even at the clinic, patients often say "yes, I understood" when they have not. I
 - **She does not type, and does not need to read.** She presses one button, speaks, and hears the answer.
 - **The answer comes back.** She says what she understood, and the doctor confirms it or explains again.
 - **The app does not trust itself.** It checks whether its translation lost a "not", and listens to its own voice before she hears it.
-- **A question does not get lost when the doctor is busy.** It moves on to other doctors, and in the end to a person who can phone her.
+- **A question does not get lost when the doctor is busy.** It moves on to other doctors of the same specialty, and in the end to a person who can phone her.
 
 ## How it works
 
@@ -70,40 +70,59 @@ A doctor may write "Tab Dolo 650 1-0-1 x 3 days". The app writes that out in wor
 | | Who is asked | For how long | What they see |
 | --- | --- | --- | --- |
 | 1 | Her own doctor | 10 minutes, or 3 or 30 if the doctor chooses that | The question, translated, beside her reports |
-| 2 | Doctors at the same clinic | 3 minutes | Only that somebody needs help, the language, and how long ago |
-| 3 | Other checked doctors who switched on "I can help" | 3 minutes | The same as in step 2 |
+| 2 | Doctors of the same specialty at the same clinic | 3 minutes | Only that somebody needs help, the specialty, the language, and how long ago |
+| 3 | Other checked doctors of the same specialty who switched on "I can help" | 3 minutes | The same as in step 2 |
 | 4 | The clinic and her family | Until a doctor answers | Only that she needs a phone call, never what she asked |
 
+- A heart patient's question goes only to heart doctors. The specialty is set when the doctor is checked. If no other doctor has the same one, the clinic is asked to call.
 - "I'm busy, pass it on" skips the waiting.
 - The first doctor to press "I will answer" gets the question and the reports, and nobody else can. If that doctor does nothing for 10 minutes, the question moves on.
 - Steps 2 and 3 happen only if the patient agreed to that at the clinic. If none of the doctors in a step can be reached, the next step starts at once.
 - If the alert to the clinic or the family fails, the app tries again, for up to 17 hours.
 - In step 4 she sees and hears that no doctor is free yet. She gets one big button that calls her clinic, and one for 112. The page says that somebody will call only if somebody was really told. The question stays open, and a doctor can still answer it.
-- Her own doctor sees afterwards who answered, and what was said.
+- Her own doctor gets an alert that somebody helped. The question stays at the top of their page until they have read it and pressed "Seen".
 - The app does not phone anyone itself. It tells people who can.
+
+### Everything that happened
+
+Under each question, the patient's own doctor can open a record of all that patient's questions, with the time of every step and the name and registration number of whoever did it: asked, passed on, accepted, shown the papers, answered, read aloud, said back, confirmed, who was told to call, and when. Answers are kept in both languages, exactly as they were heard. An explanation does not replace the first answer: both stay.
+
+A doctor can add a signed note, such as "She says she took ibuprofen at 8 PM". The app never writes by itself that somebody took a medicine, because it cannot know that. Lines are only added. No button changes or removes one.
+
+![The record: each step with its time, who did it, and the exact words in both languages.](docs/record.png)
 
 ### Who can do what
 
-There are no passwords. Each private link opens one page, for one person.
+There are no passwords. Each private link opens one page, for one person. The page with both sides next to each other exists only in the demo. A patient's link never opens a doctor's page, because the server refuses it. A doctor who is somebody's patient has two links, and neither shows anything of the other.
 
 | Who | Page | Can | Cannot |
 | --- | --- | --- | --- |
 | Doctor | `/doctor` | See their own patients' questions and papers, answer, pass a question on, help other doctors, make the assistant's link | See anything about another doctor's patient before accepting |
+| Whoever checks the doctors | `/team` | Let a doctor in or refuse them, correct the specialty, make a new link, close a doctor's page | See any patient, question or paper |
 | Assistant | `/clinic` | Add patients and papers, send links, see whom to phone, remove a patient | Answer questions, or see them on this page |
 | Patient | `/ask` | Ask, hear answers, hear earlier answers again | Open papers, or see anyone else's questions |
 | Family | `/family` | See that the patient needs a call | See the question, the answer or the papers |
 
-- **Nobody can sign up as a doctor.** After checking someone against the medical register, the person running the site makes them a private link. It carries their name, registration number and clinic, sealed with a secret that only the server has. A patient cannot turn their own link into a doctor's.
+- **Nobody becomes a doctor by filling in a form.** A doctor asks to join on `/doctor` and gets a link that opens nothing yet. A person then has to do two things: find the name, number and specialty in [India's medical register](https://www.nmc.org.in/information-desk/indian-medical-register/), and phone the clinic on a number that did not come from the form. The second is needed because anybody can type a real doctor's details. The register has a search page, but we found no official way for a program to ask it, so the app does not pretend to check anyone. It keeps who checked, and when.
+- **A lost phone.** `/team` makes the doctor a new link. The old links of the doctor and the assistant stop at once, and the patients keep theirs. When a doctor leaves, their page is closed, and questions that wait for them move on to others.
+- **Links are sealed** with a secret that only the server has. A patient cannot turn their own link into a doctor's.
 - **The papers are shown as they are.** The doctor sees the photographs, with the patient's name above them, and never an AI summary. No AI reads them.
 - **The app never answers a question and never judges what the patient says back.** A doctor does both.
-- **Alerts** use the phone's own notifications, so no page has to stay open. They never show a name or a question, because anyone can see a locked phone. On an iPhone, the page must first be added to the Home Screen.
+- **Alerts** use the phone's own notifications, so no page has to stay open. The doctor's and the clinic's pages offer them until they are on. They never show a name or a question, because anyone can see a locked phone. On an iPhone, the page must first be added to the Home Screen.
+- **Emails to doctors** back the alerts up, if the site has an email service. A doctor gives an address when they ask to join, and can change it or stop the emails in Settings. [Brevo](https://www.brevo.com) sends them. It learns the doctor's address and a fixed sentence, never a name, a question or an answer. Nobody is emailed before a person has checked them. There are no text messages.
 - **What is kept.** Names, notes, phone numbers, papers, questions and answers are encrypted before they reach the database. Each is tied to its patient, so a mix-up in the database gives an error, not the wrong report. After 30 days they can no longer be opened, and the site erases them within the hour (the free host may be asleep; then as soon as it wakes). If the clinic removes a patient, everything goes at once, and the link stops working. The assistant must confirm that the patient agreed. Photos are made smaller in the browser, which also removes the place and time hidden inside them.
 - **Checking the translation.** Sarvam's two translation models each changed the meaning of a test sentence, such as "Should I stop the tablet?". Sarvam 105B, told to write the plain meaning first, did not on the same sentences. It can still be wrong. So the doctor sees the answer translated back before sending it, and always sees the patient's own words beside the translation. Code warns the doctor if a number, a time of day, or "before" or "after" was lost or swapped on the way, in both directions. It knows number words, fractions and clock times in all the languages. Words that are already in the right language are never "translated": the model once turned "my kidneys are weak" into "my kidneys are exact".
 
-To invite a doctor, set `DOCTOR_SECRET` to the same value in `.env` and on the website, then run this. Doctors with the same clinic name are colleagues, and are asked first.
+To open `/team`, set `DOCTOR_SECRET` to the same value in `.env` and on the website, then make yourself a link. It works for 90 days. Do not share it: it can let doctors in.
 
 ```
-uv run python -m samjhe.passes "Dr. Asha Rao" "TSMC 12345" "Example Clinic, Warangal"
+uv run python -m samjhe.passes team "Your name"
+```
+
+Doctors with the same clinic name are colleagues, and are asked first. You can also make a doctor's link directly, after you have checked them yourself:
+
+```
+uv run python -m samjhe.passes "Dr. Asha Rao" "TSMC 12345" "Example Clinic, Warangal" cardiology
 ```
 
 ## Explaining a prescription at the clinic
@@ -183,6 +202,8 @@ The storage tests run in memory. To run them on Postgres too, put the address of
 
 If `render.yaml` changes later, press **Manual sync** on the Blueprint's page. **Manual Deploy** only updates the code: it does not add new settings or the database, and nothing on the site tells you that they are missing. To check, look for `DOCTOR_SECRET` and `DATABASE_URL` under Environment.
 
+Emails to doctors are optional. Make a free account at Brevo, confirm a sender address there, and set `BREVO_API_KEY` and `MAIL_FROM`. The free plan sends 300 a day. Render's free plan blocks ordinary email sending, so the app uses Brevo's web address instead. If the sender is a Gmail address, Brevo replaces it with one of its own, and the first emails can land in spam.
+
 Anyone can open the site, so it has two spending limits: ₹150 a day in total and ₹40 an hour for each visitor. Change them with `DAILY_LIMIT_RUPEES` and `VISITOR_LIMIT_RUPEES`. The amounts are estimates from list prices.
 
 ## Eval results
@@ -261,11 +282,16 @@ The same question to Prism gave no false alarm on 30 translations that the app i
 - An answer plays by itself only if the phone allows that. If not, the patient presses the button.
 - The name check compares consonants only, so a rewritten name with a wrong vowel can pass.
 - The spending limits start again if the server restarts. While a limit is on, visitor addresses are kept in memory for up to an hour, and never saved.
-- The check on a doctor is done by hand, by whoever runs the site. Anyone who gets a doctor's or assistant's private link can use it, and one such link cannot be cancelled without changing the secret, which cancels everything. A patient's link is cancelled by removing the patient. Real use would need sign-ins.
+- The check on a doctor is only as good as the person who does it. The app cannot tell whether they really looked and phoned.
+- Anyone who gets a private link can use it until it is cancelled. A doctor's and an assistant's are cancelled with a new link, a patient's by removing the patient. The link of whoever checks the doctors ends after 90 days, or when the secret changes, which cancels everything. Real use would need sign-ins.
+- A doctor has one specialty here. The names follow common practice in India, but no medical council has reviewed the list.
+- The record is deleted with the patient, after 30 days or when the clinic removes them. A hospital has to keep records for years, so it would need longer storage and backups. Whoever runs the database could also delete rows.
+- A doctor who is also a patient could be offered their own question, without a name on it, if they help other doctors of that specialty.
 - Anyone with a patient's link can read that patient's questions and answers. It does not open their papers. The assistant makes these links, so the assistant could open one too.
 - The key to the encrypted papers is on the same server that shows them. It protects a stolen copy of the database, not a stolen server.
 - While alerts are on, the private link is kept in that browser, so an alert can open the right page. A patient's page is remembered on their phone after the first question. "Forget me on this phone" removes it.
 - Alerts for all four pages were tested with real notifications in Chrome on a computer, not yet on a real phone. The phone's maker decides when an alert arrives, and it can be late. Google's service sometimes refuses a new device for some seconds, so the app tries again.
+- The emails to doctors were tested only against a stand-in for Brevo so far.
 - The icon on the Home Screen has not been tested on a real phone yet.
 - Before a clinic could use this with real patients, it would need a legal and medical review.
 - The warning about changed numbers was fixed on 24 translations and 6 deliberate mistakes that we wrote, and gives the right result on all of them. On the live site it then missed a "500" that came back as "50", so it now checks the translation back too, and the patient's words as well. A review then found more mistakes, such as "five hundred" and swapped times. Each is now a test. False alarms have not been measured on real conversations. This check does not notice other changes, such as a lost "not". Prism is asked about those, and misses some, so the doctor must still read the translation back.
@@ -285,6 +311,6 @@ The same question to Prism gave no false alarm on 30 translations that the app i
 
 - It never gives medical advice. It only repeats instructions a helper has confirmed, and answers a doctor has checked and sent.
 - An unclear answer is never counted as correct.
-- A demo doctor is never shown as a real one. The screen says so all the time. The voice does not, so that a demo sounds like real use.
+- A demo doctor is never shown as a real one. Every screen calls them "Demo doctor". The voice does not, so that a demo sounds like real use.
 - When medicines are explained, photos, audio and text are not saved by this app. A clinic's patients, papers and questions are, encrypted, for 30 days at most. The voice itself is never saved. Speech, questions and prescription photos to be read go to Sarvam AI, whose own retention rules apply. Papers added by a clinic do not.
 - Voices are AI-generated.
