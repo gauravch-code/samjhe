@@ -52,20 +52,26 @@ async function begin() {
   if (!link) {  // say where links come from, and let visitors try the page
     $("noLink").hidden = false;
     $("whereLink").hidden = !($("forgotten").hidden = location.hash !== "#forgotten");
+    showPages("patient");
     return;
   }
   wait ??= opening("openingAsk", begin);
   try {
-    const { language } = await meetDoctor(link, { about: () => [], quiet: () => {} });
+    const { language: known } = await meetDoctor(link, { about: () => [], quiet: () => {} });
     wait.done();
+    // A visitor can pick one of the ten languages on the front page, and tries the demo in it.
+    const picked = doctor.practice && FOR_PATIENTS.includes(demoLanguage()) ? demoLanguage() : "", language = picked || known;
     setVoice(FOR_PATIENTS.includes(language) ? language : reads);
+    // The demo patient has asked something already. A visitor who has not asked yet starts with the microphone.
+    if (doctor.practice && !framed && !here() && !wanted && asked?.state === "waiting") asked = null;
     $("askHere").hidden = $("speaks").hidden = false;
     rememberQuestions();
     drawKeep();
     askBox.className = "ask patient inline";
     askBox.show();
     // The clinic knows which language this person speaks. A choice made on this phone comes first.
-    setReads(FOR_PATIENTS.includes(remembered) ? remembered : patient);
+    setReads(picked || (FOR_PATIENTS.includes(remembered) ? remembered : patient));
+    if (doctor.practice) showPages("patient");
     if (wanted && (asked = mine.find((q) => q.id === wanted) ?? asked)) drawAsk();  // an alert was tapped
   } catch (error) {
     if (!doctor && error.code !== "pass") return wait.failed(error);
@@ -112,6 +118,13 @@ if (canAlert) navigator.serviceWorker.addEventListener("message", ({ data }) => 
   drawAsk();
   askLook();
 });
+$("tryPatient").onclick = async () => {
+  $("tryPatient").disabled = true;
+  $("askPageError").textContent = "";
+  try { await openDemo("patient"); }
+  catch (error) { $("askPageError").textContent = explainFailure(error); }
+  $("tryPatient").disabled = false;
+};
 begin();
 addEventListener("hashchange", () => location.reload());
 document.addEventListener("visibilitychange", () => { if (!document.hidden && doctor) askLook(); });

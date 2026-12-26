@@ -118,6 +118,7 @@ async function begin() {
     draw();
     for (const id of ["second", "clinic"]) frame(places.find((place) => place.id === id)).hidden = true;  // so that they count what waits
     setInterval(() => { count(); guide(); }, 500);
+    rememberDemo(doctor, { tries, assistant }).catch(() => {});  // then the menu opens this clinic, and not another one
   } catch (error) {
     $("tryError").textContent = explainFailure(error);
     if (error.code === "pass") { doctor = ""; history.replaceState(null, "", "/try"); }  // a practice clinic lasts one day
@@ -139,5 +140,6 @@ function setLanguage(code) {
 }
 $("more").onclick = () => { more = true; draw(); guide(); $("people").querySelector("button")?.focus(); };
 setLanguage(firstLanguage());
+showPages("");
 begin();
 small.addEventListener("change", () => { if (places.length) { draw(); guide(); } });

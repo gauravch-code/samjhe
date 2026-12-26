@@ -16,20 +16,20 @@ const WORDS = {
     days: (n) => `${n} दिन`,
 
     explainTitle: "“हाँ, समझ में आ गया” कहना और सच में समझना, एक ही बात नहीं है।", headline: "घर बैठे अपने डॉक्टर से पूछिए, अपनी भाषा में।",
-    explainIntro: "क्लिनिक के स्टाफ़ के लिए। “समझे?” हर दवा बोलकर समझाता है, फिर मरीज़ से कहता है कि वही बात अपने शब्दों में दोहराएँ। जो छूट गया, वह आपको दिखता है।", three: ["क्लिनिक आपको एक लिंक भेजता है।", "लिंक खोलिए और अपनी भाषा में बोलकर पूछिए। 10 भाषाएँ हैं।", "आपके डॉक्टर जवाब देते हैं। वे व्यस्त हों, तो दूसरे डॉक्टर।"],
+    explainIntro: "क्लिनिक के स्टाफ़ के लिए। “समझे?” हर दवा बोलकर समझाता है, फिर मरीज़ से कहता है कि वही बात अपने शब्दों में दोहराएँ। जो छूट गया, वह आपको दिखता है।",
     photo: "पर्चे की फ़ोटो लीजिए",
     type: "लिखकर भरिए",
     privacy: "पहले मरीज़ का नाम और फ़ोन नंबर ढक दीजिए। फ़ोटो Sarvam AI पढ़ता है। यह ऐप फ़ोटो नहीं रखता।",
     choosePhoto: "पर्चे की फ़ोटो चुनिए",
     useSample: "नमूने का पर्चा लीजिए",
-    how: "देखिए, यह कैसे काम करता है", demoTitle: "वे पूछती हैं। डॉक्टर जवाब देते हैं। वे दोहराती हैं।",
-    paperSays: "लक्ष्मी अम्मा के काग़ज़ों में लिखा है (उदाहरण)", patientName: "लक्ष्मी अम्मा", appName: "उनके डॉक्टर", hearIt: "सुनिए",
+
+    patientName: "लक्ष्मी अम्मा", hearIt: "सुनिए",
     // The recordings in static/voices say exactly these lines.
     demo: ["डॉक्टर साहब, मेरे घुटनों में दर्द है। मेरे पास आइबुप्रोफेन की गोली है। क्या मैं ले लूँ?", "मैंने आपकी रिपोर्ट देखी है। आइबुप्रोफेन मत लीजिए, वह आपके गुर्दों को नुकसान पहुँचा सकती है। उसकी जगह, खाने के बाद पैरासिटामोल की एक गोली लीजिए।", "आइबुप्रोफेन नहीं लूँगी। खाने के बाद पैरासिटामोल की एक गोली लूँगी।"],
     tryNowButton: "आज़माकर देखिए", docSettings: "सेटिंग", docOthers: "दूसरे सवाल", tryMore: "और मरीज़, और डॉक्टर",
     tryIt: "डेमो मरीज़ के साथ आज़माइए",
     footer: "आवाज़ AI की है। जवाब डॉक्टर देते हैं। “समझे?” ख़ुद कभी इलाज की सलाह नहीं देता।", call112: "इमरजेंसी में 112 पर फ़ोन कीजिए।",
-    menuHow: "कैसे काम करता है", menuPatients: "मरीज़ों के लिए", menuDoctors: "डॉक्टरों के लिए", footDoctors: "डॉक्टरों और क्लिनिक के लिए", footMine: "मेरा पेज खोलिए", footCheck: "डॉक्टर की जाँच कैसे होती है", footExplain: "पर्चा समझाइए", footAbout: "Samjhe? के बारे में", footFilm: "फ़िल्म देखिए", footCode: "कोड देखिए", footMade: "सर्वम के साल के आख़िरी हैकाथॉन के लिए बनाया गया। अभी कोई असली क्लिनिक इसे इस्तेमाल नहीं करता।",
+    menuHow: "कैसे काम करता है", menuPatients: "मरीज़ों के लिए", footDoctors: "डॉक्टरों और क्लिनिक के लिए", footMine: "मेरा पेज खोलिए", footCheck: "डॉक्टर की जाँच कैसे होती है", footExplain: "पर्चा समझाइए", footAbout: "Samjhe? के बारे में", footFilm: "फ़िल्म देखिए", footCode: "कोड देखिए", footMade: "सर्वम के साल के आख़िरी हैकाथॉन के लिए बनाया गया। अभी कोई असली क्लिनिक इसे इस्तेमाल नहीं करता।",
 
     stop: "यहीं रोकिए", clear: "सब मिटाइए", cancel: "रद्द कीजिए",
     reading: "पर्चा पढ़ा जा रहा है",
@@ -138,7 +138,7 @@ const WORDS = {
     askDone: "डॉक्टर कहते हैं कि आपने सही समझा", askAnother: "कुछ और पूछिए", askMore: "मुझे समझ नहीं आया", close: "बंद कीजिए", typeInstead: "लिखकर बताइए", typeHint: "आप अंग्रेज़ी अक्षरों में भी लिख सकते हैं, जैसे “doodh ke saath le sakte hain?”",
 
     // The doctor's page.
-    tryDoctor: "डॉक्टर वाला पेज देखिए", doctorAnswered: "डॉक्टर ने उनके सवाल का जवाब दे दिया।", askedWaiting: "डॉक्टर ने अभी उनके सवाल का जवाब नहीं दिया।",
+    doctorAnswered: "डॉक्टर ने उनके सवाल का जवाब दे दिया।", askedWaiting: "डॉक्टर ने अभी उनके सवाल का जवाब नहीं दिया।",
     docTitle: "आपके मरीज़ों के सवाल", docInvited: "डॉक्टरों और क्लिनिक के लिए", docWhy: "हर डॉक्टर का पेज खुलने से पहले एक व्यक्ति उनकी जाँच करता है। वह मेडिकल रजिस्टर में रजिस्ट्रेशन नंबर देखता है, फिर क्लिनिक को फ़ोन करता है। अभी कोई असली क्लिनिक इस साइट का इस्तेमाल नहीं करता।", docPractice: "डेमो डॉक्टर बनकर देखिए", docPracticeClinic: "डेमो क्लिनिक बनकर देखिए",
     docNone: "अभी कोई सवाल नहीं। सवाल यहाँ अपने आप दिखेंगे।", docWaiting: (n) => `${n} सवाल बाकी`,
     docWords: (language) => `उनके शब्द, ${language} में`, docUntranslated: "इसका अनुवाद नहीं हो पाया। ये मरीज़ के अपने शब्द हैं।", docLost: "हो सकता है कि अनुवाद में कोई संख्या, समय, “पहले” या “बाद” छूट गया हो। पक्का न हो, तो मरीज़ से फिर पूछिए।",
@@ -171,7 +171,7 @@ const WORDS = {
 
     // The front page and the page that shows both sides.
     demoNote: "उम्र 71 साल। शुगर है। गुर्दे कमज़ोर हैं।", forDoctors: "डॉक्टर और क्लिनिक के लिए",
-    explainLink: "क्लिनिक में पर्चा समझाइए", explainBack: "पहले पेज पर जाइए",
+    explainBack: "पहले पेज पर जाइए",
     tryBothTitle: "दोनों तरफ़ से आज़माइए: मरीज़ और डॉक्टर", tryBothWait: "डेमो क्लिनिक बन रहा है…",
     tryPatient: "मरीज़", tryFirst: "डॉक्टर", trySecond: "दूसरे डॉक्टर", tryClinic: "क्लिनिक", trySides: "किसकी स्क्रीन",
 
@@ -179,12 +179,42 @@ const WORDS = {
     flowTitle: "सवाल जवाब मिलने तक रुकता नहीं", flowAi: "हर जवाब डॉक्टर का होता है। AI सिर्फ़ लिखता है, अनुवाद करता है और बोलता है।",
     flow: [
       ["क्लिनिक उन्हें एक लिंक भेजता है", "न खाता, न पासवर्ड। लिंक उनके फ़ोन में रहता है, अगले सवाल के लिए भी।"],
-      ["सवाल पहले उनके अपने डॉक्टर के पास जाता है", "डॉक्टर को अलर्ट मिलता है। वे सवाल अपनी भाषा में पढ़ते हैं, और साथ में मरीज़ की रिपोर्ट देखते हैं।"],
-      ["वे व्यस्त हों, तो उसी क्लिनिक के दूसरे डॉक्टर से पूछा जाता है", "सिर्फ़ उसी तरह के डॉक्टर से: दिल का सवाल दिल के डॉक्टर के पास जाता है। डॉक्टर एक बटन दबाकर सवाल आगे भेजते हैं। वे कुछ न करें, तो थोड़ी देर बाद वह अपने-आप आगे जाता है।"],
-      ["वहाँ भी कोई ख़ाली न हो, तो क्लिनिक के बाहर के डॉक्टर से", "यहाँ भी उसी तरह के डॉक्टर, जिनकी जाँच हो चुकी है, और तभी जब मरीज़ राज़ी हों। हाँ कहने से पहले उन्हें मरीज़ के बारे में कुछ नहीं दिखता।"],
-      ["फिर भी कोई न मिले, तो क्लिनिक से फ़ोन करने को कहा जाता है", "मरीज़ चाहें तो घरवालों को भी बताया जाता है। मरीज़ को एक बड़ा बटन दिखता है, जिससे क्लिनिक को फ़ोन लगता है।"],
+      ["पहले उनके अपने डॉक्टर से पूछा जाता है", "डॉक्टर को अलर्ट मिलता है। वे सवाल के साथ रिपोर्ट भी देखते हैं।"],
+      ["वे व्यस्त हैं? क्लिनिक के दूसरे डॉक्टर", "सिर्फ़ उसी तरह के डॉक्टर: दिल का सवाल दिल के डॉक्टर के पास जाता है।"],
+      ["कोई ख़ाली नहीं? बाहर के डॉक्टर", "उसी तरह के डॉक्टर, जिनकी जाँच हो चुकी है, और तभी जब मरीज़ राज़ी हों।"],
+      ["फिर भी कोई नहीं? क्लिनिक फ़ोन करता है", "मरीज़ चाहें, तो घरवालों को भी बताया जाता है।"],
     ],
-    demoHears: "वे अपनी भाषा में सुनती हैं:",
+    // The menu, the front page and the box that shows the way.
+    goStart: "शुरू", goPatient: "मरीज़", goDoctor: "डॉक्टर", goClinic: "क्लिनिक", goFamily: "परिवार", goExplain: "पर्चा",
+    pagesLabel: "पेज", pageNext: "अगला पेज", pageBefore: "पिछला पेज", doorsTitle: "आप कहाँ जाना चाहते हैं?", tonguesTitle: "मरीज़ इन दस भाषाओं में से किसी में भी बोल सकते हैं", tourChecked: "दूसरे AI ने जाँच लिया: मतलब वही है, नंबर भी वही हैं।", tourOther: "उसी तरह के दूसरे डॉक्टर जवाब दे सकते हैं। सवाल के साथ उन्हें रिपोर्ट भी दिखती है।", flowEnd: "जवाब कोई भी डॉक्टर दें, मरीज़ उसे अपनी भाषा में सुनते हैं और अपने शब्दों में दोहराते हैं।", openFamily: "डेमो परिवार का पेज खोलिए", guideOpen: "दिखाइए, कहाँ क्या है",
+    tongueTry: (name) => `${name} में डेमो आज़माइए`, tourOpen: (name) => `यह पेज खोलिए: ${name}`,
+    goAbout: { patient: "बोलकर पूछिए और जवाब सुनिए।", doctor: "सवाल और रिपोर्ट साथ देखिए। बोलकर जवाब दीजिए।", clinic: "मरीज़ जोड़िए। देखिए, किसे फ़ोन करना है।", family: "माता-पिता को फ़ोन करना हो, तो आपको बताया जाता है।", explain: "फ़ोटो लीजिए और बोलकर समझाया हुआ सुनिए।" },
+    tour: [
+      ["क्लिनिक मरीज़ को जोड़ता है", "नाम, भाषा और काग़ज़ों की फ़ोटो। मरीज़ को अपना निजी लिंक मिलता है।"],
+      ["वे बोलकर पूछती हैं", "लिंक खोलिए, एक बटन दबाइए और बोलिए। न पासवर्ड, न टाइपिंग।"],
+      ["डॉक्टर सवाल और रिपोर्ट साथ देखते हैं", "सवाल डॉक्टर की भाषा में होता है, और रिपोर्ट उसके बगल में।"],
+      ["डॉक्टर जवाब देते हैं", "बोलकर या लिखकर। ऐप अनुवाद करता है, और भेजने से पहले दूसरा AI उसे जाँचता है।"],
+      ["वे सुनती हैं और दोहराती हैं", "इससे डॉक्टर को पता चलता है कि बात समझ में आई या नहीं।"],
+      ["डॉक्टर व्यस्त हैं? सवाल आगे जाता है", "उसी तरह के दूसरे डॉक्टर से पूछा जाता है। कोई ख़ाली न हो, तो क्लिनिक फ़ोन करता है।"],
+    ],
+    guideTry: ["यहाँ आज़माइए", "मरीज़ का फ़ोन और डॉक्टर की स्क्रीन साथ-साथ दिखते हैं। ये लोग असली नहीं हैं।"],
+    guidePatient: ["मरीज़", "दस भाषाओं में से किसी में भी बोलकर डॉक्टर से पूछिए। जवाब पढ़कर सुनाया जाता है।"],
+    guideDoctor: ["डॉक्टर", "सवाल के साथ मरीज़ के काग़ज़ देखिए। बोलकर जवाब दीजिए, या सवाल आगे भेजिए।"],
+    guideClinic: ["क्लिनिक", "मरीज़ जोड़िए, उन्हें लिंक भेजिए, और देखिए कि किसे फ़ोन करना है।"],
+    guideFamily: ["परिवार", "माता-पिता को फ़ोन करने की ज़रूरत हो, तो बेटे या बेटी को बताया जाता है।"],
+    guideLanguage: ["भाषा", "यह साइट हिन्दी, अंग्रेज़ी या तेलुगु में पढ़िए।"],
+    guideMic: ["दबाइए और बोलिए", "अपना सवाल यहाँ पूछिए। बोल चुके हों, तो फिर से दबाइए।"],
+    guideType: ["या लिखिए", "अभी बोल नहीं सकते, तो यहाँ लिखिए।"],
+    guideVoice: ["आपकी भाषा", "जो भाषा आप बोलते हैं, वह चुनिए। जवाब भी उसी में आएगा।"],
+    guideToDoctor: ["अब डॉक्टर का पेज देखिए", "आपका सवाल वहाँ इंतज़ार कर रहा है।"],
+    guideQuestion: ["सवाल", "डॉक्टर की भाषा में, और नीचे मरीज़ के अपने शब्द।"],
+    guidePapers: ["मरीज़ के काग़ज़", "जो क्लिनिक ने रखा है: बीमारी, पर्चा और रिपोर्ट।"],
+    guideSpeak: ["यहाँ जवाब दीजिए", "बोलिए या लिखिए। भेजने से पहले आप अनुवाद देख लेते हैं।"],
+    guideBusy: ["समय नहीं है?", "सवाल उसी तरह के दूसरे डॉक्टर को भेज दीजिए।"],
+    guideToPatient: ["अब मरीज़ का पेज देखिए", "जवाब वहाँ पहुँचता है और पढ़कर सुनाया जाता है।"],
+    guideAdd: ["मरीज़ जोड़िए", "नाम, भाषा और काग़ज़ों की फ़ोटो। इससे उनका निजी लिंक बनता है।"],
+    guidePerson: ["आपके मरीज़", "किसी को खोलिए: लिंक भेजिए, काग़ज़ जोड़िए, या देखिए कि क्या हुआ।"],
+    guideToFamily: ["परिवार को क्या दिखता है", "सिर्फ़ यह कि फ़ोन करना है या नहीं। सवाल कभी नहीं।"],
     docGets: [
       "मरीज़ अपनी भाषा में बोलकर पूछते हैं।",
       "आप उसे अपनी भाषा में पढ़ते हैं, और बोलकर या लिखकर जवाब देते हैं।",
@@ -230,13 +260,13 @@ const WORDS = {
     docSecond: "दूसरे डॉक्टर का पेज खोलिए", docBothSides: "मरीज़ और डॉक्टर, दोनों की स्क्रीन एक ही पेज पर देखिए",
 
     specialties: { general: "सामान्य डॉक्टर", cardiology: "कार्डियोलॉजी (दिल)", chest: "रेस्पिरेटरी मेडिसिन (फेफड़े)", children: "पीडियाट्रिक्स (बच्चे)", diabetes: "एंडोक्राइनोलॉजी (शुगर, थायरॉइड)", ent: "ईएनटी (कान, नाक, गला)", eyes: "ऑप्थैल्मोलॉजी (आँखें)", kidneys: "नेफ्रोलॉजी (गुर्दे)", mind: "साइकियाट्री (मानसिक सेहत)", nerves: "न्यूरोलॉजी (दिमाग, नसें)", bones: "ऑर्थोपेडिक्स (हड्डी, जोड़)", skin: "डर्मेटोलॉजी (त्वचा)", stomach: "गैस्ट्रोएंटरोलॉजी (पेट, लिवर)", surgery: "जनरल सर्जरी", urine: "यूरोलॉजी (पेशाब, प्रोस्टेट)", women: "गायनेकोलॉजी (महिलाएँ, गर्भ)", cancer: "ऑन्कोलॉजी (कैंसर)", blood: "हेमेटोलॉजी (ख़ून)", joints: "रुमेटोलॉजी (गठिया)" },
-    iAmPatient: "मैं मरीज़ हूँ", iAmDoctor: "मैं डॉक्टर हूँ",
+
     docNoSpecialty: "आप किस तरह के डॉक्टर हैं, यह अभी हमारी सूची में नहीं है। इसलिए आपके मरीज़ों के सवाल किसी और डॉक्टर को नहीं भेजे जाते। Samjhe? चलाने वाले से इसे जोड़ने को कहिए।",
 
     joinTitle: "जुड़ने के लिए लिखिए", joinName: "आपका पूरा नाम, जैसा मेडिकल रजिस्टर में है", joinNumber: "रजिस्ट्रेशन नंबर", joinCouncil: "मेडिकल काउंसिल", joinCouncilHint: "जैसे, Telangana Medical Council",
     joinSpecialty: "आप किस तरह के डॉक्टर हैं", joinChoose: "एक चुनिए", joinClinic: "क्लिनिक या अस्पताल", joinEmail: "आपका ईमेल", joinBadEmail: "ईमेल पूरा लिखिए, जैसे name@example.com।", teamEmail: "ईमेल, जो उन्होंने दिया", mailTitle: "ईमेल से भी बताइए", mailWhy: "कभी फ़ोन की सूचना छूट जाए, तो ईमेल रहेगा। ईमेल में मरीज़ का नाम या सवाल कभी नहीं होता।", mailSave: "सेव कीजिए", mailStop: "ईमेल बंद कीजिए", mailSent: (to) => `हमने ${to} पर एक ईमेल भेजा है। न दिखे तो स्पैम में देखिए।`, joinPhone: "आपका फ़ोन नंबर", joinSend: "मेरी जानकारी भेजिए", joinMissing: "हर लाइन भरिए।",
     joinWaitTitle: "हम आपका रजिस्ट्रेशन जाँच रहे हैं", joinWait: "एक व्यक्ति मेडिकल रजिस्टर में आपका नाम देखता है, फिर आपके क्लिनिक को फ़ोन करता है। उसके बाद यह पेज अपने-आप खुल जाता है।", joinKeep: "इस पेज का लिंक सँभालकर रखिए। यह आपका निजी लिंक है, इसे किसी को मत दीजिए।", joinCopy: "मेरा लिंक सेव कीजिए",
-    tryTitle: "सिर्फ़ देखना चाहते हैं?", tryTeam: "देखिए, डॉक्टर की जाँच कैसे होती है",
+    tryTeam: "देखिए, डॉक्टर की जाँच कैसे होती है",
 
     teamTitle: "डॉक्टर", teamGate: "यह पेज डॉक्टरों की जाँच करने वाले के लिए है", teamGateWhy: "यह एक निजी लिंक से खुलता है, जो सिर्फ़ इस साइट के मालिक बना सकते हैं।", teamPractice: "बनावटी डॉक्टरों के साथ देखिए", teamMadeUp: "डेमो: ये डॉक्टर असली नहीं हैं।",
     teamWaiting: (n) => (n ? `${n} की जाँच बाकी है` : "किसी की जाँच बाकी नहीं है।"), teamListed: "जाँचे हुए डॉक्टर", teamNone: "अभी कोई नहीं।", teamFind: "नाम, नंबर या क्लिनिक से खोजिए", teamNobody: (words) => `“${words}” नाम का कोई डॉक्टर नहीं मिला।`,
@@ -273,20 +303,20 @@ const WORDS = {
     days: (n) => `${n} day${s(n)}`,
 
     explainTitle: "“Yes, I understood” is not the same as understanding.", headline: "Ask your doctor from home, in your language.",
-    explainIntro: "For clinic staff. Samjhe? explains each medicine aloud, then asks the patient to say it back. You see what they missed.", three: ["Your clinic sends you a link.", "Open it and ask by voice, in any of 10 languages.", "Your doctor answers. If they are busy, another doctor can."],
+    explainIntro: "For clinic staff. Samjhe? explains each medicine aloud, then asks the patient to say it back. You see what they missed.",
     photo: "Photograph the prescription",
     type: "Type it instead",
     privacy: "Cover the patient’s name and phone number first. Sarvam AI reads the photo. This app does not keep it.",
     choosePhoto: "Choose a photo of the prescription",
     useSample: "Use a made-up prescription",
-    how: "See how it works", demoTitle: "She asks. Her doctor answers. She says it back.",
-    paperSays: "Lakshmi Amma’s papers say (made-up)", patientName: "Lakshmi Amma, in Telugu", appName: "Her doctor, in English", hearIt: "Listen",
+
+    patientName: "Lakshmi Amma", hearIt: "Listen",
     // The recordings in static/voices say exactly these lines.
     demo: ["Doctor, my knees hurt. I have an ibuprofen tablet. Can I take it?", "I have read your reports. Do not take ibuprofen. It can harm your kidneys. Take one paracetamol tablet after food instead.", "I will not take ibuprofen. I will take one paracetamol tablet after food."],
     tryNowButton: "Try it now", docSettings: "Settings", docOthers: "Other questions", tryMore: "More patients and doctors",
     tryIt: "Try it with a made-up patient",
     footer: "The voice is AI. The answers come from doctors. Samjhe? never gives medical advice itself.", call112: "In an emergency, call 112.",
-    menuHow: "How it works", menuPatients: "For patients", menuDoctors: "For doctors", footDoctors: "For doctors and clinics", footMine: "Open my page", footCheck: "How a doctor is checked", footExplain: "Explain a prescription", footAbout: "About Samjhe?", footFilm: "Watch the film", footCode: "See the code", footMade: "Made for the Sarvam Year-End Hackathon. No real clinic uses it yet.",
+    menuHow: "How it works", menuPatients: "For patients", footDoctors: "For doctors and clinics", footMine: "Open my page", footCheck: "How a doctor is checked", footExplain: "Explain a prescription", footAbout: "About Samjhe?", footFilm: "Watch the film", footCode: "See the code", footMade: "Made for the Sarvam Year-End Hackathon. No real clinic uses it yet.",
 
     stop: "Stop here", clear: "Clear everything", cancel: "Cancel",
     reading: "Reading the prescription",
@@ -381,7 +411,7 @@ const WORDS = {
     askDone: "The doctor says you understood correctly", askAnother: "Ask something else", askMore: "I did not understand", close: "Close", typeInstead: "Type instead", typeHint: "You can write in simple words.",
 
     // The doctor's page.
-    tryDoctor: "Try the doctor’s page", doctorAnswered: "The doctor answered their question.", askedWaiting: "The doctor has not answered their question yet.",
+    doctorAnswered: "The doctor answered their question.", askedWaiting: "The doctor has not answered their question yet.",
     docTitle: "Your patients’ questions", docInvited: "For doctors and clinics", docWhy: "A person checks every doctor before their page opens. They look up the registration number in the medical register, then phone the clinic. No real clinic uses this site yet.", docPractice: "Try it as a demo doctor", docPracticeClinic: "Try it as a demo clinic",
     docNone: "No questions yet. They appear here by themselves.", docWaiting: (n) => `${n} waiting`,
     docWords: (language) => `Their words, in ${language}`, docUntranslated: "This could not be translated. These are the patient’s own words.", docLost: "The translation may have lost a number, a time, or “before” or “after”. If you are not sure, ask the patient again.",
@@ -414,20 +444,50 @@ const WORDS = {
 
     // The front page and the page that shows both sides.
     demoNote: "71 years. Diabetes. Her kidneys are weak.", forDoctors: "For doctors and clinics",
-    explainLink: "Explain a prescription at the clinic", explainBack: "Back to the front page",
+    explainBack: "Back to the front page",
     tryBothTitle: "Try both sides: patient and doctor", tryBothWait: "Setting up a made-up clinic…",
     tryPatient: "Patient", tryFirst: "Doctor", trySecond: "Second doctor", tryClinic: "Clinic", trySides: "Whose screen",
 
     // Guides for people who see the site for the first time.
     flowTitle: "A question keeps going until someone answers", flowAi: "Every answer comes from a doctor. The AI only writes down, translates and speaks.",
     flow: [
-      ["The clinic sends her a link", "No sign-up and no password. The link stays on her phone, for the next question too."],
-      ["Her own doctor gets the question first", "The doctor gets an alert, and reads the question in their own language with her reports beside it."],
-      ["Busy? Another doctor in the same clinic is asked", "Only one of the same specialty: a heart question goes to a heart doctor. The doctor passes it on with one tap. If they do nothing, it moves on by itself after a few minutes."],
-      ["Nobody free there? A doctor outside the clinic is asked", "Again the same specialty, a checked doctor, and only if she agreed. They see nothing about her until they accept."],
-      ["Still nobody? The clinic is asked to call her", "Her family is told too, if she wants. She gets one big button that calls the clinic."],
+      ["The clinic sends her a link", "No sign-up and no password. It stays on her phone for the next question too."],
+      ["Her own doctor is asked first", "The doctor gets an alert, and reads the question with her reports beside it."],
+      ["Busy? Another doctor in the clinic", "Only one of the same specialty: a heart question goes to a heart doctor."],
+      ["Nobody free? A doctor outside", "A checked doctor of the same specialty, and only if she agreed."],
+      ["Still nobody? The clinic calls her", "Her family is told too, if she wants."],
     ],
-    demoHears: "She hears it in Telugu:",
+    // The menu, the front page and the box that shows the way.
+    goStart: "Start", goPatient: "Patient", goDoctor: "Doctor", goClinic: "Clinic", goFamily: "Family", goExplain: "Prescription",
+    pagesLabel: "Pages", pageNext: "Next page", pageBefore: "Back to", doorsTitle: "Where do you want to go?", tonguesTitle: "Patients can speak any of these ten languages", tourChecked: "A second AI checked it: same meaning, same numbers.", tourOther: "Another doctor of the same specialty can answer, with her papers beside the question.", flowEnd: "Whoever answers, she hears it in her own language and says it back.", openFamily: "Open the demo family’s page", guideOpen: "Show me what is where",
+    tongueTry: (name) => `Try the demo in ${name}`, tourOpen: (name) => `Open this page: ${name}`,
+    goAbout: { patient: "Ask by voice and hear the answer.", doctor: "Read the question beside the papers. Answer by voice.", clinic: "Add patients. See who needs a call.", family: "Get told when your parent needs a call.", explain: "Take a photo and hear it explained." },
+    tour: [
+      ["The clinic adds the patient", "Name, language and a photo of the papers. She gets a private link."],
+      ["She asks by voice", "She opens the link, presses one button and speaks. No password, no typing."],
+      ["The doctor reads it with her papers", "The question is in the doctor’s language, beside her reports."],
+      ["The doctor answers", "By voice or by typing. The app translates it, and a second AI checks that before it is sent."],
+      ["She hears it and says it back", "So the doctor can see whether she understood."],
+      ["Doctor busy? It moves on", "A doctor of the same specialty is asked. If nobody is free, the clinic calls her."],
+    ],
+    guideTry: ["Try it here", "You get the patient’s phone and the doctor’s screen side by side. The people are made up."],
+    guidePatient: ["Patient", "Ask a doctor by voice, in any of ten languages. The answer is read aloud."],
+    guideDoctor: ["Doctor", "See the question next to the patient’s papers. Answer by voice, or pass it on."],
+    guideClinic: ["Clinic", "Add a patient, send them their link, and see who needs a phone call."],
+    guideFamily: ["Family", "A son or daughter is told when their parent needs a call."],
+    guideLanguage: ["Language", "Read this site in Hindi, English or Telugu."],
+    guideMic: ["Press and speak", "Ask your question here. Press again when you have finished."],
+    guideType: ["Or type", "If you cannot speak right now, write it here."],
+    guideVoice: ["Your language", "Choose the language you speak. The answer comes in the same one."],
+    guideToDoctor: ["Then see the doctor’s side", "Your question is waiting there."],
+    guideQuestion: ["The question", "In the doctor’s language, with the patient’s own words under it."],
+    guidePapers: ["The patient’s papers", "What the clinic saved: illness, prescription and reports."],
+    guideSpeak: ["Answer here", "Speak or type. You see the translation before it is sent."],
+    guideBusy: ["No time?", "Pass it on to another doctor of the same specialty."],
+    guideToPatient: ["Then see the patient’s side", "The answer arrives there, and is read aloud."],
+    guideAdd: ["Add a patient", "Name, language and a photo of their papers. That makes their private link."],
+    guidePerson: ["Your patients", "Open one to send the link, add papers, or see what happened."],
+    guideToFamily: ["What the family sees", "Only whether a call is needed. Never the question."],
     docGets: [
       "Your patients ask by voice, in their own language.",
       "You read it in yours, and answer by speaking or typing.",
@@ -474,14 +534,14 @@ const WORDS = {
 
     // Which kind of doctor. The codes are the server's own list.
     specialties: { general: "General doctor", cardiology: "Cardiology (heart)", chest: "Respiratory medicine (lungs)", children: "Paediatrics (children)", diabetes: "Endocrinology (diabetes, thyroid)", ent: "ENT (ear, nose, throat)", eyes: "Ophthalmology (eyes)", kidneys: "Nephrology (kidneys)", mind: "Psychiatry (mental health)", nerves: "Neurology (brain, nerves)", bones: "Orthopaedics (bones, joints)", skin: "Dermatology (skin)", stomach: "Gastroenterology (stomach, liver)", surgery: "General surgery", urine: "Urology (urine, prostate)", women: "Gynaecology (women, pregnancy)", cancer: "Oncology (cancer)", blood: "Haematology (blood)", joints: "Rheumatology (arthritis)" },
-    iAmPatient: "I am a patient", iAmDoctor: "I am a doctor",
+
     docNoSpecialty: "Your specialty is not on our list yet, so your patients’ questions are never passed on to another doctor. Ask the person who runs Samjhe? to add it.",
 
     // A doctor asks to join.
     joinTitle: "Ask to join", joinName: "Your full name, as in the medical register", joinNumber: "Registration number", joinCouncil: "Medical council", joinCouncilHint: "For example, Telangana Medical Council",
     joinSpecialty: "Your specialty", joinChoose: "Choose one", joinClinic: "Clinic or hospital", joinEmail: "Your email", joinBadEmail: "Write the whole email address, like name@example.com.", teamEmail: "Email they gave", mailTitle: "Email me too", mailWhy: "In case you miss an alert on your phone. The email never says who the patient is or what they asked.", mailSave: "Save", mailStop: "Stop the emails", mailSent: (to) => `We sent a first email to ${to}. If you cannot see it, look in spam.`, joinPhone: "Your phone number", joinSend: "Send my details", joinMissing: "Please fill in every line.",
     joinWaitTitle: "We are checking your registration", joinWait: "A person looks you up in the medical register, then phones your clinic. After that, this page opens by itself.", joinKeep: "Save this page’s link. It is your private way in, so do not share it.", joinCopy: "Save my link",
-    tryTitle: "Only want to look around?", tryTeam: "See how a doctor is checked",
+    tryTeam: "See how a doctor is checked",
 
     // The page of the person who checks the doctors.
     teamTitle: "Doctors", teamGate: "This page is for the person who checks doctors", teamGateWhy: "It opens with a private link that only the owner of this site can make.", teamPractice: "Look at it with made-up doctors", teamMadeUp: "Demo: these doctors are made up.",
@@ -520,20 +580,20 @@ const WORDS = {
     days: (n) => `${n} ${n === 1 ? "రోజు" : "రోజులు"}`,
 
     explainTitle: "“అర్థమైంది” అనడం, నిజంగా అర్థం కావడం ఒకటి కాదు.", headline: "ఇంటి నుంచే మీ డాక్టర్‌ని అడగండి, మీ భాషలో.",
-    explainIntro: "క్లినిక్ సిబ్బంది కోసం. Samjhe? ప్రతి మందు గురించి మాటల్లో వివరించి, అదే విషయాన్ని పేషెంట్‌ని తిరిగి చెప్పమంటుంది. వారు ఏది మర్చిపోయారో మీకు కనిపిస్తుంది.", three: ["క్లినిక్ మీకు ఒక లింక్ పంపుతుంది.", "దాన్ని తెరిచి, మీ భాషలో మాట్లాడి అడగండి. 10 భాషలు ఉన్నాయి.", "మీ డాక్టర్ జవాబిస్తారు. వారు బిజీగా ఉంటే, వేరే డాక్టర్."],
+    explainIntro: "క్లినిక్ సిబ్బంది కోసం. Samjhe? ప్రతి మందు గురించి మాటల్లో వివరించి, అదే విషయాన్ని పేషెంట్‌ని తిరిగి చెప్పమంటుంది. వారు ఏది మర్చిపోయారో మీకు కనిపిస్తుంది.",
     photo: "మందుల చీటీ ఫోటో తీయండి",
     type: "టైప్ చేయండి",
     privacy: "ముందు పేషెంట్ పేరు, ఫోన్ నంబర్ కనిపించకుండా కప్పండి. ఫోటోను Sarvam AI చదువుతుంది. ఈ యాప్ ఫోటోను సేవ్ చేయదు.",
     choosePhoto: "చీటీ ఫోటో ఎంచుకోండి",
     useSample: "ఉదాహరణ చీటీ వాడండి",
-    how: "ఎలా పనిచేస్తుందో చూడండి", demoTitle: "ఆమె అడుగుతారు. డాక్టర్ జవాబిస్తారు. ఆమె తిరిగి చెప్తారు.",
-    paperSays: "లక్ష్మి అమ్మ కాగితాల్లో ఇలా రాసి ఉంది (కల్పితం)", patientName: "లక్ష్మి అమ్మ", appName: "ఆమె డాక్టర్", hearIt: "వినండి",
+
+    patientName: "లక్ష్మి అమ్మ", hearIt: "వినండి",
     // The recordings in static/voices say exactly these lines.
     demo: ["డాక్టర్ గారూ, నా మోకాళ్ళు నొప్పిగా ఉన్నాయి. నా దగ్గర ఐబుప్రొఫెన్ మాత్ర ఉంది. అది వేసుకోవచ్చా?", "మీ రిపోర్టులు చూశాను. ఐబుప్రొఫెన్ వేసుకోకండి, అది మీ కిడ్నీలకు హాని చేయవచ్చు. దాని బదులు, భోజనం తర్వాత ఒక పారాసిటమాల్ మాత్ర వేసుకోండి.", "ఐబుప్రొఫెన్ వేసుకోను. భోజనం తర్వాత ఒక పారాసిటమాల్ మాత్ర వేసుకుంటాను."],
     tryNowButton: "ఇప్పుడే ప్రయత్నించండి", docSettings: "సెట్టింగ్స్", docOthers: "ఇతర ప్రశ్నలు", tryMore: "మరికొందరు పేషెంట్లు, డాక్టర్లు",
     tryIt: "కల్పిత పేషెంట్‌తో ప్రయత్నించండి",
     footer: "వాయిస్ AIది. జవాబులు డాక్టర్లవి. Samjhe? తనంతట తాను ఎప్పుడూ వైద్య సలహా ఇవ్వదు.", call112: "ఎమర్జెన్సీ అయితే 112కి ఫోన్ చేయండి.",
-    menuHow: "ఎలా పనిచేస్తుంది", menuPatients: "పేషెంట్ల కోసం", menuDoctors: "డాక్టర్ల కోసం", footDoctors: "డాక్టర్లు, క్లినిక్‌ల కోసం", footMine: "నా పేజీ తెరవండి", footCheck: "డాక్టర్‌ని ఎలా సరిచూస్తాం", footExplain: "మందుల చీటీ వివరించండి", footAbout: "Samjhe? గురించి", footFilm: "సినిమా చూడండి", footCode: "కోడ్ చూడండి", footMade: "సర్వం సంవత్సరాంతపు హ్యాకథాన్ కోసం తయారుచేశాం. ఇంకా ఏ నిజమైన క్లినిక్ దీన్ని వాడటం లేదు.",
+    menuHow: "ఎలా పనిచేస్తుంది", menuPatients: "పేషెంట్ల కోసం", footDoctors: "డాక్టర్లు, క్లినిక్‌ల కోసం", footMine: "నా పేజీ తెరవండి", footCheck: "డాక్టర్‌ని ఎలా సరిచూస్తాం", footExplain: "మందుల చీటీ వివరించండి", footAbout: "Samjhe? గురించి", footFilm: "సినిమా చూడండి", footCode: "కోడ్ చూడండి", footMade: "సర్వం సంవత్సరాంతపు హ్యాకథాన్ కోసం తయారుచేశాం. ఇంకా ఏ నిజమైన క్లినిక్ దీన్ని వాడటం లేదు.",
 
     stop: "ఇక్కడ ఆపండి", clear: "అన్నీ తొలగించండి", cancel: "రద్దు చేయండి",
     reading: "మందుల చీటీ చదువుతోంది",
@@ -641,7 +701,7 @@ const WORDS = {
     askDone: "మీరు సరిగ్గా అర్థం చేసుకున్నారని డాక్టర్ చెప్పారు", askAnother: "ఇంకేదైనా అడగండి", askMore: "నాకు అర్థం కాలేదు", close: "మూసేయండి", typeInstead: "టైప్ చేయండి", typeHint: "ఇంగ్లీష్ అక్షరాల్లో కూడా టైప్ చేయవచ్చు. ఉదాహరణ: “paalatho vesukovacha?”",
 
     // The doctor's page.
-    tryDoctor: "డాక్టర్ పేజీ చూడండి", doctorAnswered: "వారి ప్రశ్నకు డాక్టర్ జవాబు ఇచ్చారు.", askedWaiting: "వారి ప్రశ్నకు డాక్టర్ ఇంకా జవాబు ఇవ్వలేదు.",
+    doctorAnswered: "వారి ప్రశ్నకు డాక్టర్ జవాబు ఇచ్చారు.", askedWaiting: "వారి ప్రశ్నకు డాక్టర్ ఇంకా జవాబు ఇవ్వలేదు.",
     docTitle: "మీ పేషెంట్ల ప్రశ్నలు", docInvited: "డాక్టర్లు, క్లినిక్‌ల కోసం", docWhy: "ప్రతి డాక్టర్ పేజీ తెరిచే ముందు ఒకరు వారిని సరిచూస్తారు. మెడికల్ రిజిస్టర్‌లో రిజిస్ట్రేషన్ నంబర్ చూసి, తర్వాత క్లినిక్‌కి ఫోన్ చేస్తారు. ఇంకా ఏ నిజమైన క్లినిక్ ఈ సైట్ వాడటం లేదు.", docPractice: "డెమో డాక్టర్‌గా ప్రయత్నించి చూడండి", docPracticeClinic: "డెమో క్లినిక్‌గా ప్రయత్నించి చూడండి",
     docNone: "ఇంకా ప్రశ్నలు లేవు. అవి ఇక్కడ వాటంతట అవే కనిపిస్తాయి.", docWaiting: (n) => (n === 1 ? "1 ప్రశ్న ఉంది" : `${n} ప్రశ్నలు ఉన్నాయి`),
     docWords: (language) => `వారి మాటలు (${language})`, docUntranslated: "ఇది అనువాదం కాలేదు. ఇవి పేషెంట్ సొంత మాటలు.", docLost: "అనువాదంలో ఒక సంఖ్య, సమయం, “ముందు” లేదా “తర్వాత” తప్పిపోయి ఉండవచ్చు. మీకు కచ్చితంగా తెలియకపోతే, పేషెంట్‌ని మళ్ళీ అడగండి.",
@@ -674,7 +734,7 @@ const WORDS = {
 
     // The front page and the page that shows both sides.
     demoNote: "71 ఏళ్ళు. షుగర్ ఉంది. కిడ్నీలు బలహీనంగా ఉన్నాయి.", forDoctors: "డాక్టర్లు, క్లినిక్‌ల కోసం",
-    explainLink: "క్లినిక్‌లో మందుల చీటీ వివరించండి", explainBack: "మొదటి పేజీకి వెళ్ళండి",
+    explainBack: "మొదటి పేజీకి వెళ్ళండి",
     tryBothTitle: "రెండు వైపులా ప్రయత్నించండి: పేషెంట్, డాక్టర్", tryBothWait: "కల్పిత క్లినిక్ సిద్ధమవుతోంది…",
     tryPatient: "పేషెంట్", tryFirst: "డాక్టర్", trySecond: "రెండో డాక్టర్", tryClinic: "క్లినిక్", trySides: "ఎవరి స్క్రీన్",
 
@@ -682,12 +742,42 @@ const WORDS = {
     flowTitle: "జవాబు దొరికే వరకు ప్రశ్న ఆగదు", flowAi: "ప్రతి జవాబు డాక్టర్‌దే. AI కేవలం రాస్తుంది, అనువదిస్తుంది, చదివి వినిపిస్తుంది.",
     flow: [
       ["క్లినిక్ ఆమెకు ఒక లింక్ పంపుతుంది", "సైన్-అప్ లేదు, పాస్‌వర్డ్ లేదు. లింక్ ఆమె ఫోన్‌లోనే ఉంటుంది, తర్వాతి ప్రశ్నకి కూడా."],
-      ["ప్రశ్న ముందు ఆమె సొంత డాక్టర్‌కి వెళ్తుంది", "డాక్టర్‌కి అలర్ట్ వస్తుంది. ప్రశ్నను తన భాషలో చదువుతారు, పక్కనే ఆమె రిపోర్టులు చూస్తారు."],
-      ["ఆ డాక్టర్ బిజీగా ఉంటే, అదే క్లినిక్‌లో వేరే డాక్టర్‌ని అడుగుతాం", "అదే రకం డాక్టర్‌ని మాత్రమే: గుండె ప్రశ్న గుండె డాక్టర్‌కే వెళ్తుంది. డాక్టర్ ఒక్క బటన్‌తో ప్రశ్నను పంపిస్తారు. ఏమీ చేయకపోతే, కొన్ని నిమిషాల తర్వాత అదే ముందుకు వెళ్తుంది."],
-      ["అక్కడ ఎవరూ ఖాళీగా లేకపోతే, క్లినిక్ బయటి డాక్టర్‌ని అడుగుతాం", "ఇక్కడ కూడా అదే రకం, సరిచూసిన డాక్టర్లు మాత్రమే, అదీ ఆమె ఒప్పుకుంటేనే. సరే అనే వరకు వారికి ఆమె గురించి ఏమీ కనిపించదు."],
-      ["అప్పటికీ ఎవరూ లేకపోతే, ఫోన్ చేయమని క్లినిక్‌కి చెప్తాం", "ఆమె కోరుకుంటే ఇంట్లో వాళ్ళకి కూడా చెప్తాం. క్లినిక్‌కి ఫోన్ చేసే ఒక పెద్ద బటన్ ఆమెకి కనిపిస్తుంది."],
+      ["ముందు ఆమె సొంత డాక్టర్‌ని అడుగుతాం", "డాక్టర్‌కి అలర్ట్ వస్తుంది. ప్రశ్న పక్కనే ఆమె రిపోర్టులు చూస్తారు."],
+      ["బిజీగా ఉన్నారా? క్లినిక్‌లో వేరే డాక్టర్", "అదే రకం డాక్టర్‌ని మాత్రమే: గుండె ప్రశ్న గుండె డాక్టర్‌కే వెళ్తుంది."],
+      ["ఎవరూ ఖాళీగా లేరా? బయటి డాక్టర్", "అదే రకం, సరిచూసిన డాక్టర్ మాత్రమే, అదీ ఆమె ఒప్పుకుంటేనే."],
+      ["అప్పటికీ ఎవరూ లేరా? క్లినిక్ ఫోన్ చేస్తుంది", "ఆమె కోరుకుంటే ఇంట్లో వాళ్ళకి కూడా చెప్తాం."],
     ],
-    demoHears: "ఆమె తన భాషలో వింటుంది:",
+    // The menu, the front page and the box that shows the way.
+    goStart: "మొదలు", goPatient: "పేషెంట్", goDoctor: "డాక్టర్", goClinic: "క్లినిక్", goFamily: "కుటుంబం", goExplain: "మందుల చీటీ",
+    pagesLabel: "పేజీలు", pageNext: "తర్వాతి పేజీ", pageBefore: "ముందు పేజీ", doorsTitle: "మీరు ఎక్కడికి వెళ్ళాలి?", tonguesTitle: "పేషెంట్లు ఈ పది భాషల్లో దేనిలోనైనా మాట్లాడవచ్చు", tourChecked: "రెండో AI సరిచూసింది: అర్థం అదే, అంకెలూ అవే.", tourOther: "అదే రకం వేరే డాక్టర్ జవాబివ్వగలరు. ప్రశ్న పక్కనే వారికి రిపోర్టులు కూడా కనిపిస్తాయి.", flowEnd: "ఏ డాక్టర్ జవాబిచ్చినా, ఆమె దాన్ని తన భాషలో విని, తన మాటల్లో తిరిగి చెప్తారు.", openFamily: "డెమో కుటుంబం పేజీ తెరవండి", guideOpen: "ఎక్కడ ఏముందో చూపించండి",
+    tongueTry: (name) => `డెమోను ఈ భాషలో ప్రయత్నించండి: ${name}`, tourOpen: (name) => `ఈ పేజీ తెరవండి: ${name}`,
+    goAbout: { patient: "మాట్లాడి అడగండి, జవాబు వినండి.", doctor: "ప్రశ్న పక్కనే రిపోర్టులు చూడండి. మాట్లాడి జవాబివ్వండి.", clinic: "పేషెంట్లను చేర్చండి. ఎవరికి ఫోన్ చేయాలో చూడండి.", family: "అమ్మానాన్నలకు ఫోన్ చేయాల్సి వస్తే మీకు చెప్తాం.", explain: "ఫోటో తీయండి, వివరణ వినండి." },
+    tour: [
+      ["క్లినిక్ పేషెంట్‌ని చేరుస్తుంది", "పేరు, భాష, కాగితాల ఫోటో. ఆమెకు ఒక ప్రైవేట్ లింక్ వస్తుంది."],
+      ["ఆమె మాట్లాడి అడుగుతారు", "లింక్ తెరిచి, ఒక్క బటన్ నొక్కి మాట్లాడతారు. పాస్‌వర్డ్ లేదు, టైప్ చేయక్కర్లేదు."],
+      ["డాక్టర్ ప్రశ్నను రిపోర్టులతో పాటు చూస్తారు", "ప్రశ్న డాక్టర్ భాషలో ఉంటుంది, పక్కనే ఆమె రిపోర్టులు ఉంటాయి."],
+      ["డాక్టర్ జవాబిస్తారు", "మాట్లాడి గానీ, రాసి గానీ. యాప్ అనువదిస్తుంది, పంపే ముందు రెండో AI దాన్ని సరిచూస్తుంది."],
+      ["ఆమె విని, తిరిగి చెప్తారు", "ఆమెకి అర్థమైందో లేదో డాక్టర్‌కి తెలుస్తుంది."],
+      ["డాక్టర్ బిజీగా ఉన్నారా? ప్రశ్న ముందుకు వెళ్తుంది", "అదే రకం వేరే డాక్టర్‌ని అడుగుతాం. ఎవరూ ఖాళీగా లేకపోతే, క్లినిక్ ఆమెకి ఫోన్ చేస్తుంది."],
+    ],
+    guideTry: ["ఇక్కడ ప్రయత్నించండి", "పేషెంట్ ఫోన్, డాక్టర్ స్క్రీన్ పక్కపక్కనే కనిపిస్తాయి. వీళ్ళు నిజమైన మనుషులు కారు."],
+    guidePatient: ["పేషెంట్", "పది భాషల్లో దేనిలోనైనా మాట్లాడి డాక్టర్‌ని అడగండి. జవాబు చదివి వినిపిస్తుంది."],
+    guideDoctor: ["డాక్టర్", "ప్రశ్న పక్కనే పేషెంట్ కాగితాలు చూడండి. మాట్లాడి జవాబివ్వండి, లేదా వేరే డాక్టర్‌కి పంపండి."],
+    guideClinic: ["క్లినిక్", "పేషెంట్‌ని చేర్చండి, వారికి లింక్ పంపండి, ఎవరికి ఫోన్ చేయాలో చూడండి."],
+    guideFamily: ["కుటుంబం", "అమ్మకో నాన్నకో ఫోన్ చేయాల్సి వస్తే, వారి పిల్లలకు చెప్తాం."],
+    guideLanguage: ["భాష", "ఈ సైట్‌ని హిందీ, ఇంగ్లీష్, తెలుగులో చదవవచ్చు."],
+    guideMic: ["నొక్కి మాట్లాడండి", "మీ ప్రశ్న ఇక్కడ అడగండి. చెప్పడం అయ్యాక మళ్ళీ నొక్కండి."],
+    guideType: ["లేదా రాయండి", "ఇప్పుడు మాట్లాడలేకపోతే, ఇక్కడ రాయండి."],
+    guideVoice: ["మీ భాష", "మీరు మాట్లాడే భాష ఎంచుకోండి. జవాబు కూడా అదే భాషలో వస్తుంది."],
+    guideToDoctor: ["ఇప్పుడు డాక్టర్ పేజీ చూడండి", "మీ ప్రశ్న అక్కడ ఎదురుచూస్తోంది."],
+    guideQuestion: ["ప్రశ్న", "డాక్టర్ భాషలో ఉంటుంది, కింద పేషెంట్ సొంత మాటలు ఉంటాయి."],
+    guidePapers: ["పేషెంట్ కాగితాలు", "క్లినిక్ దాచినవి: జబ్బు, మందుల చీటీ, రిపోర్టులు."],
+    guideSpeak: ["ఇక్కడ జవాబివ్వండి", "మాట్లాడండి లేదా రాయండి. పంపే ముందు అనువాదం మీకు కనిపిస్తుంది."],
+    guideBusy: ["సమయం లేదా?", "అదే రకం వేరే డాక్టర్‌కి ప్రశ్నను పంపండి."],
+    guideToPatient: ["ఇప్పుడు పేషెంట్ పేజీ చూడండి", "జవాబు అక్కడికి వస్తుంది, చదివి వినిపిస్తుంది."],
+    guideAdd: ["పేషెంట్‌ని చేర్చండి", "పేరు, భాష, కాగితాల ఫోటో. దాంతో వారి ప్రైవేట్ లింక్ తయారవుతుంది."],
+    guidePerson: ["మీ పేషెంట్లు", "ఒకరిని తెరవండి: లింక్ పంపండి, కాగితాలు చేర్చండి, ఏం జరిగిందో చూడండి."],
+    guideToFamily: ["కుటుంబానికి ఏం కనిపిస్తుంది", "ఫోన్ చేయాలా వద్దా అన్నది మాత్రమే. ప్రశ్న ఎప్పుడూ కనిపించదు."],
     docGets: [
       "పేషెంట్లు తమ భాషలో మాట్లాడి అడుగుతారు.",
       "మీరు దాన్ని మీ భాషలో చదివి, మాట్లాడి లేదా టైప్ చేసి జవాబు ఇస్తారు.",
@@ -733,13 +823,13 @@ const WORDS = {
     docSecond: "రెండో డాక్టర్ పేజీ తెరవండి", docBothSides: "రెండు వైపులూ ఒకే పేజీలో చూడండి",
 
     specialties: { general: "జనరల్ డాక్టర్", cardiology: "కార్డియాలజీ (గుండె)", chest: "రెస్పిరేటరీ మెడిసిన్ (ఊపిరితిత్తులు)", children: "పీడియాట్రిక్స్ (పిల్లలు)", diabetes: "ఎండోక్రినాలజీ (షుగర్, థైరాయిడ్)", ent: "ఈఎన్‌టీ (చెవి, ముక్కు, గొంతు)", eyes: "ఆఫ్తాల్మాలజీ (కళ్ళు)", kidneys: "నెఫ్రాలజీ (కిడ్నీలు)", mind: "సైకియాట్రీ (మానసిక ఆరోగ్యం)", nerves: "న్యూరాలజీ (మెదడు, నరాలు)", bones: "ఆర్థోపెడిక్స్ (ఎముకలు, కీళ్ళు)", skin: "డెర్మటాలజీ (చర్మం)", stomach: "గ్యాస్ట్రోఎంటరాలజీ (కడుపు, లివర్)", surgery: "జనరల్ సర్జరీ", urine: "యూరాలజీ (మూత్రం, ప్రోస్టేట్)", women: "గైనకాలజీ (స్త్రీలు, గర్భం)", cancer: "ఆంకాలజీ (క్యాన్సర్)", blood: "హెమటాలజీ (రక్తం)", joints: "రుమటాలజీ (కీళ్ళ వాతం)" },
-    iAmPatient: "నేను పేషెంట్‌ని", iAmDoctor: "నేను డాక్టర్‌ని",
+
     docNoSpecialty: "మీరు ఏ రకం డాక్టరో ఇంకా మా జాబితాలో లేదు. అందుకే మీ పేషెంట్ల ప్రశ్నలు వేరే డాక్టర్‌కి వెళ్ళవు. దాన్ని చేర్చమని Samjhe? నడిపే వారిని అడగండి.",
 
     joinTitle: "చేరడానికి వివరాలు ఇవ్వండి", joinName: "మెడికల్ రిజిస్టర్‌లో ఉన్నట్టు మీ పూర్తి పేరు", joinNumber: "రిజిస్ట్రేషన్ నంబర్", joinCouncil: "మెడికల్ కౌన్సిల్", joinCouncilHint: "ఉదాహరణకి, Telangana Medical Council",
     joinSpecialty: "మీరు ఏ రకం డాక్టర్", joinChoose: "ఒకటి ఎంచుకోండి", joinClinic: "క్లినిక్ లేదా ఆసుపత్రి", joinEmail: "మీ ఈమెయిల్", joinBadEmail: "ఈమెయిల్ పూర్తిగా రాయండి, ఉదాహరణకు name@example.com.", teamEmail: "వారు ఇచ్చిన ఈమెయిల్", mailTitle: "ఈమెయిల్‌లో కూడా చెప్పండి", mailWhy: "ఫోన్‌లో అలర్ట్ మిస్ అయినా ఈమెయిల్ ఉంటుంది. అందులో పేషెంట్ పేరు గానీ ప్రశ్న గానీ ఉండదు.", mailSave: "సేవ్ చేయండి", mailStop: "ఈమెయిల్స్ ఆపండి", mailSent: (to) => `${to} కి ఒక ఈమెయిల్ పంపాం. కనిపించకపోతే స్పామ్‌లో చూడండి.`, joinPhone: "మీ ఫోన్ నంబర్", joinSend: "నా వివరాలు పంపండి", joinMissing: "ప్రతి వరుస నింపండి.",
     joinWaitTitle: "మీ రిజిస్ట్రేషన్ సరిచూస్తున్నాం", joinWait: "ఒకరు మెడికల్ రిజిస్టర్‌లో మీ పేరు చూసి, మీ క్లినిక్‌కి ఫోన్ చేస్తారు. ఆ తర్వాత ఈ పేజీ దానంతట అదే తెరుచుకుంటుంది.", joinKeep: "ఈ పేజీ లింక్ దాచుకోండి. ఇది మీ సొంత లింక్, ఎవరికీ ఇవ్వకండి.", joinCopy: "నా లింక్ సేవ్ చేయండి",
-    tryTitle: "ఊరికే చూడాలనుకుంటున్నారా?", tryTeam: "డాక్టర్‌ని ఎలా సరిచూస్తామో చూడండి",
+    tryTeam: "డాక్టర్‌ని ఎలా సరిచూస్తామో చూడండి",
 
     teamTitle: "డాక్టర్లు", teamGate: "ఈ పేజీ డాక్టర్లను సరిచూసే వారి కోసం", teamGateWhy: "ఇది ఒక సొంత లింక్‌తో తెరుచుకుంటుంది. ఆ లింక్‌ని ఈ సైట్ యజమాని మాత్రమే తయారు చేయగలరు.", teamPractice: "కల్పిత డాక్టర్లతో చూడండి", teamMadeUp: "డెమో: ఈ డాక్టర్లు నిజమైన వాళ్ళు కాదు.",
     teamWaiting: (n) => (n ? `${n} మందిని సరిచూడాలి` : "సరిచూడాల్సిన వాళ్ళు ఎవరూ లేరు."), teamListed: "సరిచూసిన డాక్టర్లు", teamNone: "ఇంకా ఎవరూ లేరు.", teamFind: "పేరు, నంబర్ లేదా క్లినిక్‌తో వెతకండి", teamNobody: (words) => `“${words}” తో ఏ డాక్టర్ దొరకలేదు.`,
@@ -778,20 +868,20 @@ const WORDS = {
     days: (n) => `${n} ${n === 1 ? "நாள்" : "நாட்கள்"}`,
 
     explainTitle: "“புரிந்தது” என்று சொல்வதும், உண்மையில் புரிவதும் ஒன்றல்ல.", headline: "வீட்டிலிருந்தே உங்கள் டாக்டரிடம் கேளுங்கள், உங்கள் மொழியில்.",
-    explainIntro: "கிளினிக் ஊழியர்களுக்கு. Samjhe? ஒவ்வொரு மருந்தையும் குரலில் விளக்கி, அதையே நோயாளியைத் திரும்பச் சொல்லச் சொல்லும். எது விடுபட்டது என்று உங்களுக்குத் தெரியும்.", three: ["கிளினிக் உங்களுக்கு ஒரு இணைப்பை அனுப்பும்.", "அதைத் திறந்து, உங்கள் மொழியில் பேசிக் கேளுங்கள். 10 மொழிகள் உள்ளன.", "உங்கள் டாக்டர் பதில் சொல்வார். அவர் வேலையாக இருந்தால், வேறு டாக்டர்."],
+    explainIntro: "கிளினிக் ஊழியர்களுக்கு. Samjhe? ஒவ்வொரு மருந்தையும் குரலில் விளக்கி, அதையே நோயாளியைத் திரும்பச் சொல்லச் சொல்லும். எது விடுபட்டது என்று உங்களுக்குத் தெரியும்.",
     photo: "மருந்துச் சீட்டைப் படம் எடுங்கள்",
     type: "டைப் செய்யுங்கள்",
     privacy: "முதலில் நோயாளியின் பெயரையும் போன் எண்ணையும் மறைத்துவிடுங்கள். படத்தை Sarvam AI படிக்கிறது. இந்த ஆப் படத்தைச் சேமிக்காது.",
     choosePhoto: "சீட்டின் படத்தைத் தேர்ந்தெடுங்கள்",
     useSample: "மாதிரிச் சீட்டைப் பயன்படுத்துங்கள்",
-    how: "இது எப்படி வேலை செய்கிறது என்று பாருங்கள்", demoTitle: "அவர் கேட்கிறார். டாக்டர் பதில் சொல்கிறார். அவர் திரும்பச் சொல்கிறார்.",
-    paperSays: "லக்ஷ்மி அம்மாவின் தாள்களில் உள்ளது (கற்பனை)", patientName: "லக்ஷ்மி அம்மா", appName: "அவரது டாக்டர்", hearIt: "கேளுங்கள்",
+
+    patientName: "லக்ஷ்மி அம்மா", hearIt: "கேளுங்கள்",
     // The recordings in static/voices say exactly these lines.
     demo: ["டாக்டர், என் முழங்கால்கள் வலிக்கின்றன. என்னிடம் ஐப்யூபுரூஃபன் மாத்திரை இருக்கிறது. அதைப் போடலாமா?", "உங்கள் அறிக்கைகளைப் பார்த்தேன். ஐப்யூபுரூஃபன் போடாதீர்கள், அது உங்கள் சிறுநீரகங்களுக்குத் தீங்கு செய்யலாம். அதற்குப் பதிலாக, சாப்பாட்டுக்குப் பிறகு ஒரு பாராசிட்டமால் மாத்திரை போடுங்கள்.", "ஐப்யூபுரூஃபன் போட மாட்டேன். சாப்பாட்டுக்குப் பிறகு ஒரு பாராசிட்டமால் மாத்திரை போடுவேன்."],
     tryNowButton: "இப்போதே முயலுங்கள்", docSettings: "அமைப்புகள்", docOthers: "மற்ற கேள்விகள்", tryMore: "மேலும் நோயாளிகள், டாக்டர்கள்",
     tryIt: "கற்பனை நோயாளியுடன் முயற்சி செய்யுங்கள்",
     footer: "குரல் AI உடையது. பதில்கள் டாக்டர்களுடையவை. Samjhe? தானாக ஒருபோதும் மருத்துவ ஆலோசனை தராது.", call112: "அவசரம் என்றால் 112ஐ அழையுங்கள்.",
-    menuHow: "எப்படி வேலை செய்கிறது", menuPatients: "நோயாளிகளுக்கு", menuDoctors: "டாக்டர்களுக்கு", footDoctors: "டாக்டர்கள், கிளினிக்குகளுக்கு", footMine: "என் பக்கத்தைத் திறங்கள்", footCheck: "டாக்டரை எப்படிச் சரிபார்க்கிறோம்", footExplain: "மருந்துச் சீட்டை விளக்குங்கள்", footAbout: "Samjhe? பற்றி", footFilm: "படத்தைப் பாருங்கள்", footCode: "கோடைப் பாருங்கள்", footMade: "சர்வம் ஆண்டு இறுதி ஹேக்கத்தானுக்காக உருவாக்கப்பட்டது. இன்னும் எந்த உண்மையான கிளினிக்கும் இதைப் பயன்படுத்தவில்லை.",
+    menuHow: "எப்படி வேலை செய்கிறது", menuPatients: "நோயாளிகளுக்கு", footDoctors: "டாக்டர்கள், கிளினிக்குகளுக்கு", footMine: "என் பக்கத்தைத் திறங்கள்", footCheck: "டாக்டரை எப்படிச் சரிபார்க்கிறோம்", footExplain: "மருந்துச் சீட்டை விளக்குங்கள்", footAbout: "Samjhe? பற்றி", footFilm: "படத்தைப் பாருங்கள்", footCode: "கோடைப் பாருங்கள்", footMade: "சர்வம் ஆண்டு இறுதி ஹேக்கத்தானுக்காக உருவாக்கப்பட்டது. இன்னும் எந்த உண்மையான கிளினிக்கும் இதைப் பயன்படுத்தவில்லை.",
 
     stop: "இங்கே நிறுத்துங்கள்", clear: "எல்லாவற்றையும் நீக்குங்கள்", cancel: "ரத்து செய்யுங்கள்",
     reading: "மருந்துச் சீட்டைப் படிக்கிறது",
@@ -899,7 +989,7 @@ const WORDS = {
     askDone: "நீங்கள் சரியாகப் புரிந்துகொண்டீர்கள் என்று டாக்டர் சொல்கிறார்", askAnother: "வேறு ஏதாவது கேளுங்கள்", askMore: "எனக்குப் புரியவில்லை", close: "மூடுங்கள்", typeInstead: "எழுதிச் சொல்லுங்கள்", typeHint: "ஆங்கில எழுத்துகளிலும் எழுதலாம். உதாரணம்: “paaloda saapidalama?”",
 
     // The doctor's page.
-    tryDoctor: "டாக்டர் பக்கத்தைப் பாருங்கள்", doctorAnswered: "அவர்களின் கேள்விக்கு டாக்டர் பதில் சொல்லிவிட்டார்.", askedWaiting: "அவர்களின் கேள்விக்கு டாக்டர் இன்னும் பதில் சொல்லவில்லை.",
+    doctorAnswered: "அவர்களின் கேள்விக்கு டாக்டர் பதில் சொல்லிவிட்டார்.", askedWaiting: "அவர்களின் கேள்விக்கு டாக்டர் இன்னும் பதில் சொல்லவில்லை.",
     docTitle: "உங்கள் நோயாளிகளின் கேள்விகள்", docInvited: "டாக்டர்கள், கிளினிக்குகளுக்கு", docWhy: "ஒவ்வொரு டாக்டரின் பக்கமும் திறக்கும் முன் ஒருவர் அவரைச் சரிபார்க்கிறார். மருத்துவப் பதிவேட்டில் பதிவு எண்ணைப் பார்த்து, பிறகு கிளினிக்கை அழைக்கிறார். இன்னும் எந்த உண்மையான கிளினிக்கும் இந்தத் தளத்தைப் பயன்படுத்தவில்லை.", docPractice: "டெமோ டாக்டராகப் பாருங்கள்", docPracticeClinic: "டெமோ கிளினிக்காகப் பாருங்கள்",
     docNone: "இன்னும் கேள்விகள் இல்லை. அவை இங்கே தானாகவே தெரியும்.", docWaiting: (n) => (n === 1 ? "1 கேள்வி உள்ளது" : `${n} கேள்விகள் உள்ளன`),
     docWords: (language) => `அவர்களின் வார்த்தைகள், ${language}`, docUntranslated: "இதை மொழிபெயர்க்க முடியவில்லை. இவை நோயாளியின் சொந்த வார்த்தைகள்.", docLost: "மொழிபெயர்ப்பில் ஒரு எண், நேரம், “முன்” அல்லது “பின்” விடுபட்டிருக்கலாம். உறுதியாகத் தெரியாவிட்டால், நோயாளியிடம் மீண்டும் கேளுங்கள்.",
@@ -932,7 +1022,7 @@ const WORDS = {
 
     // The front page and the page that shows both sides.
     demoNote: "71 வயது. சர்க்கரை நோய். சிறுநீரகங்கள் பலவீனமாக உள்ளன.", forDoctors: "டாக்டர்கள், கிளினிக்குகளுக்கு",
-    explainLink: "கிளினிக்கில் மருந்துச் சீட்டை விளக்குங்கள்", explainBack: "முதல் பக்கத்துக்குச் செல்லுங்கள்",
+    explainBack: "முதல் பக்கத்துக்குச் செல்லுங்கள்",
     tryBothTitle: "இரு பக்கமும் முயலுங்கள்: நோயாளி, டாக்டர்", tryBothWait: "கற்பனை கிளினிக் தயாராகிறது…",
     tryPatient: "நோயாளி", tryFirst: "டாக்டர்", trySecond: "இரண்டாவது டாக்டர்", tryClinic: "கிளினிக்", trySides: "யாருடைய திரை",
 
@@ -940,12 +1030,42 @@ const WORDS = {
     flowTitle: "பதில் கிடைக்கும் வரை கேள்வி நிற்காது", flowAi: "ஒவ்வொரு பதிலும் டாக்டருடையது. AI எழுதுகிறது, மொழிபெயர்க்கிறது, பேசுகிறது, அவ்வளவுதான்.",
     flow: [
       ["கிளினிக் அவருக்கு ஒரு இணைப்பை அனுப்புகிறது", "கணக்கு வேண்டாம், கடவுச்சொல் வேண்டாம். அடுத்த கேள்விக்கும் இணைப்பு அவர் போனிலேயே இருக்கும்."],
-      ["கேள்வி முதலில் அவரது சொந்த டாக்டருக்குச் செல்கிறது", "டாக்டருக்கு அறிவிப்பு வருகிறது. கேள்வியைத் தன் மொழியில் படித்து, பக்கத்தில் அறிக்கைகளைப் பார்க்கிறார்."],
-      ["அவர் வேலையாக இருந்தால், அதே கிளினிக்கின் வேறு டாக்டரைக் கேட்கிறோம்", "அதே துறை டாக்டர் மட்டும்: இதயக் கேள்வி இதய டாக்டருக்கே செல்லும். டாக்டர் ஒரு பொத்தானால் கேள்வியை அனுப்புகிறார். எதுவும் செய்யாவிட்டால், சில நிமிடங்களில் அது தானாகவே செல்லும்."],
-      ["அங்கும் யாரும் இல்லாவிட்டால், கிளினிக்குக்கு வெளியே உள்ள டாக்டரைக் கேட்கிறோம்", "இங்கும் அதே துறை, சரிபார்க்கப்பட்ட டாக்டர்கள் மட்டும், அதுவும் அவர் ஒப்புக்கொண்டால் மட்டும். ஏற்கும் வரை அவரைப் பற்றி எதுவும் தெரியாது."],
-      ["அப்போதும் யாரும் இல்லாவிட்டால், அழைக்கும்படி கிளினிக்குக்குச் சொல்கிறோம்", "அவர் விரும்பினால் குடும்பத்தினருக்கும் சொல்கிறோம். கிளினிக்கை அழைக்கும் ஒரு பெரிய பொத்தான் அவருக்குத் தெரியும்."],
+      ["முதலில் அவரது சொந்த டாக்டரைக் கேட்கிறோம்", "டாக்டருக்கு அறிவிப்பு வருகிறது. கேள்விக்குப் பக்கத்தில் அறிக்கைகளைப் பார்க்கிறார்."],
+      ["வேலையாக இருக்கிறாரா? கிளினிக்கின் வேறு டாக்டர்", "அதே துறை டாக்டர் மட்டும்: இதயக் கேள்வி இதய டாக்டருக்கே செல்லும்."],
+      ["யாரும் இல்லையா? வெளி டாக்டர்", "அதே துறை, சரிபார்க்கப்பட்ட டாக்டர் மட்டும், அதுவும் அவர் ஒப்புக்கொண்டால் மட்டும்."],
+      ["அப்போதும் யாரும் இல்லையா? கிளினிக் அழைக்கிறது", "அவர் விரும்பினால் குடும்பத்தினருக்கும் சொல்கிறோம்."],
     ],
-    demoHears: "அவர் தன் மொழியில் கேட்கிறார்:",
+    // The menu, the front page and the box that shows the way.
+    goStart: "தொடக்கம்", goPatient: "நோயாளி", goDoctor: "டாக்டர்", goClinic: "கிளினிக்", goFamily: "குடும்பம்", goExplain: "மருந்துச் சீட்டு",
+    pagesLabel: "பக்கங்கள்", pageNext: "அடுத்த பக்கம்", pageBefore: "முந்தைய பக்கம்", doorsTitle: "நீங்கள் எங்கே செல்ல வேண்டும்?", tonguesTitle: "நோயாளிகள் இந்தப் பத்து மொழிகளில் எதிலும் பேசலாம்", tourChecked: "இரண்டாவது AI சரிபார்த்தது: அதே பொருள், அதே எண்கள்.", tourOther: "அதே துறையின் வேறு டாக்டர் பதில் சொல்லலாம். கேள்விக்குப் பக்கத்தில் அறிக்கைகளும் தெரியும்.", flowEnd: "எந்த டாக்டர் பதில் சொன்னாலும், அவர் அதைத் தன் மொழியில் கேட்டு, தன் வார்த்தைகளில் திரும்பச் சொல்கிறார்.", openFamily: "டெமோ குடும்பத்தின் பக்கத்தைத் திறங்கள்", guideOpen: "எங்கே என்ன இருக்கிறது என்று காட்டுங்கள்",
+    tongueTry: (name) => `இந்த மொழியில் டெமோவை முயலுங்கள்: ${name}`, tourOpen: (name) => `இந்தப் பக்கத்தைத் திறங்கள்: ${name}`,
+    goAbout: { patient: "பேசிக் கேளுங்கள், பதிலைக் கேளுங்கள்.", doctor: "கேள்வியை அறிக்கைகளுடன் பாருங்கள். பேசிப் பதில் சொல்லுங்கள்.", clinic: "நோயாளிகளைச் சேருங்கள். யாரை அழைக்க வேண்டும் என்று பாருங்கள்.", family: "பெற்றோரை அழைக்க வேண்டியிருந்தால் உங்களுக்குச் சொல்வோம்.", explain: "படம் எடுத்து, விளக்கத்தைக் கேளுங்கள்." },
+    tour: [
+      ["கிளினிக் நோயாளியைச் சேர்க்கிறது", "பெயர், மொழி, தாள்களின் படம். அவருக்கு ஒரு தனிப்பட்ட இணைப்பு கிடைக்கிறது."],
+      ["அவர் பேசிக் கேட்கிறார்", "இணைப்பைத் திறந்து, ஒரு பொத்தானை அழுத்திப் பேசுகிறார். கடவுச்சொல் வேண்டாம், தட்டச்சு வேண்டாம்."],
+      ["டாக்டர் கேள்வியை அறிக்கைகளுடன் பார்க்கிறார்", "கேள்வி டாக்டரின் மொழியில் இருக்கும், பக்கத்தில் அறிக்கைகள் இருக்கும்."],
+      ["டாக்டர் பதில் சொல்கிறார்", "பேசியோ எழுதியோ. ஆப் மொழிபெயர்க்கிறது, அனுப்பும் முன் இரண்டாவது AI சரிபார்க்கிறது."],
+      ["அவர் கேட்டு, திரும்பச் சொல்கிறார்", "அவருக்குப் புரிந்ததா என்று டாக்டருக்குத் தெரியும்."],
+      ["டாக்டர் வேலையாக இருக்கிறாரா? கேள்வி நகர்கிறது", "அதே துறையின் வேறு டாக்டரைக் கேட்கிறோம். யாரும் இல்லாவிட்டால், கிளினிக் அவரை அழைக்கிறது."],
+    ],
+    guideTry: ["இங்கே முயலுங்கள்", "நோயாளியின் போனும் டாக்டரின் திரையும் பக்கத்தில் பக்கத்தில் தெரியும். இவர்கள் கற்பனை மனிதர்கள்."],
+    guidePatient: ["நோயாளி", "பத்து மொழிகளில் எதிலும் பேசி டாக்டரிடம் கேளுங்கள். பதில் படித்துக் காட்டப்படும்."],
+    guideDoctor: ["டாக்டர்", "கேள்விக்குப் பக்கத்தில் நோயாளியின் தாள்களைப் பாருங்கள். பேசிப் பதில் சொல்லுங்கள், அல்லது வேறு டாக்டருக்கு அனுப்புங்கள்."],
+    guideClinic: ["கிளினிக்", "நோயாளியைச் சேருங்கள், இணைப்பை அனுப்புங்கள், யாரை அழைக்க வேண்டும் என்று பாருங்கள்."],
+    guideFamily: ["குடும்பம்", "பெற்றோரை அழைக்க வேண்டியிருந்தால், மகனுக்கோ மகளுக்கோ சொல்வோம்."],
+    guideLanguage: ["மொழி", "இந்தத் தளத்தை இந்தி, ஆங்கிலம், தெலுங்கில் படிக்கலாம்."],
+    guideMic: ["அழுத்திப் பேசுங்கள்", "உங்கள் கேள்வியை இங்கே கேளுங்கள். பேசி முடித்ததும் மீண்டும் அழுத்துங்கள்."],
+    guideType: ["அல்லது எழுதுங்கள்", "இப்போது பேச முடியாவிட்டால், இங்கே எழுதுங்கள்."],
+    guideVoice: ["உங்கள் மொழி", "நீங்கள் பேசும் மொழியைத் தேர்ந்தெடுங்கள். பதிலும் அதே மொழியில் வரும்."],
+    guideToDoctor: ["இப்போது டாக்டரின் பக்கத்தைப் பாருங்கள்", "உங்கள் கேள்வி அங்கே காத்திருக்கிறது."],
+    guideQuestion: ["கேள்வி", "டாக்டரின் மொழியில், கீழே நோயாளியின் சொந்த வார்த்தைகள்."],
+    guidePapers: ["நோயாளியின் தாள்கள்", "கிளினிக் வைத்திருப்பவை: நோய், மருந்துச் சீட்டு, அறிக்கைகள்."],
+    guideSpeak: ["இங்கே பதில் சொல்லுங்கள்", "பேசுங்கள் அல்லது எழுதுங்கள். அனுப்பும் முன் மொழிபெயர்ப்பைப் பார்ப்பீர்கள்."],
+    guideBusy: ["நேரம் இல்லையா?", "அதே துறையின் வேறு டாக்டருக்குக் கேள்வியை அனுப்புங்கள்."],
+    guideToPatient: ["இப்போது நோயாளியின் பக்கத்தைப் பாருங்கள்", "பதில் அங்கே வந்து, படித்துக் காட்டப்படும்."],
+    guideAdd: ["நோயாளியைச் சேருங்கள்", "பெயர், மொழி, தாள்களின் படம். அதில் அவரது தனிப்பட்ட இணைப்பு உருவாகும்."],
+    guidePerson: ["உங்கள் நோயாளிகள்", "ஒருவரைத் திறங்கள்: இணைப்பை அனுப்புங்கள், தாள்களைச் சேருங்கள், என்ன நடந்தது என்று பாருங்கள்."],
+    guideToFamily: ["குடும்பத்தினர் என்ன பார்க்கிறார்கள்", "அழைக்க வேண்டுமா என்பது மட்டும். கேள்வி ஒருபோதும் தெரியாது."],
     docGets: [
       "நோயாளிகள் தங்கள் மொழியில் பேசிக் கேட்கிறார்கள்.",
       "நீங்கள் அதை உங்கள் மொழியில் படித்து, பேசியோ எழுதியோ பதில் சொல்கிறீர்கள்.",
@@ -991,13 +1111,13 @@ const WORDS = {
     docSecond: "இரண்டாவது டாக்டரின் பக்கத்தைத் திறக்கவும்", docBothSides: "இரு பக்கங்களையும் ஒரே பக்கத்தில் பாருங்கள்",
 
     specialties: { general: "பொது டாக்டர்", cardiology: "கார்டியாலஜி (இதயம்)", chest: "சுவாச மருத்துவம் (நுரையீரல்)", children: "பீடியாட்ரிக்ஸ் (குழந்தைகள்)", diabetes: "எண்டோகிரைனாலஜி (சர்க்கரை, தைராய்டு)", ent: "ஈஎன்டி (காது, மூக்கு, தொண்டை)", eyes: "ஆப்தல்மாலஜி (கண்)", kidneys: "நெஃப்ராலஜி (சிறுநீரகம்)", mind: "சைக்கியாட்ரி (மனநலம்)", nerves: "நியூராலஜி (மூளை, நரம்பு)", bones: "ஆர்த்தோபீடிக்ஸ் (எலும்பு, மூட்டு)", skin: "டெர்மட்டாலஜி (தோல்)", stomach: "கேஸ்ட்ரோஎன்டராலஜி (வயிறு, கல்லீரல்)", surgery: "பொது அறுவை சிகிச்சை", urine: "யூராலஜி (சிறுநீர், புராஸ்டேட்)", women: "கைனகாலஜி (பெண்கள், கர்ப்பம்)", cancer: "ஆன்காலஜி (புற்றுநோய்)", blood: "ஹீமட்டாலஜி (இரத்தம்)", joints: "ருமட்டாலஜி (மூட்டுவாதம்)" },
-    iAmPatient: "நான் நோயாளி", iAmDoctor: "நான் டாக்டர்",
+
     docNoSpecialty: "நீங்கள் எந்தத் துறை டாக்டர் என்பது இன்னும் எங்கள் பட்டியலில் இல்லை. அதனால் உங்கள் நோயாளிகளின் கேள்விகள் வேறு டாக்டருக்குச் செல்லாது. அதைச் சேர்க்கும்படி Samjhe? நடத்துபவரிடம் கேளுங்கள்.",
 
     joinTitle: "சேர விவரங்கள் தாருங்கள்", joinName: "மருத்துவப் பதிவேட்டில் உள்ளபடி உங்கள் முழுப் பெயர்", joinNumber: "பதிவு எண்", joinCouncil: "மருத்துவக் கவுன்சில்", joinCouncilHint: "எடுத்துக்காட்டு: Telangana Medical Council",
     joinSpecialty: "உங்கள் துறை", joinChoose: "ஒன்றைத் தேர்ந்தெடுங்கள்", joinClinic: "கிளினிக் அல்லது மருத்துவமனை", joinEmail: "உங்கள் மின்னஞ்சல்", joinBadEmail: "மின்னஞ்சலை முழுதாக எழுதுங்கள், எ.கா. name@example.com.", teamEmail: "அவர்கள் தந்த மின்னஞ்சல்", mailTitle: "மின்னஞ்சலிலும் சொல்லுங்கள்", mailWhy: "போனில் அறிவிப்பைத் தவறவிட்டாலும் மின்னஞ்சல் இருக்கும். அதில் நோயாளியின் பெயரோ கேள்வியோ இருக்காது.", mailSave: "சேமியுங்கள்", mailStop: "மின்னஞ்சல்களை நிறுத்துங்கள்", mailSent: (to) => `${to} க்கு ஒரு மின்னஞ்சல் அனுப்பினோம். தெரியாவிட்டால் ஸ்பேமில் பாருங்கள்.`, joinPhone: "உங்கள் போன் எண்", joinSend: "என் விவரங்களை அனுப்புங்கள்", joinMissing: "எல்லா வரிகளையும் நிரப்புங்கள்.",
     joinWaitTitle: "உங்கள் பதிவைச் சரிபார்க்கிறோம்", joinWait: "ஒருவர் மருத்துவப் பதிவேட்டில் உங்கள் பெயரைப் பார்த்து, பிறகு உங்கள் கிளினிக்கை அழைப்பார். அதன் பின் இந்தப் பக்கம் தானாகவே திறக்கும்.", joinKeep: "இந்தப் பக்கத்தின் இணைப்பைச் சேமித்து வையுங்கள். இது உங்கள் தனிப்பட்ட இணைப்பு, யாருக்கும் தராதீர்கள்.", joinCopy: "என் இணைப்பைச் சேமியுங்கள்",
-    tryTitle: "சும்மா பார்க்க வேண்டுமா?", tryTeam: "டாக்டரை எப்படிச் சரிபார்க்கிறோம் என்று பாருங்கள்",
+    tryTeam: "டாக்டரை எப்படிச் சரிபார்க்கிறோம் என்று பாருங்கள்",
 
     teamTitle: "டாக்டர்கள்", teamGate: "இந்தப் பக்கம் டாக்டர்களைச் சரிபார்ப்பவருக்கானது", teamGateWhy: "இது ஒரு தனிப்பட்ட இணைப்பால் திறக்கும். அதை இந்தத் தளத்தின் உரிமையாளர் மட்டுமே உருவாக்க முடியும்.", teamPractice: "கற்பனை டாக்டர்களுடன் பாருங்கள்", teamMadeUp: "டெமோ: இந்த டாக்டர்கள் உண்மையானவர்கள் அல்ல.",
     teamWaiting: (n) => (n ? `${n} பேரைச் சரிபார்க்க வேண்டும்` : "சரிபார்க்க யாரும் இல்லை."), teamListed: "சரிபார்க்கப்பட்ட டாக்டர்கள்", teamNone: "இன்னும் யாரும் இல்லை.", teamFind: "பெயர், எண் அல்லது கிளினிக்கால் தேடுங்கள்", teamNobody: (words) => `“${words}” என்று எந்த டாக்டரும் இல்லை.`,

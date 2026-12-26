@@ -2,6 +2,8 @@
 
 **Ask your own doctor from home, by voice, in your language. The doctor then finds out whether you understood the answer.**
 
+**Patients can ask and listen in ten languages: Hindi, Telugu, Tamil, Bengali, Marathi, Gujarati, Kannada, Malayalam, Punjabi and English.** To try them, open the [demo](https://samjhe.onrender.com/try) and pick a language on the patient's side. [How each one was checked](#languages).
+
 "Samjhe?" is Hindi for "Understood?". Built for the Sarvam Year-End Hackathon, Dec 25 to 30, 2026 (India time).
 
 **Try both sides in two minutes: https://samjhe.onrender.com/try**. You are the patient on the left and the doctor on the right, with made-up patients and reports. A line at the top says what to press next. If nobody has used the site for a while, it takes about a minute to wake up.

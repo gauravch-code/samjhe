@@ -288,7 +288,7 @@ let wait = null;
 async function open() {
   setLanguage(firstLanguage());
   setSpeaks(helper);
-  if (!pass) return void ($("gate").hidden = false);
+  if (!pass) { $("gate").hidden = false; return void showPages("clinic"); }
   wait ??= opening("openingClinic", open);
   try {
     clinic = await (await post("/api/clinic/open", json({ clinic: pass }))).json();
@@ -300,6 +300,7 @@ async function open() {
     if (!framed) history.replaceState(now, "");
     show(now, false);
     alerts.find();
+    if (clinic.practice) showPages("clinic");
   } catch (error) {
     if (error.code !== "pass") return wait.failed(error);
     wait.done();
@@ -307,6 +308,12 @@ async function open() {
     $("gateError").textContent = explainFailure(error);
   }
 }
+$("tryClinic").onclick = async () => {
+  $("tryClinic").disabled = true;
+  try { await openDemo("clinic"); }
+  catch (error) { $("gateError").textContent = explainFailure(error); }
+  $("tryClinic").disabled = false;
+};
 open();
 addEventListener("hashchange", () => location.reload());
 addEventListener("beforeunload", (event) => { if (picked.length) event.preventDefault(); });

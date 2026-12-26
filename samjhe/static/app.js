@@ -13,9 +13,8 @@ function show(id) {
   $("stop").hidden = id !== "talk";
   $("languages").hidden = id !== "start";
   document.body.dataset.screen = id;
-  document.body.classList.toggle("town", id === "start");  // the town stands behind the front page, not behind the work
   scrollTo(0, 0);
-  if (id === "start") drawStory(); else demoVoice.pause();
+  hush();
   $(id).querySelector("h1:not([hidden] h1)")?.focus({ preventScroll: true });
 }
 /* ---------- Language ---------- */
@@ -25,7 +24,7 @@ function setHelper(code) {
   $("languages").replaceChildren(...OFFERED.map((other) => choice(other, other === code, () => { rememberLanguage(other); setHelper(other); $("languages").querySelector("[aria-pressed=true]").focus(); })));
   fillWords();
   setPatient(code);
-  fillDemo();
+  fillFront();
 }
 // The writing starts in the helper's language, which someone in the room can surely read.
 function setPatient(code, written = helper) {
@@ -529,12 +528,15 @@ async function findDoctor() {
 
 document.body.dataset.screen = "start";
 chooseStart();
-startStory();
 setHelper(firstLanguage());
+if (!location.hash.startsWith("#to=")) showPages($("explain").hidden ? "start" : "explain");
+if (location.hash === "#flow") $("flow").scrollIntoView();
 findDoctor();
 addEventListener("hashchange", () => {
   if (location.hash.startsWith("#to=")) return location.reload();
-  if (location.hash === "#demo") return;
+  const wasHere = !$("hello").hidden;
   chooseStart();
-  if (!$("start").hidden) show("start");
+  if ($("start").hidden) return;
+  if (wasHere !== !$("hello").hidden) return location.reload();  // the menu and the box belong to one of the two
+  if (location.hash === "#flow") $("flow").scrollIntoView();
 });

@@ -261,6 +261,7 @@ async function look() {
     drawOffers();
     drawCards();
     if (first) alerts.find();
+    if (first && news.practice) showPages("doctor");
     if (wanted) goTo(wanted);
   } catch (error) {
     if (turn !== looks) return;
@@ -553,17 +554,12 @@ $("paste").querySelector("form").onsubmit = (event) => {
   const given = $("pasted").value.trim().split("#").pop();
   if (given.includes(".")) location.hash = given; else $("pasted").focus();
 };
-async function practise(open) {
-  $("practice").disabled = $("practiceClinic").disabled = true;
-  try { await open((await (await post("/api/doctor/practice", json({ asked: true }))).json()).doctor); }
+$("practice").onclick = async () => {
+  $("practice").disabled = true;
+  try { await openDemo("doctor"); }
   catch (error) { $("gateError").textContent = explainFailure(error); }
-  $("practice").disabled = $("practiceClinic").disabled = false;
-}
-$("practice").onclick = () => practise((doctor) => { location.hash = doctor; });  // the page's own address now opens this doctor again
-$("practiceClinic").onclick = () => practise(async (doctor) => {
-  const { assistant } = await (await post("/api/doctor/inbox", json({ doctor, language: helper }))).json();
-  location.href = `/clinic#${assistant}`;
-});
+  $("practice").disabled = false;
+};
 function setLanguage(code) {
   if (talking) return;
   helper = reads = code;
@@ -578,5 +574,6 @@ function setLanguage(code) {
 }
 if (!pass) refuse();
 setLanguage(firstLanguage());
+if (!pass) showPages("doctor");
 addEventListener("hashchange", () => location.reload());
 document.addEventListener("visibilitychange", () => { if (!document.hidden && news) look(); });

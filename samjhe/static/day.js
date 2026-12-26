@@ -1,6 +1,6 @@
 // Draws one day as the sun's path: sunrise, noon, sunset, night. Pills sit where they are taken.
 "use strict";
-const SVG = "http://www.w3.org/2000/svg", INK = "#173a2c", GROUND = "#93bf95", RED = "#b80d19";
+const SVG = "http://www.w3.org/2000/svg", INK = "#242a1e", GROUND = "#cfd8bb", RED = "#a32228";
 const POINTS = { morning: [75, 114, 132], afternoon: [225, 225, 42], evening: [375, 336, 132], night: [525, 525, 238] };
 const height = (x) => 180 - 100 * Math.cos(((x - 225) / 300) * Math.PI);
 
@@ -32,14 +32,14 @@ function pill(m, language) {
 
 // Pictures of the four times, for people who find them quicker than words.
 const LIGHTS = {
-  morning: [["path", { d: "M41 180a34 34 0 0 1 68 0z", fill: "#f2a900" }]],
-  afternoon: [["circle", { cx: 225, cy: 80, r: 34, fill: "#f2a900" }]],
-  evening: [["path", { d: "M341 180a34 34 0 0 1 68 0z", fill: "#dd6b31" }]],
+  morning: [["path", { d: "M41 180a34 34 0 0 1 68 0z", fill: "#c8922c" }]],
+  afternoon: [["circle", { cx: 225, cy: 80, r: 34, fill: "#c8922c" }]],
+  evening: [["path", { d: "M341 180a34 34 0 0 1 68 0z", fill: "#b9662f" }]],
   night: [["path", { d: "M574 194a17 17 0 1 0 17 25a14 14 0 0 1-17-25z", fill: "#fff6d6" }], ...[[466, 214, 2], [496, 203, 1.5], [456, 246, 1.5]].map(([cx, cy, r]) => ["circle", { cx, cy, r, fill: "#fff6d6" }])],
 };
 
 // The same times as small pictures: the sky, the ground, and where the sun is.
-const TILES = { morning: ["#bcdcc4", "30 134 90 90"], afternoon: ["#f6d680", "180 35 90 90"], evening: ["#f0b592", "330 134 90 90"], night: ["#4a6a94", "544 181 60 60"] };
+const TILES = { morning: ["#d8e0c4", "30 134 90 90"], afternoon: ["#f0dda4", "180 35 90 90"], evening: ["#e6bf9a", "330 134 90 90"], night: ["#56647a", "544 181 60 60"] };
 function timePicture(slot) {
   const [sky, viewBox] = TILES[slot], [x, y, size] = viewBox.split(" "), svg = draw("svg", { viewBox, "aria-hidden": "true" });
   svg.append(draw("rect", { x, y, width: size, height: size, fill: sky }));

@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,viewport-fit=cover">
 <title>Samjhe?</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%239fca94'/%3E%3Crect x='13' width='6' height='32' fill='%23b80d19'/%3E%3C/svg%3E">
-<meta name="theme-color" content="#173a2c">
+<link rel="icon" href="/static/mark.svg">
+<meta name="theme-color" content="#f1f5fb">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@400..700&family=Anek+Telugu:wght@400..700&family=Anek+Tamil:wght@400..700&family=Tiro+Devanagari+Hindi&family=Tiro+Telugu&family=Tiro+Tamil&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Hanken+Grotesk:wght@400..700&family=Anek+Devanagari:wght@400..700&family=Anek+Telugu:wght@400..700&family=Anek+Tamil:wght@400..700&family=Tiro+Devanagari+Hindi&family=Tiro+Telugu&family=Tiro+Tamil&display=swap">
 <link rel="stylesheet" href="/static/style.css">
+<style>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 </head>
-<body class="town">
+<body>
 <header>
-  <span class="brand" lang="en">Samjhe?</span>
-  <div class="menu"><a href="#demo" data-t="menuHow"></a><a href="/ask" data-t="menuPatients"></a><a href="/doctor" data-t="menuDoctors"></a></div>
+  <a class="brand" href="/" lang="en">Samjhe?</a>
   <nav>
-    <a class="tryBar" id="go" href="/try" data-t="tryNowButton"></a>
     <div id="languages" role="group" data-t-label="chooseLanguage"></div>
     <button id="stop" class="second small" data-t="stop" hidden></button>
     <button id="clear" class="second small" data-t="clear" hidden></button>
@@ -26,15 +26,35 @@
   <input id="camera" type="file" accept="image/jpeg,image/png" capture="environment" data-t-label="photo">
   <input id="photo" type="file" accept="image/jpeg,image/png,application/pdf" data-t-label="choosePhoto">
   <section id="start">
-    <div class="stage" aria-hidden="true"></div>
-    <div class="lead" id="hello">
-      <h1 tabindex="-1" data-t="headline"></h1>
-      <ol id="three"></ol>
-      <div class="actions"><a class="solid big" id="myPage" href="/ask" data-t="askTitle" hidden></a><a class="solid big" id="tryNow" href="/try" data-t="tryNowButton"></a></div>
-      <p class="ways"><a class="plain" id="patientsHere" href="/ask" data-t="iAmPatient"></a><a class="plain" id="doctorsHere" href="/doctor" data-t="iAmDoctor"></a></p>
-      <div class="foot"><a class="how" href="#demo"><span data-t="how"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 13l7 7 7-7"/></svg></a></div>
+    <div id="hello">
+      <div id="tour">
+        <div class="waves" aria-hidden="true"></div>
+        <h1 tabindex="-1" data-t="headline"></h1>
+        <div class="actions"><a class="solid big" id="myPage" href="/ask" data-t="askTitle" hidden></a><a class="solid big" id="tryNow" href="/try" data-t="tryNowButton"></a></div>
+        <div id="tourWords" aria-live="polite"></div>
+        <div class="scene">
+          <button id="tourBack" class="arrow" data-t-label="back"></button>
+          <div id="tourViews"></div>
+          <button id="tourNext" class="arrow next" data-t-label="goOn"></button>
+          <span id="tourAt"></span>
+        </div>
+      </div>
+      <div id="talks">
+        <h2 data-t="tonguesTitle"></h2>
+        <div id="tongues" role="group" data-t-label="tonguesTitle"></div>
+        <p id="tongueLine"></p>
+        <button id="tongueTry" class="second"></button>
+        <p class="error" id="tongueError" role="alert"></p>
+      </div>
+      <div id="flow">
+        <h2 data-t="flowTitle"></h2>
+        <p data-t="flowAi"></p>
+        <ol id="hang"></ol>
+        <p class="yes" data-t="flowEnd"></p>
+      </div>
+      <div id="doors"><h2 data-t="doorsTitle"></h2><div class="arches" id="arches"></div></div>
     </div>
-    <div class="lead" id="explain" hidden>
+    <div class="door" id="explain" hidden>
       <h1 tabindex="-1" data-t="explainTitle"></h1>
       <p data-t="explainIntro"></p>
       <div class="actions starts">
@@ -46,21 +66,8 @@
       <p class="error" id="startError" role="alert"></p>
       <div class="doctorSlip" hidden></div>
       <p class="fine" data-t="privacy"></p>
-      <div class="foot"><a class="aside" href="/" data-t="explainBack"></a></div>
+      <p><a class="plain" href="/" data-t="explainBack"></a></p>
     </div>
-    <div id="demo">
-      <div class="pin">
-        <div class="thread">
-          <div class="demoLead"><h2 id="demoTitle" tabindex="-1" data-t="demoTitle"></h2>
-          <div class="slip"><span data-t="paperSays"></span><b data-t="demoNote"></b></div></div>
-          <div class="step bubble"><button class="play" data-line="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5l12 7-12 7z"/><path class="wait" d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg></button><p><span data-t="patientName"></span><b></b><small></small></p></div>
-          <div class="step bubble"><button class="play" data-line="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5l12 7-12 7z"/><path class="wait" d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg></button><p><span data-t="appName"></span><b></b><small></small></p></div>
-          <div class="step bubble"><button class="play" data-line="2"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5l12 7-12 7z"/><path class="wait" d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg></button><p><span data-t="patientName"></span><b></b><small></small></p></div>
-          <div class="step tryIt"><a class="solid big" href="/try" data-t="tryIt"></a></div>
-        </div>
-      </div>
-    </div>
-    <div id="flow"><div><h2 data-t="flowTitle"></h2><p data-t="flowAi"></p><a class="plain" href="#explain" data-t="explainLink"></a></div><ol></ol></div>
   </section>
 
   <section id="reading" hidden>
@@ -168,18 +175,18 @@
     <div><p class="brand" lang="en">Samjhe?</p><p data-t="headline"></p><p class="call" data-t="call112"></p></div>
     <nav aria-labelledby="forPatients"><h2 id="forPatients" data-t="menuPatients"></h2><a href="/try" data-t="tryIt"></a><a href="/ask" data-t="footMine"></a></nav>
     <nav aria-labelledby="forDoctors"><h2 id="forDoctors" data-t="footDoctors"></h2><a href="/doctor" data-t="joinTitle"></a><a href="/team#demo" data-t="footCheck"></a><a href="#explain" data-t="footExplain"></a></nav>
-    <nav aria-labelledby="aboutUs"><h2 id="aboutUs" data-t="footAbout"></h2><a href="#demo" data-t="menuHow"></a><a href="https://x.com/Ginzer23/status/2136602668097511889" data-t="footFilm"></a><a href="https://github.com/gauravch-code/samjhe" data-t="footCode"></a></nav>
+    <nav aria-labelledby="aboutUs"><h2 id="aboutUs" data-t="footAbout"></h2><a href="#flow" data-t="menuHow"></a><a href="https://x.com/Ginzer23/status/2136602668097511889" data-t="footFilm"></a><a href="https://github.com/gauravch-code/samjhe" data-t="footCode"></a></nav>
   </div>
   <div class="small-print"><p><span data-t="footer"></span> <span class="working" data-t="call112"></span></p><p class="made" data-t="footMade"></p></div>
 </footer>
+<script src="/patient-words.js"></script>
 <script src="/static/words.js"></script>
 <script src="/static/common.js"></script>
+<script src="/static/pages.js"></script>
 <script src="/static/calendar.js"></script>
 <script src="/static/day.js"></script>
-<script src="/static/people.js"></script>
-<script src="/static/story.js"></script>
-<script src="/static/demo.js"></script>
 <script src="/static/phone.js"></script>
+<script src="/static/tour.js"></script>
 <script src="/static/ask.js"></script>
 <script src="/static/app.js"></script>
 </body>

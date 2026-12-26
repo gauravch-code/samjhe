@@ -19,7 +19,7 @@ function draw() {
 }
 async function look() {
   clearTimeout(timer);
-  if (!pass) return void ($("noLink").hidden = $("visit").hidden = false);
+  if (!pass) { $("noLink").hidden = $("visit").hidden = false; return void showPages("family"); }
   try {
     const first = !news;
     news = await (await post("/api/family/open", json({ family: pass }))).json();
@@ -28,6 +28,7 @@ async function look() {
     $("familyHere").hidden = false;
     draw();
     if (first) alerts.find();
+    if (first && news.practice) showPages("family");
   } catch (error) {
     if (!news && error.code !== "pass") wait.failed(error);
     else { wait.done(); $("familyError").textContent = explainFailure(error); }
@@ -41,6 +42,12 @@ function setLanguage(code) {
   fillWords();
   if (news) { draw(); alerts.draw(); }
 }
+$("tryFamily").onclick = async () => {
+  $("tryFamily").disabled = true;
+  try { await openDemo("family"); }
+  catch (error) { $("familyError").textContent = explainFailure(error); }
+  $("tryFamily").disabled = false;
+};
 setLanguage(firstLanguage());
 look();
 addEventListener("hashchange", () => location.reload());

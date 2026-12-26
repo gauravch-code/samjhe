@@ -116,6 +116,7 @@ function draw() {
   const waiting = news.doctors.filter((doctor) => doctor.state === "waiting"), listed = news.doctors.filter((doctor) => doctor.state !== "waiting");
   const words = $("find").value.trim().toLowerCase(), found = words ? listed.filter((doctor) => [doctor.name, doctor.registration, doctor.clinic].join(" ").toLowerCase().includes(words)) : listed;
   $("madeUp").hidden = !news.practice;
+  if (news.practice) showPages("");
   $("waitingNow").textContent = t("teamWaiting", waiting.length);
   $("toCheck").replaceChildren(...waiting.map(drawWaiting));
   $("find").hidden = listed.length < 8;
@@ -142,6 +143,7 @@ function setLanguage(code) {
   if (news) draw();
 }
 setLanguage(firstLanguage());
+if (!pass) showPages("");
 if (pass) look(); else if (location.hash === "#demo") practise(); else $("gate").hidden = false;
 addEventListener("hashchange", () => location.reload());
 document.addEventListener("visibilitychange", () => { if (!document.hidden && news && !$("sure").open && !document.activeElement.closest("form")) look(); });
