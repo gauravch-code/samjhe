@@ -123,7 +123,7 @@ body[data-screen=start] footer{padding-block:52px 30px;background:var(--deep);co
 .arches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:38px}
 .arches a{display:grid;justify-items:center;align-content:start;gap:8px;padding:54px 16px 34px;border-radius:999px 999px 0 0;background:var(--paper);color:inherit;text-decoration:none;transition:background .2s,color .2s}.arches a:hover{background:var(--main);color:var(--on)}
 .arches .ic{width:44px;height:44px;stroke-width:1.3}.arches b{font:400 26px/1.3 var(--serif)}.arches span{font-size:17px;line-height:1.45;text-wrap:balance}
-.arches a,.arches a,.pages,#tour .hear,.showMe,.person,#toCheck .card,#list li,dl,#note,#warning,.helped,.times>div,#clocks,.doctorSlip,#voice blockquote{box-shadow:0 0 0 1px var(--hair)}dl:empty,.card dl,#note:empty{box-shadow:none}.phone,.desk{box-shadow:0 0 0 1px var(--hair),0 36px 44px -26px var(--cast)}.door{box-shadow:0 0 0 1px var(--hair),0 30px 60px -40px var(--cast)}.framed .door{box-shadow:none}
+.arches a,.pages,#tour .hear,.showMe,.person,#toCheck .card,#list li,dl,#note,#warning,.helped,.times>div,#clocks,.doctorSlip,#voice blockquote{box-shadow:0 0 0 1px var(--hair)}dl:empty,.card dl,#note:empty{box-shadow:none}.phone,.desk{box-shadow:0 0 0 1px var(--hair),0 36px 44px -26px var(--cast)}.door{box-shadow:0 0 0 1px var(--hair),0 30px 60px -40px var(--cast)}.framed .door{box-shadow:none}
 /* What happens to a question that nobody answers at once: five pictures on one rail. */
 #flow{scroll-margin-top:10px}#flow>p{margin-top:10px}#hang{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:26px;margin:48px 0 0;padding:0;border-top:3px solid var(--main);list-style:none;text-align:start}
 #hang li{--drop:70px;position:relative;padding-top:var(--drop)}#hang li:nth-child(2){--drop:110px}#hang li:nth-child(3){--drop:54px}#hang li:nth-child(4){--drop:96px}
@@ -530,6 +530,26 @@ body[data-screen]:is([data-screen=desk],[data-screen=talk],[data-screen=end],[da
 .guideBox>div{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:17px;font-weight:600}.guideBox .arrow{width:48px;height:48px;background:none}.guideBox .arrow.next{background:var(--main)}
 .shut{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:44px;height:44px;border-radius:50%}.shut:hover{background:var(--bg)}
 .lit{outline:3px solid var(--way)!important;outline-offset:4px;border-radius:var(--r)}.pages .lit,.lit#languages,.lit.mic,.lit.arrow{border-radius:999px}
+/* The menu stands in the middle of the page, over what is centred below it, whatever is at its sides. */
+@media(min-width:1181px){.visitor header{position:relative}.visitor .pages{position:absolute;left:50%;transform:translateX(-50%)}}
+/* What moves on the front page while scrolling (motion.js). */
+.waves canvas{display:block;width:100%;height:100%}.waves.alive{background:none;animation:none!important}
+.moves :is(#talks,#ready)>*,.moves #flow>:not(ol){opacity:0;translate:0 26px;transition:opacity .7s,translate .8s cubic-bezier(.2,.7,.2,1)}.moves #hello .seen{opacity:1;translate:none}
+.moves #tongues .language{opacity:0;translate:0 16px;transition:opacity .5s,translate .5s cubic-bezier(.2,.7,.2,1)}.moves #tongues.seen .language{opacity:1;translate:none}
+.moves #tongues .language:nth-child(2){transition-delay:.06s}.moves #tongues .language:nth-child(3){transition-delay:.12s}.moves #tongues .language:nth-child(4){transition-delay:.18s}.moves #tongues .language:nth-child(5){transition-delay:.24s}.moves #tongues .language:nth-child(6){transition-delay:.3s}.moves #tongues .language:nth-child(7){transition-delay:.36s}.moves #tongues .language:nth-child(8){transition-delay:.42s}.moves #tongues .language:nth-child(9){transition-delay:.48s}.moves #tongues .language:nth-child(10){transition-delay:.54s}
+.moves #ready>.arches{translate:none;clip-path:inset(-4px -4px 0)}.moves .arches a{translate:0 105%;transition:translate .9s cubic-bezier(.2,.7,.2,1),background .2s,color .2s}.moves .arches.seen a{translate:none}
+.moves .arches a:nth-child(2){transition-delay:.1s,0s,0s}.moves .arches a:nth-child(3){transition-delay:.2s,0s,0s}.moves .arches a:nth-child(4){transition-delay:.3s,0s,0s}
+.moves #hang{position:relative}.moves #hang li :is(.frame,.arrow,.frame~div){opacity:0;transition:opacity .5s,translate .6s,scale .4s cubic-bezier(.3,1.6,.5,1)}.moves #hang li .frame~div{translate:0 18px;transition-delay:.15s}.moves #hang li .arrow{scale:.3;transition-delay:.25s}
+.moves #hang .lit-up :is(.frame,.arrow,.frame~div){opacity:1;translate:none;scale:1}
+@media(min-width:901px){
+  .moves #hang{border-color:#0000}.moves #hang::before{content:"";position:absolute;inset:-3px 0 auto;height:3px;background:var(--main);transform:scaleX(var(--far,0));transform-origin:0 0}
+  .moves #hang::after{content:"";position:absolute;bottom:100%;left:calc(var(--far,0)*100%);width:36px;height:36px;margin:0 0 5px -30px;background:url(/static/bubble.svg) center/contain no-repeat;transition:opacity .5s}.moves #hang.arrived::after{opacity:0}
+  .moves #hang li::before{opacity:0;transition:opacity .3s}.moves #hang .lit-up::before{opacity:1}
+  .moves #hang li::before{transform-origin:50% 0}.moves #hang .frame{transform-origin:50% calc(-1*var(--drop))}
+  .moves #hang:not(.arrived) .lit-up::before,.moves #hang:not(.arrived) .lit-up .frame{animation:swing 1.5s ease-out}
+  @keyframes swing{from{transform:rotate(9deg)}28%{transform:rotate(-5.500deg)}55%{transform:rotate(3deg)}78%{transform:rotate(-1.200deg)}}
+}
+@media(max-width:900px){.moves #hang li:not(:last-child)::after{transform:scaleY(var(--down,0));transform-origin:0 0}}
 /* The one line that turns this on is in each page itself: browsers read it too late from here. */
 @media(max-width:1180px){
   .visitor{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
@@ -543,7 +563,7 @@ body[data-screen]:is([data-screen=desk],[data-screen=talk],[data-screen=end],[da
 }
 @media(max-width:760px){
   .arches{grid-template-columns:minmax(0,1fr);gap:10px}.arches a{grid-template-columns:44px minmax(0,1fr);justify-items:start;gap:0 18px;padding:16px 18px;border-radius:14px;text-align:start}.arches .ic{grid-row:1/3;align-self:center}
-  .framed #inbox.none{min-height:300px}#tourViews>div:not(.on){display:none}#tourViews>.on{animation:arrive .35s}@keyframes arrive{from{opacity:0;transform:translateX(26px)}}
+  .framed #inbox.none{min-height:300px}#tourViews>div:not(.on){display:none}#tourViews>.on{animation:turn .35s}@keyframes turn{from{opacity:0;transform:translateX(26px)}}
   #tour{gap:6px;padding-top:2px}#tourWords h2{font-size:23px}#tourWords p{font-size:18px;line-height:1.4}
   .scene{grid-template-columns:auto 1fr auto;gap:8px 12px}.scene #tourViews{grid-column:1/-1;grid-row:2}#tourBack{grid-row:1}#tourAt{grid-row:1;grid-column:2}#tourNext{grid-row:1;grid-column:3}.scene .arrow{width:50px;height:50px}
   .far{display:none}.phone{margin:0!important;width:250px}.phone>div{min-height:300px}.desk{max-width:none}.phone~.desk .bar,.phone~.desk .pad{padding-left:20px}.desk .pad{padding-inline:20px}.says1{font-size:22px}
