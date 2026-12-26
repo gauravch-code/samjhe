@@ -103,6 +103,20 @@ def test_a_practice_clinic_is_filled_and_always_says_so(site):
     assert inbox(site).json()["tries"] == []  # a real doctor's page never opens a patient's link
 
 
+def test_the_demo_doctor_can_start_with_a_question_and_it_costs_nothing(site):
+    assert inbox(site, site.post("/api/doctor/practice", json={}).json()["doctor"]).json()["questions"] == []
+    given = site.post("/api/doctor/practice", json={"asked": True}).json()["doctor"]
+    [card] = inbox(site, given).json()["questions"]
+    assert (card["patient"]["name"], card["language"], card["state"]) == ("Lakshmi Amma", "te", "waiting")
+    assert card["shown"].startswith("Doctor, my knees hurt") and not card["said_differs"] and not card["said_unsure"]
+    assert len(card["patient"]["reports"]) == 2 and site.passed_on == []  # nothing was translated by Sarvam
+    ready = draft(site, card["id"], given).json()
+    assert site.post("/api/doctor/send", json={"doctor": given, "question": card["id"], "draft": ready["draft"]}).status_code == 200
+    # The page shows these same words as an example, so they must stay the same.
+    words = (config.ROOT / "samjhe" / "static" / "words.js").read_text(encoding="utf-8")
+    assert all(text in words for text in questions.FIRST_QUESTION.values())
+
+
 # ---------- Question and answer ----------
 
 

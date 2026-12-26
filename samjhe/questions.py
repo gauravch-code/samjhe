@@ -19,7 +19,7 @@ from .alerts import alert
 from .aloud import written_out
 from .asked import GONE, Answer, Question, changing, every, find, locks, save, unfinished
 from .changes import differs
-from .clinic import BAD_PASS, Given, Patient, allowed, find_patient, keep_for, patients_of, show_report
+from .clinic import BAD_PASS, MADE_UP, Given, Patient, allowed, find_patient, keep_for, patients_of, show_report
 from .languages import VOICES, Language
 from .models import Medicine
 from .relay import TAKEN, Key
@@ -64,10 +64,29 @@ class OneReport(BaseModel):
     report: Key
 
 
+# What the first made-up patient asks, so that a visitor who tries the doctor's page finds a question there.
+# Its translations are written here, so opening the demo costs nothing.
+FIRST_QUESTION = {
+    Language.TELUGU: "డాక్టర్ గారూ, నా మోకాళ్ళు నొప్పిగా ఉన్నాయి. నా దగ్గర ఐబుప్రొఫెన్ మాత్ర ఉంది. అది వేసుకోవచ్చా?",
+    Language.HINDI: "डॉक्टर साहब, मेरे घुटनों में दर्द है। मेरे पास आइबुप्रोफेन की गोली है। क्या मैं ले लूँ?",
+    Language.ENGLISH: "Doctor, my knees hurt. I have an ibuprofen tablet. Can I take it?",
+}
+
+
+class Practice(BaseModel):
+    asked: bool = False
+
+
 @router.post("/api/doctor/practice")
-async def practice_doctor(request: Request):
+async def practice_doctor(request: Request, wanted: Practice | None = None):
     first, second = passes.practice()
     await relay.set_helps(request, second, True)
+    if wanted and wanted.asked:
+        name, _, language, _ = MADE_UP[0]
+        patient = next(patient for patient in await patients_of(request, first) if patient.name == name)
+        ends = patient.made + keep_for(first)
+        question = Question(patient=patient.id, medicines=[], language=language, said=FIRST_QUESTION[language], shown=FIRST_QUESTION, shared=True, ends=ends)
+        await save(request, first, question)
     return {"doctor": passes.write(first)}
 
 
