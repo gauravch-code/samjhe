@@ -28,7 +28,8 @@ const WORDS = {
     demo: ["डॉक्टर साहब, मेरे घुटनों में दर्द है। मेरे पास आइबुप्रोफेन की गोली है। क्या मैं ले लूँ?", "मैंने आपकी रिपोर्ट देखी है। आइबुप्रोफेन मत लीजिए, वह आपके गुर्दों को नुकसान पहुँचा सकती है। उसकी जगह, खाने के बाद पैरासिटामोल की एक गोली लीजिए।", "आइबुप्रोफेन नहीं लूँगी। खाने के बाद पैरासिटामोल की एक गोली लूँगी।"],
     tryNowButton: "आज़माकर देखिए", docSettings: "सेटिंग", docOthers: "दूसरे सवाल", tryMore: "और मरीज़, और डॉक्टर",
     tryIt: "डेमो मरीज़ के साथ आज़माइए",
-    footer: "आवाज़ AI की है। जवाब डॉक्टर देते हैं। “समझे?” ख़ुद कभी इलाज की सलाह नहीं देता। इमरजेंसी में 112 पर फ़ोन कीजिए।",
+    footer: "आवाज़ AI की है। जवाब डॉक्टर देते हैं। “समझे?” ख़ुद कभी इलाज की सलाह नहीं देता।", call112: "इमरजेंसी में 112 पर फ़ोन कीजिए।",
+    menuHow: "कैसे काम करता है", menuPatients: "मरीज़ों के लिए", menuDoctors: "डॉक्टरों के लिए", footDoctors: "डॉक्टरों और क्लिनिक के लिए", footMine: "मेरा पेज खोलिए", footCheck: "डॉक्टर की जाँच कैसे होती है", footExplain: "पर्चा समझाइए", footAbout: "Samjhe? के बारे में", footFilm: "फ़िल्म देखिए", footCode: "कोड देखिए", footMade: "सर्वम के साल के आख़िरी हैकाथॉन के लिए बनाया गया। अभी कोई असली क्लिनिक इसे इस्तेमाल नहीं करता।",
 
     stop: "यहीं रोकिए", clear: "सब मिटाइए", cancel: "रद्द कीजिए",
     reading: "पर्चा पढ़ा जा रहा है",
@@ -283,7 +284,8 @@ const WORDS = {
     demo: ["Doctor, my knees hurt. I have an ibuprofen tablet. Can I take it?", "I have read your reports. Do not take ibuprofen. It can harm your kidneys. Take one paracetamol tablet after food instead.", "I will not take ibuprofen. I will take one paracetamol tablet after food."],
     tryNowButton: "Try it now", docSettings: "Settings", docOthers: "Other questions", tryMore: "More patients and doctors",
     tryIt: "Try it with a made-up patient",
-    footer: "The voice is AI. The answers come from doctors. Samjhe? never gives medical advice itself. In an emergency, call 112.",
+    footer: "The voice is AI. The answers come from doctors. Samjhe? never gives medical advice itself.", call112: "In an emergency, call 112.",
+    menuHow: "How it works", menuPatients: "For patients", menuDoctors: "For doctors", footDoctors: "For doctors and clinics", footMine: "Open my page", footCheck: "How a doctor is checked", footExplain: "Explain a prescription", footAbout: "About Samjhe?", footFilm: "Watch the film", footCode: "See the code", footMade: "Made for the Sarvam Year-End Hackathon. No real clinic uses it yet.",
 
     stop: "Stop here", clear: "Clear everything", cancel: "Cancel",
     reading: "Reading the prescription",
@@ -528,7 +530,8 @@ const WORDS = {
     demo: ["డాక్టర్ గారూ, నా మోకాళ్ళు నొప్పిగా ఉన్నాయి. నా దగ్గర ఐబుప్రొఫెన్ మాత్ర ఉంది. అది వేసుకోవచ్చా?", "మీ రిపోర్టులు చూశాను. ఐబుప్రొఫెన్ వేసుకోకండి, అది మీ కిడ్నీలకు హాని చేయవచ్చు. దాని బదులు, భోజనం తర్వాత ఒక పారాసిటమాల్ మాత్ర వేసుకోండి.", "ఐబుప్రొఫెన్ వేసుకోను. భోజనం తర్వాత ఒక పారాసిటమాల్ మాత్ర వేసుకుంటాను."],
     tryNowButton: "ఇప్పుడే ప్రయత్నించండి", docSettings: "సెట్టింగ్స్", docOthers: "ఇతర ప్రశ్నలు", tryMore: "మరికొందరు పేషెంట్లు, డాక్టర్లు",
     tryIt: "కల్పిత పేషెంట్‌తో ప్రయత్నించండి",
-    footer: "వాయిస్ AIది. జవాబులు డాక్టర్లవి. Samjhe? తనంతట తాను ఎప్పుడూ వైద్య సలహా ఇవ్వదు. ఎమర్జెన్సీ అయితే 112కి ఫోన్ చేయండి.",
+    footer: "వాయిస్ AIది. జవాబులు డాక్టర్లవి. Samjhe? తనంతట తాను ఎప్పుడూ వైద్య సలహా ఇవ్వదు.", call112: "ఎమర్జెన్సీ అయితే 112కి ఫోన్ చేయండి.",
+    menuHow: "ఎలా పనిచేస్తుంది", menuPatients: "పేషెంట్ల కోసం", menuDoctors: "డాక్టర్ల కోసం", footDoctors: "డాక్టర్లు, క్లినిక్‌ల కోసం", footMine: "నా పేజీ తెరవండి", footCheck: "డాక్టర్‌ని ఎలా సరిచూస్తాం", footExplain: "మందుల చీటీ వివరించండి", footAbout: "Samjhe? గురించి", footFilm: "సినిమా చూడండి", footCode: "కోడ్ చూడండి", footMade: "సర్వం సంవత్సరాంతపు హ్యాకథాన్ కోసం తయారుచేశాం. ఇంకా ఏ నిజమైన క్లినిక్ దీన్ని వాడటం లేదు.",
 
     stop: "ఇక్కడ ఆపండి", clear: "అన్నీ తొలగించండి", cancel: "రద్దు చేయండి",
     reading: "మందుల చీటీ చదువుతోంది",
@@ -783,7 +786,8 @@ const WORDS = {
     demo: ["டாக்டர், என் முழங்கால்கள் வலிக்கின்றன. என்னிடம் ஐப்யூபுரூஃபன் மாத்திரை இருக்கிறது. அதைப் போடலாமா?", "உங்கள் அறிக்கைகளைப் பார்த்தேன். ஐப்யூபுரூஃபன் போடாதீர்கள், அது உங்கள் சிறுநீரகங்களுக்குத் தீங்கு செய்யலாம். அதற்குப் பதிலாக, சாப்பாட்டுக்குப் பிறகு ஒரு பாராசிட்டமால் மாத்திரை போடுங்கள்.", "ஐப்யூபுரூஃபன் போட மாட்டேன். சாப்பாட்டுக்குப் பிறகு ஒரு பாராசிட்டமால் மாத்திரை போடுவேன்."],
     tryNowButton: "இப்போதே முயலுங்கள்", docSettings: "அமைப்புகள்", docOthers: "மற்ற கேள்விகள்", tryMore: "மேலும் நோயாளிகள், டாக்டர்கள்",
     tryIt: "கற்பனை நோயாளியுடன் முயற்சி செய்யுங்கள்",
-    footer: "குரல் AI உடையது. பதில்கள் டாக்டர்களுடையவை. Samjhe? தானாக ஒருபோதும் மருத்துவ ஆலோசனை தராது. அவசரம் என்றால் 112ஐ அழையுங்கள்.",
+    footer: "குரல் AI உடையது. பதில்கள் டாக்டர்களுடையவை. Samjhe? தானாக ஒருபோதும் மருத்துவ ஆலோசனை தராது.", call112: "அவசரம் என்றால் 112ஐ அழையுங்கள்.",
+    menuHow: "எப்படி வேலை செய்கிறது", menuPatients: "நோயாளிகளுக்கு", menuDoctors: "டாக்டர்களுக்கு", footDoctors: "டாக்டர்கள், கிளினிக்குகளுக்கு", footMine: "என் பக்கத்தைத் திறங்கள்", footCheck: "டாக்டரை எப்படிச் சரிபார்க்கிறோம்", footExplain: "மருந்துச் சீட்டை விளக்குங்கள்", footAbout: "Samjhe? பற்றி", footFilm: "படத்தைப் பாருங்கள்", footCode: "கோடைப் பாருங்கள்", footMade: "சர்வம் ஆண்டு இறுதி ஹேக்கத்தானுக்காக உருவாக்கப்பட்டது. இன்னும் எந்த உண்மையான கிளினிக்கும் இதைப் பயன்படுத்தவில்லை.",
 
     stop: "இங்கே நிறுத்துங்கள்", clear: "எல்லாவற்றையும் நீக்குங்கள்", cancel: "ரத்து செய்யுங்கள்",
     reading: "மருந்துச் சீட்டைப் படிக்கிறது",

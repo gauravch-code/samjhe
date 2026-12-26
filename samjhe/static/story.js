@@ -109,10 +109,10 @@ const steps3 = () => [...$("three").children];
 let drawStory = () => {};
 function startStory() {
   const find = (selector) => document.querySelector(selector);
-  const start = find("#start"), stage = find(".stage"), demo = find("#demo"), thread = find(".thread"), steps = [...thread.children], how = find(".how"), hello = find("#hello");
+  const start = find("#start"), stage = find(".stage"), demo = find("#demo"), thread = find(".thread"), steps = [...thread.children], hello = find("#hello");
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   const scene = draw("svg", { width: "100%", height: "100%" });
-  const sun = draw("circle", { cx: 20, cy: 19, r: 25, fill: "#ffd27a" });
+  const sun = draw("circle", { cx: 20, cy: 19, r: 25, fill: "#ffd27a" }), bar = find("header"), go = find("#go");
   const far = town(11, 150, false), near = town(29, 84, true), hers = house("hers", "lamp", "#fbd589", patientFigure), his = house("his", "tube", "#6fae93", doctorFigure);
   const ground = rect(0, 0, "100%", 400, "#c5dfb9"), trail = draw("g", { class: "trail" }), sparks = Array.from({ length: 9 }, (_, i) => draw("circle", { r: i ? 5 - i * 0.45 : 8, opacity: i ? 0.55 - i * 0.05 : 1 }));
   far.setAttribute("class", "far");
@@ -138,7 +138,7 @@ function startStory() {
     const herX = lerp(W * (wide ? 0.62 : 0.25), W * (wide ? 0.2 : 0.25), enter), hisX = lerp(W * (wide ? 0.86 : 0.75), W * (wide ? 0.8 : 0.75), enter);
     hers.setAttribute("transform", `translate(${herX} ${level}) scale(${size})`);
     his.setAttribute("transform", `translate(${hisX} ${level}) scale(${size})`);
-    sun.setAttribute("transform", wide ? `translate(${W * 0.5} ${H * 0.1}) scale(1.5)` : W > 560 ? `translate(${W * 0.56} 104) scale(1.3)` : `translate(${W - 64} ${top3 - 36}) scale(1)`);  // on a phone it rises behind his roof
+    sun.setAttribute("transform", wide ? `translate(${W * 0.5} ${Math.max(H * 0.1, bar.offsetHeight + 24)}) scale(1.5)` : W > 560 ? `translate(${W * 0.56} 104) scale(1.3)` : `translate(${W - 64} ${top3 - 36}) scale(1)`);  // on a phone it rises behind his roof
     sun.style.opacity = 1 - (wide ? enter : smooth(0, 0.3, enter));  // out of the way of the dot, and never behind the words
     for (const el of [hers, his, sun]) el.style.display = hello.hidden ? "none" : "";  // the page about prescriptions needs the room
     const horizon = H - lerp(56, 26, enter);
@@ -149,19 +149,25 @@ function startStory() {
     foot.style.opacity = 1 - smooth(0, 0.3, enter);
 
     demo.style.setProperty("--below", `${H - roof + 20}px`);
-    // Each line appears at its moment, never half see-through. Before it, the older ones move up if there is no more room above the houses.
+    // Each line appears at its moment, never half see-through. If there is no more room above the houses, the older ones move up,
+    // and one that would be cut by the bar at the top leaves. With two columns the papers on the left stay where they are.
     if (!still.matches) {
-      let bottom = 0;
-      steps.forEach((el, i) => {
+      const two = getComputedStyle(thread).display === "grid", shown = steps.map((el, i) => {
         const [from, to] = [[0, 0.01], [0.2, 0.6], [1.2, 1.6], [2.2, 2.6], [2.9, 3.25]][i];
-        const near = i ? smooth(from, to, s) : smooth(0.55, 0.95, enter), seen = near > 0.4;
-        el.style.opacity = seen ? 1 : 0;
-        el.style.transform = seen ? "" : "translateY(24px)";
-        el.style.pointerEvents = seen ? "" : "none";  // still there for screen readers
-        if (near > 0.1) bottom = Math.max(bottom, el.offsetTop + el.offsetHeight);
+        return i ? smooth(from, to, s) : smooth(0.55, 0.95, enter);
       });
-      thread.style.transform = `translateY(${-Math.max(0, bottom - roof + 14)}px)`;
+      const up = Math.max(0, ...steps.map((el, i) => (shown[i] > 0.1 && !(two && i === 0) ? el.offsetTop + el.offsetHeight - roof + 14 : 0)));
+      const place = (el, seen, by) => {
+        const cut = el.offsetTop - by < bar.offsetHeight;
+        seen &&= !cut;
+        el.style.opacity = seen ? 1 : 0;
+        el.style.pointerEvents = seen ? "" : "none";  // still there for screen readers
+        el.style.transform = `translateY(${(seen || cut ? 0 : 24) - by}px)`;
+      };
+      for (const el of steps[0].children) place(el, shown[0] > 0.4, two ? 0 : up);
+      steps.forEach((el, i) => { if (i) place(el, shown[i] > 0.4, up); });
     }
+    go.classList.toggle("on", !hello.hidden && find("#hello .actions").getBoundingClientRect().bottom < bar.offsetHeight);
     // On the first screen: which step it is.
     steps3().forEach((el, i) => el.classList.toggle("now", resting || i === part));
     // The light: her question, his answer, and what she understood.
@@ -188,7 +194,12 @@ function startStory() {
   still.addEventListener("change", soon);
   document.fonts?.ready.then(soon);
   const goTo = (s, behavior) => scrollTo({ top: start.offsetTop + demo.offsetTop + s * stage.clientHeight * 0.6, behavior });
-  how.onclick = (event) => { event.preventDefault(); goTo(0.05, still.matches ? "auto" : "smooth"); find("#demoTitle").focus({ preventScroll: true }); };
+  for (const link of document.querySelectorAll("a[href='#demo']")) link.onclick = (event) => {
+    event.preventDefault();
+    if (hello.hidden) { history.pushState(null, "", "/"); chooseStart(); show("start"); }  // from the page about prescriptions
+    goTo(0.05, still.matches ? "auto" : "smooth");
+    find("#demoTitle").focus({ preventScroll: true });
+  };
   // Moving through the page with the keyboard brings each line into sight.
   thread.addEventListener("focusin", (event) => { const i = steps.findIndex((el) => el.contains(event.target)); if (i > 0 && steps[i].style.opacity < 1) goTo([0, 0.7, 1.7, 2.7, 3.4][i], "auto"); });
 }

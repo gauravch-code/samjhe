@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,viewport-fit=cover">
 <title>Samjhe?</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%239fca94'/%3E%3Crect x='13' width='6' height='32' fill='%23b80d19'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#173a2c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@400..700&family=Anek+Telugu:wght@400..700&family=Anek+Tamil:wght@400..700&family=Tiro+Devanagari+Hindi&family=Tiro+Telugu&family=Tiro+Tamil&display=swap">
 <link rel="stylesheet" href="/static/style.css">
@@ -12,7 +13,9 @@
 <body class="town">
 <header>
   <span class="brand" lang="en">Samjhe?</span>
+  <div class="menu"><a href="#demo" data-t="menuHow"></a><a href="/ask" data-t="menuPatients"></a><a href="/doctor" data-t="menuDoctors"></a></div>
   <nav>
+    <a class="tryBar" id="go" href="/try" data-t="tryNowButton"></a>
     <div id="languages" role="group" data-t-label="chooseLanguage"></div>
     <button id="stop" class="second small" data-t="stop" hidden></button>
     <button id="clear" class="second small" data-t="clear" hidden></button>
@@ -160,7 +163,15 @@
   <p id="sureText"></p>
   <div class="actions"><button id="sureYes" class="solid" data-t="clear"></button><button id="sureNo" class="second" data-t="keep"></button></div>
 </dialog>
-<footer data-t="footer"></footer>
+<footer>
+  <div class="ways4">
+    <div><p class="brand" lang="en">Samjhe?</p><p data-t="headline"></p><p class="call" data-t="call112"></p></div>
+    <nav aria-labelledby="forPatients"><h2 id="forPatients" data-t="menuPatients"></h2><a href="/try" data-t="tryIt"></a><a href="/ask" data-t="footMine"></a></nav>
+    <nav aria-labelledby="forDoctors"><h2 id="forDoctors" data-t="footDoctors"></h2><a href="/doctor" data-t="joinTitle"></a><a href="/team#demo" data-t="footCheck"></a><a href="#explain" data-t="footExplain"></a></nav>
+    <nav aria-labelledby="aboutUs"><h2 id="aboutUs" data-t="footAbout"></h2><a href="#demo" data-t="menuHow"></a><a href="https://x.com/Ginzer23/status/2136602668097511889" data-t="footFilm"></a><a href="https://github.com/gauravch-code/samjhe" data-t="footCode"></a></nav>
+  </div>
+  <div class="small-print"><p><span data-t="footer"></span> <span class="working" data-t="call112"></span></p><p class="made" data-t="footMade"></p></div>
+</footer>
 <script src="/static/words.js"></script>
 <script src="/static/common.js"></script>
 <script src="/static/calendar.js"></script>
