@@ -40,13 +40,13 @@ def test_no_language_is_missing_a_word(words):
 
 
 def test_every_word_the_page_asks_for_exists(words):
-    page = "".join((STATIC / name).read_text(encoding="utf-8") for name in ("index.html", "home.html", "doctor.html", "clinic.html", "ask.html", "family.html", "try.html"))
+    page = "".join((STATIC / name).read_text(encoding="utf-8") for name in ("index.html", "home.html", "doctor.html", "clinic.html", "ask.html", "family.html", "try.html", "team.html"))
     known = {word.split(":")[0].split(".")[0] for word in words["en"]}
     assert set(re.findall(r'data-(?:t|p|t-label|t-hint)="(\w+)"', page)) <= known
 
 
 def test_every_error_is_translated(words):
-    server = "".join((STATIC.parent / f"{name}.py").read_text(encoding="utf-8") for name in ("main", "clinic", "asked", "relay", "questions", "alerts", "reply"))
+    server = "".join((STATIC.parent / f"{name}.py").read_text(encoding="utf-8") for name in ("main", "clinic", "asked", "relay", "questions", "alerts", "reply", "doctors", "team", "mail"))
     sent = {code for code, _ in sarvam.FRIENDLY.values()} | set(re.findall(r'\([45]\d\d, \("(\w+)"', server))
     sent |= set(re.findall(r'^[A-Z_]+ = \("(\w+)", "[A-Z]', server, re.M)) | set(re.findall(r'"code": "(\w+)"', server))
     sent |= set(re.findall(r'SarvamError\(\s*"(\w+)"', (STATIC.parent / "sarvam.py").read_text(encoding="utf-8")))
@@ -55,11 +55,29 @@ def test_every_error_is_translated(words):
         assert {f"errors.{name}:string" for name in sent} <= set(words[code]), code
 
 
+def test_every_line_of_the_record_has_words(words):
+    from typing import get_args
+
+    from samjhe.asked import Event
+
+    kinds = set(get_args(Event.model_fields["what"].annotation)) - {"passed", "told"}
+    kinds |= {f"passed_{stage}" for stage in ("own", "clinic", "all", "nobody")} | {"told_clinic", "told_family"}
+    for code in words:
+        assert {f"record.{kind}:string" for kind in kinds} <= set(words[code])
+
+
+def test_every_specialty_has_a_name(words):
+    from samjhe.doctors import Specialty
+
+    for code in words:
+        assert {f"specialties.{specialty}:string" for specialty in Specialty} == {word for word in words[code] if word.startswith("specialties.")}
+
+
 def test_a_language_nobody_has_checked_is_not_offered(words):
     assert {code for code in words if "unchecked:boolean" in words[code]} == {"ta"}
 
 
-@pytest.mark.parametrize("name", ["index.html", "home.html", "doctor.html", "clinic.html", "ask.html", "family.html", "try.html", "listening.html"])
+@pytest.mark.parametrize("name", ["index.html", "home.html", "doctor.html", "clinic.html", "ask.html", "family.html", "try.html", "team.html", "listening.html"])
 def test_no_two_parts_of_a_page_share_a_name(name):
     ids = re.findall(r'\bid="([^"]+)"', (STATIC / name).read_text(encoding="utf-8"))
     assert len(ids) == len(set(ids))

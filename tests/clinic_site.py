@@ -20,7 +20,7 @@ from tests.test_check import medicine
 MEDICINES = json.dumps([medicine().model_dump(mode="json")])
 IN_TELUGU, IN_ENGLISH = "పాలతో వేసుకోకండి. 2 గంటలు ఆగండి.", "Can I take it with milk?"
 PNG = b"\x89PNG\r\n\x1a\n secret blood report"
-DOCTOR, OTHER = passes.invite("Dr. Asha Rao", "TSMC 12345"), passes.invite("Dr. Asha Rao", "TSMC 12345")
+DOCTOR, OTHER = (passes.invite("Dr. Asha Rao", "TSMC 12345", specialty="kidneys") for _ in range(2))
 ASSISTANT = passes.read(DOCTOR, "doctor").for_assistant()
 
 
@@ -28,6 +28,7 @@ ASSISTANT = passes.read(DOCTOR, "doctor").for_assistant()
 def site(monkeypatch):
     monkeypatch.setattr(config, "API_KEY", "test-key")
     monkeypatch.setattr(config, "CACHE_TEST_DATA", False)
+    monkeypatch.setattr(config, "MAIL_KEY", "")
     monkeypatch.setattr(config, "DATABASE_URL", os.getenv("TEST_DATABASE_URL", ""))
     relay.last_seen.clear()
     monkeypatch.setattr(alerts, "TRY_AGAIN_AFTER", (0, 0, 0))
@@ -69,7 +70,13 @@ def site(monkeypatch):
         client.written = ""  # words typed in English letters, in their own script
         client.spoken, client.listened, client.hears, client.passed_on = [], [], [], []  # `hears`: what the app's own voice sounds like
         client.portal.call(main.app.state.store.shelf.forget, float("inf"))  # start empty
-        client.kept = lambda: client.portal.call(main.app.state.store.shelf.size)
+
+        async def kept():
+            """How much is kept, apart from the list of doctors, which stays."""
+            store = main.app.state.store
+            return await store.shelf.size() - sum(len(row.body) for row in await store.shelf.find("doctor", "doctors", ""))
+
+        client.kept = lambda: client.portal.call(kept)
         yield client
 
 

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Samjhe?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%239fca94'/%3E%3Crect x='13' width='6' height='32' fill='%23b80d19'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@400..700&family=Anek+Telugu:wght@400..700&family=Anek+Tamil:wght@400..700&family=Tiro+Devanagari+Hindi&family=Tiro+Telugu&family=Tiro+Tamil&display=swap">
+<link rel="stylesheet" href="/static/style.css">
+<meta name="theme-color" content="#dcecd2">
+</head>
+<body class="town" data-screen="team">
+<header><a class="brand" href="/" lang="en">Samjhe?</a><nav><div id="languages" role="group" data-t-label="chooseLanguage"></div></nav></header>
+<main>
+  <section id="gate" hidden>
+    <h1 data-t="teamGate"></h1>
+    <p data-t="teamGateWhy"></p>
+    <p class="error" id="gateError" role="alert"></p>
+    <div class="actions"><button id="practice" class="second" data-t="teamPractice"></button></div>
+  </section>
+  <section id="team" hidden>
+    <p id="madeUp" data-t="teamMadeUp" hidden></p>
+    <h1 tabindex="-1" data-t="teamTitle"></h1>
+    <p id="waitingNow" role="status"></p>
+    <p class="error" id="teamError" role="alert"></p>
+    <div id="toCheck"></div>
+    <h2 data-t="teamListed"></h2>
+    <input id="find" type="search" autocomplete="off" data-t-hint="teamFind" data-t-label="teamFind" hidden>
+    <p id="listedNone"></p>
+    <div id="listed"></div>
+    <button id="moreListed" class="second" hidden></button>
+  </section>
+</main>
+<dialog id="sure"><h2 id="sureTitle"></h2><p id="sureText"></p><p class="error" id="sureError" role="alert"></p><div class="actions"><button class="solid" id="sureYes"></button><button class="second" id="sureNo" data-t="cancel"></button></div></dialog>
+<script src="/static/words.js"></script>
+<script src="/static/common.js"></script>
+<script src="/static/phone.js"></script>
+<script src="/static/team.js"></script>
+</body>
+</html>

@@ -181,3 +181,7 @@ ALERT_OFFER = ("A patient needs a doctor", "Their own doctor is busy. Tap to hel
 ALERT_CALL = ("A patient needs a call", "No doctor has answered yet. Tap to see who.")
 ALERT_FAMILY = ("Please call your family member", "They asked a doctor something, and nobody has answered yet.")
 ALERT_ANSWER = ("Your doctor has answered", "Tap to hear the answer.")
+ALERT_HELPED = ("Another doctor helped your patient", "Tap to read what was said.")
+# Emails to a doctor.
+MAIL_LET_IN = ("You can now answer patients", "Your registration was checked. Open Samjhe? with the private link you saved.")
+MAIL_END = "This email never says who the patient is or what they asked. To stop these emails, open Settings on your page."

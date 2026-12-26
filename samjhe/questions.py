@@ -14,12 +14,13 @@ from typing import Annotated
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field, TypeAdapter, ValidationError
 
-from . import passes, relay
+from . import mail, passes, relay
 from .alerts import alert
 from .aloud import written_out
 from .asked import GONE, Answer, Question, changing, every, find, locks, save, unfinished
 from .changes import differs
-from .clinic import BAD_PASS, MADE_UP, Given, Patient, allowed, find_patient, keep_for, patients_of, show_report
+from .clinic import MADE_UP, NO_PATIENT, Patient, find_patient, keep_for, patients_of, show_report
+from .doctors import BAD_PASS, Given, allowed, listed_doctor, still_answers
 from .languages import VOICES, Language
 from .models import Medicine
 from .relay import TAKEN, Key
@@ -30,6 +31,7 @@ from .typed import two_meanings
 MOST_WAITING = 5  # for one patient
 MOST_QUESTIONS = 60  # for one patient, while they are kept
 MAX_TEXT = 600
+MOST_EVENTS = 300  # in the record of one question
 SAME_MEANING = 0.5  # below this, the doctor is told that a translation may have changed the meaning
 SAME_QUESTION = 0.6  # the same for the patient's words. Asking again does no harm.
 TRY_AGAIN_SECONDS = 20  # after a translation failed because Sarvam could not be reached
@@ -38,6 +40,7 @@ NOT_HEARD = ("nothing", "Nothing was heard. Please say it again.")
 BAD_DETAILS = ("details", "Please check the medicine details.")
 
 DONE = ("done", "This question is finished.")
+FULL = ("full", "Too many questions are waiting. Please call the doctor instead.")
 
 router = APIRouter()
 not_before: dict[str, float] = {}  # when a failed translation may be tried again
@@ -85,7 +88,8 @@ async def practice_doctor(request: Request, wanted: Practice | None = None):
         name, _, language, _ = MADE_UP[0]
         patient = next(patient for patient in await patients_of(request, first) if patient.name == name)
         ends = patient.made + keep_for(first)
-        question = Question(patient=patient.id, medicines=[], language=language, said=FIRST_QUESTION[language], shown=FIRST_QUESTION, shared=True, ends=ends)
+        question = Question(patient=patient.id, medicines=[], language=language, said=FIRST_QUESTION[language], shown=FIRST_QUESTION, shared=True, specialty=first.specialty, ends=ends)
+        question.note("asked", text=question.said, language=language, shown=FIRST_QUESTION)
         await save(request, first, question)
     return {"doctor": passes.write(first)}
 
@@ -138,6 +142,10 @@ async def _translate(request: Request, owner: passes.Pass, question: Question, l
                             shown[language] = ready[text]
                             if text in unsure:
                                 doubts.append(language)
+                    # The record shows what a doctor could read, also after newer words have replaced these.
+                    for event in question.log:
+                        if event.what in ("asked", "said_back") and ready.get(event.text):
+                            event.shown.setdefault(language, ready[event.text])
         except HTTPException:
             pass  # removed in the meantime
     return question
@@ -152,7 +160,7 @@ async def _noticed(request: Request, who: passes.Pass, key: str) -> None:
 
 @router.post("/api/doctor/inbox")
 async def inbox(request: Request, opened: Opened):
-    who, language = allowed(opened.doctor, "doctor"), opened.language
+    who, language = await allowed(request, opened.doctor, "doctor"), opened.language
     relay.seen(who)
     own = {patient.id: patient for patient in await patients_of(request, who)}
     mine = [(who, question) for question in await every(request, who) if question.patient in own]
@@ -178,6 +186,7 @@ async def inbox(request: Request, opened: Opened):
             "id": question.id,
             "state": question.state,
             "stage": question.stage,
+            "unseen": ours and question.unseen,
             "told": question.told,
             "minutes": int((time.time() - question.made) / 60),
             "patient": about,
@@ -201,11 +210,13 @@ async def inbox(request: Request, opened: Opened):
     helps, chosen = await relay.helps(request, who), await relay.settings(request, who)
     # Before accepting, a doctor learns only that somebody needs help, in which language, and since when.
     offers = [
-        {"id": q.id, "language": q.language, "minutes": int((time.time() - q.made) / 60)}
+        {"id": q.id, "language": q.language, "specialty": q.specialty, "minutes": int((time.time() - q.made) / 60)}
         for owner, q in (await unfinished(request) if helps else [])
         if relay.offered(owner, q, who)
     ]
     answer = {**who.about(), "questions": cards, "offers": offers, "helps": helps, "wait": chosen.wait}
+    if mail.ready() and not who.practice:
+        answer["email"] = (await listed_doctor(request, who)).email
     if who.name == passes.SECOND and who.practice:
         return {**answer, "assistant": "", "tries": [], "second_link": ""}
     # Only a practice doctor may open a patient's or a colleague's page, to see every side.
@@ -218,7 +229,7 @@ async def inbox(request: Request, opened: Opened):
 @router.post("/api/doctor/report")
 async def give_report(request: Request, wanted: OneReport):
     """A report opens only through a question that this doctor may answer."""
-    who = allowed(wanted.doctor, "doctor")
+    who = await allowed(request, wanted.doctor, "doctor")
     owner = await relay.owner_of(request, who, wanted.question)
     question = await find(request, owner, wanted.question)
     if owner.room != who.room and (question.state == "understood" or not question.helper or question.helper.room != who.room):
@@ -226,7 +237,73 @@ async def give_report(request: Request, wanted: OneReport):
     patient = await find_patient(request, owner.room, question.patient)
     if not patient or wanted.report not in [report.id for report in patient.reports]:
         raise HTTPException(404, GONE)
+
+    def noted(question: Question) -> bool:
+        return any(event.what == "papers" and event.by and event.by.room == who.room for event in question.log)
+
+    if not noted(question):
+        async with changing(request, owner, question.id) as question:
+            if not noted(question):
+                question.note("papers", by=who)
     return await show_report(request, owner.room, wanted.report)
+
+
+# ---------- The patient's record ----------
+
+
+class OfPatient(BaseModel):
+    doctor: Given
+    patient: Key
+
+
+class OneQuestion(BaseModel):
+    doctor: Given
+    question: Key
+
+
+class Note(OneQuestion):
+    language: Language
+    text: Annotated[str, Field(min_length=1, max_length=MAX_TEXT)]
+
+
+@router.post("/api/doctor/record")
+async def record(request: Request, wanted: OfPatient):
+    """Everything that happened, newest first. Only for the patient's own doctor."""
+    who = await allowed(request, wanted.doctor, "doctor")
+    if not (patient := await find_patient(request, who.room, wanted.patient)):
+        raise HTTPException(404, NO_PATIENT)
+    questions = await every(request, who, patient.id)
+    events = sorted((event for question in questions for event in question.log), key=lambda event: event.at)[::-1]
+    lines = [{**event.model_dump(exclude={"by"}), "by": event.by.about() if event.by else None} for event in events]
+    return {"name": patient.name, "added": patient.made, "events": lines}
+
+
+@router.post("/api/doctor/seen")
+async def seen(request: Request, about: OneQuestion):
+    """The patient's own doctor has read what another doctor did."""
+    who = await allowed(request, about.doctor, "doctor")
+    async with changing(request, who, about.question) as question:
+        if question.unseen:
+            question.unseen = False
+            question.note("seen", by=who)
+    return {}
+
+
+@router.post("/api/doctor/note")
+async def write_note(request: Request, given: Note):
+    """A doctor adds a line in their own name, such as what the patient says they have taken."""
+    who = await allowed(request, given.doctor, "doctor")
+    owner = await relay.owner_of(request, who, given.question)
+    if not (text := given.text.strip()):
+        raise HTTPException(422, NOT_HEARD)
+    async with changing(request, owner, given.question) as question:
+        if owner.room != who.room:
+            _answering(question, owner, who)
+            question.unseen = True
+        if len(question.log) >= MOST_EVENTS:
+            raise HTTPException(429, FULL)
+        question.note("note", by=who, text=text, language=given.language)
+    return {}
 
 
 def _answering(question: Question, owner: passes.Pass, who: passes.Pass) -> None:
@@ -262,7 +339,7 @@ async def draft(
     audio: Annotated[UploadFile | None, File()] = None,
 ):
     """Translate the doctor's answer, and back again, so the doctor can check it before sending."""
-    who = allowed(doctor, "doctor")
+    who = await allowed(request, doctor, "doctor")
     owner = await relay.owner_of(request, who, question)
     asked = await find(request, owner, question)
     _answering(asked, owner, who)
@@ -287,7 +364,7 @@ async def draft(
 @router.post("/api/doctor/send")
 async def send(request: Request, chosen: Chosen):
     """Only a draft the doctor has seen can be sent."""
-    who = allowed(chosen.doctor, "doctor")
+    who = await allowed(request, chosen.doctor, "doctor")
     owner = await relay.owner_of(request, who, chosen.question)
     async with changing(request, owner, chosen.question) as asked:
         _answering(asked, owner, who)
@@ -297,21 +374,26 @@ async def send(request: Request, chosen: Chosen):
         asked.state, asked.back, asked.back_written, asked.back_shown, asked.back_unsure = "answered", "", "", {}, []
         # Nobody has to call any more.
         asked.stage, asked.since, asked.told, asked.called = "own", time.time(), [], False
+        asked.note("answered", by=who, text=asked.answer.answer, language=asked.language, shown={asked.answer.language: asked.answer.said})
+        asked.unseen = asked.unseen or bool(asked.helper)
     # Only now is the answer saved, so only now can the alert open it.
     await alert(request, replace(owner, kind="person", patient=asked.patient), "ALERT_ANSWER", asked.id)
+    if asked.helper:
+        await alert(request, owner, "ALERT_HELPED", asked.id)
     return {"state": asked.state}
 
 
 @router.post("/api/doctor/agree")
 async def agree(request: Request, chosen: Chosen):
     """The doctor says that the patient understood."""
-    who = allowed(chosen.doctor, "doctor")
+    who = await allowed(request, chosen.doctor, "doctor")
     owner = await relay.owner_of(request, who, chosen.question)
     async with changing(request, owner, chosen.question) as asked:
         _answering(asked, owner, who)
         if asked.state != "said_back":
             raise HTTPException(409, GONE)
         asked.state = "understood"
+        asked.note("agreed", by=who)
     return {"state": asked.state}
 
 
@@ -327,7 +409,7 @@ class Mine(To):
 
 
 async def _asking(request: Request, to: str) -> tuple[passes.Pass, Patient]:
-    who = allowed(to, "person")
+    who = await allowed(request, to, "person")
     if not (patient := await find_patient(request, who.room, who.patient)):
         raise HTTPException(403, BAD_PASS)  # the clinic removed them, or their time is over
     return who, patient
@@ -373,19 +455,26 @@ async def ask(
         raise HTTPException(422, BAD_DETAILS) from None
     before = await every(request, who, patient.id)
     if len(before) >= MOST_QUESTIONS or sum(q.state == "waiting" for q in before) >= MOST_WAITING:
-        raise HTTPException(429, ("full", "Too many questions are waiting. Please call the doctor instead."))
+        raise HTTPException(429, FULL)
+    await still_answers(request, who)
     said = (await words_from(request, language, text, audio, seconds))[:MAX_TEXT]
     if not said:
         raise HTTPException(422, NOT_HEARD)
     ends = patient.made + keep_for(who)
     written = await _written(request, said, language)
-    question = Question(patient=patient.id, medicines=taking, language=language, said=said, written=written, shared=patient.share, ends=ends)
+    question = Question(
+        patient=patient.id, medicines=taking, language=language, said=said, written=written,
+        shared=patient.share, specialty=who.specialty, ends=ends,
+    )  # fmt: skip
+    question.note("asked", text=said, language=language)
     await save(request, who, question)
     doctor = replace(who, kind="doctor", patient="")
     alerted = await alert(request, doctor, "ALERT_QUESTION", question.id)
     if alerted or relay.here(doctor):
         async with changing(request, who, question.id) as question:
             question.reached, question.alerted = True, alerted
+            if alerted:
+                question.note("alerted")
     return _seen(question, who)
 
 
@@ -395,7 +484,7 @@ async def hear(request: Request, mine: Mine):
 
     The app listens to the answer first. If its own voice got a number wrong, the patient does not hear it.
     """
-    who = allowed(mine.to, "person")
+    who = await allowed(request, mine.to, "person")
     question = await find(request, who, mine.question)
     if not question.answer and question.stage == "nobody":
         return say(request, question.language, {}, VOICES[question.language].words.nobody(question.told))
@@ -404,6 +493,15 @@ async def hear(request: Request, mine: Mine):
     voice, sarvam, answer = VOICES[question.language], request.app.state.sarvam, question.answer.answer
     words, name = voice.words, (question.answer.by or who).spoken_name
     texts = [words.doctor_says(name), answer] + ([words.SAY_BACK] if question.state == "answered" else [])
+
+    async def noted(what: str) -> None:
+        """Once for each answer. The record must never stop the voice."""
+        with suppress(HTTPException):
+            async with changing(request, who, question.id) as now:
+                if now.answer and now.answer.answer == answer:
+                    latest = next((event.what for event in reversed(now.log) if event.what in ("answered", "heard", "garbled")), "")
+                    if latest != what:
+                        now.note(what)
 
     async def clips():
         # Both start now, so that the patient hears who is speaking while the answer is still being checked.
@@ -416,9 +514,11 @@ async def hear(request: Request, mine: Mine):
                     yield clip
             except SarvamError as error:
                 if error.code == "garbled":  # somebody who cannot read must hear this too
+                    await noted("garbled")
                     async for clip in sarvam.speak(voice, words.NOT_SAID_WELL):
                         yield clip
                 raise
+            await noted("heard")
         finally:
             checked.cancel()
         async for clip in sarvam.speak(voice, *texts[2:]):
@@ -441,7 +541,7 @@ async def say_back(
     audio: Annotated[UploadFile | None, File()] = None,
 ):
     """What the patient understood. The doctor judges it, not the app."""
-    who = allowed(to, "person")
+    who = await allowed(request, to, "person")
     asked = await find(request, who, question)
     if not asked.answer or not _may_say_back(asked):
         raise HTTPException(409, GONE)
@@ -452,7 +552,10 @@ async def say_back(
     async with changing(request, who, question) as asked:
         if not _may_say_back(asked):
             raise HTTPException(409, GONE)
+        if len(asked.log) >= MOST_EVENTS:
+            raise HTTPException(429, FULL)
         first = asked.state == "answered"
+        asked.note("said_back", text=said, language=asked.language)
         asked.back, asked.back_written, asked.back_shown, asked.back_unsure, asked.state = said, written, {}, [], "said_back"
         if first:
             asked.since = time.time()

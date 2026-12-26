@@ -130,16 +130,16 @@ function startStory() {
     const enter = smooth(0.1, 0.95, (y - top + H) / H);  // 0 on the first screen, 1 once the conversation begins
     const s = still.matches ? 0 : clamp((y - top) / (H * 0.6), 0, 3.6);  // how far the conversation has come, in lines
     // First her window beside the words, or below them on a phone. Then both houses at the foot of the screen.
-    const below = (lead.querySelector(".actions + .error:not(:empty)") ?? lead.querySelector(".actions")).getBoundingClientRect().bottom - stageTop, floor = foot.getBoundingClientRect().top - stageTop;
-    const first = { k: wide ? Math.min(H / 1000, (W * 0.24) / 400) : clamp((floor - below - 40) / 410, 0.2, (W * 0.46) / 380) };
-    first.y = wide ? H * 0.68 : Math.max(below + 24 + 262 * first.k, floor - 16 - 166 * first.k);
+    const below = (lead.querySelector(".actions + .error:not(:empty)") ?? lead.querySelector(".ways") ?? lead.querySelector(".actions")).getBoundingClientRect().bottom - stageTop, floor = foot.getBoundingClientRect().top - stageTop;
+    const first = { k: wide ? Math.min(H / 1000, (W * 0.24) / 400) : clamp((floor - below - 28) / 428, 0.2, (W * 0.46) / 380) };
+    first.y = wide ? H * 0.68 : Math.max(below + 12 + 262 * first.k, floor - 16 - 166 * first.k);
     const k = Math.min((H * 0.22) / 300, (W * 0.46) / 380), both = { k, y: H - 166 * k - 40 }, roof = both.y - 262 * k;
     const size = lerp(first.k, both.k, enter), level = lerp(first.y, both.y, enter), top3 = level - 262 * size;
     const herX = lerp(W * (wide ? 0.62 : 0.25), W * (wide ? 0.2 : 0.25), enter), hisX = lerp(W * (wide ? 0.86 : 0.75), W * (wide ? 0.8 : 0.75), enter);
     hers.setAttribute("transform", `translate(${herX} ${level}) scale(${size})`);
     his.setAttribute("transform", `translate(${hisX} ${level}) scale(${size})`);
-    sun.setAttribute("transform", wide ? `translate(${W * 0.5} ${H * 0.1}) scale(1.5)` : W > 560 ? `translate(${W * 0.56} 104) scale(1.3)` : `translate(24 ${lerp(below - 26, roof - 74, enter)}) scale(1)`);
-    sun.style.opacity = 1 - (wide ? enter : smooth(0, 0.4, s));  // out of the way of the dot, and never behind the words
+    sun.setAttribute("transform", wide ? `translate(${W * 0.5} ${H * 0.1}) scale(1.5)` : W > 560 ? `translate(${W * 0.56} 104) scale(1.3)` : `translate(${W - 64} ${top3 - 36}) scale(1)`);  // on a phone it rises behind his roof
+    sun.style.opacity = 1 - (wide ? enter : smooth(0, 0.3, enter));  // out of the way of the dot, and never behind the words
     for (const el of [hers, his, sun]) el.style.display = hello.hidden ? "none" : "";  // the page about prescriptions needs the room
     const horizon = H - lerp(56, 26, enter);
     // Near things move more than far things, so the town has depth.
@@ -149,16 +149,16 @@ function startStory() {
     foot.style.opacity = 1 - smooth(0, 0.3, enter);
 
     demo.style.setProperty("--below", `${H - roof + 20}px`);
-    // Each line slides in. When there is no more room above the houses, the older ones move up.
+    // Each line appears at its moment, never half see-through. Before it, the older ones move up if there is no more room above the houses.
     if (!still.matches) {
       let bottom = 0;
       steps.forEach((el, i) => {
         const [from, to] = [[0, 0.01], [0.2, 0.6], [1.2, 1.6], [2.2, 2.6], [2.9, 3.25]][i];
-        const seen = i ? smooth(from, to, s) : smooth(0.55, 0.95, enter);
-        el.style.opacity = seen;
-        el.style.transform = `translateY(${(1 - seen) * 46}px)`;
-        el.style.pointerEvents = seen < 0.5 ? "none" : "";  // still there for screen readers
-        bottom = Math.max(bottom, lerp(bottom, el.offsetTop + el.offsetHeight, seen));
+        const near = i ? smooth(from, to, s) : smooth(0.55, 0.95, enter), seen = near > 0.4;
+        el.style.opacity = seen ? 1 : 0;
+        el.style.transform = seen ? "" : "translateY(24px)";
+        el.style.pointerEvents = seen ? "" : "none";  // still there for screen readers
+        if (near > 0.1) bottom = Math.max(bottom, el.offsetTop + el.offsetHeight);
       });
       thread.style.transform = `translateY(${-Math.max(0, bottom - roof + 14)}px)`;
     }

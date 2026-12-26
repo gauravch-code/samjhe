@@ -51,5 +51,6 @@ function chooseStart() {
   $("hello").hidden = $("demo").hidden = $("flow").hidden = explain;
   const known = Boolean(kept("ask"));  // a patient who keeps their own page on this phone
   $("myPage").hidden = !known;
+  $("patientsHere").hidden = known;
   $("tryNow").className = known ? "second" : "solid big";
 }

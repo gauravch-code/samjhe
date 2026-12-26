@@ -82,11 +82,11 @@ function drawAbout(q) {
   return box;
 }
 // Does this question wait for this doctor? Not while another one is answering it.
-const needsMe = (q) => !q.by && (q.state === "waiting" || q.state === "said_back");
+const needsMe = (q) => q.unseen || (!q.by && (q.state === "waiting" || q.state === "said_back"));
 // Every other question is one line, with its first words and how far it is.
 function drawRow(card) {
   const q = card.q, name = make("b", q.patient.name), about = make("span", "", "about"), when = make("span", ago(q.minutes), "ago"), words = make("span", q.shown || q.said, "start");
-  const state = q.by ? t("docBy", nameInside(q.by)) : { waiting: "", said_back: `${t("docUnderstood")}: ${q.back_shown || q.back}`, answered: t("docSentWaiting"), understood: t("docDone") }[q.state];
+  const state = q.unseen ? t("unseenRow") : q.by ? t("docBy", nameInside(q.by)) : { waiting: "", said_back: `${t("docUnderstood")}: ${q.back_shown || q.back}`, answered: t("docSentWaiting"), understood: t("docDone") }[q.state];
   const b = button("", "row", () => { if (talking) return; opened = picked = q.id; drawCards(); card.el.focus({ preventScroll: true }); card.el.scrollIntoView({ block: "nearest" }); });
   words.lang = q.shown ? helper : q.language;
   about.append(name, when);
@@ -126,6 +126,12 @@ function drawCard(card) {
   if (q.state === "answered" && !card.again) body.append(make("p", t("docSentWaiting"), "note"));
   body.append(...understood);
   if (q.state === "understood") body.append(make("p", t("docDone"), "note done"));
+  // Under what the other doctor did, so that it is read before it is marked as seen.
+  if (q.unseen) {
+    const box = make("div", "", "helped");
+    box.append(make("p", t("unseen")), button(t("seen"), "solid", () => act(card, () => post("/api/doctor/seen", json({ doctor: pass, question: q.id })))));
+    body.append(box);
+  }
   // In a demo nobody else is there to say it back, so the visitor goes on as the patient.
   if (q.state === "answered" && news.practice && !framed) body.append(Object.assign(make("a", t("docTry"), "solid big"), { href: $("openBoth").href }));
   if (q.state === "said_back" && !card.again && !q.by) {
@@ -138,7 +144,7 @@ function drawCard(card) {
   }
   if (!q.by && (q.state === "waiting" || card.again)) body.append(card.draft ? drawDraft(card) : drawReply(card));
   if (!body.contains(card.error)) body.append(card.error);
-  card.el.replaceChildren(left, drawAbout(q), body);
+  card.el.replaceChildren(left, drawAbout(q), body, drawRecord(card));
 }
 const answeredBy = (q) => (q.answered_by ? t("docByDone", nameInside(q.answered_by)) : t("docYou"));
 function drawReply(card) {
@@ -241,6 +247,7 @@ async function look() {
     if (Date.now() > sayUntil) $("inboxError").textContent = "";
     if (first) {
       wait.done();
+      $("checking").hidden = true;
       $("gate").hidden = true;
       $("inbox").hidden = $("openSettings").hidden = false;
       $("settingsLanguages").append($("languages"));
@@ -252,7 +259,8 @@ async function look() {
     if (wanted) goTo(wanted);
   } catch (error) {
     if (turn !== looks) return;
-    if (error.code === "pass") return refuse(error);
+    if (error.code === "pass" || error.code === "stopped") return refuse(error);
+    if (error.code === "not_checked") return stillChecking();
     if (news) $("inboxError").textContent = explainFailure(error); else wait.failed(error);
   }
   clearTimeout(timer);
@@ -260,7 +268,8 @@ async function look() {
 }
 function drawDoctor() {
   $("doctorName").textContent = nameOf(news);
-  $("doctorIs").textContent = news.practice ? t("notReal") : t("registration", news.registration);
+  $("doctorIs").textContent = doctorIs(news);
+  $("noSpecialty").hidden = Boolean(news.specialty);
   $("doctorIs").className = news.practice ? "pretend" : "";
   $("assistant").hidden = !news.assistant;
   $("openAssistant").href = `${location.origin}/clinic#${news.assistant}`;
@@ -270,6 +279,7 @@ function drawDoctor() {
   $("helpsText").textContent = t(news.helps ? "docHelpsOn" : "docHelpsWhy");
   $("helpsButton").textContent = t(news.helps ? "docHelpsStop" : "docHelpsStart");
   drawWaits();
+  drawMail();
   const seen = JSON.stringify([helper, news.tries]);
   if (seen === $("tries").dataset.seen) return;
   $("tries").dataset.seen = seen;
@@ -288,6 +298,33 @@ async function choose(url, fields) {
   await look();
 }
 $("helpsButton").onclick = async () => { $("helpsButton").disabled = true; await choose("/api/doctor/helps", { on: !news.helps }); $("helpsButton").disabled = false; };
+const isEmail = (text) => /^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+$/.test(text.trim());
+// Only where the site can send emails, and never in the demo.
+function drawMail() {
+  $("mail").hidden = news.email === undefined;
+  $("mailStop").hidden = !news.email;
+  if (document.activeElement !== $("mailTo") && $("mailTo").dataset.kept !== news.email) $("mailTo").value = $("mailTo").dataset.kept = news.email ?? "";
+}
+async function setMail(email) {
+  const buttons = $("mail").querySelectorAll("button");
+  $("mailDone").textContent = "";
+  $("mailDone").className = "";
+  for (const one of buttons) one.disabled = true;
+  try {
+    await post("/api/doctor/email", json({ doctor: pass, language: helper, email }));
+    if (email) $("mailDone").textContent = t("mailSent", email); else $("mailTo").value = "";
+  } catch (error) { [$("mailDone").textContent, $("mailDone").className] = [explainFailure(error), "error"]; }
+  await look();
+  for (const one of buttons) one.disabled = false;
+}
+$("mail").querySelector("form").onsubmit = (event) => {
+  event.preventDefault();
+  const email = $("mailTo").value.trim();
+  if (isEmail(email)) return setMail(email);
+  [$("mailDone").textContent, $("mailDone").className] = [t("joinBadEmail"), "error"];
+  $("mailTo").focus();
+};
+$("mailStop").onclick = () => setMail(null);
 function drawWaits() {
   const row = $("waits").querySelector("div"), seen = `${helper} ${news.wait}`;
   if (row.dataset.seen === seen) return;
@@ -308,7 +345,7 @@ function drawOffers() {
   $("offers").dataset.seen = seen;
   $("offers").replaceChildren(...news.offers.map((offer) => {
     const box = make("article", "", "card waiting offer"), words = make("div");
-    words.append(make("h2", t("docOffers")), make("p", t("docOffer", inWords(offer.language), ago(offer.minutes))), make("p", t("docOffersWhy"), "fine"));
+    words.append(make("h2", t("docOffers")), make("p", [t("specialties")[offer.specialty], t("docOffer", inWords(offer.language), ago(offer.minutes))].filter(Boolean).join(". ")), make("p", t("docOffersWhy"), "fine"));
     const yes = button(t("docAccept"), "solid big", async () => {
       yes.disabled = true;
       wanted = offer.id;  // once accepted, the page goes straight to it
@@ -323,6 +360,7 @@ function drawOffers() {
 // On the page with both sides, the patient whose screen is open comes first.
 let beside = "";
 function explaining(name) { return [...cards.values()].some((card) => card.again && card.q.patient.name === name); }
+function unread(name) { return Boolean(news?.questions.some((q) => q.unseen && q.patient.name === name)); }  // another doctor helped
 function putFirst(name) { if (name !== beside) { beside = name; picked = ""; if (news) drawCards(); } }
 // One question at a time: the one the doctor tapped, or else the next one that waits for them.
 function chooseOpen(list) {
@@ -334,7 +372,7 @@ function chooseOpen(list) {
 }
 function drawCards() {
   const order = { waiting: 0, said_back: 0, answered: 1, understood: 2 };
-  const place = (q) => (q.by && order[q.state] === 0 ? 1 : order[q.state]) - (q.patient.name === beside && needsMe(q) ? 1 : 0);
+  const place = (q) => (q.unseen ? 0 : q.by && order[q.state] === 0 ? 1 : order[q.state]) - (q.patient.name === beside && needsMe(q) ? 1 : 0);
   const list = [...news.questions].sort((a, b) => place(a) - place(b) || b.minutes - a.minutes);
   for (const [id, card] of cards) if (!list.some((q) => q.id === id)) { card.el.remove(); cards.delete(id); }
   const before = opened;
@@ -377,7 +415,7 @@ function goTo(id) {
 }
 
 /* ---------- Alerts on this device ---------- */
-const alerts = alertsFor("doctor", pass, { ask: "alertsAsk", why: "alertsWhy", on: "alertsOn" });
+const alerts = alertsFor("doctor", pass, { ask: "alertsAsk", why: "alertsWhy", on: "alertsOn", cls: "second" });
 if (canAlert) navigator.serviceWorker.addEventListener("message", ({ data }) => { wanted = data.question; look(); });
 
 /* ---------- The page ---------- */
@@ -389,10 +427,42 @@ function refuse(error) {
   $("settings").close();
   $("top").prepend($("languages"));
   $("openSettings").hidden = true;
-  $("inbox").hidden = true;
+  $("inbox").hidden = $("checking").hidden = true;
   $("gate").hidden = false;
   $("gateError").textContent = error ? explainFailure(error) : "";
 }
+/* ---------- A doctor who is not on the list yet ---------- */
+// They have their link already. It opens the page once somebody has checked them.
+function stillChecking() {
+  wait.done();
+  news = null;
+  $("inbox").hidden = $("gate").hidden = true;
+  $("checking").hidden = false;
+  document.title = t("joinWaitTitle");
+  timer = setTimeout(look, 20000);
+}
+$("joinCopy").onclick = () => sendLink(location.href, "Samjhe?", $("joinCopied"));
+function openJoin(yes) {
+  $("join").hidden = !yes;
+  $("gate").hidden = yes;
+  document.title = t(yes ? "joinTitle" : "docInvited");
+  (yes ? $("joinName") : $("openJoin")).focus();
+  scrollTo({ top: 0 });
+}
+$("openJoin").onclick = () => openJoin(true);
+$("joinBack").onclick = () => openJoin(false);
+$("join").onsubmit = async (event) => {
+  event.preventDefault();
+  const fields = [...$("join").querySelectorAll("input, select")], empty = fields.find((field) => field.value.trim().length < (field.tagName === "SELECT" ? 1 : 2));
+  const phone = $("joinPhone").value.trim(), bad = empty ?? (!/^[+\d][\d -]{4,18}$/.test(phone) ? $("joinPhone") : isEmail($("joinEmail").value) ? null : $("joinEmail"));
+  for (const field of fields) if (field === bad) field.setAttribute("aria-invalid", "true"); else field.removeAttribute("aria-invalid");
+  $("joinError").textContent = bad ? t(empty ? "joinMissing" : bad === $("joinEmail") ? "joinBadEmail" : "clinicBadPhone") : "";
+  if (bad) return bad.focus();
+  $("joinSend").disabled = true;
+  try { location.hash = (await (await post("/api/team/join", json({ language: helper, ...Object.fromEntries(fields.map((field) => [field.name, field.value.trim()])) }))).json()).doctor; }
+  catch (error) { $("joinError").textContent = explainFailure(error); }
+  $("joinSend").disabled = false;
+};
 $("paste").querySelector("form").onsubmit = (event) => {
   event.preventDefault();
   const given = $("pasted").value.trim().split("#").pop();
@@ -416,6 +486,7 @@ function setLanguage(code) {
   fillWords();
   $("gets").replaceChildren(...t("docGets").map((line) => make("li", line)));
   document.title = t("docInvited");
+  fillSpecialties($("joinSpecialty"), $("joinSpecialty").value);
   for (const card of cards.values()) card.draft = null;  // it was written in the other language
   if (news) alerts.draw();
   if (pass) look();

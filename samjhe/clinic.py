@@ -11,6 +11,7 @@ from fastapi import APIRouter, File, Form, HTTPException, Request, Response, Upl
 from pydantic import BaseModel, Field
 
 from . import config, passes
+from .doctors import Given, allowed, still_answers
 from .languages import Language
 from .store import DAY, KEEP, KEEP_PRACTICE
 
@@ -22,11 +23,9 @@ SAMPLES = config.ROOT / "samjhe" / "static" / "practice"
 
 PHONE = r"^[+\d][\d -]{4,18}$|^$"
 
-BAD_PASS = ("pass", "This link does not work. Ask for a new one.")
 NO_PATIENT = ("patient", "This patient is no longer here.")
 
 router = APIRouter()
-Given = Annotated[str, Field(min_length=1, max_length=2_000)]
 
 
 class Report(BaseModel):
@@ -43,12 +42,6 @@ class Patient(BaseModel):
     share: bool = False  # may another checked doctor see the papers and answer?
     phone: str = ""
     made: float = Field(default_factory=time.time)
-
-
-def allowed(given: str, *kinds: str) -> passes.Pass:
-    if not (found := passes.read(given, *kinds)):
-        raise HTTPException(403, BAD_PASS)
-    return found
 
 
 def keep_for(who: passes.Pass) -> float:
@@ -149,7 +142,7 @@ async def patients_of(request: Request, who: passes.Pass) -> list[Patient]:
 
 @router.post("/api/clinic/open")
 async def open_clinic(request: Request, opened: Opened):
-    who = allowed(opened.clinic, "assistant", "doctor")
+    who = await allowed(request, opened.clinic, "assistant", "doctor")
     patients = sorted(await patients_of(request, who), key=lambda patient: -patient.made)
     return {**who.about(), "patients": [_shown(who, patient) for patient in patients]}
 
@@ -166,7 +159,8 @@ async def add_patient(
     phone: Annotated[str, Form(max_length=20, pattern=PHONE)] = "",
     files: Annotated[list[UploadFile], File()] = [],  # noqa: B006
 ):
-    who = allowed(clinic, "assistant", "doctor")
+    who = await allowed(request, clinic, "assistant", "doctor")
+    await still_answers(request, who)
     patient = Patient(name=" ".join(name.split()), note=note.strip(), language=language, share=share, phone=phone)
     if not patient.name or not agreed:
         raise HTTPException(422, ("agree", "Write the patient's name, and ask if they agree."))
@@ -183,7 +177,7 @@ async def add_reports(
     patient: Annotated[str, Form(max_length=60)],
     files: Annotated[list[UploadFile], File()],
 ):
-    who = allowed(clinic, "assistant", "doctor")
+    who = await allowed(request, clinic, "assistant", "doctor")
     found = await _patient(request, who, patient)
     await _add_reports(request, who, found, files)
     return _shown(who, found)
@@ -203,7 +197,7 @@ async def show_report(request: Request, room: str, key: str) -> Response:
 @router.post("/api/clinic/remove")
 async def remove_patient(request: Request, about: About):
     """Removes the patient, their reports and their questions. Their link stops working."""
-    who = allowed(about.clinic, "assistant", "doctor")
+    who = await allowed(request, about.clinic, "assistant", "doctor")
     await _patient(request, who, about.patient)
     await request.app.state.store.remove(about.patient)
     return {}

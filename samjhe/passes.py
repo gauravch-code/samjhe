@@ -1,14 +1,21 @@
-"""Who is who. Nobody can sign up: everyone gets in with a link that somebody gave them.
+"""Who is who. Everyone gets in with a private link, and the link decides which page it opens.
 
-- We make a doctor's link by hand, after checking the medical register.
+- A doctor asks to join. Their link opens nothing until a person has checked them (team.py).
 - The doctor's page makes a link for their assistant, who can add patients but not answer them.
 - The assistant's page makes a link for each patient, who can only ask, and one for their family,
   who are only told when the patient needs a call.
 
 Each link says who it is for, sealed with a secret that only the server knows. Changing one letter
-breaks the seal, so a patient cannot turn their own link into a doctor's.
+breaks the seal, so a patient cannot turn their own link into a doctor's. A doctor who is somebody's
+patient has two links, and neither shows anything of the other.
 
-    uv run python -m samjhe.passes "Dr. Asha Rao" "TSMC 12345" "Example Clinic, Warangal"
+The page for checking doctors opens with a link that only this command makes:
+
+    uv run python -m samjhe.passes team "Your name"
+
+It can also make a doctor's link directly, after you have checked them yourself:
+
+    uv run python -m samjhe.passes "Dr. Asha Rao" "TSMC 12345" "Example Clinic, Warangal" cardiology
 
 Doctors given the same clinic name are colleagues: they are asked first when one of them is busy.
 """
@@ -19,29 +26,36 @@ import hmac
 import json
 import secrets
 import sys
+import time
 from dataclasses import astuple, dataclass, replace
 
 from . import config
 
 
 SECOND = "2"
+TEAM_DAYS = 90  # the link that lets doctors in is the most powerful one, so it does not last
 
 
 @dataclass(frozen=True)
 class Pass:
-    kind: str  # doctor, assistant, person or family
+    kind: str  # doctor, assistant, person, family, or team: whoever checks the doctors
     name: str  # the doctor's
     registration: str
     practice: bool  # a pretend doctor, for trying the site. Every screen says so.
     room: str  # everything of one doctor is kept under this
     patient: str = ""
     clinic: str = ""
+    # New parts come last and have a default, so that older links still open.
+    specialty: str = ""
+    turn: int = 0  # which of the doctor's links this is. Only the newest works.
+    listed: bool = False  # opens nothing unless this doctor is on the list
+    until: float = 0
 
     def about(self) -> dict:
         # A practice clinic has two pretend doctors, so that a question can go from one to the other.
         second = self.practice and self.name == SECOND
         name = "" if self.practice else self.name
-        return {"name": name, "registration": self.registration, "practice": self.practice, "second": second}
+        return {"name": name, "registration": self.registration, "specialty": self.specialty, "practice": self.practice, "second": second}
 
     @property
     def spoken_name(self) -> str:
@@ -80,24 +94,38 @@ def read(text: str, *kinds: str) -> Pass | None:
     if not hmac.compare_digest(seal.encode(), _seal(body).encode()):
         return None
     found = Pass(*json.loads(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4))))
-    return found if found.kind in kinds else None
+    return found if found.kind in kinds and not 0 < found.until < time.time() else None
 
 
-def invite(name: str, registration: str, clinic: str = "") -> str:
-    """A real doctor's private link."""
-    return write(Pass("doctor", name, registration, False, secrets.token_urlsafe(12), clinic=" ".join(clinic.split())))
+def invite(name: str, registration: str, clinic: str = "", specialty: str = "") -> str:
+    """The private link of a real doctor whom we have checked ourselves."""
+    return write(Pass("doctor", name, registration, False, secrets.token_urlsafe(12), clinic=" ".join(clinic.split()), specialty=specialty))
+
+
+def team(name: str, practice: bool = False) -> str:
+    """For whoever checks the doctors. A practice one sees only made-up doctors."""
+    return write(Pass("team", name, "", practice, secrets.token_urlsafe(12), until=time.time() + TEAM_DAYS * 24 * 3600))
 
 
 def practice() -> tuple[Pass, Pass]:
     """Two pretend doctors of one clinic. They have no names, so nobody can choose one."""
     room = secrets.token_urlsafe(12)
-    first = Pass("doctor", "", "", True, room, clinic=room)
+    first = Pass("doctor", "", "", True, room, clinic=room, specialty="general")
     return first, first.colleague()
 
 
 if __name__ == "__main__":
-    if len(sys.argv) not in (3, 4) or not all(part.strip() for part in sys.argv[1:]):
-        sys.exit('Give a name, a registration number and, if there is one, a clinic: "Dr. Asha Rao" "TSMC 12345" "Example Clinic"')
+    from .doctors import Specialty
+
+    given = [part.strip() for part in sys.argv[1:]]
     if not config.DOCTOR_SECRET_IS_SET:
         sys.exit("Set DOCTOR_SECRET in .env first, to the same value as on the website.")
-    print(f"{config.SITE_URL}/doctor#{invite(*(part.strip() for part in sys.argv[1:]))}")
+    if len(given) == 2 and given[0] == "team" and given[1]:
+        print(f"{config.SITE_URL}/team#{team(given[1])}")
+    elif len(given) == 4 and all(given) and given[3] in set(Specialty):
+        print(f"{config.SITE_URL}/doctor#{invite(*given)}")
+    else:
+        sys.exit(f"""Give either of these:
+  team "Your name"
+  "Dr. Asha Rao" "TSMC 12345" "Example Clinic" cardiology
+The specialty is one of: {", ".join(Specialty)}""")

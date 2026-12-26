@@ -3,6 +3,7 @@
 1. The patient's own doctor is asked first. They can answer, or say that they are busy.
 2. After that, or when the time they chose is over, doctors of the same clinic are asked.
 3. Then every other checked doctor who said that they can help.
+   In both steps only doctors with the same specialty: a heart patient's question never goes to a skin doctor.
 4. If nobody accepts, the clinic and the family are told to call. The question stays open.
 
 A group counts as asked only if somebody in it got an alert or has the page open. If nobody did, the
@@ -21,10 +22,11 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, FastAPI, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from . import config, passes
+from . import config, doctors, passes
 from .alerts import alert, place
 from .asked import GONE, Question, changing, every, lasting, unfinished
-from .clinic import BAD_PASS, NO_PATIENT, PHONE, Given, allowed, find_patient, keep_for
+from .clinic import PHONE, find_patient, keep_for
+from .doctors import BAD_PASS, Given, allowed
 from .store import DAY
 
 HERE_SECONDS = 20  # open pages ask for news every few seconds
@@ -96,17 +98,22 @@ async def set_helps(request: Request, who: passes.Pass, on: bool) -> None:
 
 
 async def _others(request: Request, owner: passes.Pass, question: Question, stage: str) -> list[passes.Pass]:
-    if stage == "all" and owner.practice:
+    if not question.specialty or (stage == "all" and owner.practice):
         return []
     found = await request.app.state.store.all("helper", owner.group() if stage == "clinic" else "everyone")
-    doctors = [doctor for data in found if (doctor := passes.read(data.decode(), "doctor"))]
-    free = [doctor for doctor in doctors if doctor.room not in (owner.room, *question.passed)]
+    listed = [doctor for data in found if (doctor := passes.read(data.decode(), "doctor"))]
+    # As the list of doctors knows them today: their page may be closed, or their specialty corrected.
+    today = await asyncio.gather(*(doctors.now(request, doctor) for doctor in listed))
+    same = [doctor for doctor in today if doctor and doctor.specialty == question.specialty]
+    free = [doctor for doctor in same if doctor.room not in (owner.room, *question.passed)]
     return free if stage == "clinic" else [doctor for doctor in free if doctor.group() != owner.group()]
 
 
 def offered(owner: passes.Pass, question: Question, who: passes.Pass) -> bool:
     """May this doctor accept the question? They must also have said that they can help."""
     if who.room in (owner.room, *question.passed) or question.helper or question.state != "waiting" or not question.shared:
+        return False
+    if not question.specialty or question.specialty != who.specialty:
         return False
     if owner.group() == who.group():
         return question.stage != "own"
@@ -131,6 +138,7 @@ async def _move(request: Request, owner: passes.Pass, key: str, stage: str) -> Q
             return None
         question.stage, question.since = stage, time.time()
         question.told, question.tried, question.called = [], 0, False
+        question.note("passed", to=[stage])
     return question
 
 
@@ -148,6 +156,10 @@ async def pass_on(request: Request, owner: passes.Pass, key: str, by: passes.Pas
             raise HTTPException(409, GONE)
         if (now and not _late(question, wait, now)) or (by and not helper and question.stage != "own"):
             return question  # a doctor acted in the meantime, or others are being asked already
+        if helper or question.stage == "own":
+            # Without `by` and `now`, the doctor's page was closed.
+            why = ("gave_back" if helper else "busy") if by else "silent" if now else "closed"
+            question.note(why, by=helper or owner)
         if helper:
             question.helper, question.drafts = None, {}
         if gone := helper or by:
@@ -157,17 +169,17 @@ async def pass_on(request: Request, owner: passes.Pass, key: str, by: passes.Pas
     if helper:
         await request.app.state.store.remove(f"taken-{key}")
     for stage in stages:
-        doctors = [owner] if stage == "own" else await _others(request, owner, question, stage)
-        if not doctors:
+        wanted = [owner] if stage == "own" else await _others(request, owner, question, stage)
+        if not wanted:
             continue
         # Saved first, so that a doctor who gets the alert can accept at once.
         if not (moved := await _move(request, owner, key, stage)):
             return question
         question = moved
         what = "ALERT_BACK" if stage == "own" else "ALERT_OFFER"
-        alerted = await asyncio.gather(*(alert(request, doctor, what, key) for doctor in doctors))
+        alerted = await asyncio.gather(*(alert(request, doctor, what, key) for doctor in wanted))
         # Whoever tries the site can always open the second demo doctor.
-        if any(alerted) or any(map(here, doctors)) or owner.practice:
+        if any(alerted) or any(map(here, wanted)) or owner.practice:
             return question
     if moved := await _move(request, owner, key, "nobody"):
         question = await _tell(request, owner, moved)
@@ -184,7 +196,9 @@ async def _tell(request: Request, owner: passes.Pass, question: Question) -> Que
     told = await asyncio.gather(tell("clinic", clinic, "ALERT_CALL"), tell("family", family, "ALERT_FAMILY"))
     async with changing(request, owner, question.id) as question:
         if question.needs_call:
-            question.told = [name for name, yes in zip(("clinic", "family"), told, strict=True) if yes]
+            before, question.told = question.told, [name for name, yes in zip(("clinic", "family"), told, strict=True) if yes]
+            if new := [name for name in question.told if name not in before]:
+                question.note("told", to=new)
             question.tried += 1
     return question
 
@@ -196,6 +210,7 @@ async def accept(request: Request, who: passes.Pass, key: str) -> None:
                 if not (offered(owner, question, who) and await helps(request, who)):
                     break
                 question.helper, question.since = who, time.time()
+                question.note("accepted", by=who)
         except HTTPException:  # another doctor was a moment faster
             break
         # Only now is it certain that this doctor has it.
@@ -245,6 +260,8 @@ async def look_after(request: Request, now: float) -> int:
                 await _tell(request, owner, question)
             elif _late(question, (await settings(request, owner)).wait, now):
                 await pass_on(request, owner, question.id, now=now)
+            elif question.stage == "own" and not question.helper and not await doctors.now(request, owner):
+                await pass_on(request, owner, question.id)  # their own doctor has left in the meantime
         except HTTPException:
             pass  # answered or removed in this very moment
         except Exception as error:
@@ -300,7 +317,7 @@ def _minutes(question: Question) -> int:
 @router.post("/api/clinic/calls")
 async def calls(request: Request, opened: ByClinic):
     """Patients whom somebody should call. Not what they asked: the clinic does not answer that."""
-    who = allowed(opened.clinic, "assistant", "doctor")
+    who = await allowed(request, opened.clinic, "assistant", "doctor")
     if who.kind == "assistant":
         seen(who)
     found = []
@@ -313,25 +330,28 @@ async def calls(request: Request, opened: ByClinic):
 
 @router.post("/api/clinic/called")
 async def called(request: Request, done: Called):
-    async with changing(request, allowed(done.clinic, "assistant", "doctor"), done.question) as question:
+    async with changing(request, await allowed(request, done.clinic, "assistant", "doctor"), done.question) as question:
+        if not question.called:
+            question.note("called")
         question.called = True
     return {}
 
 
 @router.post("/api/clinic/phone")
 async def clinic_phone(request: Request, wanted: ClinicPhone):
-    await _change_settings(request, allowed(wanted.clinic, "assistant", "doctor"), phone=wanted.phone)
+    await _change_settings(request, await allowed(request, wanted.clinic, "assistant", "doctor"), phone=wanted.phone)
     return {}
 
 
 @router.post("/api/family/open")
 async def open_family(request: Request, opened: ByFamily):
     """Only whether the patient needs a call. Not their question, answers or papers."""
-    who = allowed(opened.family, "family")
+    who = await allowed(request, opened.family, "family")
     if not (patient := await find_patient(request, who.room, who.patient)):
         raise HTTPException(403, BAD_PASS)
     left = [_minutes(q) for q in await every(request, who, patient.id) if q.needs_call]
-    return {**who.about(), "patient": patient.name, "phone": patient.phone, "minutes": max(left, default=None)}
+    # Nor what kind of doctor it is, because that can say what the patient has.
+    return {**who.about(), "specialty": "", "patient": patient.name, "phone": patient.phone, "minutes": max(left, default=None)}
 
 
 # ---------- What a doctor chooses ----------
@@ -355,25 +375,25 @@ class About(ByDoctor):
 
 @router.post("/api/doctor/helps")
 async def can_help(request: Request, wanted: Helps):
-    await set_helps(request, allowed(wanted.doctor, "doctor"), wanted.on)
+    await set_helps(request, await allowed(request, wanted.doctor, "doctor"), wanted.on)
     return {}
 
 
 @router.post("/api/doctor/wait")
 async def how_long(request: Request, wanted: Wait):
-    await _change_settings(request, allowed(wanted.doctor, "doctor"), wait=wanted.minutes)
+    await _change_settings(request, await allowed(request, wanted.doctor, "doctor"), wait=wanted.minutes)
     return {}
 
 
 @router.post("/api/doctor/accept")
 async def accept_question(request: Request, about: About):
-    await accept(request, allowed(about.doctor, "doctor"), about.question)
+    await accept(request, await allowed(request, about.doctor, "doctor"), about.question)
     return {}
 
 
 @router.post("/api/doctor/busy")
 async def busy(request: Request, about: About):
-    who = allowed(about.doctor, "doctor")
+    who = await allowed(request, about.doctor, "doctor")
     owner = await owner_of(request, who, about.question)
     return {"stage": (await pass_on(request, owner, about.question, by=who)).stage}
 

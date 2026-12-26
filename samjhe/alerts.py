@@ -22,8 +22,10 @@ from py_vapid import Vapid02
 from pydantic import BaseModel, Field
 
 from . import config, passes
-from .clinic import BAD_PASS, Given, allowed, find_patient, keep_for
+from .clinic import find_patient, keep_for
+from .doctors import BAD_PASS, Given, allowed
 from .languages import VOICES, Language
+from .mail import mail
 from .store import DAY
 
 # The notification services of Chrome, Firefox, Safari and Edge. Nothing is sent anywhere else.
@@ -142,15 +144,25 @@ async def _send_once(client: httpx.AsyncClient, kept: Kept, what: str, question:
 
 
 async def alert(request: Request, who: passes.Pass, what: str, question: str = "") -> bool:
-    """Alert every phone that this page turned on. True if at least one service took it."""
+    """Alert every phone that this page turned on, and email a doctor. True if at least one service took it."""
     where = place(who)
     store = request.app.state.store
     phones = [Kept.model_validate_json(data) for data in await store.all("alert", where)]
-    answers = await asyncio.gather(*(_send(request.app.state.alerts, kept, what, question, who.practice) for kept in phones))
+    mailed, *answers = await asyncio.gather(
+        mail(request, who, what, question),
+        *(_send(request.app.state.alerts, kept, what, question, who.practice) for kept in phones),
+    )
     for kept, status in zip(phones, answers, strict=True):
         if status in GONE and time.time() - kept.made > NEW:  # turned off in the phone's settings
             await store.remove(_name(where, kept.phone.endpoint))
-    return any(200 <= status < 300 for status in answers)
+    return mailed or any(200 <= status < 300 for status in answers)
+
+
+async def forget_phones(request: Request, who: passes.Pass) -> None:
+    """After a new link, the lost phone must not get alerts any more."""
+    store, where = request.app.state.store, place(who)
+    for data in await store.all("alert", where):
+        await store.remove(_name(where, Kept.model_validate_json(data).phone.endpoint))
 
 
 @router.get("/api/alerts/key")
@@ -160,7 +172,7 @@ async def key():
 
 @router.post("/api/alerts/on")
 async def turn_on(request: Request, wanted: TurnOn):
-    who, store = allowed(wanted.link, *EVERYONE), request.app.state.store
+    who, store = await allowed(request, wanted.link, *EVERYONE), request.app.state.store
     where = place(who)
     if who.patient and not await find_patient(request, who.room, who.patient):
         raise HTTPException(403, BAD_PASS)
@@ -185,6 +197,6 @@ async def turn_on(request: Request, wanted: TurnOn):
 
 @router.post("/api/alerts/off")
 async def turn_off(request: Request, wanted: TurnOff):
-    who = allowed(wanted.link, *EVERYONE)
+    who = await allowed(request, wanted.link, *EVERYONE)
     await request.app.state.store.remove(_name(place(who), wanted.endpoint))
     return {}

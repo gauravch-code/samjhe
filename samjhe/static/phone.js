@@ -46,6 +46,9 @@ function alertsFor(key, pass, words, say = t) {
     const state = !canAlert ? (isApple ? "alertsIphone" : "alertsNo") : address ? words.on : words.why;
     text.textContent = problem || (state ? say(state) : "");
     text.className = problem ? "error" : "";
+    // Until alerts are on, they are offered on the page itself. After that they are one of the settings.
+    const block = $("alerts"), home = $(address ? "alertsSettled" : "alertsFirst");
+    if (home && block.parentElement !== home) { const had = block.contains(document.activeElement); home.append(block); if (had && !address) b.focus(); }
   }
   async function find() {
     if (canAlert && kept(`alerts-${key}`) === pass) address = await (await navigator.serviceWorker.getRegistration(`/${key}`))?.pushManager.getSubscription() ?? null;

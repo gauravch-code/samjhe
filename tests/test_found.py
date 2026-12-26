@@ -167,7 +167,7 @@ def test_the_clinic_is_alerted_even_if_the_site_restarts_at_that_moment(site, ph
 
 
 def test_when_one_helper_gives_it_back_the_other_helpers_are_asked(site):
-    second = passes.invite("Dr. Meera Nair", "KMC 4", "Third Clinic")
+    second = passes.invite("Dr. Meera Nair", "KMC 4", "Third Clinic", "kidneys")
     on_call(site, FAR, second)
     patient, question = asked_question(site)
     assert post(site, "busy", OWN, question=question).json() == {"stage": "all"}
@@ -296,7 +296,7 @@ class NotShared(dict):
 
 def test_only_one_doctor_can_accept_while_two_versions_of_the_site_run(site, monkeypatch):
     """During a deploy the old and the new process use one database."""
-    second = passes.invite("Dr. Meera Nair", "TSMC 4", "Example Clinic, Warangal")
+    second = passes.invite("Dr. Meera Nair", "TSMC 4", "Example Clinic, Warangal", "kidneys")
     for doctor in (COLLEAGUE, second):
         post(site, "helps", doctor, on=True)
     _, question = asked_question(site)

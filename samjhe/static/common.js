@@ -66,6 +66,15 @@ function ago(minutes, say = helper) {
 // A practice doctor has no name, so that nobody mistakes them for a real one.
 const nameOf = (who, say = t) => (who.practice ? say(who.second ? "practiceSecond" : "practiceName") : who.name);
 const nameInside = (who, say = t) => (who.practice ? say(who.second ? "practiceSecondInside" : "practiceInside") : who.name);
+const doctorIs = (who, say = t) => (who.practice ? say("notReal") : [say("specialties")[who.specialty], say("registration", who.registration)].filter(Boolean).join(", "));
+// A list of every kind of doctor, in the language of the page.
+function fillSpecialties(select, chosen = "") {
+  const first = Object.assign(make("option", t("joinChoose")), { value: "", disabled: true });
+  const kinds = Object.entries(t("specialties")).map(([code, name]) => Object.assign(make("option", name), { value: code }));
+  const [general, ...others] = kinds;
+  select.replaceChildren(first, general, ...others.sort((a, b) => a.textContent.localeCompare(b.textContent, helper)));
+  select.value = chosen;
+}
 // Calls the number with one tap. A practice clinic never calls anyone: `told` says so instead.
 function callButton(number, label, cls, practice, told) {
   if (practice) return button(label, cls, told);

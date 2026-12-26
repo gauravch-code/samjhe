@@ -62,7 +62,7 @@ function toScreens(down = 0) {  // `down` is how far down in the screen the want
 }
 // What to do next, in one sentence. It follows the patient whose screen is open.
 let lastStep = "";
-const STEPS = { say: 0, here: 1, alerted: 1, away: 1, looking: 1, taken: 1, nobody: 1, called: 1, answered: 2, said_back: 3, again: 3, understood: 4 };
+const STEPS = { say: 0, here: 1, alerted: 1, away: 1, looking: 1, taken: 1, nobody: 1, called: 1, answered: 2, said_back: 3, again: 3, helped: 4, understood: 4 };
 function guide() {
   const person = places.find((place) => place.id === open.left), { step: now, by } = frames.get(open.left)?.contentDocument?.body?.dataset ?? {};
   if (!(now in STEPS)) return;
@@ -71,7 +71,7 @@ function guide() {
   const clinic = places.find((place) => place.id === "clinic");
   if (now !== "nobody") clinic.had = false; else if (clinic.waiting) clinic.had = true;
   const explains = now === "said_back" && ["first", "second"].some((id) => frames.get(id)?.contentWindow.explaining?.(person.name()));
-  const step = now === "nobody" && clinic.had && !clinic.waiting ? "called" : explains ? "again" : now;
+  const step = now === "nobody" && clinic.had && !clinic.waiting ? "called" : explains ? "again" : now === "understood" && frames.get("first")?.contentWindow.unread?.(person.name()) ? "helped" : now;
   const who = { say: person.id, answered: person.id, understood: person.id, looking: "second", taken: "second", nobody: "clinic", called: "clinic", said_back: by, again: by }[step] ?? "first";
   const place = places.find((other) => other.id === who), onView = open[place.side] === who && (!small.matches || onPhone === place.side);
   if (next !== (onView ? "" : who)) { next = onView ? "" : who; draw(); }

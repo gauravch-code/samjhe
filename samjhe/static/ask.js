@@ -29,14 +29,13 @@ function drawDoctor() {
   const label = asked?.state === "answered" ? p("askAnswered", whoAnswers(asked)) : p("askDoctor", inSentence());
   for (const slip of document.querySelectorAll(".doctorSlip")) {
     const who = make("p"), b = make("button", label, asked?.state === "answered" ? "solid" : "second");
-    who.append(make("b", doctorName()), make("span", doctorIs(), doctor.practice ? "pretend" : ""));
+    who.append(make("b", doctorName()), make("span", doctorIs(doctor, p), doctor.practice ? "pretend" : ""));
     b.onclick = () => openAsk();
     slip.replaceChildren(who, b);
     slip.hidden = false;
   }
   for (const b of document.querySelectorAll(".askNow")) { b.textContent = label; b.hidden = false; }
 }
-const doctorIs = () => (doctor.practice ? p("notReal") : p("registration", doctor.registration));
 
 /* ---------- The box ---------- */
 function openAsk(words = "") {
@@ -56,7 +55,7 @@ function drawAsk(words = "") {
   askVoice?.abort();
   askBox.lang = reads;
   const head = make("div", "", "askHead"), who = make("p"), close = button(p("close"), "second small", closeAsk);
-  who.append(make("b", doctorName()), make("span", doctorIs(), doctor.practice ? "pretend" : ""));
+  who.append(make("b", doctorName()), make("span", doctorIs(doctor, p), doctor.practice ? "pretend" : ""));
   head.append(who, close);
   const title = make("h2"), body = [], error = make("p", "", "error"), note = (text, cls = "fine") => { const el = make("p", text, cls); body.push(el); return el; };
   error.id = "askError";

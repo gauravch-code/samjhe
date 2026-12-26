@@ -12,7 +12,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 
-from . import alerts, clinic, config, handover, listening, questions, relay, take_home
+from . import alerts, clinic, config, handover, listening, mail, questions, relay, take_home, team
 from .check import check, only_spoken_times
 from .languages import VOICES, Language
 from .limits import KnowVisitor
@@ -55,7 +55,7 @@ app.add_middleware(KnowVisitor, header=config.VISITOR_HEADER)
 if config.CACHE_TEST_DATA:
     app.include_router(listening.router)
 app.include_router(handover.router)
-for part in (clinic, questions, relay, alerts):
+for part in (clinic, questions, relay, alerts, mail, team):
     app.include_router(part.router)
 app.mount("/static", FreshFiles(directory=STATIC), name="static")
 
@@ -124,8 +124,14 @@ async def at_home():
 
 @app.get("/doctor")
 async def doctor():
-    """The doctor's page. Without a sealed invitation after the #, it offers only a practice doctor."""
+    """The doctor's page. Without a private link after the #, a doctor can only ask to join, or try a demo."""
     return FileResponse(STATIC / "doctor.html")
+
+
+@app.get("/team")
+async def team_page():
+    """For whoever checks the doctors."""
+    return FileResponse(STATIC / "team.html")
 
 
 @app.get("/clinic")

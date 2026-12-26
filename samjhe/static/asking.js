@@ -19,7 +19,7 @@ function setReads(code) {
   $("askTitle").textContent = doctor ? p("askDoctor", inSentence()) : p(link ? "askTitle" : "noLinkTitle");
   if (!doctor) return;
   $("askFor").textContent = p("forPatient", doctor.patient);
-  $("askIs").textContent = doctorIs();
+  $("askIs").textContent = doctorIs(doctor, p);
   $("askIs").className = doctor.practice ? "pretend" : "";
   // What this person has typed so far stays.
   const typed = askBox.querySelector("textarea")?.value;

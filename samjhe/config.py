@@ -24,6 +24,10 @@ SITE_URL = os.getenv("SITE_URL", "").strip() or "https://samjhe.onrender.com"
 # Where patients and reports are kept. Without it they stay in memory, and a restart clears them.
 DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
 
+# Emails to doctors, sent through Brevo. Without both, no emails are sent and the site does not offer them.
+MAIL_KEY = os.getenv("BREVO_API_KEY", "").strip()
+MAIL_FROM = os.getenv("MAIL_FROM", "").strip()
+
 # Limits for a site that anyone can open, in rupees. 0 means no limit.
 DAILY_LIMIT = float(os.getenv("DAILY_LIMIT_RUPEES", "").strip() or 0)
 VISITOR_LIMIT = float(os.getenv("VISITOR_LIMIT_RUPEES", "").strip() or 0)  # for one hour

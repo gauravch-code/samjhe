@@ -30,6 +30,7 @@
       <div class="actions"><button id="add" class="solid big" data-t="clinicTitle"></button></div>
       <button id="setup" class="plain" data-t="clinicSetup" hidden></button>
       <input id="find" type="search" autocomplete="off" data-t-hint="clinicFind" data-t-label="clinicFind" hidden>
+      <div id="alertsFirst"></div>
       <p id="knownNone"></p>
       <ul id="patients"></ul>
       <button id="morePatients" class="second" hidden></button>
@@ -84,7 +85,7 @@
 <dialog id="settings"><div class="askHead"><h2 data-t="docSettings"></h2><button class="second small" id="settingsClose" data-t="close"></button></div>
     <div id="settingsLanguages"></div>
     <aside>
-      <div id="alerts"><h2 data-t="alertsAsk"></h2><p id="alertsText" role="status"></p><div class="actions"><button id="alertsButton" class="solid" hidden></button></div></div>
+      <div id="alertsSettled"><div id="alerts"><h2 data-t="clinicAlertsHead"></h2><p id="alertsText" role="status"></p><div class="actions"><button id="alertsButton" class="solid" hidden></button></div></div></div>
       <form id="number" novalidate><h2><label for="clinicNumber" data-t="clinicNumber"></label></h2><p data-t="clinicNumberWhy"></p><div><input id="clinicNumber" type="tel" maxlength="20" autocomplete="off"><button class="second" data-t="clinicNumberSave"></button></div><p id="numberDone" role="status"></p></form>
     </aside>
 </dialog>

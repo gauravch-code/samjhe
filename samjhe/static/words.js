@@ -91,8 +91,9 @@ const WORDS = {
       other: "यह ब्राउज़र आवाज़ नहीं ले सकता। नीचे जवाब लिखिए।",
     },
     errors: {
+      not_checked: "आपका रजिस्ट्रेशन अभी जाँचा नहीं गया है।", stopped: "इन डॉक्टर का पेज बंद कर दिया गया है। अपने क्लिनिक में Samjhe? चलाने वाले से पूछिए।", away: "ये डॉक्टर अब यहाँ जवाब नहीं देते। अपने क्लिनिक को फ़ोन कीजिए।", no_doctor: "ये डॉक्टर अब सूची में नहीं हैं।", joins: "जुड़ने के लिए बहुत सारे लोगों ने लिखा है। कल फिर कोशिश कीजिए।", both: "पहले दोनों जाँच कीजिए, फिर दोनों पर निशान लगाइए।", let_in: "इन डॉक्टर को पहले ही आने दिया गया है। इनका पेज बंद कीजिए।",
       taken: "दूसरे डॉक्टर इसका जवाब पहले से दे रहे हैं।",
-      agree: "मरीज़ का नाम लिखिए, और पूछिए कि वे राज़ी हैं या नहीं।", patient: "यह मरीज़ अब यहाँ नहीं है।", big_report: "एक फ़ाइल 5 MB से बड़ी है। उसकी फ़ोटो लीजिए।", many_reports: "एक मरीज़ की ज़्यादा से ज़्यादा 12 फ़ाइलें हो सकती हैं।", no_space: "रिपोर्ट के लिए जगह नहीं बची। जिनकी ज़रूरत नहीं, उन मरीज़ों को हटाइए।", store: "सेव की हुई जानकारी अभी नहीं खुल रही। एक मिनट बाद कोशिश कीजिए।", alerts: "इस ब्राउज़र में सूचना नहीं आ सकती। Chrome या iPhone पर Safari आज़माइए।", phones: "5 जगह सूचनाएँ पहले से चालू हैं। पहले एक जगह बंद कीजिए।", alerts_failed: "पहली सूचना नहीं पहुँची। फिर से कोशिश कीजिए।",
+      agree: "मरीज़ का नाम लिखिए, और पूछिए कि वे राज़ी हैं या नहीं।", patient: "यह मरीज़ अब यहाँ नहीं है।", big_report: "एक फ़ाइल 5 MB से बड़ी है। उसकी फ़ोटो लीजिए।", many_reports: "एक मरीज़ की ज़्यादा से ज़्यादा 12 फ़ाइलें हो सकती हैं।", no_space: "रिपोर्ट के लिए जगह नहीं बची। जिनकी ज़रूरत नहीं, उन मरीज़ों को हटाइए।", store: "सेव की हुई जानकारी अभी नहीं खुल रही। एक मिनट बाद कोशिश कीजिए।", alerts: "इस ब्राउज़र में सूचना नहीं आ सकती। Chrome या iPhone पर Safari आज़माइए।", phones: "5 जगह सूचनाएँ पहले से चालू हैं। पहले एक जगह बंद कीजिए।", mail_failed: "पहला ईमेल नहीं भेजा जा सका। पता देखकर फिर से कोशिश कीजिए।", mail_demo: "डेमो से ईमेल नहीं जाते।", alerts_failed: "पहली सूचना नहीं पहुँची। फिर से कोशिश कीजिए।",
       pass: "यह लिंक नहीं चलता। नया लिंक माँगिए।", gone: "यह सवाल अब यहाँ नहीं है। फिर से पूछिए।", again: "किसी और ने इसे अभी-अभी बदला है। फिर से कोशिश कीजिए।", done: "यह सवाल पूरा हो चुका है।", nothing: "कुछ सुनाई नहीं दिया। फिर से बोलिए।", full: "आपके कई सवालों के जवाब अभी बाकी हैं, इसलिए यह सवाल नहीं भेजा गया। अब डॉक्टर को फ़ोन कीजिए।", translate: "इसका अनुवाद नहीं हो पाया। दूसरे शब्दों में कहिए।",
       today: "आज की मुफ़्त सीमा पूरी हो गई। यह रात 12 बजे (भारत के समय से) फिर चालू होगा।",
       visitor: "इस कनेक्शन की इस घंटे की सीमा पूरी हो गई। अगले घंटे फिर कोशिश कीजिए।",
@@ -137,7 +138,7 @@ const WORDS = {
 
     // The doctor's page.
     tryDoctor: "डॉक्टर वाला पेज देखिए", doctorAnswered: "डॉक्टर ने उनके सवाल का जवाब दे दिया।", askedWaiting: "डॉक्टर ने अभी उनके सवाल का जवाब नहीं दिया।",
-    docTitle: "आपके मरीज़ों के सवाल", docInvited: "डॉक्टरों और क्लिनिक के लिए", docWhy: "यहाँ कोई साइन-अप नहीं है। मेडिकल रजिस्टर में रजिस्ट्रेशन नंबर जाँचने के बाद ही डॉक्टर को निजी लिंक मिलता है। फिर डॉक्टर के पेज से असिस्टेंट को उनका लिंक मिलता है। अभी कोई असली क्लिनिक यह साइट इस्तेमाल नहीं करता।", docPractice: "डेमो डॉक्टर बनकर देखिए", docPracticeClinic: "डेमो क्लिनिक बनकर देखिए",
+    docTitle: "आपके मरीज़ों के सवाल", docInvited: "डॉक्टरों और क्लिनिक के लिए", docWhy: "हर डॉक्टर का पेज खुलने से पहले एक व्यक्ति उनकी जाँच करता है। वह मेडिकल रजिस्टर में रजिस्ट्रेशन नंबर देखता है, फिर क्लिनिक को फ़ोन करता है। अभी कोई असली क्लिनिक इस साइट का इस्तेमाल नहीं करता।", docPractice: "डेमो डॉक्टर बनकर देखिए", docPracticeClinic: "डेमो क्लिनिक बनकर देखिए",
     docNone: "अभी कोई सवाल नहीं। सवाल यहाँ अपने आप दिखेंगे।", docWaiting: (n) => `${n} सवाल बाकी`,
     docWords: (language) => `उनके शब्द, ${language} में`, docUntranslated: "इसका अनुवाद नहीं हो पाया। ये मरीज़ के अपने शब्द हैं।", docLost: "हो सकता है कि अनुवाद में कोई संख्या, समय, “पहले” या “बाद” छूट गया हो। पक्का न हो, तो मरीज़ से फिर पूछिए।",
     docSpeak: "बोलकर जवाब दीजिए", docStop: "बात पूरी हुई", docCheck: "अनुवाद देखिए", docWorking: "अनुवाद हो रहा है…",
@@ -162,7 +163,7 @@ const WORDS = {
     docPapers: "उनके काग़ज़", docNoPapers: "क्लिनिक ने कोई काग़ज़ नहीं जोड़ा।", docBefore: "पहले पूछा था", docPdf: "PDF फ़ाइल", docBig: "नए टैब में खोलिए",
     docAssistant: "आपके सहायक का पेज", docAssistantAbout: "सहायक वहाँ मरीज़ और उनके काग़ज़ जोड़ते हैं। उनके पेज पर सवाल और जवाब नहीं दिखते।", docAssistantOpen: "खोलिए", docAssistantSend: "लिंक भेजिए",
     docTry: "मरीज़ की तरफ़ से देखिए", docTryAbout: "डेमो मरीज़ बनकर कुछ पूछिए, और यहाँ जवाब दीजिए।",
-    alertsAsk: "इस फ़ोन या कंप्यूटर पर सूचना दीजिए", alertsWhy: "मरीज़ के पूछने पर यहाँ सूचना आएगी, पेज बंद हो तब भी। सूचना में नाम या सवाल कभी नहीं दिखता।", alertsOn: "यहाँ सूचनाएँ चालू हैं।", alertsOff: "सूचनाएँ बंद कीजिए",
+    alertsHead: "मरीज़ पूछे तो आपको तुरंत पता चले", alertsAsk: "इस फ़ोन या कंप्यूटर पर सूचना दीजिए", alertsWhy: "मरीज़ के पूछने पर यहाँ सूचना आएगी, पेज बंद हो तब भी। सूचना में नाम या सवाल कभी नहीं दिखता।", alertsOn: "यहाँ सूचनाएँ चालू हैं।", alertsOff: "सूचनाएँ बंद कीजिए",
     alertsBlocked: "इस साइट की सूचनाएँ बंद हैं। ब्राउज़र की सेटिंग में इजाज़त दीजिए, फिर कोशिश कीजिए।", alertsIphone: "iPhone पर पहले Share दबाइए, फिर “Add to Home Screen”। वहाँ से Samjhe? खोलकर सूचनाएँ चालू कीजिए।", alertsNo: "इस ब्राउज़र में सूचना नहीं आ सकती। Chrome या iPhone पर Safari आज़माइए।",
     pasteLink: "या अपना निजी लिंक यहाँ डालिए", pasteOpen: "खोलिए",
 
@@ -177,15 +178,15 @@ const WORDS = {
     flow: [
       ["क्लिनिक उन्हें एक लिंक भेजता है", "न खाता, न पासवर्ड। लिंक उनके फ़ोन में रहता है, अगले सवाल के लिए भी।"],
       ["सवाल पहले उनके अपने डॉक्टर के पास जाता है", "डॉक्टर को अलर्ट मिलता है। वे सवाल अपनी भाषा में पढ़ते हैं, और साथ में मरीज़ की रिपोर्ट देखते हैं।"],
-      ["वे व्यस्त हों, तो उसी क्लिनिक के दूसरे डॉक्टर से पूछा जाता है", "डॉक्टर एक बटन दबाकर सवाल आगे भेजते हैं। वे कुछ न करें, तो थोड़ी देर बाद वह अपने-आप आगे जाता है।"],
-      ["वहाँ भी कोई ख़ाली न हो, तो क्लिनिक के बाहर के डॉक्टर से", "सिर्फ़ वे डॉक्टर जिनका रजिस्ट्रेशन जाँचा गया है, और तभी जब मरीज़ राज़ी हों। हाँ कहने से पहले उन्हें मरीज़ के बारे में कुछ नहीं दिखता।"],
+      ["वे व्यस्त हों, तो उसी क्लिनिक के दूसरे डॉक्टर से पूछा जाता है", "सिर्फ़ उसी तरह के डॉक्टर से: दिल का सवाल दिल के डॉक्टर के पास जाता है। डॉक्टर एक बटन दबाकर सवाल आगे भेजते हैं। वे कुछ न करें, तो थोड़ी देर बाद वह अपने-आप आगे जाता है।"],
+      ["वहाँ भी कोई ख़ाली न हो, तो क्लिनिक के बाहर के डॉक्टर से", "यहाँ भी उसी तरह के डॉक्टर, जिनकी जाँच हो चुकी है, और तभी जब मरीज़ राज़ी हों। हाँ कहने से पहले उन्हें मरीज़ के बारे में कुछ नहीं दिखता।"],
       ["फिर भी कोई न मिले, तो क्लिनिक से फ़ोन करने को कहा जाता है", "मरीज़ चाहें तो घरवालों को भी बताया जाता है। मरीज़ को एक बड़ा बटन दिखता है, जिससे क्लिनिक को फ़ोन लगता है।"],
     ],
     demoHears: "वे अपनी भाषा में सुनती हैं:",
     docGets: [
-      "मरीज़ अपनी भाषा में बोलकर पूछते हैं। आप सवाल अपनी भाषा में पढ़ते हैं, उनकी रिपोर्ट के साथ।",
-      "आप जवाब बोलते या लिखते हैं, और भेजने से पहले अनुवाद देखते हैं। फिर पढ़ते हैं कि मरीज़ ने क्या समझा।",
-      "आप व्यस्त हों, तो दूसरे डॉक्टर से पूछा जा सकता है। कोई ख़ाली न हो, तो क्लिनिक को बताया जाता है कि मरीज़ को फ़ोन करे।",
+      "मरीज़ अपनी भाषा में बोलकर पूछते हैं।",
+      "आप उसे अपनी भाषा में पढ़ते हैं, और बोलकर या लिखकर जवाब देते हैं।",
+      "आप व्यस्त हों, तो दूसरे डॉक्टर से पूछा जा सकता है।",
     ],
     // What visitors can use instead of inventing something: an answer, and saying it back right or wrong.
     docExample: "मैंने आपकी रिपोर्ट देखी है। आइबुप्रोफेन मत लीजिए, वह आपके गुर्दों को नुकसान पहुँचा सकती है। उसकी जगह, खाने के बाद पैरासिटामोल की एक गोली लीजिए।", docUseExample: "नमूने का जवाब लीजिए",
@@ -203,6 +204,7 @@ const WORDS = {
       answered: () => `मरीज़ जवाब सुनते हैं और दोहराते हैं। “${t("askUseReply")}” दबाइए, फिर “${t("send")}”। पहले नमूने में जान-बूझकर ग़लती है, ताकि आप देखें कि डॉक्टर उसे कैसे पकड़ते हैं।`,
       said_back: (name) => `डॉक्टर पढ़ते हैं कि ${name} ने क्या समझा। ग़लत हो, तो “${t("docAgain")}” दबाइए। सही हो, तो “${t("docRight")}”।`,
       again: () => `फिर से समझाइए, और आसान शब्दों में। फिर “${t("docCheck")}” दबाइए और भेजिए।`,
+      helped: () => `दूसरे डॉक्टर का काम पूरा हुआ। अब पहले डॉक्टर पढ़ सकते हैं कि जवाब किसने दिया और क्या बात हुई। “${t("seen")}” दबाइए। नीचे “${t("recordTitle")}” में हर क़दम का समय लिखा है।`,
       understood: () => `पूरा हुआ। डॉक्टर को पता है कि मरीज़ समझ गए। डॉक्टर व्यस्त हों तो क्या होता है, यह देखने के लिए “${t("askAnother")}” दबाइए, फिर से पूछिए, और डॉक्टर बनकर “${t("docBusy")}” दबाइए।`,
     },
 
@@ -221,15 +223,38 @@ const WORDS = {
     docNobody: (told) => `${{ "clinic,family": "कोई और डॉक्टर ख़ाली नहीं है। क्लिनिक और घरवालों को बता दिया है कि वे मरीज़ को फ़ोन करें।", clinic: "कोई और डॉक्टर ख़ाली नहीं है। क्लिनिक को बता दिया है कि वे मरीज़ को फ़ोन करें।", family: "कोई और डॉक्टर ख़ाली नहीं है। घरवालों को बता दिया है कि वे मरीज़ को फ़ोन करें।", "": "कोई और डॉक्टर ख़ाली नहीं है, और किसी को बताया नहीं जा सका। जवाब दीजिए, या क्लिनिक से मरीज़ को फ़ोन करवाइए।" }[told.join()]} आप अब भी जवाब दे सकते हैं।`,
     docBy: (name) => `यह सवाल अब ${name} के पास है।`, docByDone: (name) => `जवाब दिया: ${name}`, docOf: (name) => `${name} के मरीज़`, docClosed: "आपका काम पूरा हुआ, इसलिए उनके काग़ज़ फिर बंद हो गए।",
     docOffers: "दूसरे डॉक्टर के मरीज़ को मदद चाहिए", docOffer: (language, when) => `भाषा: ${language}। सवाल ${when} पूछा गया।`, docOffersWhy: "हाँ कहने के बाद ही आपको सवाल और रिपोर्ट दिखेंगे। फिर कोई और डॉक्टर इसे नहीं ले सकता।", docAccept: "हाँ, यह सवाल मुझे दीजिए",
-    docHelps: "दूसरे डॉक्टरों के मरीज़ों की मदद", docHelpsWhy: "जब कोई और डॉक्टर व्यस्त हों, तो आपसे पूछा जा सकता है। हाँ कहने से पहले मरीज़ के बारे में कुछ नहीं दिखता।", docHelpsOn: "चालू है। दूसरे डॉक्टर व्यस्त हों तो आपसे पूछा जा सकता है।", docHelpsStart: "हाँ, मुझसे पूछिए", docHelpsStop: "मुझसे मत पूछिए",
-    docWait: "अगर आप जवाब न दे पाएँ", docWaitWhy: "इतनी देर बाद दूसरे डॉक्टरों से पूछा जाता है, अगर मरीज़ इसके लिए राज़ी हैं। सिर्फ़ उनसे, जिनका रजिस्ट्रेशन हमने जाँचा है।", docMinutes: (n) => `${n} मिनट`,
+    docHelps: "दूसरे डॉक्टरों के मरीज़ों की मदद", docHelpsWhy: "जब आपकी ही तरह के कोई और डॉक्टर व्यस्त हों, तो आपसे पूछा जा सकता है। हाँ कहने से पहले मरीज़ के बारे में कुछ नहीं दिखता।", docHelpsOn: "चालू है। आपकी ही तरह के दूसरे डॉक्टर व्यस्त हों तो आपसे पूछा जा सकता है।", docHelpsStart: "हाँ, मुझसे पूछिए", docHelpsStop: "मुझसे मत पूछिए",
+    docWait: "अगर आप जवाब न दे पाएँ", docWaitWhy: "इतनी देर बाद आपकी ही तरह के दूसरे डॉक्टरों से पूछा जाता है, अगर मरीज़ इसके लिए राज़ी हैं। सिर्फ़ उनसे, जिनका रजिस्ट्रेशन हमने जाँचा है।", docMinutes: (n) => `${n} मिनट`,
     docSecond: "दूसरे डॉक्टर का पेज खोलिए", docBothSides: "मरीज़ और डॉक्टर, दोनों की स्क्रीन एक ही पेज पर देखिए",
+
+    specialties: { general: "सामान्य डॉक्टर", cardiology: "कार्डियोलॉजी (दिल)", chest: "रेस्पिरेटरी मेडिसिन (फेफड़े)", children: "पीडियाट्रिक्स (बच्चे)", diabetes: "एंडोक्राइनोलॉजी (शुगर, थायरॉइड)", ent: "ईएनटी (कान, नाक, गला)", eyes: "ऑप्थैल्मोलॉजी (आँखें)", kidneys: "नेफ्रोलॉजी (गुर्दे)", mind: "साइकियाट्री (मानसिक सेहत)", nerves: "न्यूरोलॉजी (दिमाग, नसें)", bones: "ऑर्थोपेडिक्स (हड्डी, जोड़)", skin: "डर्मेटोलॉजी (त्वचा)", stomach: "गैस्ट्रोएंटरोलॉजी (पेट, लिवर)", surgery: "जनरल सर्जरी", urine: "यूरोलॉजी (पेशाब, प्रोस्टेट)", women: "गायनेकोलॉजी (महिलाएँ, गर्भ)", cancer: "ऑन्कोलॉजी (कैंसर)", blood: "हेमेटोलॉजी (ख़ून)", joints: "रुमेटोलॉजी (गठिया)" },
+    iAmPatient: "मैं मरीज़ हूँ", iAmDoctor: "मैं डॉक्टर हूँ",
+    docNoSpecialty: "आप किस तरह के डॉक्टर हैं, यह अभी हमारी सूची में नहीं है। इसलिए आपके मरीज़ों के सवाल किसी और डॉक्टर को नहीं भेजे जाते। Samjhe? चलाने वाले से इसे जोड़ने को कहिए।",
+
+    joinTitle: "जुड़ने के लिए लिखिए", joinName: "आपका पूरा नाम, जैसा मेडिकल रजिस्टर में है", joinNumber: "रजिस्ट्रेशन नंबर", joinCouncil: "मेडिकल काउंसिल", joinCouncilHint: "जैसे, Telangana Medical Council",
+    joinSpecialty: "आप किस तरह के डॉक्टर हैं", joinChoose: "एक चुनिए", joinClinic: "क्लिनिक या अस्पताल", joinEmail: "आपका ईमेल", joinBadEmail: "ईमेल पूरा लिखिए, जैसे name@example.com।", teamEmail: "ईमेल, जो उन्होंने दिया", mailTitle: "ईमेल से भी बताइए", mailWhy: "कभी फ़ोन की सूचना छूट जाए, तो ईमेल रहेगा। ईमेल में मरीज़ का नाम या सवाल कभी नहीं होता।", mailSave: "सेव कीजिए", mailStop: "ईमेल बंद कीजिए", mailSent: (to) => `हमने ${to} पर एक ईमेल भेजा है। न दिखे तो स्पैम में देखिए।`, joinPhone: "आपका फ़ोन नंबर", joinSend: "मेरी जानकारी भेजिए", joinMissing: "हर लाइन भरिए।",
+    joinWaitTitle: "हम आपका रजिस्ट्रेशन जाँच रहे हैं", joinWait: "एक व्यक्ति मेडिकल रजिस्टर में आपका नाम देखता है, फिर आपके क्लिनिक को फ़ोन करता है। उसके बाद यह पेज अपने-आप खुल जाता है।", joinKeep: "इस पेज का लिंक सँभालकर रखिए। यह आपका निजी लिंक है, इसे किसी को मत दीजिए।", joinCopy: "मेरा लिंक सेव कीजिए",
+    tryTitle: "सिर्फ़ देखना चाहते हैं?", tryTeam: "देखिए, डॉक्टर की जाँच कैसे होती है",
+
+    teamTitle: "डॉक्टर", teamGate: "यह पेज डॉक्टरों की जाँच करने वाले के लिए है", teamGateWhy: "यह एक निजी लिंक से खुलता है, जो सिर्फ़ इस साइट के मालिक बना सकते हैं।", teamPractice: "बनावटी डॉक्टरों के साथ देखिए", teamMadeUp: "डेमो: ये डॉक्टर असली नहीं हैं।",
+    teamWaiting: (n) => (n ? `${n} की जाँच बाकी है` : "किसी की जाँच बाकी नहीं है।"), teamListed: "जाँचे हुए डॉक्टर", teamNone: "अभी कोई नहीं।", teamFind: "नाम, नंबर या क्लिनिक से खोजिए", teamNobody: (words) => `“${words}” नाम का कोई डॉक्टर नहीं मिला।`,
+    teamPhone: "फ़ोन नंबर, जो उन्होंने दिया", teamSpecialty: "विशेषज्ञता", teamRegister: "भारत का मेडिकल रजिस्टर खोलिए", teamFound: "यह नाम, नंबर और विशेषज्ञता मुझे मेडिकल रजिस्टर में मिल गई।", teamCalled: "क्लिनिक का नंबर मैंने ख़ुद ढूँढा, इस फ़ॉर्म से नहीं लिया। फ़ोन करने पर उन्होंने कहा कि इसी डॉक्टर ने जुड़ने को कहा है।",
+    teamLetIn: "इस डॉक्टर को आने दीजिए", teamRefuse: "मना कीजिए", teamSave: "विशेषज्ञता सेव कीजिए", teamCorrect: "विशेषज्ञता सुधारिए", teamNoSpecialty: "विशेषज्ञता नहीं लिखी, इसलिए सवाल आगे नहीं भेजे जाते",
+    teamClosed: "पेज बंद है", teamLink: "नया लिंक बनाइए", teamStop: "इस डॉक्टर का पेज बंद कीजिए", teamStart: "पेज फिर से खोलिए", teamLinkReady: "नया लिंक तैयार है। इसे सिर्फ़ उसी नंबर पर भेजिए जो आपने जाँचा है।",
+    teamSureLink: (name) => `${name} के लिए नया लिंक बनाएँ?`, teamSureLinkText: "डॉक्टर और असिस्टेंट के पुराने लिंक तुरंत बंद हो जाएँगे। मरीज़ों के लिंक चलते रहेंगे।",
+    teamSureStop: (name) => `${name} का पेज बंद करें?`, teamSureStopText: "वे कुछ पढ़ या जवाब नहीं दे पाएँगे। उनके पास रुके सवाल अभी दूसरे डॉक्टरों को जाएँगे, या क्लिनिक से फ़ोन करने को कहा जाएगा।",
+    teamSureRefuse: (name) => `${name} को मना करें?`, teamSureRefuseText: "उनकी जानकारी मिटा दी जाएगी, और उनका लिंक कभी नहीं चलेगा।",
+    teamHistory: { asked: "जुड़ने को कहा", checked: "जाँच हुई", link: "नया लिंक बना", stopped: "पेज बंद हुआ", started: "पेज फिर खुला" },
+
+    recordTitle: "अब तक जो-जो हुआ", recordAdded: "मरीज़ को जोड़ा गया", noteLabel: "नोट लिखिए", noteFor: "उनके अपने डॉक्टर के लिए नोट लिखिए", noteHint: "जैसे: वे कहती हैं कि रात 8 बजे आइबुप्रोफ़ेन ली", noteSave: "अपने नाम से जोड़िए", noteWhy: "साथ में आपका नाम, रजिस्ट्रेशन नंबर और समय लिखा जाता है। नोट बाद में बदला नहीं जा सकता।",
+    unseen: "दूसरे डॉक्टर ने आपके मरीज़ की मदद की है। क्या बात हुई, पढ़िए, फिर “देख लिया” दबाइए।", unseenRow: "दूसरे डॉक्टर ने मदद की है। पढ़ लीजिए।", seen: "देख लिया",
+    record: { asked: "मरीज़ ने पूछा", alerted: "उनके डॉक्टर को अलर्ट गया", busy: "व्यस्त थे, सवाल आगे भेजा", silent: "समय पर जवाब नहीं आया", closed: "इन डॉक्टर का पेज बंद हुआ", gave_back: "सवाल वापस किया", passed_own: "सवाल मरीज़ के अपने डॉक्टर के पास वापस गया", passed_clinic: "क्लिनिक में इसी तरह के दूसरे डॉक्टरों से पूछा गया", passed_all: "क्लिनिक के बाहर इसी तरह के डॉक्टरों से पूछा गया", passed_nobody: "कोई डॉक्टर ख़ाली नहीं था", accepted: "सवाल लिया", papers: "काग़ज़ स्क्रीन पर दिखे", answered: "जवाब दिया", heard: "जवाब मरीज़ को पढ़कर सुनाया गया", garbled: "आवाज़ साफ़ नहीं थी, इसलिए मरीज़ को जवाब नहीं सुनाया गया", said_back: "मरीज़ ने अपने शब्दों में बताया", agreed: "पक्का किया कि मरीज़ समझ गए", told_clinic: "क्लिनिक से फ़ोन करने को कहा गया", told_family: "घरवालों से फ़ोन करने को कहा गया", called: "क्लिनिक ने बताया कि फ़ोन कर दिया", seen: "दूसरे डॉक्टर ने जो किया, वह पढ़ा", note: "नोट" },
 
     // Calls, for the clinic and the family.
     clinicPhone: "मरीज़ का फ़ोन नंबर", clinicPhoneHint: "कोई डॉक्टर जवाब न दे, तो फ़ोन करने के लिए", clinicBadPhone: "फ़ोन नंबर अंकों में लिखिए।", clinicShare: "मरीज़ राज़ी हैं कि अगर उनके डॉक्टर व्यस्त हों, तो दूसरे डॉक्टर ये काग़ज़ देखकर जवाब दे सकते हैं। सिर्फ़ वे डॉक्टर, जिनका रजिस्ट्रेशन हमने जाँचा है।",
     clinicCalls: "इन मरीज़ों को फ़ोन कीजिए", clinicCallWhy: (when) => `इन्होंने ${when} डॉक्टर से कुछ पूछा। अभी तक जवाब नहीं मिला।`, clinicCall: (number) => `फ़ोन कीजिए: ${number}`, clinicNoNumber: "फ़ोन नंबर नहीं लिखा गया था।", clinicCalled: "मैंने फ़ोन कर लिया",
     clinicNumber: "क्लिनिक का फ़ोन नंबर", clinicNumberWhy: "जब कोई डॉक्टर ख़ाली न हो, तो मरीज़ को इस नंबर पर फ़ोन करने का बटन मिलता है।", clinicNumberSave: "नंबर सेव कीजिए", clinicNumberSaved: "नंबर सेव हो गया।",
-    clinicAlertsWhy: "जब किसी मरीज़ को फ़ोन करना हो, तो यह फ़ोन या कंप्यूटर आपको बताता है, पेज बंद हो तब भी। सूचना में नाम कभी नहीं दिखता।",
+    clinicAlertsHead: "किसी मरीज़ को फ़ोन करना हो तो तुरंत पता चले", clinicAlertsWhy: "जब किसी मरीज़ को फ़ोन करना हो, तो यह फ़ोन या कंप्यूटर आपको बताता है, पेज बंद हो तब भी। सूचना में नाम कभी नहीं दिखता।",
     clinicFamily: "घरवालों के लिए लिंक", clinicFamilyAbout: "मरीज़ चाहें, तो जवाब न मिलने पर उनके बेटे या बेटी को बताया जा सकता है। उन्हें सवाल, जवाब या काग़ज़ कभी नहीं दिखते।",
     familyTitle: (name) => `${name} को फ़ोन करने की ज़रूरत हुई, तो हम आपको बताएँगे`, familyFine: "आपको सिर्फ़ यह दिखता है कि फ़ोन करना है या नहीं। सवाल, जवाब या काग़ज़ कभी नहीं दिखते।", familyNone: "अभी फ़ोन करने की ज़रूरत नहीं है।",
     familyCall: (name) => `${name} को अभी फ़ोन कीजिए`, familyCallWhy: (when) => `उन्होंने ${when} डॉक्टर से कुछ पूछा। अभी तक जवाब नहीं मिला।`, familyAlertsWhy: "जब कोई डॉक्टर जवाब न दे, तो यह फ़ोन आपको बताता है, पेज बंद हो तब भी।",
@@ -354,7 +379,7 @@ const WORDS = {
 
     // The doctor's page.
     tryDoctor: "Try the doctor’s page", doctorAnswered: "The doctor answered their question.", askedWaiting: "The doctor has not answered their question yet.",
-    docTitle: "Your patients’ questions", docInvited: "For doctors and clinics", docWhy: "There is no sign-up. A doctor gets a private link only after their registration number has been checked in the medical register. The doctor’s page then gives the assistant a link. No real clinic uses this site yet.", docPractice: "Try it as a demo doctor", docPracticeClinic: "Try it as a demo clinic",
+    docTitle: "Your patients’ questions", docInvited: "For doctors and clinics", docWhy: "A person checks every doctor before their page opens. They look up the registration number in the medical register, then phone the clinic. No real clinic uses this site yet.", docPractice: "Try it as a demo doctor", docPracticeClinic: "Try it as a demo clinic",
     docNone: "No questions yet. They appear here by themselves.", docWaiting: (n) => `${n} waiting`,
     docWords: (language) => `Their words, in ${language}`, docUntranslated: "This could not be translated. These are the patient’s own words.", docLost: "The translation may have lost a number, a time, or “before” or “after”. If you are not sure, ask the patient again.",
     docSpeak: "Speak your answer", docStop: "Finish", docCheck: "Check the translation", docWorking: "Translating…",
@@ -379,7 +404,7 @@ const WORDS = {
     docPapers: "Their papers", docNoPapers: "The clinic added no papers.", docBefore: "Asked before", docPdf: "PDF file", docBig: "Open in a new tab",
     docAssistant: "Your assistant’s page", docAssistantAbout: "Your assistant adds patients and their papers there. Their page does not show the questions or answers.", docAssistantOpen: "Open it", docAssistantSend: "Send the link",
     docTry: "See the patient’s side", docTryAbout: "Ask something as a made-up patient, and answer it here.",
-    alertsAsk: "Alert me on this device", alertsWhy: "When a patient asks, this device tells you, even when the page is closed. The alert never shows a name or the question.", alertsOn: "Alerts are on for this device.", alertsOff: "Turn alerts off",
+    alertsHead: "Know at once when a patient asks", alertsAsk: "Alert me on this device", alertsWhy: "When a patient asks, this device tells you, even when the page is closed. The alert never shows a name or the question.", alertsOn: "Alerts are on for this device.", alertsOff: "Turn alerts off",
     alertsBlocked: "Alerts are blocked for this site. Allow notifications in the browser’s settings, then try again.", alertsIphone: "On an iPhone, first tap Share, then “Add to Home Screen”. Open Samjhe? from there and turn alerts on.", alertsNo: "This browser cannot receive alerts. Try Chrome, or Safari on an iPhone.",
     pasteLink: "Or paste your private link here", pasteOpen: "Open",
 
@@ -394,15 +419,15 @@ const WORDS = {
     flow: [
       ["The clinic sends her a link", "No sign-up and no password. The link stays on her phone, for the next question too."],
       ["Her own doctor gets the question first", "The doctor gets an alert, and reads the question in their own language with her reports beside it."],
-      ["Busy? Another doctor in the same clinic is asked", "The doctor passes it on with one tap. If they do nothing, it moves on by itself after a few minutes."],
-      ["Nobody free there? A doctor outside the clinic is asked", "Only a registered doctor, and only if she agreed. They see nothing about her until they accept."],
+      ["Busy? Another doctor in the same clinic is asked", "Only one of the same specialty: a heart question goes to a heart doctor. The doctor passes it on with one tap. If they do nothing, it moves on by itself after a few minutes."],
+      ["Nobody free there? A doctor outside the clinic is asked", "Again the same specialty, a checked doctor, and only if she agreed. They see nothing about her until they accept."],
       ["Still nobody? The clinic is asked to call her", "Her family is told too, if she wants. She gets one big button that calls the clinic."],
     ],
     demoHears: "She hears it in Telugu:",
     docGets: [
-      "Your patients ask by voice, in their own language. You read the question in yours, beside their reports.",
-      "You speak or type the answer, and check the translation before it is sent. Then you read what the patient understood.",
-      "If you are busy, another doctor can be asked. If nobody is free, your clinic is told to call the patient.",
+      "Your patients ask by voice, in their own language.",
+      "You read it in yours, and answer by speaking or typing.",
+      "If you are busy, another doctor can be asked.",
     ],
     // What visitors can use instead of inventing something: an answer, and saying it back right or wrong.
     docExample: "I have read your reports. Do not take ibuprofen. It can harm your kidneys. Take one paracetamol tablet after food instead.", docUseExample: "Use an example answer",
@@ -420,6 +445,7 @@ const WORDS = {
       answered: () => `The patient hears the answer and says it back. Press “${t("askUseReply")}”, then “${t("send")}”. The first one has a mistake on purpose, so you can see the doctor catch it.`,
       said_back: (name) => `The doctor reads what ${name} understood. If it is wrong, press “${t("docAgain")}”. If it is right, press “${t("docRight")}”.`,
       again: () => `Now explain it again in simpler words. Then press “${t("docCheck")}” and send it.`,
+      helped: () => `The second doctor is done, and the first doctor can read who answered and what was said. Press “${t("seen")}”. “${t("recordTitle")}” below shows every step with its time.`,
       understood: () => `Done. The doctor knows that the patient understood. To see what happens when a doctor is busy, press “${t("askAnother")}”, ask again, and then press “${t("docBusy")}” as the doctor.`,
     },
 
@@ -434,19 +460,46 @@ const WORDS = {
     keepTitle: "Put this on your phone", keepWhy: "You get an icon that opens this page. There is no link or password to remember.", keepButton: "Put it on this phone",
     keepIphone: "In Safari, tap the Share button, then “Add to Home Screen”, then “Add”.", keepOther: "Open the browser’s menu, then tap “Add to Home screen”.", keepDone: "Look for the new icon on the home screen.", keepForget: "Forget me on this phone",
     answerAlerts: "Tell me when the answer comes", answerAlertsOn: "This phone will tell you when the answer comes.",
-    docBusy: "I’m busy, pass it on", docPassed: "Other doctors are being asked. You can still answer.",
+    docBusy: "I’m busy, pass it on", docPassed: "Other doctors of your specialty are being asked. You can still answer.",
     docNobody: (told) => `${{ "clinic,family": "No other doctor is free. The clinic and the family have been asked to call the patient.", clinic: "No other doctor is free. The clinic has been asked to call the patient.", family: "No other doctor is free. The family has been asked to call the patient.", "": "No other doctor is free, and nobody could be told. Please answer, or have the clinic call the patient." }[told.join()]} You can still answer.`,
     docBy: (name) => `${start(name)} is answering this.`, docByDone: (name) => `Answered by ${name}`, docOf: (name) => `Patient of ${name}`, docClosed: "Their papers are closed again, because your part is done.",
     docOffers: "Another doctor’s patient needs help", docOffer: (language, when) => `Speaks ${language}. Asked ${when}.`, docOffersWhy: "Accept to see the question and the reports. After that, no other doctor can take it.", docAccept: "I will answer",
-    docHelps: "Help other doctors’ patients", docHelpsWhy: "When another doctor is busy, you may be asked. You see nothing about the patient until you accept.", docHelpsOn: "On. You may be asked when another doctor is busy.", docHelpsStart: "I can help", docHelpsStop: "Stop asking me",
-    docWait: "If you do not answer", docWaitWhy: "Other checked doctors are asked after this time, if the patient agreed to that.", docMinutes: (n) => `${n} minutes`,
+    docHelps: "Help other doctors’ patients", docHelpsWhy: "When another doctor of your specialty is busy, you may be asked. You see nothing about the patient until you accept.", docHelpsOn: "On. You may be asked when another doctor of your specialty is busy.", docHelpsStart: "I can help", docHelpsStop: "Stop asking me",
+    docWait: "If you do not answer", docWaitWhy: "Other checked doctors of your specialty are asked after this time, if the patient agreed to that.", docMinutes: (n) => `${n} minutes`,
     docSecond: "Open the second doctor", docBothSides: "See both sides on one page",
+
+    // Which kind of doctor. The codes are the server's own list.
+    specialties: { general: "General doctor", cardiology: "Cardiology (heart)", chest: "Respiratory medicine (lungs)", children: "Paediatrics (children)", diabetes: "Endocrinology (diabetes, thyroid)", ent: "ENT (ear, nose, throat)", eyes: "Ophthalmology (eyes)", kidneys: "Nephrology (kidneys)", mind: "Psychiatry (mental health)", nerves: "Neurology (brain, nerves)", bones: "Orthopaedics (bones, joints)", skin: "Dermatology (skin)", stomach: "Gastroenterology (stomach, liver)", surgery: "General surgery", urine: "Urology (urine, prostate)", women: "Gynaecology (women, pregnancy)", cancer: "Oncology (cancer)", blood: "Haematology (blood)", joints: "Rheumatology (arthritis)" },
+    iAmPatient: "I am a patient", iAmDoctor: "I am a doctor",
+    docNoSpecialty: "Your specialty is not on our list yet, so your patients’ questions are never passed on to another doctor. Ask the person who runs Samjhe? to add it.",
+
+    // A doctor asks to join.
+    joinTitle: "Ask to join", joinName: "Your full name, as in the medical register", joinNumber: "Registration number", joinCouncil: "Medical council", joinCouncilHint: "For example, Telangana Medical Council",
+    joinSpecialty: "Your specialty", joinChoose: "Choose one", joinClinic: "Clinic or hospital", joinEmail: "Your email", joinBadEmail: "Write the whole email address, like name@example.com.", teamEmail: "Email they gave", mailTitle: "Email me too", mailWhy: "In case you miss an alert on your phone. The email never says who the patient is or what they asked.", mailSave: "Save", mailStop: "Stop the emails", mailSent: (to) => `We sent a first email to ${to}. If you cannot see it, look in spam.`, joinPhone: "Your phone number", joinSend: "Send my details", joinMissing: "Please fill in every line.",
+    joinWaitTitle: "We are checking your registration", joinWait: "A person looks you up in the medical register, then phones your clinic. After that, this page opens by itself.", joinKeep: "Save this page’s link. It is your private way in, so do not share it.", joinCopy: "Save my link",
+    tryTitle: "Only want to look around?", tryTeam: "See how a doctor is checked",
+
+    // The page of the person who checks the doctors.
+    teamTitle: "Doctors", teamGate: "This page is for the person who checks doctors", teamGateWhy: "It opens with a private link that only the owner of this site can make.", teamPractice: "Look at it with made-up doctors", teamMadeUp: "Demo: these doctors are made up.",
+    teamWaiting: (n) => (n ? `${n} waiting to be checked` : "Nobody is waiting to be checked."), teamListed: "Doctors who were let in", teamNone: "Nobody yet.", teamFind: "Find a doctor by name, number or clinic", teamNobody: (words) => `No doctor matches “${words}”.`,
+    teamPhone: "Phone number they gave", teamSpecialty: "Specialty", teamRegister: "Open India’s medical register", teamFound: "I found this name, number and specialty in the medical register.", teamCalled: "I found the clinic’s number myself, not from this form. I phoned, and they said this doctor did ask to join.",
+    teamLetIn: "Let this doctor in", teamRefuse: "Refuse", teamSave: "Save the specialty", teamCorrect: "Correct the specialty", teamNoSpecialty: "No specialty yet, so questions are not passed on",
+    teamClosed: "Page closed", teamLink: "Make a new link", teamStop: "Close this doctor’s page", teamStart: "Open the page again", teamLinkReady: "The new link is ready. Send it only to the number you checked.",
+    teamSureLink: (name) => `Make a new link for ${name}?`, teamSureLinkText: "The old links of the doctor and the assistant stop working at once. Patients keep theirs.",
+    teamSureStop: (name) => `Close the page of ${name}?`, teamSureStopText: "They can no longer read or answer anything. Questions that wait for them go to other doctors now, or their clinic is asked to call.",
+    teamSureRefuse: (name) => `Refuse ${name}?`, teamSureRefuseText: "Their details are deleted, and their link will never work.",
+    teamHistory: { asked: "Asked to join", checked: "Checked", link: "New link made", stopped: "Page closed", started: "Page opened again" },
+
+    // Everything that happened with one patient.
+    recordTitle: "Everything that happened", recordAdded: "Patient added", noteLabel: "Add a note", noteFor: "Add a note for their own doctor", noteHint: "For example: she says she took ibuprofen at 8 PM", noteSave: "Sign and add", noteWhy: "Your name, your registration number and the time are added. A note cannot be changed later.",
+    unseen: "Another doctor helped your patient. Read what was said, then press “Seen”.", unseenRow: "Another doctor helped. Please read it.", seen: "Seen",
+    record: { asked: "The patient asked", alerted: "Their doctor got an alert", busy: "Busy, so passed it on", silent: "No answer in time", closed: "This doctor’s page was closed", gave_back: "Gave the question back", passed_own: "The question went back to the patient’s own doctor", passed_clinic: "Doctors of the same specialty in the clinic were asked", passed_all: "Doctors of the same specialty outside the clinic were asked", passed_nobody: "No doctor was free", accepted: "Took the question", papers: "Was shown the papers", answered: "Answered", heard: "The answer was read aloud to the patient", garbled: "The voice was not clear, so the patient did not hear the answer", said_back: "The patient said it back", agreed: "Confirmed that the patient understood", told_clinic: "The clinic was asked to call", told_family: "The family was asked to call", called: "The clinic said that it has called", seen: "Read what the other doctor did", note: "Note" },
 
     // Calls, for the clinic and the family.
     clinicPhone: "Patient’s phone number", clinicPhoneHint: "To call them if no doctor answers", clinicBadPhone: "Write the phone number in digits.", clinicShare: "If their doctor is busy, another checked doctor may see these papers and answer.",
     clinicCalls: "Please call these patients", clinicCallWhy: (when) => `Asked a doctor something ${when}. Nobody has answered yet.`, clinicCall: (number) => `Call ${number}`, clinicNoNumber: "No phone number was saved.", clinicCalled: "I have called",
     clinicNumber: "The clinic’s phone number", clinicNumberWhy: "When no doctor is free, patients get a button that calls it.", clinicNumberSave: "Save the number", clinicNumberSaved: "Saved.",
-    clinicAlertsWhy: "When a patient needs a call, this device tells you, even when the page is closed. The alert never shows a name.",
+    clinicAlertsHead: "Know at once when a patient needs a call", clinicAlertsWhy: "When a patient needs a call, this device tells you, even when the page is closed. The alert never shows a name.",
     clinicFamily: "Link for the family", clinicFamilyAbout: "If the patient wants, a son or daughter can be told when nobody has answered. They never see the question, the answer or the papers.",
     familyTitle: (name) => `We tell you if ${name} needs a call`, familyFine: "You see only whether a call is needed, never the question, the answer or the papers.", familyNone: "No call is needed now.",
     familyCall: (name) => `Please call ${name} now`, familyCallWhy: (when) => `They asked a doctor something ${when}. Nobody has answered yet.`, familyAlertsWhy: "When nobody answers, this phone tells you, even when this page is closed.",
@@ -538,8 +591,9 @@ const WORDS = {
       other: "ఈ బ్రౌజర్‌లో రికార్డ్ చేయడం కుదరదు. కింద జవాబు టైప్ చేయండి.",
     },
     errors: {
+      not_checked: "మీ రిజిస్ట్రేషన్ ఇంకా సరిచూడలేదు.", stopped: "ఈ డాక్టర్ పేజీ మూసేశారు. మీ క్లినిక్‌లో Samjhe? నడిపే వారిని అడగండి.", away: "ఈ డాక్టర్ ఇప్పుడు ఇక్కడ జవాబివ్వడం లేదు. మీ క్లినిక్‌కి ఫోన్ చేయండి.", no_doctor: "ఈ డాక్టర్ ఇప్పుడు జాబితాలో లేరు.", joins: "చేరడానికి చాలామంది అడిగారు. రేపు మళ్ళీ ప్రయత్నించండి.", both: "ముందు రెండూ సరిచూసి, తర్వాత రెండిటికీ టిక్ పెట్టండి.", let_in: "ఈ డాక్టర్‌ని ఇప్పటికే రానిచ్చారు. దానికి బదులు వారి పేజీ మూసేయండి.",
       taken: "వేరే డాక్టర్ ఇప్పటికే దీనికి జవాబిస్తున్నారు.",
-      agree: "పేషెంట్ పేరు రాసి, ఒప్పుకుంటారా అని వారిని అడగండి.", patient: "ఈ పేషెంట్ వివరాలు ఇప్పుడు ఇక్కడ లేవు.", big_report: "ఒక ఫైల్ 5 MB కన్నా పెద్దది. దాని ఫోటో తీయండి.", many_reports: "ఒక పేషెంట్‌కి ఎక్కువలో ఎక్కువ 12 ఫైళ్లు ఉండవచ్చు.", no_space: "రిపోర్టులకు చోటు లేదు. అవసరం లేని పేషెంట్లను తీసేయండి.", store: "సేవ్ చేసిన వివరాలు ఇప్పుడు తెరుచుకోవడం లేదు. ఒక నిమిషం తర్వాత ప్రయత్నించండి.", alerts: "ఈ బ్రౌజర్‌కి అలర్ట్‌లు రావు. Chrome లేదా iPhone లో Safari వాడండి.", phones: "ఇప్పటికే 5 చోట్ల అలర్ట్‌లు ఆన్‌లో ఉన్నాయి. ముందు ఒక చోట ఆపండి.", alerts_failed: "మొదటి అలర్ట్ చేరలేదు. మళ్ళీ ప్రయత్నించండి.",
+      agree: "పేషెంట్ పేరు రాసి, ఒప్పుకుంటారా అని వారిని అడగండి.", patient: "ఈ పేషెంట్ వివరాలు ఇప్పుడు ఇక్కడ లేవు.", big_report: "ఒక ఫైల్ 5 MB కన్నా పెద్దది. దాని ఫోటో తీయండి.", many_reports: "ఒక పేషెంట్‌కి ఎక్కువలో ఎక్కువ 12 ఫైళ్లు ఉండవచ్చు.", no_space: "రిపోర్టులకు చోటు లేదు. అవసరం లేని పేషెంట్లను తీసేయండి.", store: "సేవ్ చేసిన వివరాలు ఇప్పుడు తెరుచుకోవడం లేదు. ఒక నిమిషం తర్వాత ప్రయత్నించండి.", alerts: "ఈ బ్రౌజర్‌కి అలర్ట్‌లు రావు. Chrome లేదా iPhone లో Safari వాడండి.", phones: "ఇప్పటికే 5 చోట్ల అలర్ట్‌లు ఆన్‌లో ఉన్నాయి. ముందు ఒక చోట ఆపండి.", mail_failed: "మొదటి ఈమెయిల్ పంపలేకపోయాం. అడ్రస్ చూసి మళ్ళీ ప్రయత్నించండి.", mail_demo: "డెమో నుండి ఈమెయిల్స్ వెళ్ళవు.", alerts_failed: "మొదటి అలర్ట్ చేరలేదు. మళ్ళీ ప్రయత్నించండి.",
       pass: "ఈ లింక్ పనిచేయదు. కొత్త లింక్ అడగండి.", gone: "ఈ ప్రశ్న ఇక్కడ లేదు. మళ్ళీ అడగండి.", again: "వేరొకరు దీన్ని ఇప్పుడే మార్చారు. మళ్ళీ ప్రయత్నించండి.", done: "ఈ ప్రశ్న ముగిసింది.", nothing: "ఏమీ వినిపించలేదు. మళ్ళీ చెప్పండి.", full: "చాలా ప్రశ్నలు ఉన్నాయి. డాక్టర్‌కి ఫోన్ చేయండి.", translate: "ఇది అనువాదం కాలేదు. వేరే మాటల్లో చెప్పండి.",
       today: "ఈ రోజు ఉచిత పరిమితి అయిపోయింది. రాత్రి 12 గంటలకు (భారత సమయం) మళ్ళీ మొదలవుతుంది.",
       visitor: "ఈ కనెక్షన్‌కి ఈ గంట పరిమితి అయిపోయింది. వచ్చే గంటలో మళ్ళీ ప్రయత్నించండి.",
@@ -583,7 +637,7 @@ const WORDS = {
 
     // The doctor's page.
     tryDoctor: "డాక్టర్ పేజీ చూడండి", doctorAnswered: "వారి ప్రశ్నకు డాక్టర్ జవాబు ఇచ్చారు.", askedWaiting: "వారి ప్రశ్నకు డాక్టర్ ఇంకా జవాబు ఇవ్వలేదు.",
-    docTitle: "మీ పేషెంట్ల ప్రశ్నలు", docInvited: "డాక్టర్లు, క్లినిక్‌ల కోసం", docWhy: "ఇక్కడ సైన్-అప్ లేదు. మెడికల్ రిజిస్టర్‌లో రిజిస్ట్రేషన్ నంబర్ చూసిన తర్వాతే డాక్టర్‌కి ప్రైవేట్ లింక్ ఇస్తాం. అసిస్టెంట్‌కి లింక్ డాక్టర్ పేజీ నుంచి వస్తుంది. ప్రస్తుతం ఏ నిజమైన క్లినిక్ ఈ సైట్ వాడటం లేదు.", docPractice: "డెమో డాక్టర్‌గా ప్రయత్నించి చూడండి", docPracticeClinic: "డెమో క్లినిక్‌గా ప్రయత్నించి చూడండి",
+    docTitle: "మీ పేషెంట్ల ప్రశ్నలు", docInvited: "డాక్టర్లు, క్లినిక్‌ల కోసం", docWhy: "ప్రతి డాక్టర్ పేజీ తెరిచే ముందు ఒకరు వారిని సరిచూస్తారు. మెడికల్ రిజిస్టర్‌లో రిజిస్ట్రేషన్ నంబర్ చూసి, తర్వాత క్లినిక్‌కి ఫోన్ చేస్తారు. ఇంకా ఏ నిజమైన క్లినిక్ ఈ సైట్ వాడటం లేదు.", docPractice: "డెమో డాక్టర్‌గా ప్రయత్నించి చూడండి", docPracticeClinic: "డెమో క్లినిక్‌గా ప్రయత్నించి చూడండి",
     docNone: "ఇంకా ప్రశ్నలు లేవు. అవి ఇక్కడ వాటంతట అవే కనిపిస్తాయి.", docWaiting: (n) => (n === 1 ? "1 ప్రశ్న ఉంది" : `${n} ప్రశ్నలు ఉన్నాయి`),
     docWords: (language) => `వారి మాటలు (${language})`, docUntranslated: "ఇది అనువాదం కాలేదు. ఇవి పేషెంట్ సొంత మాటలు.", docLost: "అనువాదంలో ఒక సంఖ్య, సమయం, “ముందు” లేదా “తర్వాత” తప్పిపోయి ఉండవచ్చు. మీకు కచ్చితంగా తెలియకపోతే, పేషెంట్‌ని మళ్ళీ అడగండి.",
     docSpeak: "మాట్లాడి జవాబు ఇవ్వండి", docStop: "పూర్తయింది", docCheck: "అనువాదం చూడండి", docWorking: "అనువాదం అవుతోంది…",
@@ -608,7 +662,7 @@ const WORDS = {
     docPapers: "వారి కాగితాలు", docNoPapers: "క్లినిక్ కాగితాలు చేర్చలేదు.", docBefore: "ఇంతకు ముందు అడిగినవి", docPdf: "PDF ఫైల్", docBig: "కొత్త ట్యాబ్‌లో తెరవండి",
     docAssistant: "మీ అసిస్టెంట్ పేజీ", docAssistantAbout: "మీ అసిస్టెంట్ అక్కడ పేషెంట్ల వివరాలు, కాగితాలు పెడతారు. అసిస్టెంట్ పేజీలో ప్రశ్నలు, జవాబులు కనిపించవు.", docAssistantOpen: "తెరవండి", docAssistantSend: "లింక్ పంపండి",
     docTry: "పేషెంట్‌కి ఎలా కనిపిస్తుందో చూడండి", docTryAbout: "కల్పిత పేషెంట్‌లా ఏదైనా అడగండి, ఇక్కడ జవాబివ్వండి.",
-    alertsAsk: "ఈ ఫోన్ లేదా కంప్యూటర్‌లో అలర్ట్ ఇవ్వండి", alertsWhy: "పేషెంట్ అడిగినప్పుడు ఇక్కడ అలర్ట్ వస్తుంది, పేజీ మూసి ఉన్నా సరే. అలర్ట్‌లో పేరు గానీ ప్రశ్న గానీ కనిపించదు.", alertsOn: "ఇక్కడ అలర్ట్‌లు ఆన్‌లో ఉన్నాయి.", alertsOff: "అలర్ట్‌లు ఆపేయండి",
+    alertsHead: "పేషెంట్ అడిగితే మీకు వెంటనే తెలుస్తుంది", alertsAsk: "ఈ ఫోన్ లేదా కంప్యూటర్‌లో అలర్ట్ ఇవ్వండి", alertsWhy: "పేషెంట్ అడిగినప్పుడు ఇక్కడ అలర్ట్ వస్తుంది, పేజీ మూసి ఉన్నా సరే. అలర్ట్‌లో పేరు గానీ ప్రశ్న గానీ కనిపించదు.", alertsOn: "ఇక్కడ అలర్ట్‌లు ఆన్‌లో ఉన్నాయి.", alertsOff: "అలర్ట్‌లు ఆపేయండి",
     alertsBlocked: "ఈ సైట్ అలర్ట్‌లు బ్లాక్ అయ్యాయి. బ్రౌజర్ సెట్టింగ్స్‌లో అనుమతి ఇచ్చి మళ్ళీ ప్రయత్నించండి.", alertsIphone: "iPhone లో ముందు Share నొక్కి, “Add to Home Screen” నొక్కండి. అక్కడి నుంచి Samjhe? తెరిచి అలర్ట్‌లు ఆన్ చేయండి.", alertsNo: "ఈ బ్రౌజర్‌కి అలర్ట్‌లు రావు. Chrome లేదా iPhone లో Safari వాడండి.",
     pasteLink: "లేదా మీ ప్రైవేట్ లింక్ ఇక్కడ పెట్టండి", pasteOpen: "తెరవండి",
 
@@ -623,15 +677,15 @@ const WORDS = {
     flow: [
       ["క్లినిక్ ఆమెకు ఒక లింక్ పంపుతుంది", "సైన్-అప్ లేదు, పాస్‌వర్డ్ లేదు. లింక్ ఆమె ఫోన్‌లోనే ఉంటుంది, తర్వాతి ప్రశ్నకి కూడా."],
       ["ప్రశ్న ముందు ఆమె సొంత డాక్టర్‌కి వెళ్తుంది", "డాక్టర్‌కి అలర్ట్ వస్తుంది. ప్రశ్నను తన భాషలో చదువుతారు, పక్కనే ఆమె రిపోర్టులు చూస్తారు."],
-      ["ఆ డాక్టర్ బిజీగా ఉంటే, అదే క్లినిక్‌లో వేరే డాక్టర్‌ని అడుగుతాం", "డాక్టర్ ఒక్క బటన్‌తో ప్రశ్నను పంపిస్తారు. ఏమీ చేయకపోతే, కొన్ని నిమిషాల తర్వాత అదే ముందుకు వెళ్తుంది."],
-      ["అక్కడ ఎవరూ ఖాళీగా లేకపోతే, క్లినిక్ బయటి డాక్టర్‌ని అడుగుతాం", "రిజిస్ట్రేషన్ సరిచూసిన డాక్టర్లు మాత్రమే, అదీ ఆమె ఒప్పుకుంటేనే. సరే అనే వరకు వారికి ఆమె గురించి ఏమీ కనిపించదు."],
+      ["ఆ డాక్టర్ బిజీగా ఉంటే, అదే క్లినిక్‌లో వేరే డాక్టర్‌ని అడుగుతాం", "అదే రకం డాక్టర్‌ని మాత్రమే: గుండె ప్రశ్న గుండె డాక్టర్‌కే వెళ్తుంది. డాక్టర్ ఒక్క బటన్‌తో ప్రశ్నను పంపిస్తారు. ఏమీ చేయకపోతే, కొన్ని నిమిషాల తర్వాత అదే ముందుకు వెళ్తుంది."],
+      ["అక్కడ ఎవరూ ఖాళీగా లేకపోతే, క్లినిక్ బయటి డాక్టర్‌ని అడుగుతాం", "ఇక్కడ కూడా అదే రకం, సరిచూసిన డాక్టర్లు మాత్రమే, అదీ ఆమె ఒప్పుకుంటేనే. సరే అనే వరకు వారికి ఆమె గురించి ఏమీ కనిపించదు."],
       ["అప్పటికీ ఎవరూ లేకపోతే, ఫోన్ చేయమని క్లినిక్‌కి చెప్తాం", "ఆమె కోరుకుంటే ఇంట్లో వాళ్ళకి కూడా చెప్తాం. క్లినిక్‌కి ఫోన్ చేసే ఒక పెద్ద బటన్ ఆమెకి కనిపిస్తుంది."],
     ],
     demoHears: "ఆమె తన భాషలో వింటుంది:",
     docGets: [
-      "పేషెంట్లు తమ భాషలో మాట్లాడి అడుగుతారు. మీరు ప్రశ్నను మీ భాషలో, వారి రిపోర్టుల పక్కనే చదువుతారు.",
-      "మీరు జవాబును చెప్తారు లేదా టైప్ చేస్తారు, పంపే ముందు అనువాదాన్ని చూస్తారు. తర్వాత పేషెంట్‌కి ఏం అర్థమైందో చదువుతారు.",
-      "మీరు బిజీగా ఉంటే వేరే డాక్టర్‌ని అడగవచ్చు. ఎవరూ ఖాళీగా లేకపోతే, పేషెంట్‌కి ఫోన్ చేయమని క్లినిక్‌కి చెప్తాం.",
+      "పేషెంట్లు తమ భాషలో మాట్లాడి అడుగుతారు.",
+      "మీరు దాన్ని మీ భాషలో చదివి, మాట్లాడి లేదా టైప్ చేసి జవాబు ఇస్తారు.",
+      "మీరు బిజీగా ఉంటే వేరే డాక్టర్‌ని అడగవచ్చు.",
     ],
     // What visitors can use instead of inventing something: an answer, and saying it back right or wrong.
     docExample: "మీ రిపోర్టులు చూశాను. ఐబుప్రొఫెన్ వేసుకోకండి, అది మీ కిడ్నీలకు హాని చేయవచ్చు. దాని బదులు, భోజనం తర్వాత ఒక పారాసిటమాల్ మాత్ర వేసుకోండి.", docUseExample: "ఉదాహరణ జవాబు వాడండి",
@@ -649,6 +703,7 @@ const WORDS = {
       answered: () => `పేషెంట్ జవాబు విని, తిరిగి చెప్తారు. “${t("askUseReply")}” నొక్కి, తర్వాత “${t("send")}” నొక్కండి. డాక్టర్ తప్పును ఎలా పట్టుకుంటారో చూడటానికి, మొదటి దానిలో కావాలనే ఒక తప్పు ఉంది.`,
       said_back: (name) => `${name} గారికి ఏం అర్థమైందో డాక్టర్ చదువుతారు. తప్పుగా ఉంటే “${t("docAgain")}” నొక్కండి. సరిగ్గా ఉంటే “${t("docRight")}” నొక్కండి.`,
       again: () => `ఇంకా సులువైన మాటల్లో మళ్ళీ వివరించండి. తర్వాత “${t("docCheck")}” నొక్కి పంపండి.`,
+      helped: () => `రెండో డాక్టర్ పని పూర్తయింది. ఎవరు జవాబిచ్చారో, ఏం చెప్పారో మొదటి డాక్టర్ ఇప్పుడు చదవవచ్చు. “${t("seen")}” నొక్కండి. కింద “${t("recordTitle")}” లో ప్రతి అడుగు, దాని సమయం ఉన్నాయి.`,
       understood: () => `పూర్తయింది. పేషెంట్‌కి అర్థమైందని డాక్టర్‌కి తెలుసు. డాక్టర్ బిజీగా ఉంటే ఏం జరుగుతుందో చూడటానికి “${t("askAnother")}” నొక్కి, మళ్ళీ అడిగి, డాక్టర్‌గా “${t("docBusy")}” నొక్కండి.`,
     },
 
@@ -667,15 +722,38 @@ const WORDS = {
     docNobody: (told) => `${{ "clinic,family": "వేరే డాక్టర్లు ఎవరూ ఖాళీగా లేరు. పేషెంట్‌కి ఫోన్ చేయమని క్లినిక్‌కి, ఇంట్లో వాళ్ళకి చెప్పాం.", clinic: "వేరే డాక్టర్లు ఎవరూ ఖాళీగా లేరు. పేషెంట్‌కి ఫోన్ చేయమని క్లినిక్‌కి చెప్పాం.", family: "వేరే డాక్టర్లు ఎవరూ ఖాళీగా లేరు. పేషెంట్‌కి ఫోన్ చేయమని ఇంట్లో వాళ్ళకి చెప్పాం.", "": "వేరే డాక్టర్లు ఎవరూ ఖాళీగా లేరు, ఎవరికీ చెప్పలేకపోయాం. మీరు జవాబివ్వండి, లేదా క్లినిక్‌తో పేషెంట్‌కి ఫోన్ చేయించండి." }[told.join()]} మీరు ఇప్పటికీ జవాబివ్వవచ్చు.`,
     docBy: (name) => `${name} దీనికి జవాబిస్తున్నారు.`, docByDone: (name) => `జవాబిచ్చినవారు: ${name}`, docOf: (name) => `${name} గారి పేషెంట్`, docClosed: "మీ పని పూర్తయింది కాబట్టి, వారి కాగితాలు మళ్ళీ మూసుకున్నాయి.",
     docOffers: "వేరే డాక్టర్ పేషెంట్‌కి సహాయం కావాలి", docOffer: (language, when) => `భాష: ${language}. ${when} అడిగారు.`, docOffersWhy: "మీరు ఒప్పుకున్న తర్వాతే ప్రశ్న, రిపోర్టులు కనిపిస్తాయి. తర్వాత వేరే డాక్టర్ తీసుకోలేరు.", docAccept: "నేను జవాబిస్తాను",
-    docHelps: "వేరే డాక్టర్ల పేషెంట్లకు సహాయం", docHelpsWhy: "వేరే డాక్టర్ బిజీగా ఉంటే మిమ్మల్ని అడగవచ్చు. మీరు ఒప్పుకునే వరకు పేషెంట్ గురించి ఏమీ కనిపించదు.", docHelpsOn: "ఆన్‌లో ఉంది. వేరే డాక్టర్ బిజీగా ఉంటే మిమ్మల్ని అడగవచ్చు.", docHelpsStart: "నేను సహాయం చేస్తాను", docHelpsStop: "నన్ను అడగకండి",
-    docWait: "మీరు జవాబివ్వలేకపోతే", docWaitWhy: "ఇంత సమయం తర్వాత, పేషెంట్ ఒప్పుకుని ఉంటే, రిజిస్ట్రేషన్ సరిచూసిన వేరే డాక్టర్లను అడుగుతాం.", docMinutes: (n) => `${n} నిమిషాలు`,
+    docHelps: "వేరే డాక్టర్ల పేషెంట్లకు సహాయం", docHelpsWhy: "మీలాంటి స్పెషాలిటీ ఉన్న వేరే డాక్టర్ బిజీగా ఉంటే మిమ్మల్ని అడగవచ్చు. మీరు ఒప్పుకునే వరకు పేషెంట్ గురించి ఏమీ కనిపించదు.", docHelpsOn: "ఆన్‌లో ఉంది. మీలాంటి స్పెషాలిటీ ఉన్న వేరే డాక్టర్ బిజీగా ఉంటే మిమ్మల్ని అడగవచ్చు.", docHelpsStart: "నేను సహాయం చేస్తాను", docHelpsStop: "నన్ను అడగకండి",
+    docWait: "మీరు జవాబివ్వలేకపోతే", docWaitWhy: "ఇంత సమయం తర్వాత, పేషెంట్ ఒప్పుకుని ఉంటే, అదే స్పెషాలిటీ ఉన్న, సరిచూసిన వేరే డాక్టర్లను అడుగుతాం.", docMinutes: (n) => `${n} నిమిషాలు`,
     docSecond: "రెండో డాక్టర్ పేజీ తెరవండి", docBothSides: "రెండు వైపులూ ఒకే పేజీలో చూడండి",
+
+    specialties: { general: "జనరల్ డాక్టర్", cardiology: "కార్డియాలజీ (గుండె)", chest: "రెస్పిరేటరీ మెడిసిన్ (ఊపిరితిత్తులు)", children: "పీడియాట్రిక్స్ (పిల్లలు)", diabetes: "ఎండోక్రినాలజీ (షుగర్, థైరాయిడ్)", ent: "ఈఎన్‌టీ (చెవి, ముక్కు, గొంతు)", eyes: "ఆఫ్తాల్మాలజీ (కళ్ళు)", kidneys: "నెఫ్రాలజీ (కిడ్నీలు)", mind: "సైకియాట్రీ (మానసిక ఆరోగ్యం)", nerves: "న్యూరాలజీ (మెదడు, నరాలు)", bones: "ఆర్థోపెడిక్స్ (ఎముకలు, కీళ్ళు)", skin: "డెర్మటాలజీ (చర్మం)", stomach: "గ్యాస్ట్రోఎంటరాలజీ (కడుపు, లివర్)", surgery: "జనరల్ సర్జరీ", urine: "యూరాలజీ (మూత్రం, ప్రోస్టేట్)", women: "గైనకాలజీ (స్త్రీలు, గర్భం)", cancer: "ఆంకాలజీ (క్యాన్సర్)", blood: "హెమటాలజీ (రక్తం)", joints: "రుమటాలజీ (కీళ్ళ వాతం)" },
+    iAmPatient: "నేను పేషెంట్‌ని", iAmDoctor: "నేను డాక్టర్‌ని",
+    docNoSpecialty: "మీరు ఏ రకం డాక్టరో ఇంకా మా జాబితాలో లేదు. అందుకే మీ పేషెంట్ల ప్రశ్నలు వేరే డాక్టర్‌కి వెళ్ళవు. దాన్ని చేర్చమని Samjhe? నడిపే వారిని అడగండి.",
+
+    joinTitle: "చేరడానికి వివరాలు ఇవ్వండి", joinName: "మెడికల్ రిజిస్టర్‌లో ఉన్నట్టు మీ పూర్తి పేరు", joinNumber: "రిజిస్ట్రేషన్ నంబర్", joinCouncil: "మెడికల్ కౌన్సిల్", joinCouncilHint: "ఉదాహరణకి, Telangana Medical Council",
+    joinSpecialty: "మీరు ఏ రకం డాక్టర్", joinChoose: "ఒకటి ఎంచుకోండి", joinClinic: "క్లినిక్ లేదా ఆసుపత్రి", joinEmail: "మీ ఈమెయిల్", joinBadEmail: "ఈమెయిల్ పూర్తిగా రాయండి, ఉదాహరణకు name@example.com.", teamEmail: "వారు ఇచ్చిన ఈమెయిల్", mailTitle: "ఈమెయిల్‌లో కూడా చెప్పండి", mailWhy: "ఫోన్‌లో అలర్ట్ మిస్ అయినా ఈమెయిల్ ఉంటుంది. అందులో పేషెంట్ పేరు గానీ ప్రశ్న గానీ ఉండదు.", mailSave: "సేవ్ చేయండి", mailStop: "ఈమెయిల్స్ ఆపండి", mailSent: (to) => `${to} కి ఒక ఈమెయిల్ పంపాం. కనిపించకపోతే స్పామ్‌లో చూడండి.`, joinPhone: "మీ ఫోన్ నంబర్", joinSend: "నా వివరాలు పంపండి", joinMissing: "ప్రతి వరుస నింపండి.",
+    joinWaitTitle: "మీ రిజిస్ట్రేషన్ సరిచూస్తున్నాం", joinWait: "ఒకరు మెడికల్ రిజిస్టర్‌లో మీ పేరు చూసి, మీ క్లినిక్‌కి ఫోన్ చేస్తారు. ఆ తర్వాత ఈ పేజీ దానంతట అదే తెరుచుకుంటుంది.", joinKeep: "ఈ పేజీ లింక్ దాచుకోండి. ఇది మీ సొంత లింక్, ఎవరికీ ఇవ్వకండి.", joinCopy: "నా లింక్ సేవ్ చేయండి",
+    tryTitle: "ఊరికే చూడాలనుకుంటున్నారా?", tryTeam: "డాక్టర్‌ని ఎలా సరిచూస్తామో చూడండి",
+
+    teamTitle: "డాక్టర్లు", teamGate: "ఈ పేజీ డాక్టర్లను సరిచూసే వారి కోసం", teamGateWhy: "ఇది ఒక సొంత లింక్‌తో తెరుచుకుంటుంది. ఆ లింక్‌ని ఈ సైట్ యజమాని మాత్రమే తయారు చేయగలరు.", teamPractice: "కల్పిత డాక్టర్లతో చూడండి", teamMadeUp: "డెమో: ఈ డాక్టర్లు నిజమైన వాళ్ళు కాదు.",
+    teamWaiting: (n) => (n ? `${n} మందిని సరిచూడాలి` : "సరిచూడాల్సిన వాళ్ళు ఎవరూ లేరు."), teamListed: "సరిచూసిన డాక్టర్లు", teamNone: "ఇంకా ఎవరూ లేరు.", teamFind: "పేరు, నంబర్ లేదా క్లినిక్‌తో వెతకండి", teamNobody: (words) => `“${words}” తో ఏ డాక్టర్ దొరకలేదు.`,
+    teamPhone: "వారు ఇచ్చిన ఫోన్ నంబర్", teamSpecialty: "స్పెషాలిటీ", teamRegister: "భారత మెడికల్ రిజిస్టర్ తెరవండి", teamFound: "ఈ పేరు, నంబర్, స్పెషాలిటీ మెడికల్ రిజిస్టర్‌లో నాకు దొరికాయి.", teamCalled: "క్లినిక్ నంబర్ నేనే వెతికాను, ఈ ఫారం నుంచి తీసుకోలేదు. ఫోన్ చేస్తే, చేరమని అడిగింది ఈ డాక్టరే అని చెప్పారు.",
+    teamLetIn: "ఈ డాక్టర్‌ని రానివ్వండి", teamRefuse: "కుదరదని చెప్పండి", teamSave: "స్పెషాలిటీ సేవ్ చేయండి", teamCorrect: "స్పెషాలిటీ సరిచేయండి", teamNoSpecialty: "స్పెషాలిటీ లేదు, అందుకే ప్రశ్నలు వేరేవారికి వెళ్ళవు",
+    teamClosed: "పేజీ మూసి ఉంది", teamLink: "కొత్త లింక్ చేయండి", teamStop: "ఈ డాక్టర్ పేజీ మూసేయండి", teamStart: "పేజీ మళ్ళీ తెరవండి", teamLinkReady: "కొత్త లింక్ సిద్ధంగా ఉంది. మీరు సరిచూసిన నంబర్‌కి మాత్రమే పంపండి.",
+    teamSureLink: (name) => `${name} కోసం కొత్త లింక్ చేయాలా?`, teamSureLinkText: "డాక్టర్, అసిస్టెంట్ పాత లింకులు వెంటనే ఆగిపోతాయి. పేషెంట్ల లింకులు పనిచేస్తూనే ఉంటాయి.",
+    teamSureStop: (name) => `${name} పేజీ మూసేయాలా?`, teamSureStopText: "వారు ఇక ఏమీ చదవలేరు, జవాబివ్వలేరు. వారి కోసం ఆగిన ప్రశ్నలు ఇప్పుడే వేరే డాక్టర్లకు వెళ్తాయి, లేదా ఫోన్ చేయమని క్లినిక్‌కి చెప్తాం.",
+    teamSureRefuse: (name) => `${name}కి కుదరదని చెప్పాలా?`, teamSureRefuseText: "వారి వివరాలు తీసేస్తాం. వారి లింక్ ఎప్పటికీ పనిచేయదు.",
+    teamHistory: { asked: "చేరతామని అడిగారు", checked: "సరిచూశారు", link: "కొత్త లింక్ చేశారు", stopped: "పేజీ మూసేశారు", started: "పేజీ మళ్ళీ తెరిచారు" },
+
+    recordTitle: "ఇప్పటివరకు జరిగినవన్నీ", recordAdded: "పేషెంట్‌ని చేర్చారు", noteLabel: "నోట్ రాయండి", noteFor: "వారి సొంత డాక్టర్ కోసం నోట్ రాయండి", noteHint: "ఉదాహరణకి: రాత్రి 8 గంటలకు ఐబుప్రోఫెన్ వేసుకున్నానని చెప్పారు", noteSave: "నా పేరుతో చేర్చండి", noteWhy: "మీ పేరు, రిజిస్ట్రేషన్ నంబర్, సమయం కూడా చేరుతాయి. నోట్‌ని తర్వాత మార్చలేరు.",
+    unseen: "వేరే డాక్టర్ మీ పేషెంట్‌కి సహాయం చేశారు. ఏం చెప్పారో చదివి, “చూశాను” నొక్కండి.", unseenRow: "వేరే డాక్టర్ సహాయం చేశారు. దయచేసి చదవండి.", seen: "చూశాను",
+    record: { asked: "పేషెంట్ అడిగారు", alerted: "వారి డాక్టర్‌కి అలర్ట్ వెళ్ళింది", busy: "బిజీగా ఉండి, వేరేవారికి పంపారు", silent: "సమయానికి జవాబు రాలేదు", closed: "ఈ డాక్టర్ పేజీ మూసేశారు", gave_back: "ప్రశ్నను తిరిగి ఇచ్చారు", passed_own: "ప్రశ్న పేషెంట్ సొంత డాక్టర్‌కి తిరిగి వెళ్లింది", passed_clinic: "క్లినిక్‌లో అదే రకం డాక్టర్లను అడిగాం", passed_all: "క్లినిక్ బయట అదే రకం డాక్టర్లను అడిగాం", passed_nobody: "డాక్టర్లు ఎవరూ ఖాళీగా లేరు", accepted: "ప్రశ్న తీసుకున్నారు", papers: "కాగితాలు స్క్రీన్‌పై కనిపించాయి", answered: "జవాబిచ్చారు", heard: "జవాబును పేషెంట్‌కి చదివి వినిపించాం", garbled: "వాయిస్ స్పష్టంగా లేదు, అందుకే పేషెంట్‌కి జవాబు వినిపించలేదు", said_back: "పేషెంట్ తన మాటల్లో చెప్పారు", agreed: "పేషెంట్‌కి అర్థమైందని నిర్ధారించారు", told_clinic: "ఫోన్ చేయమని క్లినిక్‌కి చెప్పాం", told_family: "ఫోన్ చేయమని ఇంట్లో వాళ్ళకి చెప్పాం", called: "ఫోన్ చేశామని క్లినిక్ చెప్పింది", seen: "వేరే డాక్టర్ చేసింది చదివారు", note: "నోట్" },
 
     // Calls, for the clinic and the family.
     clinicPhone: "పేషెంట్ ఫోన్ నంబర్", clinicPhoneHint: "డాక్టర్లు ఎవరూ జవాబివ్వకపోతే ఫోన్ చేయడానికి", clinicBadPhone: "ఫోన్ నంబర్‌ను అంకెల్లో రాయండి.", clinicShare: "వారి డాక్టర్ బిజీగా ఉంటే, రిజిస్ట్రేషన్ సరిచూసిన వేరే డాక్టర్ ఈ కాగితాలు చూసి జవాబివ్వవచ్చు.",
     clinicCalls: "ఈ పేషెంట్లకు ఫోన్ చేయండి", clinicCallWhy: (when) => `${when} డాక్టర్‌ని ఒక ప్రశ్న అడిగారు. ఇంకా ఎవరూ జవాబివ్వలేదు.`, clinicCall: (number) => `ఫోన్ చేయండి: ${number}`, clinicNoNumber: "ఫోన్ నంబర్ రాసి లేదు.", clinicCalled: "నేను ఫోన్ చేశాను",
     clinicNumber: "క్లినిక్ ఫోన్ నంబర్", clinicNumberWhy: "డాక్టర్లు ఎవరూ ఖాళీగా లేనప్పుడు, పేషెంట్లకు ఈ నంబర్‌కి ఫోన్ చేసే బటన్ కనిపిస్తుంది.", clinicNumberSave: "నంబర్ సేవ్ చేయండి", clinicNumberSaved: "సేవ్ అయింది.",
-    clinicAlertsWhy: "పేషెంట్‌కి ఫోన్ చేయాల్సి వస్తే, పేజీ మూసి ఉన్నా ఈ ఫోన్ లేదా కంప్యూటర్ మీకు చెప్తుంది. అలర్ట్‌లో పేరు ఎప్పుడూ కనిపించదు.",
+    clinicAlertsHead: "పేషెంట్‌కి ఫోన్ చేయాల్సి వస్తే మీకు వెంటనే తెలుస్తుంది", clinicAlertsWhy: "పేషెంట్‌కి ఫోన్ చేయాల్సి వస్తే, పేజీ మూసి ఉన్నా ఈ ఫోన్ లేదా కంప్యూటర్ మీకు చెప్తుంది. అలర్ట్‌లో పేరు ఎప్పుడూ కనిపించదు.",
     clinicFamily: "ఇంట్లో వాళ్ళ కోసం లింక్", clinicFamilyAbout: "పేషెంట్ కోరుకుంటే, ఎవరూ జవాబివ్వనప్పుడు వారి కొడుకుకు లేదా కూతురికి చెప్పవచ్చు. వారికి ప్రశ్న, జవాబు, కాగితాలు ఎప్పుడూ కనిపించవు.",
     familyTitle: (name) => `${name} గారికి ఫోన్ చేయాల్సి వస్తే మీకు చెప్తాం`, familyFine: "ఫోన్ చేయాలా వద్దా అన్నది మాత్రమే మీకు కనిపిస్తుంది. ప్రశ్న, జవాబు, కాగితాలు ఎప్పుడూ కనిపించవు.", familyNone: "ఇప్పుడు ఫోన్ చేయనక్కర్లేదు.",
     familyCall: (name) => `${name} గారికి ఇప్పుడే ఫోన్ చేయండి`, familyCallWhy: (when) => `వారు ${when} డాక్టర్‌ని ఒక ప్రశ్న అడిగారు. ఇంకా ఎవరూ జవాబివ్వలేదు.`, familyAlertsWhy: "ఎవరూ జవాబివ్వనప్పుడు, పేజీ మూసి ఉన్నా ఈ ఫోన్ మీకు చెప్తుంది.",
@@ -768,8 +846,9 @@ const WORDS = {
       other: "இந்தப் பிரவுசரில் பதிவு செய்ய முடியாது. கீழே பதிலை டைப் செய்யுங்கள்.",
     },
     errors: {
+      not_checked: "உங்கள் பதிவு இன்னும் சரிபார்க்கப்படவில்லை.", stopped: "இந்த டாக்டரின் பக்கம் மூடப்பட்டது. உங்கள் கிளினிக்கில் Samjhe? நடத்துபவரிடம் கேளுங்கள்.", away: "இந்த டாக்டர் இப்போது இங்கே பதில் சொல்வதில்லை. உங்கள் கிளினிக்கை அழையுங்கள்.", no_doctor: "இந்த டாக்டர் இப்போது பட்டியலில் இல்லை.", joins: "சேர நிறைய பேர் கேட்டுள்ளனர். நாளை மீண்டும் முயலுங்கள்.", both: "முதலில் இரண்டையும் சரிபார்த்து, பிறகு இரண்டிலும் குறியிடுங்கள்.", let_in: "இந்த டாக்டர் ஏற்கனவே அனுமதிக்கப்பட்டார். அதற்குப் பதில் அவர் பக்கத்தை மூடுங்கள்.",
       taken: "வேறு டாக்டர் ஏற்கனவே இதற்குப் பதில் சொல்கிறார்.",
-      agree: "நோயாளியின் பெயரை எழுதி, சம்மதமா என்று கேளுங்கள்.", patient: "இந்த நோயாளி இப்போது இங்கே இல்லை.", big_report: "ஒரு கோப்பு 5 MB-ஐ விடப் பெரியது. அதைப் படம் எடுங்கள்.", many_reports: "ஒரு நோயாளிக்கு அதிகபட்சம் 12 கோப்புகள்.", no_space: "அறிக்கைகளுக்கு இடமில்லை. தேவையற்ற நோயாளிகளை நீக்குங்கள்.", store: "சேமித்த தகவல் இப்போது திறக்கவில்லை. ஒரு நிமிடம் கழித்து முயலுங்கள்.", alerts: "இந்த உலாவியில் அறிவிப்புகள் வராது. Chrome அல்லது iPhone-ல் Safari பயன்படுத்துங்கள்.", phones: "ஏற்கனவே 5 சாதனங்களில் அறிவிப்புகள் உள்ளன. முதலில் ஒன்றை நிறுத்துங்கள்.", alerts_failed: "முதல் அறிவிப்பு வரவில்லை. மீண்டும் முயலுங்கள்.",
+      agree: "நோயாளியின் பெயரை எழுதி, சம்மதமா என்று கேளுங்கள்.", patient: "இந்த நோயாளி இப்போது இங்கே இல்லை.", big_report: "ஒரு கோப்பு 5 MB-ஐ விடப் பெரியது. அதைப் படம் எடுங்கள்.", many_reports: "ஒரு நோயாளிக்கு அதிகபட்சம் 12 கோப்புகள்.", no_space: "அறிக்கைகளுக்கு இடமில்லை. தேவையற்ற நோயாளிகளை நீக்குங்கள்.", store: "சேமித்த தகவல் இப்போது திறக்கவில்லை. ஒரு நிமிடம் கழித்து முயலுங்கள்.", alerts: "இந்த உலாவியில் அறிவிப்புகள் வராது. Chrome அல்லது iPhone-ல் Safari பயன்படுத்துங்கள்.", phones: "ஏற்கனவே 5 சாதனங்களில் அறிவிப்புகள் உள்ளன. முதலில் ஒன்றை நிறுத்துங்கள்.", mail_failed: "முதல் மின்னஞ்சலை அனுப்ப முடியவில்லை. முகவரியைப் பார்த்து மீண்டும் முயலுங்கள்.", mail_demo: "மாதிரிப் பக்கம் மின்னஞ்சல் அனுப்பாது.", alerts_failed: "முதல் அறிவிப்பு வரவில்லை. மீண்டும் முயலுங்கள்.",
       pass: "இந்த இணைப்பு வேலை செய்யவில்லை. புதியதைக் கேளுங்கள்.", gone: "இந்தக் கேள்வி இப்போது இங்கே இல்லை. மீண்டும் கேளுங்கள்.", again: "வேறொருவர் இதை இப்போதுதான் மாற்றினார். மீண்டும் முயலுங்கள்.", done: "இந்தக் கேள்வி முடிந்தது.", nothing: "எதுவும் கேட்கவில்லை. மீண்டும் சொல்லுங்கள்.", full: "நிறைய கேள்விகள் உள்ளன. டாக்டரை அழையுங்கள்.", translate: "இதை மொழிபெயர்க்க முடியவில்லை. வேறு வார்த்தைகளில் சொல்லுங்கள்.",
       today: "இன்றைய இலவச வரம்பு முடிந்துவிட்டது. இரவு 12 மணிக்கு (இந்திய நேரம்) மீண்டும் தொடங்கும்.",
       visitor: "இந்த இணைப்புக்கான இந்த மணிநேர வரம்பு முடிந்துவிட்டது. அடுத்த மணிநேரத்தில் மீண்டும் முயற்சி செய்யுங்கள்.",
@@ -813,7 +892,7 @@ const WORDS = {
 
     // The doctor's page.
     tryDoctor: "டாக்டர் பக்கத்தைப் பாருங்கள்", doctorAnswered: "அவர்களின் கேள்விக்கு டாக்டர் பதில் சொல்லிவிட்டார்.", askedWaiting: "அவர்களின் கேள்விக்கு டாக்டர் இன்னும் பதில் சொல்லவில்லை.",
-    docTitle: "உங்கள் நோயாளிகளின் கேள்விகள்", docInvited: "டாக்டர்கள், கிளினிக்குகளுக்கு", docWhy: "இங்கே பதிவு செய்யும் வசதி இல்லை. மருத்துவப் பதிவேட்டில் பதிவு எண்ணைச் சரிபார்த்த பிறகே டாக்டருக்குத் தனிப்பட்ட இணைப்பு கிடைக்கும். உதவியாளரின் இணைப்பு டாக்டரின் பக்கத்திலிருந்து கிடைக்கும். இப்போது எந்த உண்மையான கிளினிக்கும் இந்தத் தளத்தைப் பயன்படுத்தவில்லை.", docPractice: "டெமோ டாக்டராகப் பாருங்கள்", docPracticeClinic: "டெமோ கிளினிக்காகப் பாருங்கள்",
+    docTitle: "உங்கள் நோயாளிகளின் கேள்விகள்", docInvited: "டாக்டர்கள், கிளினிக்குகளுக்கு", docWhy: "ஒவ்வொரு டாக்டரின் பக்கமும் திறக்கும் முன் ஒருவர் அவரைச் சரிபார்க்கிறார். மருத்துவப் பதிவேட்டில் பதிவு எண்ணைப் பார்த்து, பிறகு கிளினிக்கை அழைக்கிறார். இன்னும் எந்த உண்மையான கிளினிக்கும் இந்தத் தளத்தைப் பயன்படுத்தவில்லை.", docPractice: "டெமோ டாக்டராகப் பாருங்கள்", docPracticeClinic: "டெமோ கிளினிக்காகப் பாருங்கள்",
     docNone: "இன்னும் கேள்விகள் இல்லை. அவை இங்கே தானாகவே தெரியும்.", docWaiting: (n) => (n === 1 ? "1 கேள்வி உள்ளது" : `${n} கேள்விகள் உள்ளன`),
     docWords: (language) => `அவர்களின் வார்த்தைகள், ${language}`, docUntranslated: "இதை மொழிபெயர்க்க முடியவில்லை. இவை நோயாளியின் சொந்த வார்த்தைகள்.", docLost: "மொழிபெயர்ப்பில் ஒரு எண், நேரம், “முன்” அல்லது “பின்” விடுபட்டிருக்கலாம். உறுதியாகத் தெரியாவிட்டால், நோயாளியிடம் மீண்டும் கேளுங்கள்.",
     docSpeak: "பேசிப் பதில் சொல்லுங்கள்", docStop: "முடிந்தது", docCheck: "மொழிபெயர்ப்பைப் பாருங்கள்", docWorking: "மொழிபெயர்க்கிறோம்…",
@@ -838,7 +917,7 @@ const WORDS = {
     docPapers: "அவர்களின் காகிதங்கள்", docNoPapers: "கிளினிக் காகிதங்களைச் சேர்க்கவில்லை.", docBefore: "முன்பு கேட்டது", docPdf: "PDF கோப்பு", docBig: "புதிய தாவலில் திறங்கள்",
     docAssistant: "உங்கள் உதவியாளரின் பக்கம்", docAssistantAbout: "உதவியாளர் அங்கே நோயாளிகளையும் காகிதங்களையும் சேர்ப்பார். அவர்கள் பக்கத்தில் கேள்விகளும் பதில்களும் தெரியாது.", docAssistantOpen: "திறங்கள்", docAssistantSend: "இணைப்பை அனுப்புங்கள்",
     docTry: "நோயாளியின் பக்கத்தைப் பாருங்கள்", docTryAbout: "கற்பனை நோயாளியாக ஏதாவது கேளுங்கள், இங்கே பதில் சொல்லுங்கள்.",
-    alertsAsk: "இந்தச் சாதனத்தில் அறிவியுங்கள்", alertsWhy: "நோயாளி கேட்கும்போது, பக்கம் மூடியிருந்தாலும், இங்கே அறிவிப்பு வரும். அதில் பெயரோ கேள்வியோ தெரியாது.", alertsOn: "இங்கே அறிவிப்புகள் இயங்குகின்றன.", alertsOff: "அறிவிப்புகளை நிறுத்துங்கள்",
+    alertsHead: "நோயாளி கேட்டால் உடனே தெரிந்துகொள்ளுங்கள்", alertsAsk: "இந்தச் சாதனத்தில் அறிவியுங்கள்", alertsWhy: "நோயாளி கேட்கும்போது, பக்கம் மூடியிருந்தாலும், இங்கே அறிவிப்பு வரும். அதில் பெயரோ கேள்வியோ தெரியாது.", alertsOn: "இங்கே அறிவிப்புகள் இயங்குகின்றன.", alertsOff: "அறிவிப்புகளை நிறுத்துங்கள்",
     alertsBlocked: "இந்தத் தளத்தின் அறிவிப்புகள் தடுக்கப்பட்டுள்ளன. உலாவி அமைப்புகளில் அனுமதித்து மீண்டும் முயலுங்கள்.", alertsIphone: "iPhone-ல் முதலில் Share, பிறகு “Add to Home Screen” அழுத்துங்கள். அங்கிருந்து Samjhe? திறந்து அறிவிப்புகளை இயக்குங்கள்.", alertsNo: "இந்த உலாவியில் அறிவிப்புகள் வராது. Chrome அல்லது iPhone-ல் Safari பயன்படுத்துங்கள்.",
     pasteLink: "அல்லது உங்கள் தனிப்பட்ட இணைப்பை இங்கே ஒட்டுங்கள்", pasteOpen: "திறங்கள்",
 
@@ -853,15 +932,15 @@ const WORDS = {
     flow: [
       ["கிளினிக் அவருக்கு ஒரு இணைப்பை அனுப்புகிறது", "கணக்கு வேண்டாம், கடவுச்சொல் வேண்டாம். அடுத்த கேள்விக்கும் இணைப்பு அவர் போனிலேயே இருக்கும்."],
       ["கேள்வி முதலில் அவரது சொந்த டாக்டருக்குச் செல்கிறது", "டாக்டருக்கு அறிவிப்பு வருகிறது. கேள்வியைத் தன் மொழியில் படித்து, பக்கத்தில் அறிக்கைகளைப் பார்க்கிறார்."],
-      ["அவர் வேலையாக இருந்தால், அதே கிளினிக்கின் வேறு டாக்டரைக் கேட்கிறோம்", "டாக்டர் ஒரு பொத்தானால் கேள்வியை அனுப்புகிறார். எதுவும் செய்யாவிட்டால், சில நிமிடங்களில் அது தானாகவே செல்லும்."],
-      ["அங்கும் யாரும் இல்லாவிட்டால், கிளினிக்குக்கு வெளியே உள்ள டாக்டரைக் கேட்கிறோம்", "பதிவு சரிபார்க்கப்பட்ட டாக்டர்கள் மட்டும், அதுவும் அவர் ஒப்புக்கொண்டால் மட்டும். ஏற்கும் வரை அவரைப் பற்றி எதுவும் தெரியாது."],
+      ["அவர் வேலையாக இருந்தால், அதே கிளினிக்கின் வேறு டாக்டரைக் கேட்கிறோம்", "அதே துறை டாக்டர் மட்டும்: இதயக் கேள்வி இதய டாக்டருக்கே செல்லும். டாக்டர் ஒரு பொத்தானால் கேள்வியை அனுப்புகிறார். எதுவும் செய்யாவிட்டால், சில நிமிடங்களில் அது தானாகவே செல்லும்."],
+      ["அங்கும் யாரும் இல்லாவிட்டால், கிளினிக்குக்கு வெளியே உள்ள டாக்டரைக் கேட்கிறோம்", "இங்கும் அதே துறை, சரிபார்க்கப்பட்ட டாக்டர்கள் மட்டும், அதுவும் அவர் ஒப்புக்கொண்டால் மட்டும். ஏற்கும் வரை அவரைப் பற்றி எதுவும் தெரியாது."],
       ["அப்போதும் யாரும் இல்லாவிட்டால், அழைக்கும்படி கிளினிக்குக்குச் சொல்கிறோம்", "அவர் விரும்பினால் குடும்பத்தினருக்கும் சொல்கிறோம். கிளினிக்கை அழைக்கும் ஒரு பெரிய பொத்தான் அவருக்குத் தெரியும்."],
     ],
     demoHears: "அவர் தன் மொழியில் கேட்கிறார்:",
     docGets: [
-      "நோயாளிகள் தங்கள் மொழியில் பேசிக் கேட்கிறார்கள். நீங்கள் கேள்வியை உங்கள் மொழியில், அவர்களின் அறிக்கைகளுடன் படிக்கிறீர்கள்.",
-      "நீங்கள் பதிலைச் சொல்லலாம் அல்லது எழுதலாம், அனுப்பும் முன் மொழிபெயர்ப்பைப் பார்க்கலாம். பிறகு நோயாளிக்கு என்ன புரிந்தது என்று படிக்கிறீர்கள்.",
-      "நீங்கள் வேலையாக இருந்தால் வேறு டாக்டரைக் கேட்கலாம். யாரும் ஓய்வாக இல்லாவிட்டால், நோயாளியை அழைக்கும்படி கிளினிக்குக்குச் சொல்கிறோம்.",
+      "நோயாளிகள் தங்கள் மொழியில் பேசிக் கேட்கிறார்கள்.",
+      "நீங்கள் அதை உங்கள் மொழியில் படித்து, பேசியோ எழுதியோ பதில் சொல்கிறீர்கள்.",
+      "நீங்கள் வேலையாக இருந்தால் வேறு டாக்டரைக் கேட்கலாம்.",
     ],
     // What visitors can use instead of inventing something: an answer, and saying it back right or wrong.
     docExample: "உங்கள் அறிக்கைகளைப் பார்த்தேன். ஐப்யூபுரூஃபன் போடாதீர்கள், அது உங்கள் சிறுநீரகங்களுக்குத் தீங்கு செய்யலாம். அதற்குப் பதிலாக, சாப்பாட்டுக்குப் பிறகு ஒரு பாராசிட்டமால் மாத்திரை போடுங்கள்.", docUseExample: "மாதிரி பதிலைப் பயன்படுத்துங்கள்",
@@ -879,6 +958,7 @@ const WORDS = {
       answered: () => `நோயாளி பதிலைக் கேட்டு, திரும்பச் சொல்கிறார். “${t("askUseReply")}”, பிறகு “${t("send")}” தொடுங்கள். டாக்டர் தவறை எப்படிப் பிடிக்கிறார் என்று காட்ட, முதல் மாதிரியில் வேண்டுமென்றே ஒரு தவறு உள்ளது.`,
       said_back: (name) => `${name} அவர்களுக்கு என்ன புரிந்தது என்று டாக்டர் படிக்கிறார். தவறாக இருந்தால் “${t("docAgain")}” தொடுங்கள். சரியாக இருந்தால் “${t("docRight")}” தொடுங்கள்.`,
       again: () => `இன்னும் எளிய சொற்களில் மீண்டும் விளக்குங்கள். பிறகு “${t("docCheck")}” தொட்டு அனுப்புங்கள்.`,
+      helped: () => `இரண்டாவது டாக்டரின் வேலை முடிந்தது. யார் பதில் சொன்னார், என்ன சொன்னார் என்று முதல் டாக்டர் இப்போது படிக்கலாம். “${t("seen")}” தொடுங்கள். கீழே “${t("recordTitle")}” ஒவ்வொரு படியையும் நேரத்துடன் காட்டுகிறது.`,
       understood: () => `முடிந்தது. நோயாளி புரிந்துகொண்டது டாக்டருக்குத் தெரியும். டாக்டர் வேலையாக இருந்தால் என்ன நடக்கும் என்று பார்க்க “${t("askAnother")}” தொட்டு, மீண்டும் கேட்டு, டாக்டராக “${t("docBusy")}” தொடுங்கள்.`,
     },
 
@@ -897,15 +977,38 @@ const WORDS = {
     docNobody: (told) => `${{ "clinic,family": "வேறு எந்த டாக்டரும் ஓய்வாக இல்லை. நோயாளியை அழைக்கும்படி கிளினிக்கிடமும் குடும்பத்தினரிடமும் சொல்லியிருக்கிறோம்.", clinic: "வேறு எந்த டாக்டரும் ஓய்வாக இல்லை. நோயாளியை அழைக்கும்படி கிளினிக்கிடம் சொல்லியிருக்கிறோம்.", family: "வேறு எந்த டாக்டரும் ஓய்வாக இல்லை. நோயாளியை அழைக்கும்படி குடும்பத்தினரிடம் சொல்லியிருக்கிறோம்.", "": "வேறு எந்த டாக்டரும் ஓய்வாக இல்லை, யாருக்கும் சொல்ல முடியவில்லை. நீங்கள் பதில் சொல்லுங்கள், அல்லது கிளினிக் நோயாளியை அழைக்கச் சொல்லுங்கள்." }[told.join()]} நீங்கள் இன்னும் பதில் சொல்லலாம்.`,
     docBy: (name) => `${name} இதற்குப் பதில் சொல்கிறார்.`, docByDone: (name) => `பதில் சொன்னவர்: ${name}`, docOf: (name) => `${name} அவர்களின் நோயாளி`, docClosed: "உங்கள் வேலை முடிந்ததால், அவர்களின் தாள்கள் மீண்டும் மூடப்பட்டன.",
     docOffers: "வேறு டாக்டரின் நோயாளிக்கு உதவி தேவை", docOffer: (language, when) => `மொழி: ${language}. கேட்டது: ${when}.`, docOffersWhy: "நீங்கள் ஏற்ற பிறகே கேள்வியும் அறிக்கைகளும் தெரியும். பிறகு வேறு டாக்டர் எடுக்க முடியாது.", docAccept: "நான் பதில் சொல்கிறேன்",
-    docHelps: "மற்ற டாக்டர்களின் நோயாளிகளுக்கு உதவி", docHelpsWhy: "வேறு டாக்டர் வேலையாக இருந்தால் உங்களைக் கேட்கலாம். நீங்கள் ஏற்கும் வரை நோயாளியைப் பற்றி எதுவும் தெரியாது.", docHelpsOn: "இயங்குகிறது. வேறு டாக்டர் வேலையாக இருந்தால் உங்களைக் கேட்கலாம்.", docHelpsStart: "நான் உதவுகிறேன்", docHelpsStop: "என்னைக் கேட்க வேண்டாம்",
-    docWait: "நீங்கள் பதில் சொல்லாவிட்டால்", docWaitWhy: "இவ்வளவு நேரம் கழித்து, நோயாளி ஒப்புக்கொண்டிருந்தால், சரிபார்க்கப்பட்ட வேறு டாக்டர்களைக் கேட்கிறோம்.", docMinutes: (n) => `${n} நிமிடங்கள்`,
+    docHelps: "மற்ற டாக்டர்களின் நோயாளிகளுக்கு உதவி", docHelpsWhy: "உங்கள் துறையில் வேறு டாக்டர் வேலையாக இருந்தால் உங்களைக் கேட்கலாம். நீங்கள் ஏற்கும் வரை நோயாளியைப் பற்றி எதுவும் தெரியாது.", docHelpsOn: "இயங்குகிறது. உங்கள் துறையில் வேறு டாக்டர் வேலையாக இருந்தால் உங்களைக் கேட்கலாம்.", docHelpsStart: "நான் உதவுகிறேன்", docHelpsStop: "என்னைக் கேட்க வேண்டாம்",
+    docWait: "நீங்கள் பதில் சொல்லாவிட்டால்", docWaitWhy: "இவ்வளவு நேரம் கழித்து, நோயாளி ஒப்புக்கொண்டிருந்தால், அதே துறையில் சரிபார்க்கப்பட்ட வேறு டாக்டர்களைக் கேட்கிறோம்.", docMinutes: (n) => `${n} நிமிடங்கள்`,
     docSecond: "இரண்டாவது டாக்டரின் பக்கத்தைத் திறக்கவும்", docBothSides: "இரு பக்கங்களையும் ஒரே பக்கத்தில் பாருங்கள்",
+
+    specialties: { general: "பொது டாக்டர்", cardiology: "கார்டியாலஜி (இதயம்)", chest: "சுவாச மருத்துவம் (நுரையீரல்)", children: "பீடியாட்ரிக்ஸ் (குழந்தைகள்)", diabetes: "எண்டோகிரைனாலஜி (சர்க்கரை, தைராய்டு)", ent: "ஈஎன்டி (காது, மூக்கு, தொண்டை)", eyes: "ஆப்தல்மாலஜி (கண்)", kidneys: "நெஃப்ராலஜி (சிறுநீரகம்)", mind: "சைக்கியாட்ரி (மனநலம்)", nerves: "நியூராலஜி (மூளை, நரம்பு)", bones: "ஆர்த்தோபீடிக்ஸ் (எலும்பு, மூட்டு)", skin: "டெர்மட்டாலஜி (தோல்)", stomach: "கேஸ்ட்ரோஎன்டராலஜி (வயிறு, கல்லீரல்)", surgery: "பொது அறுவை சிகிச்சை", urine: "யூராலஜி (சிறுநீர், புராஸ்டேட்)", women: "கைனகாலஜி (பெண்கள், கர்ப்பம்)", cancer: "ஆன்காலஜி (புற்றுநோய்)", blood: "ஹீமட்டாலஜி (இரத்தம்)", joints: "ருமட்டாலஜி (மூட்டுவாதம்)" },
+    iAmPatient: "நான் நோயாளி", iAmDoctor: "நான் டாக்டர்",
+    docNoSpecialty: "நீங்கள் எந்தத் துறை டாக்டர் என்பது இன்னும் எங்கள் பட்டியலில் இல்லை. அதனால் உங்கள் நோயாளிகளின் கேள்விகள் வேறு டாக்டருக்குச் செல்லாது. அதைச் சேர்க்கும்படி Samjhe? நடத்துபவரிடம் கேளுங்கள்.",
+
+    joinTitle: "சேர விவரங்கள் தாருங்கள்", joinName: "மருத்துவப் பதிவேட்டில் உள்ளபடி உங்கள் முழுப் பெயர்", joinNumber: "பதிவு எண்", joinCouncil: "மருத்துவக் கவுன்சில்", joinCouncilHint: "எடுத்துக்காட்டு: Telangana Medical Council",
+    joinSpecialty: "உங்கள் துறை", joinChoose: "ஒன்றைத் தேர்ந்தெடுங்கள்", joinClinic: "கிளினிக் அல்லது மருத்துவமனை", joinEmail: "உங்கள் மின்னஞ்சல்", joinBadEmail: "மின்னஞ்சலை முழுதாக எழுதுங்கள், எ.கா. name@example.com.", teamEmail: "அவர்கள் தந்த மின்னஞ்சல்", mailTitle: "மின்னஞ்சலிலும் சொல்லுங்கள்", mailWhy: "போனில் அறிவிப்பைத் தவறவிட்டாலும் மின்னஞ்சல் இருக்கும். அதில் நோயாளியின் பெயரோ கேள்வியோ இருக்காது.", mailSave: "சேமியுங்கள்", mailStop: "மின்னஞ்சல்களை நிறுத்துங்கள்", mailSent: (to) => `${to} க்கு ஒரு மின்னஞ்சல் அனுப்பினோம். தெரியாவிட்டால் ஸ்பேமில் பாருங்கள்.`, joinPhone: "உங்கள் போன் எண்", joinSend: "என் விவரங்களை அனுப்புங்கள்", joinMissing: "எல்லா வரிகளையும் நிரப்புங்கள்.",
+    joinWaitTitle: "உங்கள் பதிவைச் சரிபார்க்கிறோம்", joinWait: "ஒருவர் மருத்துவப் பதிவேட்டில் உங்கள் பெயரைப் பார்த்து, பிறகு உங்கள் கிளினிக்கை அழைப்பார். அதன் பின் இந்தப் பக்கம் தானாகவே திறக்கும்.", joinKeep: "இந்தப் பக்கத்தின் இணைப்பைச் சேமித்து வையுங்கள். இது உங்கள் தனிப்பட்ட இணைப்பு, யாருக்கும் தராதீர்கள்.", joinCopy: "என் இணைப்பைச் சேமியுங்கள்",
+    tryTitle: "சும்மா பார்க்க வேண்டுமா?", tryTeam: "டாக்டரை எப்படிச் சரிபார்க்கிறோம் என்று பாருங்கள்",
+
+    teamTitle: "டாக்டர்கள்", teamGate: "இந்தப் பக்கம் டாக்டர்களைச் சரிபார்ப்பவருக்கானது", teamGateWhy: "இது ஒரு தனிப்பட்ட இணைப்பால் திறக்கும். அதை இந்தத் தளத்தின் உரிமையாளர் மட்டுமே உருவாக்க முடியும்.", teamPractice: "கற்பனை டாக்டர்களுடன் பாருங்கள்", teamMadeUp: "டெமோ: இந்த டாக்டர்கள் உண்மையானவர்கள் அல்ல.",
+    teamWaiting: (n) => (n ? `${n} பேரைச் சரிபார்க்க வேண்டும்` : "சரிபார்க்க யாரும் இல்லை."), teamListed: "சரிபார்க்கப்பட்ட டாக்டர்கள்", teamNone: "இன்னும் யாரும் இல்லை.", teamFind: "பெயர், எண் அல்லது கிளினிக்கால் தேடுங்கள்", teamNobody: (words) => `“${words}” என்று எந்த டாக்டரும் இல்லை.`,
+    teamPhone: "அவர்கள் தந்த போன் எண்", teamSpecialty: "துறை", teamRegister: "இந்திய மருத்துவப் பதிவேட்டைத் திறங்கள்", teamFound: "இந்தப் பெயர், எண், துறை மருத்துவப் பதிவேட்டில் எனக்குக் கிடைத்தன.", teamCalled: "கிளினிக்கின் எண்ணை நானே தேடினேன், இந்தப் படிவத்திலிருந்து எடுக்கவில்லை. அழைத்தபோது, சேரக் கேட்டது இந்த டாக்டர்தான் என்றார்கள்.",
+    teamLetIn: "இந்த டாக்டரை அனுமதியுங்கள்", teamRefuse: "மறுத்துவிடுங்கள்", teamSave: "துறையைச் சேமியுங்கள்", teamCorrect: "துறையைத் திருத்துங்கள்", teamNoSpecialty: "துறை இல்லை, அதனால் கேள்விகள் வேறு யாருக்கும் செல்லாது",
+    teamClosed: "பக்கம் மூடப்பட்டுள்ளது", teamLink: "புதிய இணைப்பை உருவாக்குங்கள்", teamStop: "இந்த டாக்டரின் பக்கத்தை மூடுங்கள்", teamStart: "பக்கத்தை மீண்டும் திறங்கள்", teamLinkReady: "புதிய இணைப்பு தயார். நீங்கள் சரிபார்த்த எண்ணுக்கு மட்டும் அனுப்புங்கள்.",
+    teamSureLink: (name) => `${name}: புதிய இணைப்பை உருவாக்கவா?`, teamSureLinkText: "டாக்டர், உதவியாளரின் பழைய இணைப்புகள் உடனே நின்றுவிடும். நோயாளிகளின் இணைப்புகள் தொடர்ந்து வேலை செய்யும்.",
+    teamSureStop: (name) => `${name}: பக்கத்தை மூடவா?`, teamSureStopText: "அவர்களால் இனி எதையும் படிக்கவோ பதில் சொல்லவோ முடியாது. காத்திருக்கும் கேள்விகள் இப்போதே வேறு டாக்டர்களுக்குச் செல்லும், அல்லது கிளினிக்கை அழைக்கச் சொல்வோம்.",
+    teamSureRefuse: (name) => `${name}: மறுக்கவா?`, teamSureRefuseText: "அவர்களின் விவரங்கள் நீக்கப்படும். அவர்களின் இணைப்பு எப்போதும் வேலை செய்யாது.",
+    teamHistory: { asked: "சேரக் கேட்டார்", checked: "சரிபார்க்கப்பட்டது", link: "புதிய இணைப்பு", stopped: "பக்கம் மூடப்பட்டது", started: "பக்கம் மீண்டும் திறக்கப்பட்டது" },
+
+    recordTitle: "இதுவரை நடந்த அனைத்தும்", recordAdded: "நோயாளி சேர்க்கப்பட்டார்", noteLabel: "குறிப்பு எழுதுங்கள்", noteFor: "அவர்களின் சொந்த டாக்டருக்குக் குறிப்பு எழுதுங்கள்", noteHint: "எடுத்துக்காட்டு: இரவு 8 மணிக்கு ஐபுப்ரோஃபென் எடுத்ததாகச் சொல்கிறார்", noteSave: "என் பெயரில் சேருங்கள்", noteWhy: "உங்கள் பெயர், பதிவு எண், நேரம் சேர்க்கப்படும். குறிப்பைப் பிறகு மாற்ற முடியாது.",
+    unseen: "வேறு டாக்டர் உங்கள் நோயாளிக்கு உதவினார். என்ன சொன்னார் என்று படித்து, “பார்த்தேன்” தொடுங்கள்.", unseenRow: "வேறு டாக்டர் உதவினார். படியுங்கள்.", seen: "பார்த்தேன்",
+    record: { asked: "நோயாளி கேட்டார்", alerted: "அவர்களின் டாக்டருக்கு அறிவிப்பு சென்றது", busy: "வேலையாக இருந்ததால் வேறு டாக்டருக்கு அனுப்பினார்", silent: "நேரத்தில் பதில் வரவில்லை", closed: "இந்த டாக்டரின் பக்கம் மூடப்பட்டது", gave_back: "கேள்வியைத் திருப்பிக் கொடுத்தார்", passed_own: "கேள்வி நோயாளியின் சொந்த டாக்டரிடம் திரும்பிச் சென்றது", passed_clinic: "கிளினிக்கில் அதே துறை டாக்டர்களைக் கேட்டோம்", passed_all: "கிளினிக்குக்கு வெளியே அதே துறை டாக்டர்களைக் கேட்டோம்", passed_nobody: "எந்த டாக்டரும் ஓய்வாக இல்லை", accepted: "கேள்வியை ஏற்றார்", papers: "காகிதங்கள் திரையில் காட்டப்பட்டன", answered: "பதில் சொன்னார்", heard: "பதில் நோயாளிக்கு வாசிக்கப்பட்டது", garbled: "குரல் தெளிவாக இல்லை, அதனால் நோயாளி பதிலைக் கேட்கவில்லை", said_back: "நோயாளி தன் வார்த்தைகளில் சொன்னார்", agreed: "நோயாளி புரிந்துகொண்டதை உறுதி செய்தார்", told_clinic: "கிளினிக்கை அழைக்கச் சொன்னோம்", told_family: "குடும்பத்தினரை அழைக்கச் சொன்னோம்", called: "அழைத்துவிட்டதாகக் கிளினிக் சொன்னது", seen: "வேறு டாக்டர் செய்ததைப் படித்தார்", note: "குறிப்பு" },
 
     // Calls, for the clinic and the family.
     clinicPhone: "நோயாளியின் போன் எண்", clinicPhoneHint: "எந்த டாக்டரும் பதில் சொல்லாவிட்டால் அழைக்க", clinicBadPhone: "போன் எண்ணை இலக்கங்களில் எழுதுங்கள்.", clinicShare: "அவர்களின் டாக்டர் வேலையாக இருந்தால், சரிபார்க்கப்பட்ட வேறு டாக்டர் இந்தத் தாள்களைப் பார்த்துப் பதில் சொல்லலாம்.",
     clinicCalls: "இந்த நோயாளிகளை அழையுங்கள்", clinicCallWhy: (when) => `டாக்டரிடம் கேட்டது: ${when}. இன்னும் யாரும் பதில் சொல்லவில்லை.`, clinicCall: (number) => `${number} எண்ணை அழையுங்கள்`, clinicNoNumber: "போன் எண் எழுதப்படவில்லை.", clinicCalled: "நான் அழைத்துவிட்டேன்",
     clinicNumber: "கிளினிக்கின் போன் எண்", clinicNumberWhy: "எந்த டாக்டரும் ஓய்வாக இல்லாதபோது, இந்த எண்ணை அழைக்கும் பொத்தான் நோயாளிகளுக்குத் தெரியும்.", clinicNumberSave: "எண்ணைச் சேமியுங்கள்", clinicNumberSaved: "சேமிக்கப்பட்டது.",
-    clinicAlertsWhy: "ஒரு நோயாளியை அழைக்க வேண்டியபோது, பக்கம் மூடியிருந்தாலும் இந்தச் சாதனம் உங்களுக்குச் சொல்லும். அறிவிப்பில் பெயர் ஒருபோதும் தெரியாது.",
+    clinicAlertsHead: "நோயாளியை அழைக்க வேண்டுமானால் உடனே தெரிந்துகொள்ளுங்கள்", clinicAlertsWhy: "ஒரு நோயாளியை அழைக்க வேண்டியபோது, பக்கம் மூடியிருந்தாலும் இந்தச் சாதனம் உங்களுக்குச் சொல்லும். அறிவிப்பில் பெயர் ஒருபோதும் தெரியாது.",
     clinicFamily: "குடும்பத்தினருக்கான இணைப்பு", clinicFamilyAbout: "நோயாளி விரும்பினால், யாரும் பதில் சொல்லாதபோது அவரது மகனுக்கோ மகளுக்கோ சொல்லலாம். கேள்வி, பதில், தாள்கள் அவர்களுக்கு ஒருபோதும் தெரியாது.",
     familyTitle: (name) => `${name} அவர்களை அழைக்க வேண்டியிருந்தால் உங்களுக்குச் சொல்வோம்`, familyFine: "அழைக்க வேண்டுமா என்பது மட்டுமே உங்களுக்குத் தெரியும். கேள்வி, பதில், தாள்கள் ஒருபோதும் தெரியாது.", familyNone: "இப்போது அழைக்க வேண்டியதில்லை.",
     familyCall: (name) => `${name} அவர்களை இப்போதே அழையுங்கள்`, familyCallWhy: (when) => `டாக்டரிடம் கேட்டது: ${when}. இன்னும் யாரும் பதில் சொல்லவில்லை.`, familyAlertsWhy: "யாரும் பதில் சொல்லாதபோது, பக்கம் மூடியிருந்தாலும் இந்தப் போன் உங்களுக்குச் சொல்லும்.",

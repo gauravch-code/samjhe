@@ -5,6 +5,7 @@ import secrets
 import time
 from contextlib import asynccontextmanager
 from dataclasses import replace
+from typing import Literal
 from weakref import WeakValueDictionary
 
 from fastapi import HTTPException, Request
@@ -12,11 +13,11 @@ from pydantic import BaseModel, Field
 
 from . import passes
 from .clinic import keep_for
+from .doctors import AGAIN
 from .languages import Language
 from .models import Medicine
 
 GONE = ("gone", "This question is no longer here. Please ask it again.")
-AGAIN = ("again", "Somebody changed this at the same moment. Please try again.")
 
 
 class Answer(BaseModel):
@@ -24,6 +25,21 @@ class Answer(BaseModel):
     language: Language
     answer: str  # what the patient hears
     by: passes.Pass | None = None  # the other doctor who gave it, if it was not their own
+
+
+class Event(BaseModel):
+    """One line in the patient's record. Lines are only ever added."""
+
+    at: float = Field(default_factory=time.time)
+    what: Literal[
+        "asked", "alerted", "busy", "silent", "closed", "passed", "accepted", "gave_back", "papers",
+        "answered", "heard", "garbled", "said_back", "agreed", "told", "called", "seen", "note",
+    ]  # fmt: skip
+    by: passes.Pass | None = None  # the doctor who did it
+    to: list[str] = []  # whom it was passed on to, or who was told
+    text: str = ""  # exactly as it was said, or as the patient heard it
+    language: Language | None = None
+    shown: dict[Language, str] = {}  # the same in a doctor's language
 
 
 class Question(BaseModel):
@@ -51,10 +67,16 @@ class Question(BaseModel):
     alerted: bool = False  # and it was an alert
     shared: bool = False  # the patient agreed that other doctors may see their papers
     helper: passes.Pass | None = None  # the other doctor who accepted
+    specialty: str = ""  # of the patient's own doctor. Only the same kind of doctor may answer instead.
+    unseen: bool = False  # another doctor helped, and the patient's own has not read it yet
+    log: list[Event] = []  # everything that happened. It is saved together with the question, so none can get lost.
     passed: list[str] = []  # the rooms of doctors who said that they are busy, and are not asked again
     told: list[str] = []  # who knows that nobody has answered: clinic, family
     tried: int = 0  # how often the clinic and the family were alerted
     called: bool = False
+
+    def note(self, what: str, **more) -> None:
+        self.log.append(Event(what=what, **more))
 
     @property
     def open(self) -> bool:

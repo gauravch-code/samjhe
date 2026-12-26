@@ -9,9 +9,9 @@ import pytest
 from samjhe import main, passes, relay, speech_te
 from tests.clinic_site import ASSISTANT, DOCTOR, add, ask, draft, inbox, phone, report, site, turn_on  # noqa: F401
 
-NEAR, OWN = "Example Clinic, Warangal", passes.invite("Dr. Asha Rao", "TSMC 1", "Example Clinic, Warangal")
-COLLEAGUE = passes.invite("Dr. Imran Khan", "TSMC 2", " example clinic,  Warangal ")
-FAR = passes.invite("Dr. Sunita Roy", "WBMC 3", "Another Clinic")
+NEAR, OWN = "Example Clinic, Warangal", passes.invite("Dr. Asha Rao", "TSMC 1", "Example Clinic, Warangal", "kidneys")
+COLLEAGUE = passes.invite("Dr. Imran Khan", "TSMC 2", " example clinic,  Warangal ", "kidneys")
+FAR = passes.invite("Dr. Sunita Roy", "WBMC 3", "Another Clinic", "kidneys")
 SHARED = {"share": "true"}
 
 
@@ -48,7 +48,7 @@ def test_a_busy_doctor_passes_the_question_to_one_who_accepts(site):
     assert mine(site, patient["link"])["reach"] == "looking"
 
     offer = inbox(site, COLLEAGUE).json()
-    assert offer["questions"] == [] and offer["offers"] == [{"id": question, "language": "te", "minutes": 0}]
+    assert offer["questions"] == [] and offer["offers"] == [{"id": question, "language": "te", "specialty": "kidneys", "minutes": 0}]
     assert inbox(site, FAR).json()["offers"] == []  # the same clinic is asked first
     key = patient["reports"][0]["id"]
     assert report(site, COLLEAGUE, question, key).status_code == draft(site, question, COLLEAGUE).status_code == 404
