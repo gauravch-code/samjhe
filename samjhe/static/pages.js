@@ -2,7 +2,7 @@
 // of each, and a small box that points at each place and says what it is for.
 // A real patient, family or clinic, who came with a private link, sees none of this.
 "use strict";
-const { showPages, openDemo, rememberDemo, demoLanguage, lineIcon, fillLinks } = (() => {
+const { showPages, openDemo, rememberDemo, demoLanguage, readDemoIn, lineIcon, fillLinks } = (() => {
 const LINES = {
   start: '<circle cx="5" cy="6" r="2.4"/><circle cx="19" cy="18" r="2.4"/><path d="M7.500 6H15a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h7.500"/>',
   patient: '<rect x="7" y="2.500" width="10" height="19" rx="2.500"/><path d="M11 18.500h2"/>',
@@ -40,9 +40,12 @@ async function openDemo(page, language = "") {
     const { doctor } = await (await post("/api/doctor/practice", json({ asked: true }))).json();
     await rememberDemo(doctor, await (await post("/api/doctor/inbox", json({ doctor, language: helper }))).json());
   }
+  if (language) keep(voiceKey(demo.patient), language);  // a new choice on the front page replaces an older one
   location.href = demo[page];
 }
 const demoLanguage = () => read("demoLanguage") || "";
+// A visitor who changes the language on the screen keeps it when the page opens again.
+function readDemoIn(code) { if (demoLanguage()) write("demoLanguage", code); }
 function fillLinks() { for (const link of document.querySelectorAll("[data-page]")) link.href = hrefOf(link.dataset.page); }
 
 /* ---------- The menu, and the next page ---------- */
@@ -196,5 +199,5 @@ document.addEventListener("click", ({ target }) => {
   if (target.closest?.("#languages") || target.matches?.(".language")) return void setTimeout(drawGuide, 60);
   if (target.closest?.("a, button, input, textarea, select, summary")) closeGuide(false);
 });
-return { showPages, openDemo, rememberDemo, demoLanguage, lineIcon, fillLinks };
+return { showPages, openDemo, rememberDemo, demoLanguage, readDemoIn, lineIcon, fillLinks };
 })();

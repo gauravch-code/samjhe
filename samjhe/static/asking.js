@@ -10,6 +10,7 @@ function setReads(code) {
   const list = languageList(FOR_PATIENTS, code, (other) => {
     if (askRecorder) return void (list.value = code);  // a new language would throw away what is being said
     rememberLanguage(other);
+    readDemoIn(other);
     setReads(other);
     $("languages").firstChild.focus();
   });
@@ -34,6 +35,7 @@ function setReads(code) {
 function chooseVoice(code) {
   if (askRecorder) return void ($("speaks").querySelector("select").value = patient);
   const example = WORDS[patient].askExample;
+  keep(voiceKey(link), code);
   setVoice(code);
   const typed = askBox.querySelector("textarea")?.value;
   drawAsk();
@@ -60,8 +62,9 @@ async function begin() {
     const { language: known } = await meetDoctor(link, { about: () => [], quiet: () => {} });
     wait.done();
     // A visitor can pick one of the ten languages on the front page, and tries the demo in it.
-    const picked = doctor.practice && FOR_PATIENTS.includes(demoLanguage()) ? demoLanguage() : "", language = picked || known;
-    setVoice(FOR_PATIENTS.includes(language) ? language : reads);
+    const picked = doctor.practice && FOR_PATIENTS.includes(demoLanguage()) ? demoLanguage() : "";
+    // What this person chose here comes before what the clinic wrote down.
+    setVoice([kept(voiceKey(link)), picked, known].find((code) => FOR_PATIENTS.includes(code)) ?? reads);
     // The demo patient has asked something already. A visitor who has not asked yet starts with the microphone.
     if (doctor.practice && !framed && !here() && !wanted && asked?.state === "waiting") asked = null;
     $("askHere").hidden = $("speaks").hidden = false;

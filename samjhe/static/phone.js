@@ -8,6 +8,10 @@ function keep(key, pass) {
   dispatchEvent(new Event("kept"));
 }
 
+// The language a patient chose to speak and hear. Two patients can share one phone, so it is kept for each link,
+// under the link's last letters only: those open nothing.
+const voiceKey = (pass) => `voice-${pass.slice(-8)}`;
+
 // The private link this page was opened with, or the one kept on this device. A tapped alert gives only the
 // question's number, never the link.
 let wanted = location.hash.startsWith("#q=") ? location.hash.slice(3) : "";
@@ -21,6 +25,7 @@ function ownLink(key) {
 // Forgets whose page this is, and stops the alerts for it.
 async function forgetPage(key, pass) {
   const alerted = canAlert && kept(`alerts-${key}`) === pass;
+  keep(voiceKey(pass), "");
   try { for (const name of Object.keys(localStorage)) if (localStorage.getItem(name) === pass) keep(name, ""); } catch { /* storage can be blocked */ }
   if (!alerted) return;
   try {
