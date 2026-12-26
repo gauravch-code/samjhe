@@ -1,7 +1,7 @@
-"""Did a translation, or the AI voice, change a number, a time of day, or a "before" or "after"?
+"""Did a translation, or the AI voice, change a number, a time of day, a "before" or "after", or lose a "yes" or "no"?
 
 Plain code compares the two texts, so that a doctor is told to look again. It cannot notice everything:
-a lost "not", for example. Sarvam Prism is asked about that, and the doctor reads the translation back.
+a "not" lost in the middle, for example. Sarvam Prism is asked about that, and the doctor reads the translation back.
 """
 
 import re
@@ -178,6 +178,20 @@ def differs(said: str, answer: str) -> bool:
     amounts, amounts_after = ([n for n in numbers_said(text, in_order=True) if n < 100] for text in (said, answer))
     names, names_after = [min(slots) for slots in times], [min(slots) for slots in times_after]
     return len(set(names)) > 1 and _turned(amounts, amounts_after) != _turned(names, names_after)
+
+
+YES = r"yes|yeah|yep|हाँ|हां|जी हाँ|जी हां|जी(?!\s+नहीं)|अवश्य|అవును|అవునండి|సరే|సరేనండి|ஆமாம்|ஆம்|சரி"
+NO = "no|nope|नहीं|जी नहीं|ना|వద్దు|వద్దండి|లేదు|లేదండి|కాదు|కాదండి|வேண்டாம்|இல்லை|கூடாது"
+# A word of its own: "No, use water". "No painkiller" and "नहीं लेना है" are only the start of a longer thought.
+OPENS = re.compile(rf"\s*(?:(?P<yes>{YES})|(?P<no>{NO}))\s*(?:[.,!;:।–—-]|$|please\b)", re.IGNORECASE)
+BEGINS = re.compile(rf"\s*(?:(?P<yes>{YES})|(?P<no>{NO}|do not|don['’]t))(?![\w\u0900-\u0d7f])", re.IGNORECASE)
+
+
+def lost_yes_or_no(said: str, answer: str) -> bool:
+    """True if somebody began with a clear "yes" or "no" and the translation does not."""
+    opened = OPENS.match(said)
+    begins = opened and BEGINS.match(answer)
+    return bool(opened) and (not begins or begins.lastgroup != opened.lastgroup)
 
 
 def _in_order(text: str) -> list[float | str]:

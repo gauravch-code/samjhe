@@ -12,7 +12,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 
-from . import alerts, clinic, config, handover, listening, mail, questions, relay, take_home, team
+from . import alerts, clinic, config, handover, listening, mail, questions, relay, take_home, team, voice
 from .check import check, only_spoken_times
 from .languages import VOICES, Language
 from .limits import KnowVisitor
@@ -55,7 +55,7 @@ app.add_middleware(KnowVisitor, header=config.VISITOR_HEADER)
 if config.CACHE_TEST_DATA:
     app.include_router(listening.router)
 app.include_router(handover.router)
-for part in (clinic, questions, relay, alerts, mail, team):
+for part in (clinic, questions, relay, alerts, mail, team, voice):
     app.include_router(part.router)
 app.mount("/static", FreshFiles(directory=STATIC), name="static")
 

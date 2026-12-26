@@ -6,13 +6,14 @@ import hashlib
 import json
 import re
 from collections.abc import AsyncIterator
+from difflib import SequenceMatcher
 
 import httpx
 from pydantic import BaseModel, ValidationError
 
 from . import config, names
 from .aloud import aloud
-from .changes import misspoken
+from .changes import differs, lost_yes_or_no, misspoken
 from .check import numbers_said, times_said
 from .languages import Language, Voice
 from .limits import Limits
@@ -26,15 +27,20 @@ CHECKED_CHARS = 180  # about 20 seconds, because Sarvam listens to at most 30
 
 # List prices in rupees, December 2026.
 CHAT_IN, CHAT_OUT = 10 / 1_000_000, 25 / 1_000_000
+CHECK_IN, CHECK_OUT = 35 / 1_000_000, 90 / 1_000_000
 STT_MINUTE = 0.49
+DICTATE_MINUTE = 0.50
 SOUND_BYTES = 16_000
 TRANSLITERATE_CHAR = 20 / 10_000
 TTS_CHAR = 2 / 1_000
+CLONE_CHAR = 2 / 1_000
 PAGE = 0.50
 DECIDE = 4 / 1_000_000
 SURE_LANGUAGE = 0.7  # Prism must be this sure before typed words are written in another script
 VERY_SURE_LANGUAGE = 0.9  # below this, words that are not English count as the language that this person speaks
 CHECK_SECONDS = 10  # a check that takes longer is left out, so that nobody waits for it
+OWN_VOICE_SECONDS = 15  # after this, the answer comes in the usual voice
+ALIKE = 0.6  # how much of a sentence in a doctor's own voice must be heard again
 MOST_PAGES = 20  # the most Sarvam reads from one file
 
 MAX_PAGE_CHARS = 12_000
@@ -194,12 +200,18 @@ def said_once(answer: str, said: str) -> str:
     return " ".join(kept)
 
 
-async def _soon(check):
+async def _soon(check, seconds: float = CHECK_SECONDS):
     """Wait for a check, but not for long."""
     try:
-        return await asyncio.wait_for(check, CHECK_SECONDS)
+        return await asyncio.wait_for(check, seconds)
     except TimeoutError:
         raise SarvamError("slow", "The check took too long.") from None
+
+
+def alike(text: str, heard: str) -> float:
+    """How much of a text can be heard again, from 0 to 1. Spaces, commas and capital letters do not count."""
+    plain = [re.sub(r"[\W_]+", "", words).casefold() for words in (text, heard)]
+    return SequenceMatcher(None, *plain, autojunk=False).ratio()
 
 
 class PassedOn(BaseModel):
@@ -362,6 +374,63 @@ class Sarvam:
         said = await asyncio.gather(*(sure(piece) for piece in split_speech(aloud(text, voice), CHECKED_CHARS)))
         return [clip for clips in said for clip in clips]
 
+    async def _say_like(self, voice: Voice, piece: str, sample: bytes) -> bytes:
+        """Say it in the voice of `sample`, in any language. The sample goes along each time and is not saved at Sarvam."""
+        reply = await self._call(
+            "POST",
+            "/voices/clone",
+            files={"ref_audio": ("voice.wav", sample, "audio/wav")},
+            data={"text": piece, "language_code": voice.code, "output_audio_codec": "mp3"},
+        )
+        self._cost("speech in a doctor's voice", len(piece) * CLONE_CHAR)
+        return base64.b64decode(reply["audio_b64"])
+
+    async def speak_like(self, voice: Voice, text: str, sample: bytes) -> list[str]:
+        """Say a doctor's answer in their own voice, all of it or nothing.
+
+        Every piece is listened to, also those without a number: copying a voice is newer than the usual voices.
+        """
+
+        async def sure(piece: str) -> str:
+            for _ in range(2):
+                sound = await self._say_like(voice, piece, sample)
+                heard = await self.listen(voice, sound, "answer.mp3", "audio/mpeg", len(sound) / SOUND_BYTES)
+                if not misspoken(piece, heard) and alike(piece, heard) >= ALIKE:
+                    return base64.b64encode(sound).decode()
+            raise SarvamError("garbled", "Your voice did not come out clearly. Please try again.")
+
+        pieces = split_speech(aloud(text, voice), CHECKED_CHARS)
+        return list(await _soon(asyncio.gather(*map(sure, pieces)), OWN_VOICE_SECONDS))
+
+    async def dictate(
+        self, voice: Voice, audio: bytes, filename: str, content_type: str, seconds: float, names: list[str]
+    ) -> tuple[str, list[dict]]:
+        """Turn the doctor's voice into text, with the medicines of this patient spelled as in their papers.
+
+        Gives the text, and each name that was changed. Never used for patients: their exact words matter.
+        """
+        try:
+            reply = await self._call(
+                "POST",
+                "/v2/dictate",
+                files={"file": (filename, audio, content_type)},
+                data={
+                    "language_code": voice.code,
+                    "mode": "transcribe",
+                    "style": json.dumps({"preset": "light"}),  # "clean" once made "2 one tablet" of a corrected dose
+                    "vocabulary": json.dumps([{"word": name} for name in names], ensure_ascii=False),
+                },
+            )
+        except SarvamError:
+            return await self.listen(voice, audio, filename, content_type, seconds), []
+        length = (reply.get("usage") or {}).get("audio_duration_s") or seconds
+        self._cost("dictation", min(max(length, 1), 30) / 60 * DICTATE_MINUTE)
+        heard, text = (reply.get("transcript") or "").strip(), (reply.get("text") or "").strip()
+        if not text or reply.get("degraded") or differs(heard, text):
+            return heard, []  # it may tidy the words, but never touch a number, a time, or a "before"
+        fixes = [{"heard": fix["heard"], "wrote": fix["wrote"]} for fix in reply.get("corrections") or []]
+        return text, [fix for fix in fixes if fix["heard"].casefold() != fix["wrote"].casefold()]
+
     async def listen(
         self, voice: Voice, audio: bytes, filename: str, content_type: str, seconds: float
     ) -> str:
@@ -376,19 +445,21 @@ class Sarvam:
         self._cost("speech in", min(max(seconds, len(audio) / SOUND_BYTES, 1), 30) / 60 * STT_MINUTE)
         return (reply.get("transcript") or "").strip()
 
-    async def _ask(self, prompt: str, question: str, schema: dict, shape: type[BaseModel], what: str, effort: str = "medium"):
-        """Ask the chat model for an answer that must match the schema."""
+    async def _ask(self, prompt: str, question: str, schema: dict, shape: type[BaseModel], what: str, effort: str = "medium", model: str = config.CHAT_MODEL):
+        """Ask a chat model for an answer that must match the schema."""
+        ours = model == config.CHAT_MODEL
+        cost_in, cost_out = (CHAT_IN, CHAT_OUT) if ours else (CHECK_IN, CHECK_OUT)
         reply = await self._call(
             "POST",
             "/v2/chat/completions",
             json={
-                "model": config.CHAT_MODEL,
+                "model": model,
                 "messages": [
                     {"role": "system", "content": (config.ROOT / "prompts" / prompt).read_text("utf-8")},
                     {"role": "user", "content": question},
                 ],
                 "temperature": 0,
-                "reasoning_effort": effort,
+                **({"reasoning_effort": effort} if ours else {}),
                 "max_tokens": 4000,
                 "response_format": {
                     "type": "json_schema",
@@ -400,8 +471,8 @@ class Sarvam:
         if not reply.get("_cached"):
             self._cost(
                 what,
-                usage.get("prompt_tokens", 0) * CHAT_IN
-                + usage.get("completion_tokens", 0) * CHAT_OUT,
+                usage.get("prompt_tokens", 0) * cost_in
+                + usage.get("completion_tokens", 0) * cost_out,
             )
         try:
             return shape.model_validate_json(reply["choices"][0]["message"]["content"] or "")
@@ -420,29 +491,46 @@ class Sarvam:
             return again.model_copy(update={"needs_help": heard.needs_help or again.needs_help})
         return heard
 
-    async def pass_on(self, said: str, source: Language, target: Language, typed: str = "") -> str:
+    async def pass_on(self, said: str, source: Language, target: Language, typed: str = "", model: str = config.CHAT_MODEL) -> str:
         """Say the same thing in another language. Raises an error rather than give back a bad one.
 
         `typed` is how they typed it in English letters, if they did. Each spelling can explain the other.
+        It never gets the rest of the conversation. When it did, "Call 112 now" became "No, it is not dangerous. Call 112 now".
         """
         if already_in(said, target, chosen=source):
             return said
         name, letters = SCRIPTS[target]
         plain = {"said": said, "say_it_in": name}
-        both = {"said": said, "the_same_as_typed_in_english_letters": typed, "say_it_in": name} if typed else plain
+        both = {**plain, "the_same_as_typed_in_english_letters": typed} if typed else plain
+        incomplete = ""
         for effort, question in (("medium", both), ("low", plain)):
             words = json.dumps(question, ensure_ascii=False)
             try:
-                answer = (await self._ask("pass_on.md", words, PASS_ON_SCHEMA, PassedOn, "passing on", effort)).answer.strip()
+                answer = (await self._ask("pass_on.md", words, PASS_ON_SCHEMA, PassedOn, "passing on", effort, model)).answer.strip()
             except SarvamError as error:
-                if error.code != "answer":
+                if error.code != "answer" and not incomplete:
                     raise
                 continue
             # Now and then the model copies the sentence instead of translating it. Medicine names stay in English.
             right, all_letters = len(re.findall(f"[{letters}]", answer)), len(re.findall(r"[^\W\d_]|[\u0900-\u0d7f]", answer))
             if right and right >= all_letters * (0.9 if target is Language.ENGLISH else 0.4):
-                return said_once(answer, said)
+                if not lost_yes_or_no(said, answer):
+                    return said_once(answer, said)
+                incomplete = incomplete or said_once(answer, said)
+        if incomplete:
+            return incomplete  # whoever shows it says that something may be missing
         raise SarvamError("translate", "That could not be translated. Please say it another way.")
+
+    async def pass_back(self, answer: str, source: Language, target: Language) -> tuple[str, bool]:
+        """Translate an answer back for the doctor with a second model, which never saw what the doctor said.
+
+        A model that checks its own work can make the same mistake twice, and then both look right.
+        If the second one cannot be reached, the first does it, and False says so.
+        """
+        try:
+            return await _soon(self.pass_on(answer, source, target, model=config.CHECK_MODEL)), True
+        except SarvamError:
+            return await self.pass_on(answer, source, target), False
 
     async def same_meaning(self, said: str, heard: str) -> float:
         """How likely it is that the patient hears what the doctor said, from 0 to 1.

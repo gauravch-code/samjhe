@@ -171,7 +171,12 @@ function drawDraft(card) {
   const d = card.draft, box = make("div", "", "draft"), row = make("div", "", "actions");
   const same = card.q.language === helper;
   box.append(said(t("docYou"), d.said, helper));
-  if (!same) box.append(said(t("docTheyHear", inWords(card.q.language)), d.answer, card.q.language), said(t("docMeans"), d.back, helper, "strong"));
+  for (const fix of d.fixes) box.append(make("p", t("docFixed", fix.wrote, fix.heard), "note"));
+  if (!same) {
+    const means = said(t("docMeans"), d.back, helper, "strong");
+    if (d.second) means.append(make("small", t("docChecker")));
+    box.append(said(t("docTheyHear", inWords(card.q.language)), d.answer, card.q.language), means);
+  }
   if (d.meaning === "changed") box.append(make("p", t("docMeaning"), "error"));
   if (d.differs) box.append(make("p", t("docDiffers"), "error"));
   if (d.meaning === "unchecked") box.append(make("p", t("docUnchecked"), "note"));
@@ -280,6 +285,7 @@ function drawDoctor() {
   $("helpsButton").textContent = t(news.helps ? "docHelpsStop" : "docHelpsStart");
   drawWaits();
   drawMail();
+  drawVoice();
   const seen = JSON.stringify([helper, news.tries]);
   if (seen === $("tries").dataset.seen) return;
   $("tries").dataset.seen = seen;
@@ -325,6 +331,85 @@ $("mail").querySelector("form").onsubmit = (event) => {
   $("mailTo").focus();
 };
 $("mailStop").onclick = () => setMail(null);
+/* ---------- The doctor's own voice ---------- */
+const voicePlayer = new Audio();
+let voiceBusy = false, voiceAnew = false;  // sending or playing; and "record it again" was pressed
+function drawVoice() {
+  if (voiceBusy || talking?.mic === $("voiceRecord")) return;
+  const seen = JSON.stringify([helper, news.voice, voiceAnew]), reading = !news.voice || voiceAnew;
+  if (seen === $("voice").dataset.seen) return;
+  $("voice").dataset.seen = seen;
+  $("voiceWords").textContent = news.voice_words;
+  $("voiceRecord").textContent = t("voiceRecord");
+  $("voiceReading").hidden = $("voiceRecord").hidden = !reading;
+  $("voiceMine").hidden = reading;
+  $("voiceUse").hidden = news.voice === "on";
+  $("voiceState").textContent = news.voice ? t(news.voice === "on" ? "voiceOn" : "voiceReady") : "";
+  $("voiceState").className = news.voice === "on" ? "note done" : "note";
+  $("voiceTries").replaceChildren(...OFFERED.map((code) => { const b = choice(code, false, () => hearMyself(b, code)); b.removeAttribute("aria-pressed"); return b; }));
+}
+// One thing at a time. What went wrong is said right here, and the buttons come back.
+async function voiceWork(work) {
+  if (voiceBusy) return;
+  voiceBusy = true;
+  $("voiceError").textContent = $("voiceDone").textContent = "";
+  const buttons = $("voice").querySelectorAll("button");
+  for (const b of buttons) b.disabled = true;
+  try { await work(); } catch (error) { $("voiceError").textContent = error.name === "EncodingError" ? translated("voice_sound", "That recording cannot be used. Please record it again.") : explainFailure(error); }
+  for (const b of buttons) b.disabled = false;
+  voiceBusy = false;
+  $("voice").dataset.seen = "";
+  drawVoice();
+}
+async function hearMyself(b, language) {
+  voicePlayer.src = SILENCE;
+  voicePlayer.play().catch(() => {});  // lets phones play what arrives after this tap
+  await voiceWork(async () => {
+    b.textContent = "…";
+    const { clips } = await (await post("/api/doctor/voice/hear", json({ doctor: pass, language }))).json();
+    for (const clip of clips) await new Promise((over) => { voicePlayer.onended = voicePlayer.onerror = over; voicePlayer.src = `data:audio/mpeg;base64,${clip}`; voicePlayer.play().catch(over); });
+  });
+}
+async function chooseVoice(use) {
+  await voiceWork(async () => {
+    news.voice = (await (await post("/api/doctor/voice/use", json({ doctor: pass, use }))).json()).voice;
+    voiceAnew = false;
+    if (use === "delete") $("voiceDone").textContent = t("voiceGone");
+  });
+  (use === "delete" ? $("voiceRecord") : $("voiceDelete")).focus();
+}
+$("voiceUse").onclick = () => chooseVoice("on");
+$("voiceDelete").onclick = () => chooseVoice("delete");
+$("voiceAgain").onclick = () => { voiceAnew = true; drawVoice(); $("voiceRecord").focus(); };
+$("voiceRecord").onclick = async () => {
+  const mic = $("voiceRecord");
+  if (talking) { if (talking.mic === mic) talking.recorder?.stop(); return; }
+  if (voiceBusy) return;
+  const mine = (talking = { mic, recorder: null }), over = () => { talking = null; mic.disabled = false; mic.classList.remove("on"); mic.textContent = t("voiceRecord"); };
+  $("voiceError").textContent = $("voiceDone").textContent = "";
+  mic.disabled = true;
+  try {
+    mine.recorder = await openMic({
+      wanted: () => $("settings").open,
+      hear: (level, seconds) => { mic.style.setProperty("--level", level.toFixed(2)); mic.textContent = `${t("docStop")} (${Math.max(0, Math.ceil(MAX_SECONDS - seconds))})`; },
+      done: (audio) => {
+        over();
+        voiceWork(async () => {
+          mic.textContent = t("docWorking");
+          const form = new FormData();
+          for (const [key, value] of Object.entries({ doctor: pass, language: helper, audio: await plainSound(audio) })) form.set(key, value);
+          news.voice = (await (await post("/api/doctor/voice", { body: form })).json()).voice;
+          voiceAnew = false;
+        });
+      },
+    });
+    if (!mine.recorder) return over();
+    mic.disabled = false;
+    mic.classList.add("on");
+  } catch (error) { over(); $("voiceError").textContent = t("mic")[error.name] ?? t("mic").other; }
+};
+$("settings").addEventListener("close", () => { voicePlayer.pause(); if (talking?.mic === $("voiceRecord")) { const { recorder } = talking; talking = null; $("voiceRecord").classList.remove("on"); $("voice").dataset.seen = ""; recorder?.drop(); } });
+
 function drawWaits() {
   const row = $("waits").querySelector("div"), seen = `${helper} ${news.wait}`;
   if (row.dataset.seen === seen) return;

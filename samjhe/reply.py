@@ -40,17 +40,30 @@ def say(
     return StreamingResponse(lines(), media_type="application/x-ndjson")
 
 
+async def _sound(audio: UploadFile) -> tuple[bytes, str, str]:
+    """The recording, a name for it, and what kind it is."""
+    sound = await audio.read(MAX_AUDIO_BYTES + 1)
+    if len(sound) > MAX_AUDIO_BYTES:
+        raise HTTPException(413, ("long", "That recording is too long. Keep the answer under 25 seconds."))
+    kind = (audio.content_type or "audio/webm").split(";")[0]
+    return sound, f"answer.{kind.split('/')[-1]}", kind
+
+
 async def words_from(
     request: Request, language: Language, text: str, audio: UploadFile | None, seconds: float
 ) -> str:
     """What the person said or typed. Empty if they said nothing. The sound is never saved."""
     if audio is None:
         return text.strip()
-    sound = await audio.read(MAX_AUDIO_BYTES + 1)
-    if len(sound) > MAX_AUDIO_BYTES:
-        raise HTTPException(413, ("long", "That recording is too long. Keep the answer under 25 seconds."))
-    if not sound:
-        return ""
-    kind = (audio.content_type or "audio/webm").split(";")[0]
-    name = f"answer.{kind.split('/')[-1]}"
-    return await request.app.state.sarvam.listen(VOICES[language], sound, name, kind, seconds)
+    sound, name, kind = await _sound(audio)
+    return await request.app.state.sarvam.listen(VOICES[language], sound, name, kind, seconds) if sound else ""
+
+
+async def dictated(
+    request: Request, language: Language, text: str, audio: UploadFile | None, seconds: float, names: list[str]
+) -> tuple[str, list[dict]]:
+    """The same for a doctor, with this patient's medicines spelled right, and what was changed for that."""
+    if audio is None:
+        return text.strip(), []
+    sound, name, kind = await _sound(audio)
+    return await request.app.state.sarvam.dictate(VOICES[language], sound, name, kind, seconds, names) if sound else ("", [])

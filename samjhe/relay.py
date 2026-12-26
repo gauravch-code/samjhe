@@ -58,6 +58,7 @@ def here(who: passes.Pass) -> bool:
 class Settings(BaseModel):
     wait: Literal[3, 10, 30] = 10  # minutes before other doctors are asked
     phone: str = ""  # the clinic's own number, which the patient can call
+    voice: Literal["", "ready", "on"] = ""  # the doctor's own voice: recorded, then chosen for patients
 
 
 async def settings(request: Request, who: passes.Pass) -> Settings:
@@ -71,7 +72,7 @@ async def _keep(request: Request, who: passes.Pass, kind: str, room: str, key: s
     await request.app.state.store.save(kind, room, key, data, made=time.time(), keep=keep)
 
 
-async def _change_settings(request: Request, who: passes.Pass, **changes) -> None:
+async def change_settings(request: Request, who: passes.Pass, **changes) -> None:
     new = (await settings(request, who)).model_copy(update=changes)
     await _keep(request, who, "settings", who.room, f"settings-{who.room}", new.model_dump_json().encode())
 
@@ -339,7 +340,7 @@ async def called(request: Request, done: Called):
 
 @router.post("/api/clinic/phone")
 async def clinic_phone(request: Request, wanted: ClinicPhone):
-    await _change_settings(request, await allowed(request, wanted.clinic, "assistant", "doctor"), phone=wanted.phone)
+    await change_settings(request, await allowed(request, wanted.clinic, "assistant", "doctor"), phone=wanted.phone)
     return {}
 
 
@@ -381,7 +382,7 @@ async def can_help(request: Request, wanted: Helps):
 
 @router.post("/api/doctor/wait")
 async def how_long(request: Request, wanted: Wait):
-    await _change_settings(request, await allowed(request, wanted.doctor, "doctor"), wait=wanted.minutes)
+    await change_settings(request, await allowed(request, wanted.doctor, "doctor"), wait=wanted.minutes)
     return {}
 
 

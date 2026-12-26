@@ -182,6 +182,22 @@ async function playAsTheyCome(player, fetching, signal, onStart) {
 }
 
 /* ---------- Microphone ---------- */
+// A recording as plain sound, which is the only kind that every phone's recording can be turned into.
+async function plainSound(audio) {
+  const context = new AudioContext(), rate = 24000;
+  const sound = await context.decodeAudioData(await audio.arrayBuffer()).finally(() => context.close());
+  const quiet = new OfflineAudioContext(1, Math.ceil(sound.duration * rate), rate), from = quiet.createBufferSource();
+  from.buffer = sound;
+  from.connect(quiet.destination);
+  from.start();
+  const wave = (await quiet.startRendering()).getChannelData(0), file = new DataView(new ArrayBuffer(44 + wave.length * 2));
+  const write = (at, text) => [...text].forEach((c, i) => file.setUint8(at + i, c.charCodeAt(0)));
+  write(0, "RIFF"); file.setUint32(4, 36 + wave.length * 2, true); write(8, "WAVEfmt "); file.setUint32(16, 16, true);
+  file.setUint16(20, 1, true); file.setUint16(22, 1, true); file.setUint32(24, rate, true); file.setUint32(28, rate * 2, true);
+  file.setUint16(32, 2, true); file.setUint16(34, 16, true); write(36, "data"); file.setUint32(40, wave.length * 2, true);
+  wave.forEach((v, i) => file.setInt16(44 + i * 2, Math.max(-1, Math.min(1, v)) * 32767, true));
+  return new Blob([file], { type: "audio/wav" });
+}
 const MAX_SECONDS = 25;
 // Records until stop(), or until the time is up. drop() throws the sound away.
 async function openMic({ wanted, hear, done }) {

@@ -159,6 +159,11 @@ def doctor_says(name: str) -> str:
     return f"{name} says:" if name else "Your doctor says:"
 
 
+# A doctor reads the first aloud to add their voice, and hears the second in it. Patients hear the third before it.
+MY_VOICE = "This is my own voice. I agree that Samjhe may use it to read my answers aloud to my patients, in the language they speak. Before I send an answer, I check it myself. I can delete my voice here at any time."
+VOICE_TRY = "Hello. Take one tablet after food. Please do not stop it without asking me."
+OWN_VOICE = "This is a computer speaking in the doctor's voice. The doctor checked the answer."
+
 ICON = "Ask my doctor"  # under the icon on their home screen
 WILL_CALL = {
     "clinic family": "Your clinic and your family have been asked to call you.",

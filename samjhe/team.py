@@ -15,7 +15,7 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field, StringConstraints
 
-from . import passes, relay
+from . import passes, relay, voice
 from .alerts import forget_phones
 from .asked import changing, every
 from .clinic import PHONE
@@ -184,6 +184,7 @@ async def stop(request: Request, wanted: One):
         return {}
     owner = passes.read(doctor.link(), "doctor")
     await relay.set_helps(request, owner, False)
+    await voice.forget(request, owner)
     waiting = [(owner, q) for q in await every(request, owner) if q.open and q.stage == "own" and not q.helper]
     waiting += [(other, q) for other, q in await relay.taken(request, owner) if q.open]
     for whose, question in waiting:

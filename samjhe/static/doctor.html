@@ -71,6 +71,17 @@
     <aside>
       <div id="alertsSettled"><div id="alerts"><h2 data-t="alertsHead"></h2><p id="alertsText" role="status"></p><div class="actions"><button id="alertsButton" class="solid" hidden></button></div></div></div>
       <details id="mail" hidden><summary data-t="mailTitle"></summary><p data-t="mailWhy"></p><form novalidate><label for="mailTo" data-t="joinEmail"></label><input id="mailTo" type="email" maxlength="200" autocomplete="email"><div class="actions"><button class="second" data-t="mailSave"></button><button type="button" id="mailStop" class="plain" data-t="mailStop"></button></div></form><p id="mailDone" role="status"></p></details>
+      <details id="voice"><summary data-t="voiceTitle"></summary><p data-t="voiceWhy"></p>
+        <div id="voiceReading"><p data-t="voiceRead"></p><blockquote id="voiceWords"></blockquote></div>
+        <p class="error" id="voiceError" role="alert"></p>
+        <div class="actions"><button id="voiceRecord" class="solid speakIt"></button></div>
+        <div id="voiceMine" hidden>
+          <p id="voiceState" role="status"></p>
+          <p data-t="voiceListen"></p><div id="voiceTries"></div>
+          <div class="actions"><button id="voiceUse" class="solid" data-t="voiceUse"></button><button id="voiceAgain" class="second" data-t="voiceAgain"></button><button id="voiceDelete" class="plain" data-t="voiceDelete"></button></div>
+        </div>
+        <p id="voiceKept" class="fine" data-t="voiceKept"></p><p id="voiceDone" role="status"></p>
+      </details>
       <details id="assistant"><summary data-t="docAssistant"></summary><p data-t="docAssistantAbout"></p><div class="actions"><button id="sendAssistant" class="second" data-t="docAssistantSend"></button><a id="openAssistant" class="second" target="_blank" data-t="docAssistantOpen"></a></div><p id="assistantDone" role="status"></p></details>
       <details id="helping"><summary data-t="docHelps"></summary><p id="helpsText"></p><div class="actions"><button id="helpsButton" class="second"></button></div></details>
       <details><summary data-t="docWait"></summary><fieldset id="waits"><legend class="quiet" data-t="docWait"></legend><p data-t="docWaitWhy"></p><div></div></fieldset></details>

@@ -3,6 +3,9 @@
 The doctor's page can do all of this too. A patient's link can do none of it.
 """
 
+import asyncio
+import json
+import re
 import secrets
 import time
 from typing import Annotated
@@ -13,6 +16,7 @@ from pydantic import BaseModel, Field
 from . import config, passes
 from .doctors import Given, allowed, still_answers
 from .languages import Language
+from .sarvam import SarvamError
 from .store import DAY, KEEP, KEEP_PRACTICE
 
 MOST_PATIENTS = 500  # for one doctor
@@ -41,6 +45,7 @@ class Patient(BaseModel):
     reports: list[Report] = []
     share: bool = False  # may another checked doctor see the papers and answer?
     phone: str = ""
+    read: bool = False  # the patient agreed that Sarvam reads the medicine names in their papers
     made: float = Field(default_factory=time.time)
 
 
@@ -92,6 +97,41 @@ async def _add_reports(request: Request, who: passes.Pass, patient: Patient, fil
         await store.save("report", who.room, report.id, whole, parent=patient.id, made=patient.made, keep=keep_for(who))
         patient.reports.append(report)
     await save_patient(request, who, patient)
+    if patient.read:
+        for report, data in ready:
+            reading = asyncio.create_task(_read_names(request, who, patient, report, data))
+            _readings.add(reading)
+            reading.add_done_callback(_readings.discard)
+
+
+# ---------- Medicine names, so that the doctor's microphone spells them right ----------
+
+_readings: set[asyncio.Task] = set()
+MOST_NAMES = 60
+
+
+async def _read_names(request: Request, who: passes.Pass, patient: Patient, report: Report, data: bytes) -> None:
+    """Only the names are kept. The doctor still sees the paper itself, and never what was read from it."""
+    try:
+        found, _ = await request.app.state.sarvam.read_prescription(data, f"paper.{report.kind.split('/')[-1]}", report.kind)
+    except SarvamError:
+        return  # most papers have no medicines on them. The doctor can answer without this.
+    if (names := [draft.name for draft in found]) and await find_patient(request, who.room, patient.id):
+        kept = json.dumps(names).encode()
+        await request.app.state.store.save("names", who.room, f"names-{report.id}", kept, parent=patient.id, made=patient.made, keep=keep_for(who))
+
+
+def _as_said(name: str) -> str:
+    """ "Tab. Dolo 650 mg" is said "Dolo 650"."""
+    name = re.sub(r"^\s*(tab|tabs|tablet|cap|caps|capsule|syp|syr|syrup|inj|injection)\b[.\s]*", "", name, flags=re.I)
+    return re.sub(r"(?<=\d)\s*(mg|mcg|ml|g|iu)\b", "", name, flags=re.I).strip(" .,-")[:60]
+
+
+async def medicines_of(request: Request, room: str, patient: str, known: list[str]) -> list[str]:
+    """What this patient takes: from their papers, and from what they scanned at home."""
+    kept = await request.app.state.store.all("names", room, patient)
+    names = [_as_said(name) for name in known + [name for names in kept for name in json.loads(names)]]
+    return list({name.casefold(): name for name in names if len(name) > 2}.values())[:MOST_NAMES]
 
 
 # ---------- A practice clinic starts with three made-up patients ----------
@@ -132,7 +172,7 @@ class About(Opened):
 
 def _shown(who: passes.Pass, patient: Patient) -> dict:
     left = (patient.made + keep_for(who) - time.time()) / DAY
-    return {**patient.model_dump(exclude={"made"}), "link": who.for_patient(patient.id), "family": who.for_family(patient.id), "days_left": max(1, round(left))}
+    return {**patient.model_dump(exclude={"made", "read"}), "link": who.for_patient(patient.id), "family": who.for_family(patient.id), "days_left": max(1, round(left))}
 
 
 async def patients_of(request: Request, who: passes.Pass) -> list[Patient]:
@@ -161,7 +201,7 @@ async def add_patient(
 ):
     who = await allowed(request, clinic, "assistant", "doctor")
     await still_answers(request, who)
-    patient = Patient(name=" ".join(name.split()), note=note.strip(), language=language, share=share, phone=phone)
+    patient = Patient(name=" ".join(name.split()), note=note.strip(), language=language, share=share, phone=phone, read=agreed)
     if not patient.name or not agreed:
         raise HTTPException(422, ("agree", "Write the patient's name, and ask if they agree."))
     if len(await request.app.state.store.all("patient", who.room)) >= (MOST_IN_PRACTICE if who.practice else MOST_PATIENTS):

@@ -14,17 +14,17 @@ from typing import Annotated
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field, TypeAdapter, ValidationError
 
-from . import mail, passes, relay
+from . import mail, passes, relay, voice
 from .alerts import alert
 from .aloud import written_out
 from .asked import GONE, Answer, Question, changing, every, find, locks, save, unfinished
-from .changes import differs
-from .clinic import MADE_UP, NO_PATIENT, Patient, find_patient, keep_for, patients_of, show_report
+from .changes import differs, lost_yes_or_no
+from .clinic import MADE_UP, NO_PATIENT, Patient, find_patient, keep_for, medicines_of, patients_of, show_report
 from .doctors import BAD_PASS, Given, allowed, listed_doctor, still_answers
 from .languages import VOICES, Language
 from .models import Medicine
 from .relay import TAKEN, Key
-from .reply import say, words_from
+from .reply import dictated, say, words_from
 from .sarvam import SarvamError
 from .typed import two_meanings
 
@@ -215,6 +215,7 @@ async def inbox(request: Request, opened: Opened):
         if relay.offered(owner, q, who)
     ]
     answer = {**who.about(), "questions": cards, "offers": offers, "helps": helps, "wait": chosen.wait}
+    answer |= {"voice": chosen.voice, "voice_words": VOICES[language].words.MY_VOICE}
     if mail.ready() and not who.practice:
         answer["email"] = (await listed_doctor(request, who)).email
     if who.name == passes.SECOND and who.practice:
@@ -343,14 +344,19 @@ async def draft(
     owner = await relay.owner_of(request, who, question)
     asked = await find(request, owner, question)
     _answering(asked, owner, who)
-    said = (await words_from(request, language, text, audio, seconds))[:MAX_TEXT]
+    names = await medicines_of(request, owner.room, asked.patient, [m.name for m in asked.medicines]) if audio else []
+    said, fixes = await dictated(request, language, text, audio, seconds, names)
+    said = said[:MAX_TEXT]
     if not said:
         raise HTTPException(422, NOT_HEARD)
     sarvam = request.app.state.sarvam
     typed, said = said, await sarvam.in_script(said, language)
     plain = written_out(said)
     answer = await sarvam.pass_on(plain, language, asked.language, typed if typed != said else "")
-    back, meaning = await asyncio.gather(sarvam.pass_on(answer, asked.language, language), _meaning(request, plain, answer))
+    # The second model never sees what the doctor said, only what the patient would hear.
+    (back, second), meaning = await asyncio.gather(sarvam.pass_back(answer, asked.language, language), _meaning(request, plain, answer))
+    if lost_yes_or_no(plain, answer):  # Prism lets a lost "no" pass
+        meaning = "changed"
     key = secrets.token_urlsafe(9)
     async with changing(request, owner, question) as asked:
         _answering(asked, owner, who)
@@ -358,7 +364,7 @@ async def draft(
         asked.drafts = {key: Answer(said=plain, language=language, answer=answer)}  # only the newest can be sent
     # Either translation can slip. If only the one back did, the doctor must still look twice.
     changed = differs(plain, answer) or differs(plain, back)
-    return {"draft": key, "said": said, "answer": answer, "back": back, "differs": changed, "meaning": meaning}
+    return {"draft": key, "said": said, "answer": answer, "back": back, "differs": changed, "meaning": meaning, "second": second, "fixes": fixes}
 
 
 @router.post("/api/doctor/send")
@@ -483,6 +489,7 @@ async def hear(request: Request, mine: Mine):
     """Read the doctor's answer aloud, always saying who it is from. Or say that nobody is free yet.
 
     The app listens to the answer first. If its own voice got a number wrong, the patient does not hear it.
+    If the doctor chose that, the answer comes in their own voice, and the patient is told that a computer speaks.
     """
     who = await allowed(request, mine.to, "person")
     question = await find(request, who, mine.question)
@@ -490,8 +497,10 @@ async def hear(request: Request, mine: Mine):
         return say(request, question.language, {}, VOICES[question.language].words.nobody(question.told))
     if not question.answer:
         raise HTTPException(404, GONE)
-    voice, sarvam, answer = VOICES[question.language], request.app.state.sarvam, question.answer.answer
-    words, name = voice.words, (question.answer.by or who).spoken_name
+    speaks, sarvam, answer = VOICES[question.language], request.app.state.sarvam, question.answer.answer
+    doctor = question.answer.by or replace(who, kind="doctor", patient="")
+    words, name = speaks.words, doctor.spoken_name
+    sample = await voice.sample_of(request, doctor)
     texts = [words.doctor_says(name), answer] + ([words.SAY_BACK] if question.state == "answered" else [])
 
     async def noted(what: str) -> None:
@@ -503,11 +512,19 @@ async def hear(request: Request, mine: Mine):
                     if latest != what:
                         now.note(what)
 
+    async def in_own_voice() -> list[str]:
+        """The answer in the doctor's own voice, after a sentence that says so. If that fails, in the usual one."""
+        if sample:
+            with suppress(SarvamError):
+                told, own = await asyncio.gather(sarvam.speak_checked(speaks, words.OWN_VOICE), sarvam.speak_like(speaks, answer, sample))
+                return told + own
+        return await sarvam.speak_checked(speaks, answer)
+
     async def clips():
         # Both start now, so that the patient hears who is speaking while the answer is still being checked.
-        checked = asyncio.create_task(sarvam.speak_checked(voice, answer))
+        checked = asyncio.create_task(in_own_voice())
         try:
-            async for clip in sarvam.speak(voice, texts[0], printed=[name] if name else None):
+            async for clip in sarvam.speak(speaks, texts[0], printed=[name] if name else None):
                 yield clip
             try:
                 for clip in await checked:
@@ -515,13 +532,13 @@ async def hear(request: Request, mine: Mine):
             except SarvamError as error:
                 if error.code == "garbled":  # somebody who cannot read must hear this too
                     await noted("garbled")
-                    async for clip in sarvam.speak(voice, words.NOT_SAID_WELL):
+                    async for clip in sarvam.speak(speaks, words.NOT_SAID_WELL):
                         yield clip
                 raise
             await noted("heard")
         finally:
             checked.cancel()
-        async for clip in sarvam.speak(voice, *texts[2:]):
+        async for clip in sarvam.speak(speaks, *texts[2:]):
             yield clip
 
     return say(request, question.language, {}, *texts, clips=clips())

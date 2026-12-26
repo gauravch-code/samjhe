@@ -7,7 +7,7 @@ import pytest
 
 from samjhe import sarvam
 from samjhe.aloud import aloud, written_out
-from samjhe.changes import differs, misspoken
+from samjhe.changes import differs, lost_yes_or_no, misspoken
 from samjhe.languages import VOICES, Language
 from samjhe.typed import mended, two_meanings
 from tests.clinic_site import DOCTOR, IN_TELUGU, add, answer, ask, draft, inbox, site  # noqa: F401
@@ -376,3 +376,53 @@ def test_a_question_is_not_lost_when_its_letters_cannot_be_changed(site, words, 
     assert ask(site, link, text="noppi taggaledu").json()["said"] == "noppi taggaledu"
     assert inbox(site).json()["questions"][0]["shown"] == "Can I take it with milk?"
     assert site.passed_on[-1]["said"] == "noppi taggaledu"
+
+
+# ---------- A "yes" or "no" at the start ----------
+
+
+@pytest.mark.parametrize("said, answer, lost", [
+    ("No, please come and see me tomorrow morning.", "రేపు ఉదయం వచ్చి నన్ను చూడండి.", True),  # it happened on Dec 26
+    ("No, please come and see me tomorrow morning.", "వద్దు, దయచేసి రేపు ఉదయం వచ్చి నన్ను చూడండి.", False),
+    ("No. Come and see me first.", "లేదు. ముందు నన్ను కలవండి.", False),
+    ("no please wait until Monday", "सोमवार तक रुकिए।", True),
+    ("Yes, but only after food.", "भोजन के बाद ही।", True),
+    ("Yes, but only after food.", "जी हाँ, लेकिन सिर्फ़ खाने के बाद।", False),
+    ("Yes, you can.", "जी नहीं, आप ले सकते हैं।", True),
+    ("No, use water.", "जी नहीं, पानी से लीजिए।", False),
+    ("Yes, you can stop.", "வேண்டாம், நிறுத்தலாம்.", True),
+    ("వద్దు. ఆపకండి.", "Don't. Do not stop.", False),
+    ("వద్దు, రేపు రండి.", "Come tomorrow.", True),
+    ("नहीं, कल आइए।", "Come tomorrow.", True),
+    # Not an answer of its own, so there is nothing to lose.
+    ("No painkiller, please.", "దయచేసి పెయిన్ కిల్లర్ వద్దు.", False),
+    ("नहीं लेना है।", "Do not take it.", False),
+    ("Nothing to worry about.", "కంగారు పడకండి.", False),
+    ("Take it at night.", "రాత్రి వేసుకోండి.", False),
+])
+def test_a_lost_yes_or_no_is_noticed(said, answer, lost):
+    assert lost_yes_or_no(said, answer) is lost
+
+
+def test_a_lost_no_is_translated_once_more(site):
+    question = ask(site, add(site).json()["link"]).json()["id"]
+    site.replies["Telugu"] = ["రేపు రండి.", "వద్దు, రేపు రండి."]
+    ready = draft(site, question, text="No, please come tomorrow.").json()
+    assert (ready["answer"], ready["meaning"]) == ("వద్దు, రేపు రండి.", "same")
+
+
+def test_a_no_that_stays_lost_is_shown_to_the_doctor(site):
+    question = ask(site, add(site).json()["link"]).json()["id"]
+    site.replies["Telugu"] = "రేపు రండి."
+    ready = draft(site, question, text="No, please come tomorrow.").json()
+    assert (ready["answer"], ready["meaning"]) == ("రేపు రండి.", "changed")  # Prism said it was the same
+
+
+def test_the_translator_never_gets_the_conversation(site):
+    """With the question beside it, it once answered that question itself: "No, it is not dangerous. Call 112 now." """
+    link = add(site).json()["link"]
+    question = ask(site, link).json()["id"]
+    answer(site, question)
+    site.post("/api/ask/back", data={"to": link, "question": question, "language": "te", "text": "వేసుకోను."})
+    inbox(site)
+    assert len(site.passed_on) >= 4 and all(set(one) == {"said", "say_it_in"} for one in site.passed_on)

@@ -14,6 +14,7 @@ from py_vapid import Vapid02
 
 from samjhe import alerts, config, main, passes, questions, relay
 from samjhe.languages import VOICES
+from samjhe.prescription import Found
 from samjhe.sarvam import Sarvam
 from tests.test_check import medicine
 
@@ -51,9 +52,29 @@ def site(monkeypatch):
         if request.url.path == "/speech-to-text":
             client.listened.append(request)
             return httpx.Response(200, json={"transcript": client.hears.pop(0) if client.hears else ""})
+        if request.url.path == "/v2/dictate":
+            client.dictated.append(request.content.decode("utf-8", "ignore"))
+            return httpx.Response(200 if client.finished else 500, json=client.finished)
+        if request.url.path == "/voices/clone":
+            client.cloned.append(request.content)
+            return httpx.Response(200 if client.clones else 500, json={"audio_b64": base64.b64encode(b"own voice").decode()})
+        if request.url.path.startswith("/doc-ai"):
+            step = request.url.path.rsplit("/", 1)[-1]
+            blocks = [{"text": "Tab. Metolar 25 mg 1-0-1", "reading_order": 1}]
+            replies_to = {"parse": {"job_id": "1"}, "status": {"status": "completed"}, "results": {"documents": [{"pages": [{"blocks": blocks}]}]}}
+            client.read.append(step)
+            return httpx.Response(200, json=replies_to[step])
+        client.models.append(json.loads(request.content)["model"])
+        if client.models[-1] == config.CHECK_MODEL and not client.checks:
+            return httpx.Response(500)
+        if b"say_it_in" not in request.content:  # looking for medicines on a paper
+            found = {"written": "Tab. Metolar 25 mg 1-0-1", "name": "Metolar 25 mg", "amount": None, "unit": None, "slots": [], "food": None, "days": None, "as_needed": False}
+            page = {"medicines": [{**{name: "" for name in Found.model_fields}, **found}]}
+            return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(page)}}], "usage": {}})
         client.passed_on.append(json.loads(json.loads(request.content)["messages"][1]["content"]))
         wanted = client.passed_on[-1]["say_it_in"]
-        message = {"content": json.dumps({"english": "", "answer": replies[wanted]})}
+        said = replies[wanted].pop(0) if isinstance(replies[wanted], list) else replies[wanted]
+        message = {"content": json.dumps({"english": "", "answer": said})}
         return httpx.Response(200, json={"choices": [{"message": message}], "usage": {}})
 
     def phones(request):
@@ -69,6 +90,8 @@ def site(monkeypatch):
         client.unsure_of = None  # Prism says that this does not mean the same
         client.written = ""  # words typed in English letters, in their own script
         client.spoken, client.listened, client.hears, client.passed_on = [], [], [], []  # `hears`: what the app's own voice sounds like
+        client.dictated, client.cloned, client.read, client.models = [], [], [], []
+        client.finished, client.clones, client.checks = {}, True, True  # does each of them work?
         client.portal.call(main.app.state.store.shelf.forget, float("inf"))  # start empty
 
         async def kept():

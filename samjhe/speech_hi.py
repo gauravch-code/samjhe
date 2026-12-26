@@ -158,6 +158,11 @@ def doctor_says(name: str) -> str:
     return f"{name} का जवाब है:" if name else "आपके डॉक्टर का जवाब है:"
 
 
+# A doctor reads the first aloud to add their voice, and hears the second in it. Patients hear the third before it.
+MY_VOICE = "यह मेरी अपनी आवाज़ है। मैं राज़ी हूँ कि समझे ऐप मेरे जवाब मेरे मरीज़ों को उनकी भाषा में इसी आवाज़ में पढ़कर सुनाए। हर जवाब भेजने से पहले उसकी जाँच मेरी ज़िम्मेदारी है। मेरी आवाज़ यहाँ से कभी भी हटाई जा सकती है।"
+VOICE_TRY = "नमस्ते। खाने के बाद एक गोली लीजिए। मुझसे पूछे बिना दवा बंद मत कीजिए।"
+OWN_VOICE = "यह कंप्यूटर है, जो डॉक्टर की आवाज़ में बोल रहा है। जवाब डॉक्टर ने ख़ुद जाँचा है।"
+
 ICON = "डॉक्टर से पूछिए"  # under the icon on their home screen
 WILL_CALL = {
     "clinic family": "हमने आपके क्लिनिक और घरवालों को बता दिया है कि वे आपको फ़ोन करें।",

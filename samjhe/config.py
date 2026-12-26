@@ -15,6 +15,7 @@ TTS_SPEAKER = os.getenv("TTS_SPEAKER", "").strip() or "ritu_hi_medical"
 STT_MODEL = "saaras:v4"
 CHAT_MODEL = "sarvam-105b"
 DECIDE_MODEL = "sarvam-prism"
+CHECK_MODEL = "gemma4"  # from Token Factory: another model family, so it does not repeat the first one's mistakes
 
 # Seals every link, encrypts what is kept and signs alerts. Without it, all of them stop working at each restart.
 DOCTOR_SECRET_IS_SET = bool(os.getenv("DOCTOR_SECRET", "").strip())

@@ -40,14 +40,35 @@ flowchart TB
     N -->|busy, or no answer in time| O[Other doctors are asked]
     O -->|one accepts| D
     O -->|nobody is free| P[Clinic and family are told to phone her]
-    D --> T[Doctor speaks or types. Sarvam 105B translates it, and back]
-    T --> C{Doctor checks both}
+    D --> T[Doctor speaks or types. Dictate writes it down, Sarvam 105B translates it]
+    T --> B[A second model translates it back]
+    B --> C{Doctor checks both}
     C -->|change it| T
     C -->|send| H[She hears it in Telugu, and says it back]
     H --> R{Doctor reads what she understood}
     R -->|explain again| T
     R -->|right| E[Done]
 ```
+
+### What each Sarvam product does here, and why that one
+
+| Product | What it does | Why that one |
+| --- | --- | --- |
+| Saaras | Writes down what the patient says, and listens to the AI voice before she does | Her exact words matter, so nothing may tidy them |
+| Dictate | Writes down what the doctor says | It gets the medicine names from this patient's papers, so "Metola 25" becomes "Metolar 25". The doctor sees what was changed |
+| Sarvam 105B | Translates questions and answers, and reads out what a patient said | Told to write the plain meaning first, it kept meanings that the translation models changed |
+| Token Factory (Gemma 4) | Translates the answer back for the doctor | It never sees what the doctor said. A model that checks its own work can make the same mistake twice |
+| Prism | Says how sure it is that the meaning stayed the same | It only decides and never writes, so it cannot put words into the doctor's mouth |
+| Bulbul | Reads everything aloud | She does not need to read |
+| Content Studio (voice cloning) | Reads the answer in the doctor's own voice, in her language | She knows that voice. The doctor chooses it, and she is told each time that a computer speaks |
+| Transliterate | Turns "paalatho" into పాలతో | People type Telugu in English letters |
+| Document AI | Reads a prescription, and the medicine names on the clinic's papers | Nobody has to type them |
+
+If Dictate, the second model or the doctor's voice cannot be reached, Saaras, Sarvam 105B or the usual voice takes over, and the answer still arrives.
+
+### The doctor's own voice
+
+It is off until the doctor wants it. In Settings, the doctor reads a sentence aloud that says "I agree". The app listens to it, so a recording of somebody saying something else is refused. The doctor then hears how they sound in Hindi, English and Telugu, and only after that can switch it on. Before each answer the patient is told: "This is a computer speaking in the doctor's voice." The whole answer is listened to first. If a number is wrong, or much of it is not recognised, the usual voice reads it. The doctor can delete the recording at any time, and it goes when their page is closed.
 
 ### Three checks before she hears an answer
 
@@ -106,7 +127,7 @@ There are no passwords. Each private link opens one page, for one person. The pa
 - **Nobody becomes a doctor by filling in a form.** A doctor asks to join on `/doctor` and gets a link that opens nothing yet. A person then has to do two things: find the name, number and specialty in [India's medical register](https://www.nmc.org.in/information-desk/indian-medical-register/), and phone the clinic on a number that did not come from the form. The second is needed because anybody can type a real doctor's details. The register has a search page, but we found no official way for a program to ask it, so the app does not pretend to check anyone. It keeps who checked, and when.
 - **A lost phone.** `/team` makes the doctor a new link. The old links of the doctor and the assistant stop at once, and the patients keep theirs. When a doctor leaves, their page is closed, and questions that wait for them move on to others.
 - **Links are sealed** with a secret that only the server has. A patient cannot turn their own link into a doctor's.
-- **The papers are shown as they are.** The doctor sees the photographs, with the patient's name above them, and never an AI summary. No AI reads them.
+- **The papers are shown as they are.** The doctor sees the photographs, with the patient's name above them, and never an AI summary. Document AI looks for medicine names on them, only so that the doctor's microphone spells those right. The patient agrees to that at the clinic, and nobody is shown what it found.
 - **The app never answers a question and never judges what the patient says back.** A doctor does both.
 - **Alerts** use the phone's own notifications, so no page has to stay open. The doctor's and the clinic's pages offer them until they are on. They never show a name or a question, because anyone can see a locked phone. On an iPhone, the page must first be added to the Home Screen.
 - **Emails to doctors** back the alerts up, if the site has an email service. A doctor gives an address when they ask to join, and can change it or stop the emails in Settings. [Brevo](https://www.brevo.com) sends them. It learns the doctor's address and a fixed sentence, never a name, a question or an answer. Nobody is emailed before a person has checked them. There are no text messages.
@@ -295,6 +316,9 @@ The same question to Prism gave no false alarm on 30 translations that the app i
 - The icon on the Home Screen has not been tested on a real phone yet.
 - Before a clinic could use this with real patients, it would need a legal and medical review.
 - The warning about changed numbers was fixed on 24 translations and 6 deliberate mistakes that we wrote, and gives the right result on all of them. On the live site it then missed a "500" that came back as "50", so it now checks the translation back too, and the patient's words as well. A review then found more mistakes, such as "five hundred" and swapped times. Each is now a test. False alarms have not been measured on real conversations. This check does not notice other changes, such as a lost "not". Prism is asked about those, and misses some, so the doctor must still read the translation back.
+- Dictate, the second model and the doctor's own voice were each tried on a few sentences only, with AI-made recordings and not with a real doctor. They are not in the measurements above.
+- A name that is not on the patient's papers can still be misheard. The doctor reads the text before sending it.
+- Dictate can also tidy up a sentence in which the doctor corrects themself. In our test in Telugu that turned "two, no, one tablet" into "2 one tablet", so that is switched off. If a number or a time differs from what was heard, the app keeps the raw words.
 - The voice check listens for numbers, times, "before" and "after", and not for other words. If Saaras cannot be reached, the answer is played unchecked.
 - Telugu and Hindi typed in English letters are often unclear. "vellanu" may be "I went" or "I will not go", so the doctor is always warned about such words. Speaking works better, and is the big button.
 - Only common shorthand is written out: OD, BD, TDS, QID, HS, SOS, "1-0-1" and "x 3 days".
@@ -312,5 +336,5 @@ The same question to Prism gave no false alarm on 30 translations that the app i
 - It never gives medical advice. It only repeats instructions a helper has confirmed, and answers a doctor has checked and sent.
 - An unclear answer is never counted as correct.
 - A demo doctor is never shown as a real one. Every screen calls them "Demo doctor". The voice does not, so that a demo sounds like real use.
-- When medicines are explained, photos, audio and text are not saved by this app. A clinic's patients, papers and questions are, encrypted, for 30 days at most. The voice itself is never saved. Speech, questions and prescription photos to be read go to Sarvam AI, whose own retention rules apply. Papers added by a clinic do not.
+- When medicines are explained, photos, audio and text are not saved by this app. A clinic's patients, papers and questions are, encrypted, for 30 days at most. Recordings of questions and answers are never saved. Only a doctor who wants to answer in their own voice leaves a sample of up to 15 seconds. It is kept encrypted for a year at most, and sent to Sarvam with each answer that is read in that voice. Speech, questions and prescription photos to be read go to Sarvam AI, whose own retention rules apply. So do papers added by a clinic, to find the medicine names.
 - Voices are AI-generated.

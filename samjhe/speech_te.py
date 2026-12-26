@@ -167,6 +167,11 @@ def doctor_says(name: str) -> str:
     return f"{name} గారి జవాబు:" if name else "మీ డాక్టర్ గారి జవాబు:"
 
 
+# A doctor reads the first aloud to add their voice, and hears the second in it. Patients hear the third before it.
+MY_VOICE = "ఇది నా సొంత గొంతు. నా జవాబులను నా పేషెంట్లకు వాళ్ళ భాషలో ఈ గొంతుతో చదివి వినిపించడానికి నేను ఒప్పుకుంటున్నాను. ప్రతి జవాబును పంపే ముందు నేనే సరిచూసుకుంటాను. నా గొంతును ఎప్పుడైనా ఇక్కడి నుంచి తీసేయవచ్చు."
+VOICE_TRY = "నమస్కారం. భోజనం తర్వాత ఒక మాత్ర వేసుకోండి. నన్ను అడగకుండా మందు ఆపకండి."
+OWN_VOICE = "ఇది కంప్యూటర్, డాక్టర్ గారి గొంతుతో మాట్లాడుతోంది. జవాబును డాక్టర్ గారే సరిచూశారు."
+
 ICON = "డాక్టర్‌ని అడగండి"  # under the icon on their home screen
 WILL_CALL = {
     "clinic family": "మీకు ఫోన్ చేయమని మీ క్లినిక్‌కి, మీ ఇంట్లో వాళ్ళకి చెప్పాం.",
