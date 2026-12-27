@@ -22,6 +22,7 @@ from .limits import Limits
 from .models import Food, Heard, Part, Slot, Unit
 from .pause import full_stop
 from .prescription import Draft, Found, clean, make_drafts
+from .reasons import broken_reason, reason_first, said_once_why
 from .typed import mended
 
 BASE_URL = "https://api.sarvam.ai"
@@ -160,9 +161,9 @@ SCRIPTS = {
     Language.PUNJABI: ("Punjabi", "\u0a00-\u0a7f"),
     Language.ODIA: ("Odia", "\u0b00-\u0b7f"),
 }
-# Hindi and Marathi have the same letters. These small words tell them apart.
+# Hindi and Marathi have the same letters. These small words tell them apart. "या" and "तो" are words of both.
 SAME_LETTERS = {
-    Language.HINDI: set("है हैं हूँ हूं था थी थे नहीं मत मैं मुझे मेरा मेरी मेरे आप आपका आपकी आपके को से का के की में और या लीजिए लें कीजिए करें यह वह क्या पर भी तो बाद पहले".split()),
+    Language.HINDI: set("है हैं हूँ हूं था थी थे नहीं मत मैं मुझे मेरा मेरी मेरे आप आपका आपकी आपके को से का के की में और लीजिए लें कीजिए करें यह वह क्या पर भी बाद पहले".split()),
     Language.MARATHI: set("आहे आहेत आहोत नाही नाहीत नको नका मी मला माझा माझी माझे माझ्या तुम्ही तुमचा तुमची तुमचे तुमच्या आणि किंवा घ्या घेऊ घ्यायची करा हे ही ते ती का काय पण नंतर आधी आहात होते होता होती असेल".split()),
 }
 
@@ -552,10 +553,10 @@ class Sarvam:
         if already_in(said, target, chosen=source):
             return said
         name, letters = SCRIPTS[target]
-        plain = {"said": said, "say_it_in": name}
+        plain = {"said": reason_first(said, source, target), "say_it_in": name}
         both = {**plain, "the_same_as_typed_in_english_letters": typed} if typed else plain
         second_best = ()
-        for effort, question in (("medium", both), ("low", plain)):
+        for effort, question in (("medium", both), ("low", {**plain, "said": said})):
             words = json.dumps(question, ensure_ascii=False)
             try:
                 answer = (await self._ask("pass_on.md", words, PASS_ON_SCHEMA, PassedOn, "passing on", effort, model)).answer.strip()
@@ -566,9 +567,9 @@ class Sarvam:
             # Now and then the model copies the sentence instead of translating it. Medicine names stay in English.
             right, all_letters = len(re.findall(f"[{letters}]", answer)), len(re.findall(r"[^\W\d_]|[\u0900-\u0d7f]", answer))
             if right and right >= all_letters * (0.9 if target is Language.ENGLISH else 0.4) and _the_other_one(answer, target) <= 0:
-                answer = said_once(answer, said)
+                answer = said_once_why(said, said_once(answer, said), source, target)
                 lost = lost_yes_or_no(said, answer, source, target)
-                if not lost and not differs(said, answer, source, target):
+                if not lost and not differs(said, answer, source, target) and not broken_reason(said, answer, source, target):
                     return answer
                 # "Afternoon" once became "evening" in four languages. A second try often gets it right.
                 if not second_best or second_best[0] and not lost:
