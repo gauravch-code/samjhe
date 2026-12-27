@@ -59,15 +59,7 @@ function roleButton(who) {
   b.append(lineIcon(who), words, ...(waiting ? [make("span", String(waiting), "count")] : []));
   return b;
 }
-// Whoever tries the doctor's side must find a question there. The server adds one only if nobody has asked anything yet.
-const askFirst = () => post("/api/doctor/practice", json({ asked: true, doctor }));
-async function fillDoctor() {
-  const { contentWindow: page, contentDocument: inside } = frames.get(open.left) ?? {};
-  if (inside?.body?.dataset.step !== "say" || inside.querySelector("textarea")?.value || places.some((place) => roleOf(place) !== "patient" && place.waiting)) return;
-  try { await askFirst(); page.location.reload(); frames.get("first")?.contentWindow.look?.(); } catch { /* the line above still says what to do */ }
-}
 function take(who) {
-  if (who === "doctor" && role !== who) fillDoctor();
   role = who;
   if (who === "clinic") open.right = "clinic";
   else if (open.right === "clinic" || who === "doctor") open.right = next === "second" ? "second" : "first";
@@ -170,9 +162,7 @@ async function begin() {
   $("tryError").textContent = "";
   $("tryWait").textContent = t("tryBothWait");
   try {
-    if (!doctor) {
-      ({ doctor } = await (await post("/api/doctor/practice", json({ asked: role === "doctor" }))).json());
-    } else if (role === "doctor") await askFirst();
+    if (!doctor) ({ doctor } = await (await post("/api/doctor/practice", {})).json());
     history.replaceState(null, "", `?as=${role}#${doctor}`);
     const { tries, second_link: second, assistant } = await (await post("/api/doctor/inbox", json({ doctor, language: helper }))).json();
     places = [

@@ -112,13 +112,6 @@ def test_the_demo_doctor_can_start_with_a_question_that_is_translated_already(si
     assert len(card["patient"]["reports"]) == 4 and site.passed_on == []  # nothing was translated by Sarvam
     ready = draft(site, card["id"], given).json()
     assert site.post("/api/doctor/send", json={"doctor": given, "question": card["id"], "draft": ready["draft"]}).status_code == 200
-    # A demo that is open already gets the question only if nobody has asked anything there.
-    again = {"asked": True, "doctor": given}
-    assert site.post("/api/doctor/practice", json=again).json()["doctor"] == given and len(inbox(site, given).json()["questions"]) == 1
-    empty = site.post("/api/doctor/practice", json={}).json()["doctor"]
-    site.post("/api/doctor/practice", json={"asked": True, "doctor": empty})
-    assert [q["patient"]["name"] for q in inbox(site, empty).json()["questions"]] == ["Lakshmi Amma"]
-    assert site.post("/api/doctor/practice", json={"asked": True, "doctor": DOCTOR}).status_code == 403  # never a real doctor
     # The page shows these same words as an example, so they must stay the same.
     words = (config.ROOT / "samjhe" / "static" / "words.js").read_text(encoding="utf-8")
     assert all(text in words for text in questions.FIRST_QUESTION.values())

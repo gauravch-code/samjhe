@@ -83,20 +83,14 @@ FIRST_QUESTION = {
 
 class Practice(BaseModel):
     asked: bool = False
-    doctor: Annotated[str, Field(max_length=2_000)] = ""  # a demo that is open already, and may have no question yet
 
 
 @router.post("/api/doctor/practice")
 async def practice_doctor(request: Request, wanted: Practice | None = None):
     first, _ = passes.practice()
-    if wanted and wanted.doctor:
-        first = await allowed(request, wanted.doctor, "doctor")
-        if not first.practice:
-            raise HTTPException(403, BAD_PASS)
-    if wanted and wanted.asked and not (wanted.doctor and await every(request, first)):
+    if wanted and wanted.asked:
         name, _, language, _ = MADE_UP[0]
-        if not (patient := next((patient for patient in await patients_of(request, first) if patient.name == name), None)):
-            return {"doctor": passes.write(first)}  # a visitor has removed her
+        patient = next(patient for patient in await patients_of(request, first) if patient.name == name)
         ends = patient.made + keep_for(first)
         question = Question(patient=patient.id, medicines=[], language=language, said=FIRST_QUESTION[language], shown=FIRST_QUESTION, shared=True, specialty=first.specialty, ends=ends)
         question.note("asked", text=question.said, language=language, shown=FIRST_QUESTION)
