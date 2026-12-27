@@ -118,7 +118,9 @@ body[data-screen=start] footer{padding-block:52px 30px;background:var(--deep);co
 :is(#talks,#flow,#ready) h2{font-size:var(--t3);line-height:1.18}
 #tongues{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 6px;max-width:820px;margin:26px auto 0}#tongues .language{padding:5px 17px;font-size:20px;font-weight:500}#tongues .language:not([aria-pressed=true]):hover{background:var(--paper)}
 #tongueLine{display:grid;place-items:center;max-width:30em;min-height:3.1em;margin:24px auto 20px;font:400 var(--t5)/1.5 var(--serif);text-wrap:balance}#tongueTry{gap:10px}#tongueTry .ic{fill:currentColor}
-#ready{padding-bottom:20px}#ready p{margin:14px auto 0;text-wrap:balance}
+#ready{padding-bottom:20px}
+/* Its headline is on the screen right after the pictures, so that nobody takes them for the whole page. */
+#talks{padding-top:clamp(34px,4vw,48px)}#ready p{margin:14px auto 0;text-wrap:balance}
 /* Three ways into the demo, and the page that explains a prescription. */
 .arches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:38px}
 .arches a{display:grid;justify-items:center;align-content:start;gap:8px;padding:54px 16px 34px;border-radius:999px 999px 0 0;background:var(--paper);color:inherit;text-decoration:none;transition:background .2s,color .2s}.arches a:hover{background:var(--main);color:var(--on)}
@@ -276,7 +278,8 @@ summary{padding:12px 0;cursor:pointer;font-weight:600}
 .doctorSlip{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 28px;width:min(100%,620px);margin-top:20px;padding:16px 20px;background:var(--paper);border-radius:var(--r)}
 .doctorSlip b,.askHead b{display:block;font-size:20px;line-height:1.3}
 .doctorSlip span,.askHead span{font-size:18px;color:var(--soft)}
-.pretend{color:var(--red)!important;font-weight:600}
+/* Red is only for what can harm somebody. That this is a demo is said quietly. */
+.pretend{color:var(--soft)!important;font-weight:400}
 /* On the demo page one strip stays at the top, so the screens inside need not say it again. */
 .framed .pretend,.framed body[data-step]:not([data-step=say]) :is(#askFor,#askTitle){display:none}
 .also{display:flex;flex-wrap:wrap;gap:12px}
@@ -316,6 +319,9 @@ a.brand{display:inline-flex;align-items:center;min-height:44px;color:inherit;tex
 .row .about{display:flex;gap:14px;font-size:18px}.row .start{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.row .note{color:var(--soft);font-size:18px}
 .needs .row::after{content:"";position:absolute;right:8px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--alarm)}
 .closed:focus{outline:0}
+.tag{padding:1px 10px;border-radius:var(--r);background:var(--alarm);color:var(--on);font-size:16px;font-weight:600}
+.alarm{margin-bottom:16px;padding:12px 16px;border-radius:var(--r);background:var(--alarm);color:var(--on);font-weight:600;line-height:1.4}
+#alarms:empty{display:none}#alarms{margin-top:18px}#alarms .row{padding-left:16px;border:2px solid var(--alarm);border-radius:var(--r)}#alarms .closed+.closed{margin-top:10px}#alarms .needs .row::after{display:none}
 .offer{display:flex;justify-content:space-between;align-items:center;gap:20px 40px;margin-top:22px}.offer>div{flex:1}.offer p{margin-top:6px;font-size:20px}.offer .fine{font-size:18px}.offer .solid{flex:none}
 .top{display:flex;justify-content:space-between;gap:16px;font-size:18px}.ago{flex:none;color:var(--soft);white-space:nowrap}
 .question{margin-top:6px;font:400 var(--t4)/1.24 var(--serif);text-wrap:pretty}.question:is(:lang(hi),:lang(te),:lang(ta)){font-size:var(--t4);line-height:1.5}
@@ -356,7 +362,7 @@ a.brand{display:inline-flex;align-items:center;min-height:44px;color:inherit;tex
 
 /* ---------- The assistant's page ---------- */
 #clinic{display:grid;gap:22px;padding:34px var(--edge) 60px}#clinic h1{font-size:var(--t3);line-height:1.2}#newPatient,#one{max-width:620px}.goBack{margin-bottom:8px}
-#madeUp{color:var(--alarm);font-weight:600;font-size:18px}.reply .error:empty{display:none}
+#madeUp{color:var(--soft);font-size:18px}.reply .error:empty{display:none}
 #clinicOf{margin-bottom:6px;color:var(--soft);font-size:18px}
 #clinic :is(#speaks,#fixSpeaks){margin-top:22px}.label{display:block;margin-bottom:8px;font-size:18px;font-weight:600}
 .starts{display:flex;flex-wrap:wrap;gap:12px}
@@ -416,7 +422,7 @@ body:has(#files:focus-visible) .starts [for=files],body:has(#camera:focus-visibl
 #explain .doctorSlip{text-align:start}.else{display:flex;flex-wrap:wrap;justify-content:center;gap:0 26px;margin-top:10px}
 #noLink p{margin-top:14px;max-width:34em}
 
-/* ---------- Both sides on one page: the patient's phone, and the doctor's screen ---------- */
+/* ---------- The demo: one screen at a time, the patient's, the doctor's or the clinic's ---------- */
 /* The pages inside are as tall as their words, on one plain colour. */
 .framed body{min-height:0}.framed body::before{display:none}.framed .door{width:auto;margin:0;border-radius:0;background:none}
 #pilot{position:sticky;top:0;z-index:4;margin:0 calc(-1*max(2.5vw,16px));padding:16px max(2.5vw,16px) 12px;background:var(--bg)}#pilot:not(:has(>:not([hidden]))){display:none}#now{max-width:92ch;font-size:20px;line-height:1.4;text-wrap:pretty}#now b{font-weight:700}
@@ -429,21 +435,19 @@ body:has(#try) header{padding-inline:max(2.5vw,16px)}  /* the logo starts on the
 .as .ic{width:34px;height:34px;stroke-width:1.5}.as b{display:block;font:400 24px/1.2 var(--serif)}.as small{display:block;margin-top:2px;color:var(--soft);font-size:16px;line-height:1.35}
 .as:hover{background:var(--lift)}.as[aria-pressed=true]{background:var(--main);color:var(--on)}.as[aria-pressed=true] small{color:inherit}.as.next{box-shadow:0 0 0 3px var(--main)}.as .count{margin-left:auto}
 .framed #inbox.none{position:relative;display:grid;align-content:center;justify-items:center;gap:16px;min-height:420px;text-align:center}.none>.ic{width:52px;height:52px;stroke-width:1.2;color:var(--main)}.none #whose{position:absolute;inset:22px auto auto 28px}.none #waiting{max-width:24em;font:400 23px/1.45 var(--serif);color:var(--ink);text-wrap:balance}
-.sees{color:var(--soft);font:400 18px/1.4 var(--plain)}[data-main=left] .patientSide .sees,[data-main=right] .doctorSide .sees{display:none}
 body:has(#screens){overflow-anchor:none}  /* a box that grows must not move the page */
-#screens{flex:1;display:grid;grid-template-columns:minmax(380px,460px) minmax(0,1fr);gap:28px;align-items:start;align-content:start;margin-top:14px;min-height:480px}
-/* Each box is as tall as what is in it. The shorter one stays in view while the longer one scrolls (try.js says where). */
-.side{position:sticky;display:flex;flex-direction:column;gap:12px}#people,#rooms{display:flex;flex-wrap:wrap;gap:4px}
+#screens{flex:1;margin-top:14px;min-height:480px}[data-main=left] .doctorSide,[data-main=right] .patientSide{display:none}
+/* Each box is as tall as what is in it. */
+.side{display:flex;flex-direction:column;gap:12px}#people,#rooms{display:flex;flex-wrap:wrap;gap:4px}
 .side>:last-child{position:relative;overflow:hidden;background:var(--bg);border:3px solid var(--edge-line);border-radius:var(--r)}#under{display:flex;flex-wrap:wrap;justify-content:center;gap:0 28px;margin-top:14px}#under>*{margin:0}#homeBack{justify-content:center}#now{outline:0}#now button{margin:2px 0 2px 2px;vertical-align:middle}.answerText+.heard{margin:-6px 0 18px;line-height:1.5}
 #phoneScreen{border-width:10px!important;border-radius:36px!important}
-#screens[data-main=right]{grid-template-columns:minmax(0,1fr) minmax(330px,390px)}[data-main=right] .doctorSide{order:-1}
-/* The clinic works alone, on a screen as wide as its forms. */
-#screens.alone{grid-template-columns:minmax(0,1fr);width:min(100%,820px);margin-inline:auto}.alone .patientSide{display:none}@media(min-width:901px){#pilot:has(+.alone){width:min(100%,820px);margin-inline:auto}}.framed :is(#newPatient,#one,#fixPatient){max-width:none}
+/* The patient's screen is as narrow as a phone, and the clinic's is as wide as its forms. */
+.patientSide{width:min(100%,560px);margin-inline:auto}#screens.alone{width:min(100%,820px);margin-inline:auto}@media(min-width:901px){#pilot:has(+.alone){width:min(100%,820px);margin-inline:auto}}.framed :is(#newPatient,#one,#fixPatient){max-width:none}
 #screens iframe{display:block;width:100%;height:480px;border:0}
 .framed .inline .mic{width:92px;height:92px}.framed .inline .mic svg{width:42px}.framed .inline .speak{flex-direction:row;margin:18px 0 10px;gap:18px;text-align:start}.framed .inline .speak .now span{font-size:20px}
 #people{flex-wrap:nowrap}#people .language{flex:1 1 auto;padding-inline:8px;font-size:18px;white-space:nowrap}
 @media (max-width:350px){#people .language{padding-inline:3px;font-size:16px}}
-.framed :is(header,#inbox>h1,#keep,#forget,.answerAlerts,#madeUp){display:none}.framed #asking{padding:18px 16px 14px!important}.framed #askHere{margin-top:16px}.framed #inbox{padding:22px 28px 40px}.framed #clinic{padding:22px 28px 40px}
+.framed :is(header,#inbox>h1,#keep,#forget,#extra,.answerAlerts,#madeUp){display:none}.framed #asking{padding:18px 16px 14px!important}.framed #askHere{margin-top:16px}.framed #inbox{padding:22px 28px 40px}.framed #clinic{padding:22px 28px 40px}
 :is(#rooms,#people) .next{margin:0 4px;box-shadow:0 0 0 3px var(--main)}
 .count{display:inline-grid;place-items:center;min-width:26px;height:26px;margin-left:8px;padding:0 6px;border-radius:999px;background:var(--alarm);color:var(--on);font-size:16px;line-height:1}
 
@@ -451,11 +455,11 @@ body:has(#screens){overflow-anchor:none}  /* a box that grows must not move the 
 /* When somebody has to call, the call is the only filled button. */
 :is(#calls:not([hidden])~#everyone,.calls:has(.solid)~.answerAlerts) .solid{color:var(--ink);background:none;box-shadow:inset 0 0 0 1.5px var(--ink)}
 /* What a patient needs once, or never, stays folded. */
-#keep{margin-top:32px;border:solid var(--rule);border-width:1px 0}#keep summary{padding:16px 0;font-size:18px}#keep[open]{padding-bottom:20px}/* The language is chosen before asking. After that it cannot change any more, so it is not shown. */body:not([data-step=say]) #asking #speaks{display:none}#keep p{margin-top:0}#keep .actions{margin-top:16px}#keepHow:empty{display:none}#keepHow{font-weight:600}#keep #keepHow{margin-top:14px}
+#extra{margin-top:28px;border:solid var(--rule);border-width:1px 0}#extra summary{padding:16px 0}#extra[open]{padding-bottom:14px}#extra h2{margin:4px 0 6px;font:600 20px/1.4 var(--plain)}#keptFor{margin-top:22px}/* The language is chosen before asking. After that it cannot change any more, so it is not shown. */body:not([data-step=say]) #asking #speaks{display:none}#keep p{margin-top:0}#keep .actions{margin-top:16px}#keepHow:empty{display:none}#keepHow{font-weight:600}#keep #keepHow{margin-top:14px}
 #forget{margin-top:26px}
 .aboutData{display:block;width:fit-content;margin-top:18px;padding:10px 0;color:inherit;font-size:18px;text-underline-offset:5px}
 /* What is kept, where and for how long: each heading beside its answer. */
-#privacy{width:min(980px,100% - 2*var(--edge));margin:0 auto;padding:34px 0 60px}#privacy h1{margin-top:8px;font-size:var(--t3)}#privacyLead{max-width:44em;margin:14px 0 26px;color:var(--alarm);font-weight:600}
+#privacy{width:min(980px,100% - 2*var(--edge));margin:0 auto;padding:34px 0 60px}#privacy h1{margin-top:8px;font-size:var(--t3)}#privacyLead{max-width:44em;margin:14px 0 26px;font-weight:600}
 #privacyParts section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:8px 40px;padding:22px 0;border-top:1px solid var(--rule)}#privacyParts h2{font-size:24px}#privacyParts p+p{margin-top:10px}#privacyParts section:last-child{border-bottom:1px solid var(--rule);margin-bottom:18px}
 @media(max-width:700px){#privacyParts section{grid-template-columns:1fr}}
 #askFor{font-size:20px;font-weight:600}#askIs{margin-top:8px;color:var(--soft)}
@@ -478,8 +482,7 @@ dialog p{margin-top:10px}
 }
 @media(max-width:980px){
   #sides{gap:8px}.as{flex-direction:column;justify-content:center;gap:3px;min-height:74px;padding:8px 4px;text-align:center}.as small{display:none}.as b{font-size:19px}.as .ic{width:26px;height:26px}.as .count{position:absolute;top:-9px;right:-4px;margin:0;box-shadow:0 0 0 2px var(--bg)}
-  #screens[data-main]{grid-template-columns:minmax(0,1fr);margin-top:6px;min-height:0}.side{position:static}.sees{display:none}
-  [data-main=left] .doctorSide,[data-main=right] .patientSide{display:none}
+  #screens{margin-top:6px;min-height:0}.patientSide{width:auto}
   #try{padding:12px 10px 12px}.titled{margin-bottom:10px;gap:4px 12px}.titled h1{font-size:25px}#demoStrip{padding:2px 12px;font-size:16px}#pilot{margin-inline:-10px;padding:12px 10px 8px}#now{font-size:18px}#phoneScreen{border-width:3px!important;border-radius:var(--r)!important}
 }
 @media(max-width:820px){
@@ -539,7 +542,7 @@ body[data-screen]:is([data-screen=desk],[data-screen=talk],[data-screen=end],[da
 @media(min-width:1181px){.visitor header{position:relative}.visitor .pages{position:absolute;left:50%;transform:translateX(-50%)}}
 /* What moves on the front page while scrolling (motion.js). */
 .waves canvas{display:block;width:100%;height:100%}.waves.alive{background:none;animation:none!important}
-.moves :is(#talks,#ready)>*,.moves #flow>:not(ol){opacity:0;translate:0 26px;transition:opacity .7s,translate .8s cubic-bezier(.2,.7,.2,1)}.moves #hello .seen{opacity:1;translate:none}
+.moves :is(#talks>:not(h2),#ready>*),.moves #flow>:not(ol){opacity:0;translate:0 26px;transition:opacity .7s,translate .8s cubic-bezier(.2,.7,.2,1)}.moves #hello .seen{opacity:1;translate:none}
 .moves #tongues .language{opacity:0;translate:0 16px;transition:opacity .5s,translate .5s cubic-bezier(.2,.7,.2,1)}.moves #tongues.seen .language{opacity:1;translate:none}
 .moves #tongues .language:nth-child(2){transition-delay:.06s}.moves #tongues .language:nth-child(3){transition-delay:.12s}.moves #tongues .language:nth-child(4){transition-delay:.18s}.moves #tongues .language:nth-child(5){transition-delay:.24s}.moves #tongues .language:nth-child(6){transition-delay:.3s}.moves #tongues .language:nth-child(7){transition-delay:.36s}.moves #tongues .language:nth-child(8){transition-delay:.42s}.moves #tongues .language:nth-child(9){transition-delay:.48s}.moves #tongues .language:nth-child(10){transition-delay:.54s}
 .moves #ready>.arches{translate:none;clip-path:inset(-4px -4px 0)}.moves .arches a{translate:0 105%;transition:translate .9s cubic-bezier(.2,.7,.2,1),background .2s,color .2s}.moves .arches.seen a{translate:none}
@@ -580,14 +583,19 @@ body[data-screen]:is([data-screen=desk],[data-screen=talk],[data-screen=end],[da
 @media print{body::before{display:none}header,footer,.pages,.showMe,.guideBox,.noprint{display:none!important}#end{padding:0}body{font-size:12pt}#end h1{font-size:24pt}}
 
 /* ---------- The voice helper that asks before the doctor does ---------- */
-.helperOffer{margin-top:26px;padding-top:22px;border-top:1px solid var(--rule)}.helperOffer p{max-width:34em;margin:0 0 14px;color:var(--soft)}.helperOffer .note{margin:14px 0 0}
+.helperOffer{margin-top:24px;border:solid var(--rule);border-width:1px 0}.helperOffer summary{padding:16px 0}.helperOffer[open]{padding-bottom:22px}.helperOffer~.calls{margin-top:24px}.danger+.calls+.fine+.hear{margin-top:12px}.hear.warns+h2{margin-top:30px;padding-top:24px;border-top:1px solid var(--rule)}.helperOffer p{max-width:34em;margin:0 0 14px;color:var(--soft)}.helperOffer .note{margin:14px 0 0}
 .orb{--level:0;display:grid;place-items:center;width:132px;height:132px;margin:26px auto 16px;border-radius:50%;background:var(--lift);color:var(--main);box-shadow:0 0 0 calc(2px + 16px*var(--level)) #3b4a2f33;transition:box-shadow .09s linear,background .2s}
 .orb svg{width:54px;fill:var(--main);stroke:var(--main);stroke-width:3;stroke-linecap:round}.orb path{fill:none}.orb .s{display:none}
 .orb[data-now=speak]{background:var(--main);animation:orb 1.5s ease-in-out infinite alternate}.orb[data-now=speak] svg{fill:var(--on);stroke:var(--on)}
 @keyframes orb{from{box-shadow:0 0 0 2px #3b4a2f33}to{box-shadow:0 0 0 14px #3b4a2f33}}
+.missed{margin:0 0 16px!important;padding:14px 18px;border-left:4px solid var(--main);background:var(--lift);font-weight:600}
+.ask .now small{display:block;margin-top:4px;font-size:17px;color:var(--soft)}[data-voice] .now small,.told .now small{display:none}[data-voice=full] .mic{display:none}[data-voice=full] .now{display:flex;flex-wrap:wrap;align-items:center;gap:12px}[data-voice=full] .now span{flex-basis:100%}body:not(.framed) .inline [data-voice=full] .now{justify-content:center}.ask [data-voice=full] .now button{margin-top:4px}
 .helperNow{margin:0 0 18px!important;text-align:center;font-size:24px;font-weight:600}
 .helperTalk{list-style:none;max-height:260px;margin:0 0 20px;padding:0;overflow-y:auto}.helperTalk:empty{display:none}
 .helperTalk li{padding:12px 0;border-top:1px solid var(--rule)}.helperTalk b{display:block;font-size:16px;color:var(--soft)}.helperTalk [data-who=patient] span{font-weight:600}
 .ask h2.shown{margin:26px 0 14px}.danger{margin:18px 0 0!important;font-size:22px}.typing.story{margin-bottom:12px}.typing.story .note{margin:0 0 16px}.typing.story textarea{font-size:22px;line-height:1.45}.typing.story>.note{display:block!important}.told .now:has(span:empty){display:none}.speak.told:not(:has(span:not(:empty))){display:none}
 @media(prefers-reduced-motion:reduce){.orb[data-now=speak]{animation:none}}
 @media(max-width:560px){.orb{width:112px;height:112px}.helperOffer button,.typing.story button{width:100%}}
+@media(min-width:981px){#now .count{display:none}}  /* there the places above are always near */
+/* A phone on its side is not tall, so the menu there is one line. */
+@media(max-width:980px) and (max-height:500px){.pages a{flex-direction:row;gap:8px;min-height:44px}}

@@ -177,8 +177,12 @@ def nobody(told: list[str]) -> str:
     return f"No doctor is free yet. {WILL_CALL[' '.join(told)]} If an answer comes, it will be here. In an emergency, call 112."
 
 
+# Said as soon as a question sounds like an emergency. The page shows the same words.
+URGENT = "This sounds urgent. Do not wait for an answer here. Call 112 or go to a hospital now."
+
 # Alerts: a title and a line. Never a name, a question or an answer.
 ALERT_QUESTION = ("A patient needs your help", "Tap to see the question and their reports.")
+ALERT_URGENT = ("Urgent: a patient may be in danger", "Tap now. They were told to call 112.")  # never what is wrong with them
 ALERT_BACK = ("A patient repeated your answer", "Tap to check that they understood.")
 ALERT_ON = ("Alerts are on", "You will be told here when you are needed.")
 ALERT_OFFER = ("A patient needs a doctor", "Their own doctor is busy. Tap to help.")

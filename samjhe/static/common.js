@@ -95,7 +95,7 @@ const inDemo = (text, practice, say = t) => (practice && say("madeUp")[WORDS.en.
 // The example answers of a demo exist in every language, so whoever changes the language in the middle can still read them.
 function inExample(text, practice, to) {
   if (!practice || PATIENTS_ONLY.has(to)) return "";
-  const which = ["docExample", "docExampleShort"].find((key) => Object.keys(WORDS).some((code) => WORDS[code][key] === text));
+  const which = ["docExample", "docExampleShort", "docExampleUrgent"].find((key) => Object.keys(WORDS).some((code) => WORDS[code][key] === text));
   return which ? WORDS[to][which] : "";
 }
 const doctorIs = (who, say = t) => (who.practice ? say("notReal") : [say("specialties")[who.specialty], say("registration", who.registration)].filter(Boolean).join(", "));
@@ -162,6 +162,12 @@ function languageList(codes, chosen, act, named = (code) => WORDS[code].language
   list.onchange = () => act(list.value);
   return list;
 }
+
+// "తెలుగు (Telugu)": whoever reads this may not know the letters of the other language.
+const inBoth = (code) => {
+  const [own, theirs] = [WORDS[code].language, new Intl.DisplayNames([reads], { type: "language" }).of(code)];
+  return own === theirs ? own : `${own} (${theirs})`;
+};
 
 // What to take at each time of day, in the patient's language.
 function dailyList(medicines, only = null) {
@@ -248,7 +254,7 @@ async function plainSound(audio) {
   return new Blob([file], { type: "audio/wav" });
 }
 const MAX_SECONDS = 25;
-// Records until stop(), or until the time is up. drop() throws the sound away.
+// Records until stop(), or until the time is up, and then says that it was the time. drop() throws the sound away.
 async function openMic({ wanted, hear, done }) {
   if (!navigator.mediaDevices || !window.MediaRecorder) throw new DOMException("", "NotSupportedError");
   const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -257,13 +263,13 @@ async function openMic({ wanted, hear, done }) {
   const chunks = [], began = Date.now(), me = new MediaRecorder(stream);
   const context = new AudioContext(), meter = context.createAnalyser(), wave = new Float32Array(meter.fftSize);
   context.createMediaStreamSource(stream).connect(meter);
-  let loudest = 0, dropped = false;
+  let loudest = 0, dropped = false, full = false;
   const timer = setInterval(() => {
     meter.getFloatTimeDomainData(wave);
     const level = Math.min(1, Math.sqrt(wave.reduce((sum, v) => sum + v * v, 0) / wave.length) * 8), seconds = (Date.now() - began) / 1000;
     loudest = Math.max(loudest, level);
     hear(level, seconds, loudest);
-    if (seconds >= MAX_SECONDS) stop();
+    if (seconds >= MAX_SECONDS) { full = true; stop(); }
   }, 90);
   const stop = () => { if (me.state === "recording") me.stop(); };
   me.ondataavailable = (event) => chunks.push(event.data);
@@ -271,7 +277,7 @@ async function openMic({ wanted, hear, done }) {
     clearInterval(timer);
     release();
     context.close();
-    if (!dropped) done(new Blob(chunks, { type: me.mimeType || "audio/webm" }), Math.min(60, (Date.now() - began) / 1000));
+    if (!dropped) done(new Blob(chunks, { type: me.mimeType || "audio/webm" }), Math.min(60, (Date.now() - began) / 1000), full);
   };
   me.start();
   return { stop, drop: () => { dropped = true; stop(); } };

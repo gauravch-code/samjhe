@@ -33,6 +33,9 @@ MOST_QUESTIONS = 60  # for one patient, while they are kept
 MAX_TEXT = 600
 MOST_EVENTS = 300  # in the record of one question
 SAME_MEANING = 0.5  # below this, the doctor is told that a translation may have changed the meaning
+NOT_UNDERSTOOD = 0.85  # in tests, "I did not understand" got at least 0.95 in ten languages, and a bare "No" up to 0.75
+URGENT = 0.4  # from here on, a question is treated as an emergency. See evals/urgent.py.
+GO_NOW = 0.3  # from here on, an answer sends the patient to a hospital now. See evals/go_now.py.
 SAME_QUESTION = 0.6  # the same for the patient's words. Asking again does no harm.
 TRANSLATING_SECONDS = 1  # the page shows what it has after this, and the rest when it asks again
 TRY_AGAIN_SECONDS = 20  # after a translation failed because Sarvam could not be reached
@@ -80,14 +83,20 @@ FIRST_QUESTION = {
 
 class Practice(BaseModel):
     asked: bool = False
+    doctor: Annotated[str, Field(max_length=2_000)] = ""  # a demo that is open already, and may have no question yet
 
 
 @router.post("/api/doctor/practice")
 async def practice_doctor(request: Request, wanted: Practice | None = None):
     first, _ = passes.practice()
-    if wanted and wanted.asked:
+    if wanted and wanted.doctor:
+        first = await allowed(request, wanted.doctor, "doctor")
+        if not first.practice:
+            raise HTTPException(403, BAD_PASS)
+    if wanted and wanted.asked and not (wanted.doctor and await every(request, first)):
         name, _, language, _ = MADE_UP[0]
-        patient = next(patient for patient in await patients_of(request, first) if patient.name == name)
+        if not (patient := next((patient for patient in await patients_of(request, first) if patient.name == name), None)):
+            return {"doctor": passes.write(first)}  # a visitor has removed her
         ends = patient.made + keep_for(first)
         question = Question(patient=patient.id, medicines=[], language=language, said=FIRST_QUESTION[language], shown=FIRST_QUESTION, shared=True, specialty=first.specialty, ends=ends)
         question.note("asked", text=question.said, language=language, shown=FIRST_QUESTION)
@@ -227,15 +236,19 @@ async def inbox(request: Request, opened: Opened):
             "language": question.language,
             "said": question.said,
             "talked": question.talked,
+            "urgent": question.urgent,
             "shown": question.shown.get(language, ""),
             "translating": question.id in unready,
             "said_differs": _lost(question.written or question.said, question.shown.get(language, ""), question.language, language),
             "said_unsure": language in question.unsure,
             "answer": question.answer.said if question.answer else "",
+            "emergency": question.emergency,
+            "heard": next((event.what for event in reversed(question.log) if event.what in ("answered", "heard")), "") == "heard",
             "back": question.back,
             "back_shown": question.back_shown.get(language, ""),
             "back_differs": _lost(question.back_written or question.back, question.back_shown.get(language, ""), question.language, language),
             "back_unsure": language in question.back_unsure,
+            "back_lost": question.back_lost,
             "of": None if ours else owner.about(),  # whose patient this really is
             "by": question.helper.about() if ours and question.helper else None,  # who is answering instead
             "answered_by": answered.about() if answered and answered.room != who.room else None,
@@ -245,7 +258,7 @@ async def inbox(request: Request, opened: Opened):
     chosen, elsewhere = await relay.settings(request, who), await relay.elsewhere(request, who)
     # Before accepting, a doctor learns only that somebody needs help, in which language, and since when.
     offers = [
-        {"id": q.id, "language": q.language, "specialty": q.specialty, "minutes": int((time.time() - q.made) / 60)}
+        {"id": q.id, "language": q.language, "specialty": q.specialty, "urgent": q.urgent, "minutes": int((time.time() - q.made) / 60)}
         for owner, q in await unfinished(request)
         if relay.offered(owner, q, who) and (chosen.colleagues if owner.group() == who.group() else elsewhere)
     ]
@@ -389,14 +402,16 @@ async def draft(
     plain = written_out(said)
     answer = await sarvam.pass_on(plain, language, asked.language, typed if typed != said else "")
     # The second model never sees what the doctor said, only what the patient would hear.
-    (back, second), meaning = await asyncio.gather(sarvam.pass_back(answer, asked.language, language), _meaning(request, plain, answer))
+    (back, second), meaning, go_now = await asyncio.gather(
+        sarvam.pass_back(answer, asked.language, language), _meaning(request, plain, answer), _go_now(request, plain)
+    )
     if lost_yes_or_no(plain, answer, language, asked.language):  # Prism lets a lost "no" pass
         meaning = "changed"
     key = secrets.token_urlsafe(9)
     async with changing(request, owner, question) as asked:
         _answering(asked, owner, who)
         asked.since = time.time()  # nobody else is asked while this doctor is writing
-        asked.drafts = {key: Answer(said=plain, language=language, answer=answer)}  # only the newest can be sent
+        asked.drafts = {key: Answer(said=plain, language=language, answer=answer, go_now=go_now)}  # only the newest can be sent
     # Either translation can slip. If only the one back did, the doctor must still look twice.
     changed = differs(plain, answer, language, asked.language) or differs(plain, back)
     return {"draft": key, "said": said, "answer": answer, "back": back, "differs": changed, "meaning": meaning, "second": second, "fixes": fixes}
@@ -413,8 +428,10 @@ async def send(request: Request, chosen: Chosen):
             raise HTTPException(409, GONE)
         asked.answer = asked.drafts.pop(chosen.draft).model_copy(update={"by": asked.helper})
         asked.state, asked.back, asked.back_written, asked.back_shown, asked.back_unsure = "answered", "", "", {}, []
+        # Somebody with chest pain has to go, and not to repeat what the doctor said.
+        asked.emergency = asked.urgent or asked.answer.go_now
         # Nobody has to call any more.
-        asked.stage, asked.since, asked.told, asked.called = "own", time.time(), [], False
+        asked.stage, asked.since, asked.told, asked.called, asked.urgent = "own", time.time(), [], False, False
         asked.note("answered", by=who, text=asked.answer.answer, language=asked.language, shown={asked.answer.language: asked.answer.said})
         asked.unseen = asked.unseen or bool(asked.helper)
     # Only now is the answer saved, so only now can the alert open it.
@@ -447,6 +464,7 @@ class To(BaseModel):
 
 class Mine(To):
     question: Key
+    warning: bool = False  # only what the page says about an emergency
 
 
 async def _asking(request: Request, to: str) -> tuple[passes.Pass, Patient]:
@@ -467,7 +485,7 @@ def _seen(question: Question, who: passes.Pass) -> dict:
     own = "here" if relay.here(replace(who, kind="doctor")) else "alerted" if question.alerted else "away"
     reach = "taken" if question.helper else {"own": own, "nobody": "nobody"}.get(question.stage, "looking")
     by = question.answer.by if question.answer else question.helper
-    return {**question.model_dump(include={"id", "state", "language", "said", "answer", "back", "told"}), "reach": reach, "by": by.about() if by else None}
+    return {**question.model_dump(include={"id", "state", "language", "said", "answer", "back", "back_lost", "urgent", "emergency", "told"}), "reach": reach, "by": by.about() if by else None}
 
 
 @router.post("/api/ask/doctor")
@@ -489,6 +507,7 @@ async def ask(
     text: Annotated[str, Form(max_length=MAX_TEXT)] = "",
     audio: Annotated[UploadFile | None, File()] = None,
     talked: Annotated[bool, Form()] = False,
+    urgent: Annotated[bool, Form()] = False,  # the voice helper has noticed it already
 ):
     who, patient = await _asking(request, to)
     try:
@@ -504,16 +523,19 @@ async def ask(
         raise HTTPException(422, NOT_HEARD)
     ends = patient.made + keep_for(who)
     written = await _written(request, said, language)
+    urgent = urgent or await _urgent(request, written or said)
     who, patient = await _asking(request, to)  # hearing them took a while, and the clinic may have changed something
     question = Question(
         patient=patient.id, medicines=taking, language=language, said=said, written=written,
-        shared=patient.share, specialty=who.specialty, ends=ends, talked=talked,
+        shared=patient.share, specialty=who.specialty, ends=ends, talked=talked, urgent=urgent,
     )  # fmt: skip
     question.note("asked", text=said, language=language)
+    if urgent:
+        question.note("urgent")
     await save(request, who, question)
     finder.begin(request, who, question)
     doctor = replace(who, kind="doctor", patient="")
-    alerted = await alert(request, doctor, "ALERT_QUESTION", question.id)
+    alerted = await alert(request, doctor, "ALERT_URGENT" if urgent else "ALERT_QUESTION", question.id)
     if alerted or relay.here(doctor):
         async with changing(request, who, question.id) as question:
             question.reached, question.alerted = True, alerted
@@ -531,6 +553,8 @@ async def hear(request: Request, mine: Mine):
     """
     who = await allowed(request, mine.to, "person")
     question = await find(request, who, mine.question)
+    if mine.warning:  # somebody who cannot read must hear this
+        return say(request, question.language, {}, VOICES[question.language].words.URGENT)
     if not question.answer and question.stage == "nobody":
         return say(request, question.language, {}, VOICES[question.language].words.nobody(question.told))
     if not question.answer:
@@ -539,7 +563,7 @@ async def hear(request: Request, mine: Mine):
     doctor = question.answer.by or replace(who, kind="doctor", patient="")
     words, name = speaks.words, doctor.spoken_name
     sample = await voice.sample_of(request, doctor)
-    texts = [words.doctor_says(name), answer] + ([words.SAY_BACK] if question.state == "answered" else [])
+    texts = [words.doctor_says(name), answer] + ([words.SAY_BACK] if question.state == "answered" and not question.emergency else [])
 
     async def noted(what: str) -> None:
         """Once for each answer. The record must never stop the voice."""
@@ -582,6 +606,30 @@ async def hear(request: Request, mine: Mine):
     return say(request, question.language, {}, *texts, clips=clips())
 
 
+async def _urgent(request: Request, said: str) -> bool:
+    """Does it sound like an emergency? It can miss one, so every page has the button for 112 as well."""
+    try:
+        return await request.app.state.sarvam.urgent(said) >= URGENT
+    except SarvamError:
+        return False
+
+
+async def _go_now(request: Request, said: str) -> bool:
+    """Does the doctor send them to a hospital now? It is asked for every answer, because the check of the question can miss an emergency."""
+    try:
+        return await request.app.state.sarvam.go_now(said) >= GO_NOW
+    except SarvamError:
+        return False
+
+
+async def _not_understood(request: Request, said: str) -> bool:
+    """Did they only say "I did not understand"? Then the doctor is asked to explain again, and to nothing else."""
+    try:
+        return await request.app.state.sarvam.not_understood(said) > NOT_UNDERSTOOD
+    except SarvamError:
+        return False  # the doctor reads the words anyway
+
+
 def _may_say_back(question: Question) -> bool:
     return question.state in ("answered", "said_back")
 
@@ -604,6 +652,7 @@ async def say_back(
     if not said:
         raise HTTPException(422, NOT_HEARD)
     written = await _written(request, said, asked.language)
+    lost, urgent = await asyncio.gather(_not_understood(request, written or said), _urgent(request, written or said))
     async with changing(request, who, question) as asked:
         if not _may_say_back(asked):
             raise HTTPException(409, GONE)
@@ -612,9 +661,13 @@ async def say_back(
         first = asked.state == "answered"
         asked.note("said_back", text=said, language=asked.language)
         asked.back, asked.back_written, asked.back_shown, asked.back_unsure, asked.state = said, written, {}, [], "said_back"
+        asked.back_lost = lost
+        worse, asked.urgent = urgent and not asked.urgent, urgent
+        if worse:
+            asked.note("urgent")
         if first:
             asked.since = time.time()
-    if not first:
+    if not first and not worse:
         return _seen(asked, who)  # the doctor was alerted already, and sees the newest words
-    await alert(request, asked.helper or replace(who, kind="doctor", patient=""), "ALERT_BACK", question)
+    await alert(request, asked.helper or replace(who, kind="doctor", patient=""), "ALERT_URGENT" if urgent else "ALERT_BACK", question)
     return _seen(asked, who)

@@ -24,7 +24,7 @@ class Agent:
     """What the pretend agent says, and what it was sent."""
 
     def __init__(self):
-        self.talk, self.story, self.got, self.ends, self.signed, self.told = TALK, STORY, [], True, 200, []
+        self.talk, self.story, self.got, self.ends, self.signed, self.told, self.late = TALK, STORY, [], True, 200, [], None
 
     async def __call__(self, line):
         def news(kind, **more):
@@ -42,6 +42,9 @@ class Agent:
             await line.send(news("action.interaction_end"))
         async for raw in line:
             self.got.append(json.loads(raw))
+            if self.late and len(self.got) == 6:  # while the last sound is on its way
+                await line.send(news("event.transcription", role="bot", content="Too late?"))
+                await line.send(news("event.transcription", role=self.late[0], content=self.late[1]))
 
     def kinds(self):
         return [message["type"] for message in self.got]
@@ -72,6 +75,8 @@ def agent(site, monkeypatch):  # noqa: F811
             return httpx.Response(200, json={"audios": [base64.b64encode(b"voice").decode()]})
         if request.url.path == "/speech-to-text":
             return httpx.Response(200, json={"transcript": agent.story["message"]})
+        if request.url.path == "/v2/systemone":
+            return httpx.Response(500)
         agent.told.append(json.loads(json.loads(request.content)["messages"][-1]["content"]))
         return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(agent.story)}}], "usage": {}})
 
@@ -149,6 +154,23 @@ def test_a_closed_page_ends_the_call_at_sarvam_too(site, agent):  # noqa: F811
             break
         time.sleep(0.05)
     assert "client.action.interaction_end" in agent.kinds() and not helper.talking
+
+
+def test_a_question_without_an_answer_is_shown_to_the_patient(site, agent):  # noqa: F811
+    """Somebody answered while the helper was still speaking, and their headache never reached the message."""
+    to = practice_patient(site)
+    assert named(talk(site, to), "missed") == [""]
+    agent.talk = [*TALK, ("bot", "I see. Has anything else come with it?"), ("bot", "Thank you, I am writing this down.")]
+    assert named(talk(site, to), "missed") == ["Has anything else come with it?"]
+    agent.story = {**STORY, "urgent": True}  # then only one thing matters
+    assert named(talk(site, to), "missed") == [""]
+
+
+def test_the_last_words_before_the_button_still_count(site, agent):  # noqa: F811
+    agent.ends, agent.late = False, ("user", "And a small headache.")
+    news = talk(site, practice_patient(site), say=(b"\0\0" * 1600, "done"))
+    assert agent.told[0]["conversation"][-1] == {"who": "patient", "words": "And a small headache."}
+    assert "Too late?" not in named(news, "words")
 
 
 def test_the_patient_can_end_it(site, agent):  # noqa: F811

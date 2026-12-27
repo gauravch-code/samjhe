@@ -49,7 +49,7 @@ def test_a_busy_doctor_passes_the_question_to_one_who_accepts(site):
     assert mine(site, patient["link"])["reach"] == "looking"
 
     offer = inbox(site, COLLEAGUE).json()
-    assert offer["questions"] == [] and offer["offers"] == [{"id": question, "language": "te", "specialty": "kidneys", "minutes": 0}]
+    assert offer["questions"] == [] and offer["offers"] == [{"id": question, "language": "te", "specialty": "kidneys", "urgent": False, "minutes": 0}]
     assert inbox(site, FAR).json()["offers"] == []  # the same clinic is asked first
     key = patient["reports"][0]["id"]
     assert report(site, COLLEAGUE, question, key).status_code == draft(site, question, COLLEAGUE).status_code == 404

@@ -11,6 +11,7 @@ recordings of its voice agents for as long as the account's own settings say.
 import asyncio
 import base64
 import json
+import re
 import time
 from contextlib import suppress
 
@@ -32,6 +33,7 @@ LONGEST = 180  # seconds. The page counts down the last of them.
 MOST_AT_ONCE = 3  # conversations on the whole site
 MOST_SOUND = 64_000  # bytes in one piece, two seconds
 RATE = 16_000
+LAST_WORDS = 1.5  # seconds. What was said right before the button is still on its way as text.
 FULL = ("busy", "Too many people are talking to the helper right now. Wait a minute, or press the microphone and ask your question.")
 NOTHING = ("nothing", "Nothing was heard. Please say it again.")
 
@@ -72,12 +74,20 @@ def _goes_on(old: str, new: str) -> bool:
     return after[:last] == before[:last] and after[last][:2] == before[last][:2]
 
 
+def unanswered(lines: list[dict]) -> str:
+    """What the helper asked last, if it heard no answer to it. The patient is told, because the doctor may need it."""
+    last = max((i for i, line in enumerate(lines) if line["who"] == "patient"), default=-1)
+    asked = [ask.strip() for line in lines[last + 1 :] for ask in re.findall(r"[^.!?।]*\?", line["words"])]
+    return asked[-1] if asked else ""
+
+
 class Talk:
     """One conversation: the page on one side, the voice agent on the other."""
 
     def __init__(self, page: WebSocket, agent):
         self.page, self.agent = page, agent
         self.lines: list[dict] = []  # who said what, in memory only
+        self.closing = False  # the patient has pressed the button, and only their last words are still wanted
 
     async def from_page(self) -> None:
         """The patient's voice, until they press the button that ends it."""
@@ -86,16 +96,24 @@ class Talk:
             if got["type"] == "websocket.disconnect":
                 raise WebSocketDisconnect(got.get("code") or 1000)
             if got.get("bytes"):
-                sound = base64.b64encode(got["bytes"][:MOST_SOUND]).decode()
-                await self.agent.send(_message("media.audio_chunk", audio_base64=sound, format="audio/wav", sample_rate=RATE))
-            elif got.get("text"):
-                return  # the page has only one thing to say: that this is all
+                await self.pass_sound(got["bytes"][:MOST_SOUND])
+            elif got.get("text"):  # the page has only one thing to say: that this is all
+                self.closing = True
+                for _ in range(int(LAST_WORDS * 10)):
+                    await self.pass_sound(bytes(RATE // 10 * 2))
+                    await asyncio.sleep(0.1)
+                return
+
+    async def pass_sound(self, sound: bytes) -> None:
+        await self.agent.send(_message("media.audio_chunk", audio_base64=base64.b64encode(sound).decode(), format="audio/wav", sample_rate=RATE))
 
     async def from_agent(self) -> None:
         """The helper's voice, and what both of them said, until the helper ends it."""
         async for raw in self.agent:
             got = json.loads(raw)
             kind = got.get("type", "").removeprefix("server.")
+            if self.closing and (kind == "media.audio_chunk" or got.get("role", "user") != "user"):
+                continue
             # Between its turns the agent sends silence without end, at another rate. The page would take it for speech
             # and keep the patient's microphone closed.
             if kind == "media.audio_chunk" and got.get("audio_base64") and got.get("sample_rate", RATE) == RATE:
@@ -185,7 +203,7 @@ async def helper(socket: WebSocket):
         story, urgent = await sarvam.story(lines, language)
         if not story:
             raise HTTPException(422, NOTHING)
-        await socket.send_json({"story": story, "urgent": urgent})
+        await socket.send_json({"story": story, "urgent": urgent, "missed": "" if urgent else unanswered(lines)})
         # Whoever cannot read hears what will be sent. The text is on the screen already, so a missing voice is no error.
         with suppress(SarvamError):
             for clip in await sarvam.speak_checked(VOICES[language], story):

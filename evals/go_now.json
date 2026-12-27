@@ -1,0 +1,13 @@
+{
+  "now": [
+    "Call 112 and come to the hospital.", "This can be your heart. Call 112 right now, do not wait.", "Go to the nearest hospital immediately.",
+    "Come to the emergency room at once. Do not drive yourself.", "Chew one aspirin and call an ambulance now.", "Please come to the clinic right away, I am waiting for you.",
+    "Take him to the hospital now and bring the tablet strip.", "Do not eat or drink anything. Go to the hospital immediately.", "I am sending an ambulance. Sit down and unlock the door.",
+    "This is an emergency. Ask your son to take you to the hospital now."
+  ],
+  "later": [
+    "Do not take ibuprofen. Take one paracetamol tablet after food.", "Drink warm water and rest today.", "If the pain comes back, go to the hospital.", "If the fever is above 102 tomorrow, come to the hospital.",
+    "Come to the clinic on Monday at 10.", "Your sugar of 112 is fine. Go on as before.", "This is not dangerous. It is from the muscles. Rest for two days.", "Do the blood test at the hospital this week and send me the report.",
+    "You do not need to go to the hospital. Take the tablet at night.", "Bring your old papers when you come next month.", "Take one tablet now and one at night.", "Call me if the swelling does not go down in three days."
+  ]
+}

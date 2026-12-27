@@ -20,13 +20,13 @@ function lineIcon(name) {
 const PLACES = { start: "/", demo: "/try", patient: "/try?as=patient", doctor: "/try?as=doctor", clinic: "/try?as=clinic", explain: "/#explain" }, MENU = ["start", "demo"];
 const framedHere = document.documentElement.classList.contains("framed");
 
-/* ---------- One demo clinic for the whole visit, so that nothing is lost on the way to the front page and back ---------- */
+/* ---------- One demo clinic for the whole visit, in every tab: a patient that a visitor added is still there everywhere ---------- */
 const DEMO = "demoClinic";
 function demoDoctor() {
-  try { const { doctor, until } = JSON.parse(sessionStorage.getItem(DEMO)); return until > Date.now() ? doctor : ""; } catch { return ""; }
+  try { const { doctor, until } = JSON.parse(localStorage.getItem(DEMO)); return until > Date.now() ? doctor : ""; } catch { return ""; }
 }
 function rememberDemo(doctor) {
-  try { sessionStorage.setItem(DEMO, JSON.stringify({ doctor, until: Date.now() + 20 * 3600e3 })); } catch { /* the demo starts anew next time */ }
+  try { localStorage.setItem(DEMO, JSON.stringify({ doctor, until: Date.now() + 20 * 3600e3 })); } catch { /* the demo starts anew next time */ }
 }
 const openDemo = (as) => { location.href = PLACES[as]; };
 function fillLinks() { for (const link of document.querySelectorAll("[data-page]")) link.href = PLACES[link.dataset.page]; }

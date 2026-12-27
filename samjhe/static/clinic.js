@@ -127,7 +127,7 @@ $("newPatient").onsubmit = async (event) => {
   $("save").textContent = t("clinicSaving");
   $("saveError").textContent = "";
   try {
-    const patient = await (await post("/api/clinic/patient", filled({ name, note: $("remember").value, language, agreed: true, share: $("share").checked, phone, words: t("clinicAgreed"), share_words: t("clinicShare") }, picked))).json();
+    const patient = await (await post("/api/clinic/patient", filled({ name, note: $("remember").value, language, agreed: true, share: $("share").checked, phone, words: t(clinic.practice ? "clinicAgreedDemo" : "clinicAgreed"), share_words: t("clinicShare") }, picked))).json();
     clinic.patients.unshift(patient);
     drawPatients();
     startAgain();
@@ -195,6 +195,12 @@ function drawAgreed(patient) {
   $("historyNone").hidden = patient.history.some((entry) => entry.what === "agreed");
   $("shareNow").textContent = t(patient.share ? "clinicShareStop" : "clinicShareStart");
 }
+// In the demo the patient's page opens beside the doctor's, and not in a tab of its own.
+$("oneOpen").onclick = (event) => {
+  if (!framed || !parent.openPatient) return;
+  event.preventDefault();
+  parent.openPatient($("oneOpen").href, shown().name);
+};
 $("shareNow").onclick = async () => {
   const patient = shown(), on = !patient.share;
   $("shareNow").disabled = true;
@@ -328,11 +334,6 @@ $("settingsClose").onclick = () => $("settings").close();
 $("settings").onclose = drawSetup;
 
 /* ---------- The page ---------- */
-// The assistant may not be able to read the name in its own letters.
-const inBoth = (code) => {
-  const [own, theirs] = [WORDS[code].language, new Intl.DisplayNames([reads], { type: "language" }).of(code)];
-  return own === theirs ? own : `${own} (${theirs})`;
-};
 function listSpeaks(id, code, act) {
   const row = $(id);
   row.replaceChildren(row.querySelector("legend"), languageList(FOR_PATIENTS, code, act, inBoth));
@@ -368,6 +369,7 @@ async function open() {
     clinic = await (await post("/api/clinic/open", json({ clinic: pass }))).json();
     wait.done();
     $("madeUp").hidden = !clinic.practice;
+    if (clinic.practice) document.querySelector("[data-t=clinicAgreed]").dataset.t = "clinicAgreedDemo";
     $("clinic").hidden = $("openSettings").hidden = false;
     $("settingsLanguages").append($("languages"));
     setLanguage(helper);

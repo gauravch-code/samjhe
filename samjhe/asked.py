@@ -25,6 +25,7 @@ class Answer(BaseModel):
     language: Language
     answer: str  # what the patient hears
     by: passes.Pass | None = None  # the other doctor who gave it, if it was not their own
+    go_now: bool = False  # it sends the patient to a hospital or an ambulance at once
 
 
 class Line(BaseModel):
@@ -47,7 +48,7 @@ class Event(BaseModel):
     at: float = Field(default_factory=time.time)
     what: Literal[
         "asked", "alerted", "busy", "silent", "closed", "passed", "accepted", "gave_back", "papers",
-        "answered", "heard", "garbled", "said_back", "agreed", "told", "called", "seen", "note", "unshared",
+        "urgent", "answered", "heard", "garbled", "said_back", "agreed", "told", "called", "seen", "note", "unshared",
     ]  # fmt: skip
     by: passes.Pass | None = None  # the doctor who did it
     to: list[str] = []  # whom it was passed on to, or who was told
@@ -64,6 +65,8 @@ class Question(BaseModel):
     said: str  # as they said or typed it
     written: str = ""  # the same in its own script, if they typed Telugu or Hindi in English letters
     talked: bool = False  # the voice helper asked for the details, and the patient checked the text
+    urgent: bool = False  # their newest words sound like an emergency: the patient is told to call 112, and the doctor sees it first
+    emergency: bool = False  # the answer is about an emergency, so nobody is asked to say it back
     made: float = Field(default_factory=time.time)
     ends: float = 0  # it leaves together with the patient's papers
     state: str = "waiting"  # then answered, said_back, understood
@@ -76,6 +79,7 @@ class Question(BaseModel):
     back_written: str = ""
     back_shown: dict[Language, str] = {}
     back_unsure: list[Language] = []
+    back_lost: bool = False  # they said that they did not understand, so there is nothing to agree to
     # Who is being asked: their own doctor, then the clinic, the city, all checked doctors, and then nobody is left.
     stage: str = "own"
     since: float = Field(default_factory=time.time)

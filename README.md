@@ -6,7 +6,7 @@
 
 "Samjhe?" is Hindi for "Understood?". Built for the Sarvam Year-End Hackathon, Dec 25 to 30, 2026 (India time).
 
-**Try it in two minutes: https://samjhe.onrender.com/try**. Choose to be the patient, the doctor or the clinic, and change places whenever you like. On a computer, the patient and the doctor are next to each other. The patients and reports are made up. One line at the top says what to press next. If nobody has used the site for a while, it takes about a minute to wake up.
+**Try it in two minutes: https://samjhe.onrender.com/try**. Choose to be the patient, the doctor or the clinic, and change places whenever you like. You see one screen at a time, and a red number says where something new is waiting. The patients and reports are made up. One line at the top says what to press next. If nobody has used the site for a while, it takes about a minute to wake up.
 
 [![Watch the film: Samjhe? It means "Understood?"](docs/film.jpg)](https://x.com/Ginzer23/status/2136602668097511889)
 
@@ -71,6 +71,14 @@ flowchart TB
 | Document AI | Reads a prescription, and the medicine names on the clinic's papers | Nobody has to type them |
 
 If Dictate, the second model or the doctor's voice cannot be reached, Saaras, Sarvam 105B or the usual voice takes over, and the answer still arrives.
+
+### When it sounds like an emergency
+
+An app that waits for a doctor is the wrong place for chest pain. So every question is checked before it goes out: does it sound like somebody needs an ambulance now? If yes, the patient sees and hears at once, in their language, "Do not wait for an answer here. Call 112 or go to a hospital now", above a button that calls. The doctor's alert says that it is urgent, and the question goes above all others, marked in red. If the doctor is already writing another answer, nothing is taken away from them: the urgent one appears above it.
+
+Nobody has to repeat anything in an emergency. If the question was urgent, or if the doctor's answer sends the patient to a hospital, she sees and hears only the doctor's words and the button for 112. The step where she says it back is left out, and the doctor sees whether she has listened to the answer.
+
+It only warns. It never says what the illness could be, and never that something is harmless. What the patient says back after an answer is checked in the same way. The numbers are under [Eval results](#eval-results).
 
 ### The voice helper
 
@@ -145,7 +153,7 @@ A doctor can add a signed note, such as "She says she took ibuprofen at 8 PM". T
 
 ### Who can do what
 
-There are no passwords. Each private link opens one page, for one person. The page with both sides next to each other exists only in the demo. A patient's link never opens a doctor's page, because the server refuses it. A doctor who is somebody's patient has two links, and neither shows anything of the other.
+There are no passwords. Each private link opens one page, for one person. The page where one visitor can change between all three exists only in the demo. A patient's link never opens a doctor's page, because the server refuses it. A doctor who is somebody's patient has two links, and neither shows anything of the other.
 
 | Who | Page | Can | Cannot |
 | --- | --- | --- | --- |
@@ -344,12 +352,28 @@ uv run python -m evals.meaning
 
 The same question to Prism gave no false alarm on 30 translations that the app itself had made.
 
+### Does it notice an emergency?
+
+We wrote 73 messages a patient might send, 32 emergencies and 41 everyday ones, in English, and had Sarvam's model put them into the other ten languages:
+
+| All eleven languages | |
+|---|---|
+| Emergencies noticed | **350 of 352** |
+| Everyday questions with a false alarm | **0 of 451** |
+
+Both misses are in Odia. One is a hint at suicide. In the other, the test translation had lost the half about the heart. The line for an alarm was first at 0.5, where five were missed. We then lowered it to 0.4 after seeing these same results, so on new messages it may do worse. We wrote the messages ourselves, and nobody has checked the translations.
+
+```
+uv run python -m evals.urgent
+```
+
 **The voice.** We had 96 sentences spoken and written down again, in Telugu, Hindi and English, with awkward numbers such as "½-0-½", "7:45" and phone numbers. This found a real mistake: the voice silently leaves out "½", in all three languages, so "take ½ tablet" was heard as "take tablet". The app now writes "half" before it speaks. "1.5 tablets" is said as people say it, ఒకటిన్నర or डेढ़, while "creatinine 1.5" stays "one point five". It also gave false alarms, such as "eight a.m." for "8 am". Those are fixed on these same sentences, so new ones may still turn up. Then we changed or removed a number or a time in what was heard, 190 times. The check noticed all of them. These sentences were spoken by the voices we used before. The calmer voice of today has been tried on fewer: in the six newest languages on 12 sentences, and every number and time was right.
 
 **Typing in English letters.** We tried 81 short Telugu and Hindi messages, many of them hard ones with "not". The first version turned "paalu taganu", "I will not drink milk", into "I will drink milk", because one short vowel was written wrongly. That is fixed. In our own reading 12 of the 81 translations are still wrong. The doctor is warned about 10 of them, and also about 6 right ones.
 
 ## Known limits
 
+- The check for emergencies can miss one. If Sarvam cannot be reached, a question goes out unchecked. That is why the button for 112 is always on the patient's page.
 - One Telugu speaker checked 35 example sentences by ear, corrected some, and approved the final versions. The newer texts, about asking a doctor, have not been checked by a fluent Hindi or Telugu reader. No wording has been reviewed by a health worker yet.
 - It needs a phone with internet. Somebody with a basic phone needs a relative or a neighbour to open the page.
 - The app cannot phone anyone. When no doctor is free, it alerts the clinic. If the clinic did not switch alerts on, the patient is told to call, and nothing more. A phone number that patients can call from any phone is the next step. It costs money every month, so it is not built.

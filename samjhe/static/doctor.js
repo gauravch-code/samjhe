@@ -101,13 +101,15 @@ function drawAbout(q) {
 }
 // Does this question wait for this doctor? Not while another one is answering it.
 const needsMe = (q) => q.unseen || (!q.by && (q.state === "waiting" || q.state === "said_back"));
+const alarms = (q) => q.urgent && needsMe(q);  // their newest words sound like an emergency
 // Every other question is one line, with its first words and how far it is.
 function drawRow(card) {
   const q = card.q, name = make("b", called(q)), about = make("span", "", "about"), when = make("span", ago(q.minutes), "ago"), words = make("span", q.shown || q.said, "start");
-  const state = q.unseen ? t("unseenRow") : q.by && q.state === "waiting" ? t("docBy", nameInside(q.by)) : { waiting: "", said_back: `${t("docUnderstood")}: ${q.back_shown || q.back}`, answered: t("docSentWaiting"), understood: t("docDone") }[q.state];
+  const state = q.unseen ? t("unseenRow") : q.by && q.state === "waiting" ? t("docBy", nameInside(q.by)) : { waiting: "", said_back: `${t(q.back_lost ? "docLostHead" : "docUnderstood")}: ${q.back_shown || q.back}`, answered: t(q.emergency ? "docSentUrgent" : "docSentWaiting"), understood: t("docDone") }[q.state];
   const b = button("", "row", () => { if (talking) return; opened = picked = q.id; drawCards(); card.el.focus({ preventScroll: true }); card.el.scrollIntoView({ block: "nearest" }); });
   words.lang = q.shown ? helper : q.language;
   about.append(name, when);
+  if (alarms(q)) about.append(make("span", t("urgent"), "tag"));
   b.append(about, words);
   if (state) b.append(make("span", state, "note"));
   card.ago = when;
@@ -133,19 +135,27 @@ function drawCard(card) {
   if (q.talked) asks.push(make("p", t("docTalked"), "fine"));
   if (q.said_unsure) asks.push(make("p", t("docUnsure"), "error"));
   else if (q.said_differs) asks.push(make("p", t("docLost"), "error"));
-  const understood = q.back ? [said(t("docUnderstood"), q.back_shown || q.back, q.back_shown ? helper : q.language, "strong")] : [];
+  const lost = q.back_lost && q.state === "said_back";
+  // The button of the patient's page says exactly this, so it is not said twice.
+  const pressed = lost && q.back === WORDS[q.language].askMore;
+  const understood = pressed ? [make("p", t("docLostHead"), "note")] : q.back ? [said(t(lost ? "docLostHead" : "docUnderstood"), q.back_shown || q.back, q.back_shown ? helper : q.language, "strong")] : [];
   understood[0]?.classList.add("understood");
-  if (q.back && q.translating && !q.back_shown) understood.push(make("p", t("docWorking"), "note"));
+  if (pressed) { /* there is nothing to translate */ }
+  else if (q.back && q.translating && !q.back_shown) understood.push(make("p", t("docWorking"), "note"));
   else if (q.back && !q.back_shown) understood.push(make("p", t("docUntranslated"), "error"));
   else if (q.back !== q.back_shown) understood.push(said(t("docWords", inWords(q.language)), q.back, q.language));
   if (q.back_unsure) understood.push(make("p", t("docUnsure"), "error"));
   else if (q.back_differs) understood.push(make("p", t("docLost"), "error"));
   const left = make("div", "", "asks"), body = make("div", "", "does");
+  if (alarms(q)) left.append(make("p", t("docUrgent"), "alarm"));
   left.append(top, question, ...asks);
   if (q.answer && !card.again) body.append(said(answeredBy(q), inExample(q.answer, news.practice, helper) || q.answer, helper));
   if (q.by && q.state === "waiting") body.append(make("p", t("docBy", nameInside(q.by)), "note"));
   if (q.state === "waiting" && !q.by && !q.of && q.stage !== "own") body.append(make("p", q.stage === "nobody" ? t("docNobody", q.told) : t("docPassed"), "note"));
-  if (q.state === "answered" && !card.again) body.append(make("p", t("docSentWaiting"), "note"));
+  if (q.state === "answered" && !card.again) {
+    body.append(make("p", t(q.emergency ? "docSentUrgent" : "docSentWaiting"), "note"));
+    if (q.emergency) body.append(q.heard ? make("p", t("record").heard, "note") : make("p", t("docNotHeard"), "error"));
+  }
   body.append(...understood);
   if (q.state === "understood") body.append(make("p", t("docDone"), "note done"));
   // Under what the other doctor did, so that it is read before it is marked as seen.
@@ -159,9 +169,10 @@ function drawCard(card) {
   if (q.state === "said_back" && !card.again && !q.by) {
     const row = make("div", "", "actions");
     // Neither button stands out: a quick press on the wrong one would hide a misunderstanding.
-    row.append(
-      button(t("docRight"), "second", () => act(card, () => post("/api/doctor/agree", json({ doctor: pass, question: q.id })))),
-      button(t("docAgain"), "second", () => { Object.assign(card, { again: true, text: inExample(q.answer, news.practice, helper) || q.answer }); drawCard(card); card.el.querySelector(".speakIt").focus({ preventScroll: true }); if (framed) parent.guide?.(); else bring(card.el.querySelector(".reply")); }));
+    // Whoever says "I did not understand" has said nothing that could be right.
+    row.append(...(lost ? [] : [
+      button(t("docRight"), "second", () => act(card, () => post("/api/doctor/agree", json({ doctor: pass, question: q.id }))))]),
+      button(t("docAgain"), lost ? "solid big" : "second", () => { Object.assign(card, { again: true, text: inExample(q.answer, news.practice, helper) || q.answer }); drawCard(card); card.el.querySelector(".speakIt").focus({ preventScroll: true }); if (framed) parent.guide?.(); else bring(card.el.querySelector(".reply")); }));
     body.append(row);
   }
   if (!q.by && (q.state === "waiting" || card.again)) body.append(card.draft ? drawDraft(card) : drawReply(card));
@@ -192,7 +203,7 @@ function drawReply(card) {
   };
   // Visitors have nothing to answer, so this comes first for them. Only the first made-up patient has weak kidneys, and
   // whoever explains again uses fewer words.
-  const example = t(!card.again && card.q.patient.name === WORDS.en.madeUp[0] ? "docExample" : "docExampleShort");
+  const example = t(card.q.urgent ? "docExampleUrgent" : !card.again && card.q.patient.name === WORDS.en.madeUp[0] ? "docExample" : "docExampleShort");
   if (news.practice) box.append(button(t("docUseExample"), "second small", () => { text.value = card.text = example; grow(text); check.focus(); }));
   box.append(mic, card.error, typing, others);  // "type the answer below" has to stand above the place for typing
   if (card.again) others.append(button(t("docBack"), "plain", () => { Object.assign(card, { again: false, draft: null, text: "" }); drawCard(card); card.el.focus({ preventScroll: true }); }));
@@ -464,8 +475,9 @@ function drawOffers() {
   const seen = JSON.stringify([helper, news.offers]);
   if (seen === $("offers").dataset.seen) return;
   $("offers").dataset.seen = seen;
-  $("offers").replaceChildren(...news.offers.map((offer) => {
+  $("offers").replaceChildren(...[...news.offers].sort((a, b) => b.urgent - a.urgent).map((offer) => {
     const box = make("article", "", "card waiting offer"), words = make("div");
+    if (offer.urgent) words.append(make("span", t("urgent"), "tag"));
     words.append(make("h2", t("docOffers")), make("p", [t("specialties")[offer.specialty], t("docOffer", inWords(offer.language), ago(offer.minutes))].filter(Boolean).join(". ")), make("p", t("docOffersWhy"), "fine"));
     const yes = button(t("docAccept"), "solid big", async () => {
       yes.disabled = true;
@@ -488,13 +500,16 @@ function chooseOpen(list) {
   const now = list.find((q) => q.id === opened), card = cards.get(opened);
   const here = !beside || now?.patient.name === beside;  // an answer that is not sent yet waits in its card
   if (now && (talking || picked === opened || (here && (card?.draft || card?.again)) || card?.el.querySelector("textarea:focus"))) return;
+  // An emergency goes before any question that the doctor has not begun to answer.
+  const alarm = !beside && list.find(alarms);
+  if (alarm && !(now && alarms(now))) return void (opened = alarm.id);
   if (now && needsMe(now) && (!beside || now.patient.name === beside)) return;
   const next = list.find((q) => needsMe(q) && q.patient.name === beside) ?? (now && needsMe(now) ? now : list.find(needsMe));
   opened = next?.id ?? now?.id ?? list.find((q) => q.state === "answered")?.id ?? "";
 }
 function drawCards() {
   const order = { waiting: 0, said_back: 0, answered: 1, understood: 2 };
-  const place = (q) => (q.unseen ? 0 : q.by && order[q.state] === 0 ? 1 : order[q.state]) - (q.patient.name === beside && needsMe(q) ? 1 : 0);
+  const place = (q) => (alarms(q) ? -2 : 0) + (q.unseen ? 0 : q.by && order[q.state] === 0 ? 1 : order[q.state]) - (q.patient.name === beside && needsMe(q) ? 1 : 0);
   const list = [...news.questions].sort((a, b) => place(a) - place(b) || b.minutes - a.minutes);
   for (const [id, card] of cards) if (!list.some((q) => q.id === id)) { card.el.remove(); cards.delete(id); }
   const before = opened;
@@ -510,7 +525,8 @@ function drawCards() {
   }
   // Whatever is already in its place stays there, so that nobody loses what they are typing.
   const fill = (box, els) => { if (els.length !== box.children.length || els.some((el, i) => box.children[i] !== el)) box.replaceChildren(...els); };
-  const rest = list.filter((q) => q.id !== opened).map((q) => cards.get(q.id).el);
+  const rest = list.filter((q) => q.id !== opened && !alarms(q)).map((q) => cards.get(q.id).el);
+  fill($("alarms"), list.filter((q) => q.id !== opened && alarms(q)).map((q) => cards.get(q.id).el));  // above what the doctor is doing now
   fill($("rows"), fewer(rest, rows, $("moreRows")));
   fill($("cards"), opened ? [cards.get(opened).el] : []);
   $("others").hidden = !rest.length;

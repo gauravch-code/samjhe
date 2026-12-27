@@ -28,6 +28,7 @@ class Spoken:
         self._say, vocab = written(code)["say"], written(code)["vocab"]
         for name in ("NOT_HEARD", "SAY_BACK", "NOT_SAID_WELL", "HELPER_HELLO", "OWN_VOICE", "VOICE_TRY", "ICON", "HALF"):
             setattr(self, name, self._say[name])
+        self.URGENT = written(code)["screen"]["helperUrgent"]  # the page shows the same words
         self.SLOTS = {slot: self._say[f"slot.{slot}"] for slot in Slot}
         self.ALERT_ANSWER = self._say["ALERT_ANSWER.title"], self._say["ALERT_ANSWER.line"]
         self.ALERT_ON = self._say["ALERT_ON.title"], self._say["ALERT_ON.line"]

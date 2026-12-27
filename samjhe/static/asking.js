@@ -20,11 +20,13 @@ function setReads(code) {
   $("byMachine").textContent = WORDS[code].byMachineNote ?? "";
   $("icon").href = `/ask.webmanifest?language=${code}${isApple ? "" : "&android=1"}`;
   document.title = p("askTitle");
+  showUnseen();
   $("askTitle").textContent = doctor ? p("askDoctor", inSentence()) : p(link ? "askTitle" : "noLinkTitle");
   if (!doctor) return;
   $("askFor").textContent = p("forPatient", inDemo(doctor.patient, doctor.practice, p));
   $("askIs").textContent = doctorIs(doctor, p);
   $("askIs").className = doctor.practice ? "pretend" : "";
+  $("keptFor").textContent = p(doctor.practice ? "askKeptDemo" : "askKept");
   // What this person has typed so far stays.
   const typed = askBox.querySelector("textarea")?.value;
   drawAsk();
@@ -45,7 +47,7 @@ function setVoice(code) {
   if (askRecorder) return;
   patient = code;
   const row = $("speaks");
-  row.replaceChildren(row.querySelector("legend"), languageList(FOR_PATIENTS, code, chooseVoice));
+  row.replaceChildren(row.querySelector("legend"), languageList(FOR_PATIENTS, code, chooseVoice, inBoth));
 }
 let wait = null;
 async function begin() {
@@ -64,7 +66,8 @@ async function begin() {
     setVoice([kept(voiceKey(link)), known].find((code) => FOR_PATIENTS.includes(code)) ?? reads);
     // The demo patient has asked something already. A visitor who has not asked yet starts with the microphone.
     if (doctor.practice && !framed && !here() && !wanted && asked?.state === "waiting") asked = null;
-    $("askHere").hidden = $("speaks").hidden = false;
+    $("askHere").hidden = $("speaks").hidden = $("extra").hidden = false;
+    $("extra").append(document.querySelector(".aboutData"));
     rememberQuestions();
     drawKeep();
     askBox.className = "ask patient inline";

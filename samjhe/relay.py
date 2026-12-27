@@ -190,7 +190,7 @@ async def pass_on(request: Request, owner: passes.Pass, key: str, by: passes.Pas
         if not (moved := await _move(request, owner, key, stage)):
             return question
         question = moved
-        what = "ALERT_BACK" if stage == "own" else "ALERT_OFFER"
+        what = "ALERT_URGENT" if question.urgent else "ALERT_BACK" if stage == "own" else "ALERT_OFFER"
         alerted = await asyncio.gather(*(alert(request, doctor, what, key) for doctor in wanted))
         # Whoever tries the site can always open the second demo doctor.
         if any(alerted) or any(map(here, wanted)) or owner.practice:

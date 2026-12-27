@@ -111,8 +111,8 @@ def add(site, clinic=ASSISTANT, name="Test Patient", files=(PNG,), **more):
     return site.post("/api/clinic/patient", data=data, files=[("files", ("x.png", file, "image/png")) for file in files])
 
 
-def ask(site, to, text="పాలతో వేసుకోవచ్చా?"):
-    return site.post("/api/ask", data={"to": to, "language": "te", "medicines": MEDICINES, "text": text})
+def ask(site, to, text="పాలతో వేసుకోవచ్చా?", **more):
+    return site.post("/api/ask", data={"to": to, "language": "te", "medicines": MEDICINES, "text": text, **more})
 
 
 def inbox(site, doctor=DOCTOR):

@@ -1,0 +1,10 @@
+{
+  "urgent": {
+    "type": "noul",
+    "instructions": "A patient at home sent this message to their doctor, who may read it only in some hours. Does it say that somebody may be in danger right now and needs an ambulance or a hospital at once?",
+    "criteria": {
+      "true": "Now or since a short time: pain or pressure in the chest, trouble breathing, fainting or not waking up, sudden weakness, numbness, a crooked face or trouble speaking, a fit, bleeding that does not stop, vomiting blood, black stools, a swollen face, lips or throat, too many tablets or too much insulin taken, shaking, sweating or confusion after insulin or sugar tablets, a child who swallowed a medicine or poison, or a wish to die or hurt themselves",
+      "false": "An everyday question or a mild or long-known trouble, such as pain in the knees or head, a cough, a light fever, a stomach upset, a missed tablet, food or papers. Also if they say that they do not have such a sign, had it long ago, or only repeat what they should do if it ever happens"
+    }
+  }
+}

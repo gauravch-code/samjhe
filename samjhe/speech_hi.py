@@ -176,8 +176,12 @@ def nobody(told: list[str]) -> str:
     return f"अभी कोई डॉक्टर ख़ाली नहीं है। {WILL_CALL[' '.join(told)]} अगर जवाब आया, तो यहीं दिखेगा। इमरजेंसी में 112 पर फ़ोन कीजिए।"
 
 
+# Said as soon as a question sounds like an emergency. The page shows the same words.
+URGENT = "यह गंभीर लगता है। यहाँ जवाब का इंतज़ार मत कीजिए। अभी 112 पर फ़ोन कीजिए या अस्पताल जाइए।"
+
 # Alerts: a title and a line. Never a name, a question or an answer.
 ALERT_QUESTION = ("एक मरीज़ को आपकी मदद चाहिए", "सवाल और रिपोर्ट देखने के लिए दबाइए।")
+ALERT_URGENT = ("अर्जेंट: मरीज़ ख़तरे में हो सकते हैं", "अभी देखिए। उन्हें 112 पर फ़ोन करने को कहा गया है।")  # never what is wrong with them
 ALERT_BACK = ("मरीज़ ने आपका जवाब दोहराया", "सही समझा या नहीं, देखने के लिए दबाइए।")
 ALERT_ON = ("सूचनाएँ चालू हैं", "जब आपकी ज़रूरत होगी, यहाँ बताया जाएगा।")
 ALERT_OFFER = ("एक मरीज़ को डॉक्टर चाहिए", "उनके अपने डॉक्टर व्यस्त हैं। मदद करने के लिए दबाइए।")

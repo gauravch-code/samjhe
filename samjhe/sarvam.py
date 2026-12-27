@@ -631,6 +631,18 @@ class Sarvam:
         # Nothing was translated. That is right for English words, and not for Telugu in English letters.
         return 1.0 if (await _soon(self._decide("typed.json", said)))["words"]["en"] > 0.3 else 0.0
 
+    async def not_understood(self, said: str) -> float:
+        """How likely it is that a patient only said that they did not understand."""
+        return (await _soon(self._decide("not_understood.json", said)))["lost"]
+
+    async def urgent(self, said: str) -> float:
+        """How likely it is that somebody needs an ambulance or a hospital now."""
+        return (await _soon(self._decide("urgent.json", said)))["urgent"]
+
+    async def go_now(self, said: str) -> float:
+        """How likely it is that the doctor sends the patient to a hospital now."""
+        return (await _soon(self._decide("go_now.json", said)))["go_now"]
+
     async def _decide(self, prompt: str, state: str | dict) -> dict:
         """Ask Prism. It gives back how likely a "yes" is, or how likely each choice is."""
         questions = json.loads((config.ROOT / "prompts" / prompt).read_text("utf-8"))

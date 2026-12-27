@@ -112,6 +112,13 @@ def test_the_demo_doctor_can_start_with_a_question_that_is_translated_already(si
     assert len(card["patient"]["reports"]) == 4 and site.passed_on == []  # nothing was translated by Sarvam
     ready = draft(site, card["id"], given).json()
     assert site.post("/api/doctor/send", json={"doctor": given, "question": card["id"], "draft": ready["draft"]}).status_code == 200
+    # A demo that is open already gets the question only if nobody has asked anything there.
+    again = {"asked": True, "doctor": given}
+    assert site.post("/api/doctor/practice", json=again).json()["doctor"] == given and len(inbox(site, given).json()["questions"]) == 1
+    empty = site.post("/api/doctor/practice", json={}).json()["doctor"]
+    site.post("/api/doctor/practice", json={"asked": True, "doctor": empty})
+    assert [q["patient"]["name"] for q in inbox(site, empty).json()["questions"]] == ["Lakshmi Amma"]
+    assert site.post("/api/doctor/practice", json={"asked": True, "doctor": DOCTOR}).status_code == 403  # never a real doctor
     # The page shows these same words as an example, so they must stay the same.
     words = (config.ROOT / "samjhe" / "static" / "words.js").read_text(encoding="utf-8")
     assert all(text in words for text in questions.FIRST_QUESTION.values())
@@ -142,6 +149,73 @@ def test_question_answer_and_say_back(site):
     assert inbox(site).json()["questions"][0]["state"] == "said_back"
     assert site.post("/api/doctor/agree", json=chosen).json()["state"] == "understood"
     assert site.post("/api/ask/doctor", json={"to": link}).json()["questions"][0]["answer"]["answer"] == IN_TELUGU
+
+
+def test_somebody_who_did_not_understand_is_not_shown_as_a_right_answer(site):
+    link = add(site).json()["link"]
+    question = ask(site, link).json()["id"]
+    answer(site, question)
+    for sure, lost in ((0.96, True), (0.75, False), (None, False)):  # a bare "No" can get 0.75, and Prism can be away
+        site.sure = {**site.sure, "lost": sure}
+        seen = site.post("/api/ask/back", data={"to": link, "question": question, "text": "నాకు అర్థం కాలేదు"}).json()
+        assert seen["back_lost"] is lost
+        card = inbox(site).json()["questions"][0]
+        assert card["back_lost"] is lost and card["back"] == "నాకు అర్థం కాలేదు"
+
+
+def test_an_emergency_is_told_to_the_patient_and_marked_for_the_doctor(site, phone):
+    address, read = phone
+    link = add(site).json()["link"]
+    turn_on(site, address)
+    for sure, urgent in ((0.3, False), (None, False), (0.7, True)):  # Prism can be away, and then the question still arrives
+        site.sure = {**site.sure, "urgent": sure}
+        asked = ask(site, link).json()
+        assert asked["urgent"] is urgent
+        assert next(q for q in inbox(site).json()["questions"] if q["id"] == asked["id"])["urgent"] is urgent
+        words = VOICES["hi"].words
+        assert read(site.sent[-1])["title"] == (words.ALERT_URGENT if urgent else words.ALERT_QUESTION)[0]
+    heard = site.post("/api/ask/hear", json={"to": link, "question": asked["id"], "warning": True})
+    assert VOICES["te"].words.URGENT in heard.text and "clip" in heard.text
+    patient = inbox(site).json()["questions"][0]["patient"]["id"]
+    events = site.post("/api/doctor/record", json={"doctor": DOCTOR, "patient": patient}).json()["events"]
+    assert [event["what"] for event in events].count("urgent") == 1
+    # The doctor has read and answered it. What the patient says afterwards is checked again.
+    answer(site, asked["id"])
+    seen = lambda: next(q for q in inbox(site).json()["questions"] if q["id"] == asked["id"])["urgent"]  # noqa: E731
+    assert not seen()
+    for sure, urgent in ((0.1, False), (0.9, True)):
+        site.sure = {**site.sure, "urgent": sure}
+        site.post("/api/ask/back", data={"to": link, "question": asked["id"], "text": "ఇప్పుడు ఊపిరి ఆడటం లేదు"})
+        assert seen() is urgent
+    assert read(site.sent[-1])["title"] == words.ALERT_URGENT[0]
+
+
+def test_nobody_has_to_repeat_an_answer_in_an_emergency(site):
+    link = add(site).json()["link"]
+    # An urgent question, an answer that sends them to a hospital, or Prism being away.
+    for urgent, go_now, emergency in ((0.9, 0.9, True), (0.9, 0.1, True), (0.1, 0.9, True), (0.1, 0.1, False), (0.1, None, False)):
+        site.sure = {**site.sure, "urgent": urgent, "go_now": go_now}
+        asked = ask(site, link).json()["id"]
+        answer(site, asked)
+        seen = next(q for q in site.post("/api/ask/doctor", json={"to": link}).json()["questions"] if q["id"] == asked)
+        assert (seen["emergency"], seen["answer"]["go_now"], seen["urgent"]) == (emergency, go_now == 0.9, False)
+        card = lambda key=asked: next(q for q in inbox(site).json()["questions"] if q["id"] == key)  # noqa: E731
+        assert card()["emergency"] is emergency and not card()["heard"]
+        site.hears = [IN_TELUGU]  # the app listens to its own voice first
+        heard = site.post("/api/ask/hear", json={"to": link, "question": asked}).text
+        assert (VOICES["te"].words.SAY_BACK in heard) is not emergency
+        assert card()["heard"]
+
+
+def test_what_the_voice_helper_noticed_is_kept(site):
+    site.sure = {**site.sure, "urgent": 0.1}
+    asked = ask(site, add(site).json()["link"], talked="true", urgent="true").json()
+    assert asked["urgent"] and inbox(site).json()["questions"][0]["urgent"]
+
+
+def test_every_patient_can_hear_the_warning():
+    assert all("112" in voice.words.URGENT for voice in VOICES.values())
+    assert len({voice.words.URGENT for voice in VOICES.values()}) == len(VOICES)
 
 
 def test_the_doctor_is_warned_when_a_number_changes(site):

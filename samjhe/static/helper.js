@@ -1,11 +1,14 @@
 // The voice helper: it asks what the doctor will want to know. The patient then checks one message and sends it.
 "use strict";
 const RATE = 16000;
+// When somebody talks while the helper does. The sound comes in pieces of a tenth of a second.
+const EARLY = { learn: 15, least: 0.03, times: 3, sure: 3, keep: 6 };
 // The offer, under the microphone. Whoever knows what to ask never needs it.
 function helperOffer() {
   if (!doctor.helper || !window.WebSocket || !window.AudioWorkletNode) return [];
-  const box = make("div", "", "helperOffer");
-  box.append(make("p", p("helperWhy")), button(p("helperStart"), "second", startHelper), make("p", p("helperKept"), "note"));
+  // One line until it is wanted. What it does, and who keeps the recording, stands right above and under its button.
+  const box = make("details", "", "helperOffer");
+  box.append(make("summary", p("helperAsk")), make("p", p("helperWhy")), button(p("helperStart"), "second", startHelper), make("p", p("helperKept"), "note"));
   return [box];
 }
 // The microphone's sound as the 16 000 numbers a second that the helper understands.
@@ -39,8 +42,9 @@ async function startHelper() {
   title.focus({ preventScroll: true });
   bring(title);
 
-  let line = null, stream = null, clock = null, ends = 0, playing = [], playedUntil = 0, phase = "wait", over = false, story = null;
+  let line = null, stream = null, clock = null, ends = 0, playing = [], playedUntil = 0, phase = "wait", over = false, story = null, muteUntil = 0;
   const speaking = () => context.currentTime < playedUntil + 0.25;
+  const hush = () => { for (const sound of playing) sound.stop(); playedUntil = 0; };
   const say = (words) => { if (status.textContent !== words) status.textContent = words; };
   const quiet = () => { clearInterval(clock); stream?.getTracks().forEach((track) => track.stop()); stream = null; };
   const close = () => { over = true; quiet(); line?.close(); if (context.state !== "closed") context.close(); };
@@ -58,7 +62,7 @@ async function startHelper() {
     if (phase !== "talk") return;
     phase = "write";
     quiet();
-    for (const sound of playing) sound.stop();
+    hush();
     if (line.readyState === 1) line.send("done");
     writing();
   }
@@ -71,6 +75,7 @@ async function startHelper() {
     say(p("helperWrites"));
   }
   function play(bytes) {
+    if (Date.now() < muteUntil) return;  // the rest of a sentence that the patient has cut short
     const numbers = new Int16Array(bytes), buffer = context.createBuffer(1, numbers.length, RATE), wave = buffer.getChannelData(0), sound = context.createBufferSource();
     numbers.forEach((n, i) => { wave[i] = n / 32768; });
     sound.buffer = buffer;
@@ -111,8 +116,8 @@ async function startHelper() {
     if (typeof data !== "string") return void (phase === "talk" && play(data));
     const news = JSON.parse(data);
     if (news.code !== undefined) failed(Object.assign(new Error(news.error), { code: news.code }));
-    else if (news.words) add(news);
-    else if (news.hush) { for (const sound of playing) sound.stop(); playedUntil = 0; }
+    else if (news.words) { if (news.who === "patient") muteUntil = 0; add(news); }
+    else if (news.hush) { hush(); muteUntil = 0; }
     else if (news.writing) { if (phase === "talk") setTimeout(() => { if (phase === "talk") writing(); }, Math.max(0, playedUntil - context.currentTime) * 1000); }
     else if (news.clip) story?.clip(Uint8Array.from(atob(news.clip), (c) => c.charCodeAt(0)));
     else if (news.story) {
@@ -134,12 +139,26 @@ async function startHelper() {
   function listen() {
     const ear = new AudioWorkletNode(context, "capture", { numberOfOutputs: 0 });
     context.createMediaStreamSource(stream).connect(ear);
+    let echo = 0, turns = 0, early = 0, kept = [];
     ear.port.onmessage = ({ data }) => {
       if (over || phase !== "talk" || line.readyState !== 1) return;
-      const sound = smaller(data, context.sampleRate), busy = speaking();
-      // The helper must not hear itself from the loudspeaker, so its own turn reaches it as silence.
-      line.send(busy ? new Int16Array(sound.length) : sound);
-      const level = Math.min(1, Math.sqrt(data.reduce((sum, v) => sum + v * v, 0) / data.length) * 8);
+      const sound = smaller(data, context.sampleRate), loud = Math.sqrt(data.reduce((sum, v) => sum + v * v, 0) / data.length);
+      let busy = speaking();
+      // The helper must not hear itself from the loudspeaker, so its own turn reaches it as silence. But many people
+      // answer before it has finished. They are much louder than what the phone lets through of the helper's voice,
+      // which is measured while it says hello. Then it stops talking, and gets what they said from their first word.
+      if (busy) {
+        early = ++turns > EARLY.learn && loud > Math.max(EARLY.least, echo * EARLY.times) ? early + 1 : 0;
+        if (!early) echo = Math.max(echo * 0.995, loud);
+        kept = [...kept.slice(-EARLY.keep), sound];
+        if (early >= EARLY.sure) { hush(); muteUntil = Date.now() + 4000; busy = false; }
+      } else if (early) kept.push(sound);
+      if (busy) line.send(new Int16Array(sound.length));
+      else {
+        for (const piece of early ? kept : [sound]) line.send(piece);
+        [early, kept] = [0, []];
+      }
+      const level = Math.min(1, loud * 8);
       orb.style.setProperty("--level", busy ? 0 : level.toFixed(2));
     };
     clock = setInterval(() => {
@@ -158,14 +177,14 @@ function toHear() {
   return { clip(sound) { clips.push(sound); tell(sound); }, done: () => end(), async read(onClip) { clips.forEach(onClip); tell = onClip; await all; tell = () => {}; } };
 }
 // "Is this right?" Nothing has gone to the doctor yet.
-function drawStory({ story, urgent }, sound) {
+function drawStory({ story, urgent, missed }, sound) {
   const title = make("h2", p("helperCheck"), "shown"), error = make("p", "", "error"), row = make("div", "", "speak told"), now = make("div", "", "now");
   error.id = "askError";
   error.setAttribute("role", "alert");
   title.tabIndex = -1;
   now.append(make("span"));
   row.append(now);
-  const [typing] = speakOrType((fields) => { dropRecording(); return askSend("/api/ask", { to: doctor.to, language: patient, medicines: JSON.stringify(askAbout()), talked: true, ...fields }); }, story);
+  const [typing] = speakOrType((fields) => { dropRecording(); return askSend("/api/ask", { to: doctor.to, language: patient, medicines: JSON.stringify(askAbout()), talked: true, ...(urgent && { urgent: true }), ...fields }); }, story);
   const text = typing.querySelector("textarea"), hear = button(p("listen"), "second hear", async () => {
     if (askVoice) return askVoice.abort();
     const mine = (askVoice = new AbortController());
@@ -181,8 +200,10 @@ function drawStory({ story, urgent }, sound) {
   text.addEventListener("input", () => { askVoice?.abort(); hear.hidden = true; });  // the voice would still say the old words
   const [row112, called] = calls(false);
   if (urgent) row112.firstChild.className = "solid big";  // the one thing to do now
+  // The helper asked something and heard no answer. Without this line, the patient would think that the doctor knows it.
+  const open = missed ? [make("p", p("helperMissed", missed), "missed")] : [];
   const danger = urgent ? [make("p", p("helperUrgent"), "error danger"), row112, called] : [];
-  askBox.replaceChildren(...danger, title, error, typing, row, hear, button(p("helperAgain"), "plain", startHelper), ...(urgent ? [] : [make("p", p("askUrgent"), "urgent"), row112, called]));
+  askBox.replaceChildren(...danger, title, error, ...open, typing, row, hear, button(p("helperAgain"), "plain", startHelper), ...(urgent ? [] : [make("p", p("askUrgent"), "urgent"), row112, called]));
   grow(text);
   title.focus({ preventScroll: true });
   bring(danger[0] ?? title);
