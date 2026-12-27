@@ -21,6 +21,7 @@
 <header><a class="brand" href="/" lang="en">Samjhe?</a><nav><div id="languages" role="group" data-t-label="chooseLanguage"></div></nav></header>
 <main>
   <section id="asking" class="door patient">
+    <button id="openSettings" class="second small" data-p="settings" hidden></button>
     <p id="askFor"></p>
     <h1 id="askTitle"></h1>
     <p id="askIs"></p>
@@ -40,6 +41,9 @@
     <a class="aboutData" href="/privacy" data-p="privacyLink"></a>
   </section>
 </main>
+<dialog id="settings"><div class="askHead"><h2 data-p="settings"></h2><button class="second small" id="settingsClose" data-p="close"></button></div>
+  <fieldset id="speaker" class="pick"><legend data-p="voiceChoice"></legend><div></div></fieldset>
+</dialog>
 <script src="/patient-words.js"></script>
 <script src="/static/words.js"></script>
 <script src="/static/common.js"></script>

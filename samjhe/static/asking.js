@@ -26,12 +26,24 @@ function setReads(code) {
   $("askFor").textContent = p("forPatient", inDemo(doctor.patient, doctor.practice, p));
   $("askIs").textContent = doctorIs(doctor, p);
   $("askIs").className = doctor.practice ? "pretend" : "";
+  drawSpeaker();
   $("keptFor").textContent = p(doctor.practice ? "askKeptDemo" : "askKept");
   // What this person has typed so far stays.
   const typed = askBox.querySelector("textarea")?.value;
   drawAsk();
   if (typed) typeForThem(typed);
 }
+// A woman's or a man's voice, for whoever finds one of them easier to listen to. Otherwise the doctor's choice counts.
+function drawSpeaker() {
+  const chosen = kept(speakerKey(link)), row = $("speaker").querySelector("div");
+  row.replaceChildren(...[["", "voiceDoctor"], ["woman", "voiceWoman"], ["man", "voiceMan"]].map(([sort, label], i) => {
+    const b = button(p(label), "language", () => { keep(speakerKey(link), sort); askVoice?.abort(); drawSpeaker(); row.children[i].focus(); });
+    b.setAttribute("aria-pressed", sort === chosen);
+    return b;
+  }));
+}
+$("openSettings").onclick = () => openBox($("settings"));
+$("settingsClose").onclick = () => $("settings").close();
 // The language they speak and hear. It is chosen before asking: the doctor checks the answer in exactly this language.
 function chooseVoice(code) {
   if (askRecorder) return void ($("speaks").querySelector("select").value = patient);
@@ -66,7 +78,7 @@ async function begin() {
     setVoice([kept(voiceKey(link)), known].find((code) => FOR_PATIENTS.includes(code)) ?? reads);
     // The demo patient has asked something already. A visitor who has not asked yet starts with the microphone.
     if (doctor.practice && !framed && !here() && !wanted && asked?.state === "waiting") asked = null;
-    $("askHere").hidden = $("speaks").hidden = $("extra").hidden = false;
+    $("askHere").hidden = $("speaks").hidden = $("extra").hidden = $("openSettings").hidden = false;
     $("extra").append(document.querySelector(".aboutData"));
     rememberQuestions();
     drawKeep();

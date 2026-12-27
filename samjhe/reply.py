@@ -7,6 +7,7 @@ from fastapi import HTTPException, Request, UploadFile
 from fastapi.responses import StreamingResponse
 
 from .languages import VOICES, Language
+from .pause import after_a_pause
 from .sarvam import SarvamError
 
 MAX_AUDIO_BYTES = 5_000_000
@@ -32,8 +33,10 @@ def say(
     async def lines():
         yield json.dumps({**answer, "text": shown or " ".join(texts)}, ensure_ascii=False) + "\n"
         try:
+            first = True
             async for clip in clips or request.app.state.sarvam.speak(VOICES[language], *texts, printed=printed):
-                yield json.dumps({"clip": clip}) + "\n"
+                yield json.dumps({"clip": clip if first else after_a_pause(clip)}) + "\n"
+                first = False
         except SarvamError as error:
             yield json.dumps({"voice_error": error.message, "code": error.code}) + "\n"
 
@@ -49,10 +52,19 @@ async def _sound(audio: UploadFile) -> tuple[bytes, str, str]:
     return sound, f"answer.{kind.split('/')[-1]}", kind
 
 
+async def recorded(audio: UploadFile | None) -> tuple[bytes, str]:
+    """The same recording once more, to keep it for the doctor."""
+    if audio is None:
+        return b"", ""
+    await audio.seek(0)
+    sound, _, kind = await _sound(audio)
+    return sound, kind
+
+
 async def words_from(
     request: Request, language: Language, text: str, audio: UploadFile | None, seconds: float
 ) -> str:
-    """What the person said or typed. Empty if they said nothing. The sound is never saved."""
+    """What the person said or typed. Empty if they said nothing. The sound is not saved here."""
     if audio is None:
         return text.strip()
     sound, name, kind = await _sound(audio)

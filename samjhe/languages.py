@@ -1,6 +1,6 @@
 """The languages a patient can use. To add one, write its sentences and add a line here."""
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from types import ModuleType
 from typing import Annotated
@@ -53,8 +53,14 @@ VOICES = {
 # In these, a patient can ask their doctor and hear the answer. Doctors, clinics and the page for prescriptions
 # stay in the languages above.
 FOR_PATIENTS = (Language.BENGALI, Language.MARATHI, Language.GUJARATI, Language.KANNADA, Language.MALAYALAM, Language.PUNJABI, Language.ODIA)
+MAN = "tarun_te_narration"  # understood in all eleven languages. The usual voice is a woman's.
 SARVAM_CODES = {Language.ODIA: "od-IN"}  # browsers and the standard say "or"
 VOICES |= {one: Voice(SARVAM_CODES.get(one, f"{one}-IN"), Spoken(one)) for one in FOR_PATIENTS}
+
+
+def voice_for(language: Language, sort: str = "") -> Voice:
+    """The voice for a language: a man's, if that was chosen."""
+    return replace(VOICES[language], speaker=MAN) if sort == "man" else VOICES[language]
 
 
 def _everywhere(language: Language) -> Language:

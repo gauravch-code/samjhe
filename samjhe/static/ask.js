@@ -197,7 +197,7 @@ function alsoHeard(q) {
 const MIC = '<svg viewBox="0 0 48 48" aria-hidden="true"><g class="m"><rect x="18" y="6" width="12" height="23" rx="6"/><path d="M11 23a13 13 0 0 0 26 0M24 36v7"/></g><rect class="s" x="14" y="14" width="20" height="20"/></svg>';
 function speakOrType(send, words = "") {
   const row = make("div", "", "speak"), mic = make("button", "", "mic"), now = make("div", "", "now"), status = make("span", p("askPress"));
-  const drop = make("button", p("askTurnOff"), "second small"), long = make("small", p("askLong", MAX_SECONDS)), typing = make("form", "", "typing"), text = make("textarea"), noMic = make("p", "", "error noMic");
+  const drop = make("button", p("askTurnOff"), "second small"), long = make("small", `${p("askLong", MAX_SECONDS)} ${p("askHeard")}`), typing = make("form", "", "typing"), text = make("textarea"), noMic = make("p", "", "error noMic");
   noMic.setAttribute("role", "alert");
   mic.type = drop.type = "button";
   mic.innerHTML = MIC;
@@ -360,7 +360,7 @@ function hearButton(q, cls, warning = false) {
     const now = (askVoice = new AbortController());
     $("askError").textContent = "";
     b.textContent = p("gettingVoice");
-    const failure = await playAsTheyCome(askPlayer, (onClip) => fetchClips("/api/ask/hear", json({ question: q.id, to: doctor.to, warning }), onClip, now.signal), now.signal, () => { b.textContent = p("stopVoice"); });
+    const failure = await playAsTheyCome(askPlayer, (onClip) => fetchClips("/api/ask/hear", json({ question: q.id, to: doctor.to, warning, voice: kept(speakerKey(doctor.to)) }), onClip, now.signal), now.signal, () => { b.textContent = p("stopVoice"); });
     if (askVoice === now) askVoice = null;
     b.textContent = p(label);
     if (failure && !now.signal.aborted) { $("askError").textContent = explainFailure(failure); bring($("askError")); }

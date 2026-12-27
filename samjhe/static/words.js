@@ -26,7 +26,7 @@ const WORDS = {
     patientName: "लक्ष्मी अम्मा", hearIt: "सुनिए",
     // The recordings in static/voices say exactly these lines.
     demo: ["डॉक्टर साहब, मेरे घुटनों में दर्द है। मेरे पास आइबुप्रोफेन की गोली है। क्या मैं ले लूँ?", "मैंने आपकी रिपोर्ट देखी है। आइबुप्रोफेन मत लीजिए, वह आपके गुर्दों को नुकसान पहुँचा सकती है। उसकी जगह, खाने के बाद पैरासिटामोल की एक गोली लीजिए।", "आइबुप्रोफेन नहीं लूँगी। खाने के बाद पैरासिटामोल की एक गोली लूँगी।"],
-    tryNowButton: "डेमो आज़माइए", docSettings: "सेटिंग", docOthers: "दूसरे सवाल", tryMore: "और मरीज़, और डॉक्टर", tryRestart: "डेमो फिर से शुरू कीजिए", askVoiceSays: (language) => `आप ${language} में यह सुनते हैं:`,
+    tryNowButton: "डेमो आज़माइए", settings: "सेटिंग", docOthers: "दूसरे सवाल", tryMore: "और मरीज़, और डॉक्टर", tryRestart: "डेमो फिर से शुरू कीजिए", askVoiceSays: (language) => `आप ${language} में यह सुनते हैं:`,
     tryIt: "डेमो मरीज़ के साथ आज़माइए",
     footer: "आवाज़ AI की है। जवाब डॉक्टर देते हैं। “Samjhe?” ख़ुद कभी इलाज की सलाह नहीं देता।", call112: "इमरजेंसी में 112 पर फ़ोन कीजिए।",
     menuHow: "कैसे काम करता है", menuPatients: "मरीज़ों के लिए", footDoctors: "डॉक्टरों और क्लिनिक के लिए", footMine: "मेरा पेज खोलिए", footCheck: "डॉक्टर की जाँच कैसे होती है", footExplain: "पर्चा समझाइए", footAbout: "Samjhe? के बारे में", footFilm: "फ़िल्म देखिए", footCode: "कोड देखिए", footMade: "सर्वम के साल के आख़िरी हैकाथॉन के लिए बनाया गया। अभी कोई असली क्लिनिक इसे इस्तेमाल नहीं करता।",
@@ -133,6 +133,7 @@ const WORDS = {
     tryDemo: "डेमो, असली लोग नहीं", practiceName: "डेमो डॉक्टर", practiceInside: "डेमो डॉक्टर", notReal: "ये असली डॉक्टर नहीं हैं। यह सिर्फ़ साइट आज़माने के लिए है।", registration: (n) => `रजिस्ट्रेशन नंबर ${n}`,
     askDoctor: (name) => `${name} से पूछिए`, askIn: "आप इस भाषा में बोलेंगे और सुनेंगे", askWhat: "आपको क्या पूछना है?", askPress: "बटन दबाकर बोलिए", askListening: "सुन रही हूँ। बात पूरी हो तो बटन दबाइए",
     askKept: "डॉक्टर को आपकी बात उनकी अपनी भाषा में, आपके काग़ज़ों के साथ दिखती है। आपका सवाल ज़्यादा से ज़्यादा 30 दिन रखा जाता है।", askUrgent: "इमरजेंसी में यहाँ इंतज़ार मत कीजिए। 112 पर फ़ोन कीजिए।", askTurnOff: "रोकिए, मत भेजिए",
+    askHeard: "डॉक्टर यह रिकॉर्डिंग सुन भी सकते हैं। सवाल के साथ यह भी मिट जाती है।", voiceChoice: "जवाब किस आवाज़ में सुनना है?", voiceDoctor: "जो डॉक्टर ने चुनी", voiceWoman: "महिला की आवाज़", voiceMan: "पुरुष की आवाज़", docHearThem: "मरीज़ की आवाज़ सुनिए", docHearFail: "यह रिकॉर्डिंग इस फ़ोन या कंप्यूटर पर नहीं चली। उनके शब्द ऊपर लिखे हैं।", docSpeaks: "जवाब किस आवाज़ में सुनाया जाए", docSpeaksWhy: "मरीज़ आपके जवाब इसी आवाज़ में सुनते हैं। वे अपने पेज पर दूसरी आवाज़ चुन सकते हैं।",
     askLong: (n) => `एक बार में ${n} सेकंड तक बोल सकते हैं।`, askTimeUp: (n) => `${n} सेकंड रिकॉर्ड हो गए। डॉक्टर को भेज दें?`, askKeptDemo: "यह डेमो है। आपका सवाल 1 दिन बाद मिटा दिया जाता है।", askAsDoctor: "अब डॉक्टर बनकर जवाब दीजिए", helperMissed: (asked) => `सहायक ने यह भी पूछा था: “${asked}” इसका जवाब सुनाई नहीं दिया। चाहें तो यहाँ जोड़ दीजिए।`,
     helperStart: "पहले सहायक से बात कीजिए", helperAsk: "डॉक्टर को क्या-क्या बताना है, पता नहीं?", helperWhy: "सहायक आपसे कुछ छोटे सवाल पूछता है। यह कंप्यूटर है और कोई सलाह नहीं देता।", helperKept: "यह आवाज़ कंपनी Sarvam की है। वह इस बातचीत की रिकॉर्डिंग एक दिन रखती है, फिर मिटा देती है।", helperTitle: "सहायक", helperWait: "जोड़ रहे हैं…", helperHears: "सुन रहे हैं। बोलिए", helperSpeaks: "सहायक बोल रहा है",
     helperStop: "बस, इतना ही", helperWrites: "आपका सवाल लिख रहे हैं…", helperCheck: "क्या यह सही है?", helperCheckWhy: "आपके डॉक्टर को यही मिलेगा। आप शब्द बदल सकते हैं।", helperAgain: "फिर से शुरू कीजिए", helperYou: "आप", helperIt: "सहायक", helperUrgent: "यह गंभीर लगता है। यहाँ जवाब का इंतज़ार मत कीजिए। अभी 112 पर फ़ोन कीजिए या अस्पताल जाइए।",
@@ -246,6 +247,7 @@ const WORDS = {
       helped: () => `अब पहले डॉक्टर पढ़ सकते हैं कि जवाब किसने दिया और क्या बात हुई। “${t("seen")}” दबाइए।`,
       emergency: () => `पूरा हुआ। इमरजेंसी में मरीज़ को कुछ दोहराना नहीं पड़ता। कोई आम सवाल आज़माने के लिए “${t("askAnother")}” दबाइए।`,
       understood: () => `पूरा हुआ। डॉक्टर को पता है कि मरीज़ समझ गए। व्यस्त डॉक्टर देखने के लिए “${t("askAnother")}” दबाकर फिर से सवाल भेजिए, फिर “${t("docBusy")}” दबाइए।`,
+      over: { called: "क्लिनिक ने फ़ोन कर लिया।", emergency: "पूरा हुआ। इमरजेंसी में मरीज़ को कुछ दोहराना नहीं पड़ता।", understood: "पूरा हुआ। डॉक्टर को पता है कि मरीज़ समझ गए।" },
     },
 
     // When the doctor is busy.
@@ -318,7 +320,7 @@ const WORDS = {
     patientName: "Lakshmi Amma", hearIt: "Listen",
     // The recordings in static/voices say exactly these lines.
     demo: ["Doctor, my knees hurt. I have an ibuprofen tablet. Can I take it?", "I have read your reports. Do not take ibuprofen. It can harm your kidneys. Take one paracetamol tablet after food instead.", "I will not take ibuprofen. I will take one paracetamol tablet after food."],
-    tryNowButton: "Try the demo", docSettings: "Settings", docOthers: "Other questions", tryMore: "More patients and doctors", tryRestart: "Start the demo again", askVoiceSays: (language) => `The voice says it in ${language}:`,
+    tryNowButton: "Try the demo", settings: "Settings", docOthers: "Other questions", tryMore: "More patients and doctors", tryRestart: "Start the demo again", askVoiceSays: (language) => `The voice says it in ${language}:`,
     tryIt: "Try it with a made-up patient",
     footer: "The voice is AI. The answers come from doctors. Samjhe? never gives medical advice itself.", call112: "In an emergency, call 112.",
     menuHow: "How it works", menuPatients: "For patients", footDoctors: "For doctors and clinics", footMine: "Open my page", footCheck: "How a doctor is checked", footExplain: "Explain a prescription", footAbout: "About Samjhe?", footFilm: "Watch the film", footCode: "See the code", footMade: "Made for the Sarvam Year-End Hackathon. No real clinic uses it yet.",
@@ -411,6 +413,7 @@ const WORDS = {
     tryDemo: "Demo, not real people", practiceName: "Demo doctor", practiceInside: "the demo doctor", notReal: "For trying the site. Not a real doctor.", registration: (n) => `Registration number ${n}`,
     askDoctor: (name) => `Ask ${name}`, askIn: "You speak and hear", askWhat: "What do you want to ask?", askPress: "Press the button and speak", askListening: "Listening. Press when you finish",
     askKept: "The doctor reads your words in their own language, next to your papers. Your question is kept for up to 30 days.", askUrgent: "In an emergency, do not wait here. Call 112.", askTurnOff: "Stop and do not send",
+    askHeard: "The doctor can also hear this recording. It is deleted with your question.", voiceChoice: "Which voice should read the answers?", voiceDoctor: "The one my doctor chose", voiceWoman: "A woman’s voice", voiceMan: "A man’s voice", docHearThem: "Hear the patient", docHearFail: "This device could not play the recording. The patient’s words are written above.", docSpeaks: "The voice for your answers", docSpeaksWhy: "Patients hear your answers in this voice. They can choose another one on their own page.",
     askLong: (n) => `You can speak for up to ${n} seconds.`, askTimeUp: (n) => `Got it, ${n} seconds recorded. Send it to your doctor?`, askKeptDemo: "This is a demo. Your question is deleted after 1 day.", askAsDoctor: "Now answer it as the doctor", helperMissed: (asked) => `The helper also asked: “${asked}” It did not hear an answer. You can add it here.`,
     helperStart: "Talk to the helper first", helperAsk: "Not sure what to tell the doctor?", helperWhy: "The helper asks you a few short questions. It is a computer and gives no advice.", helperKept: "The voice comes from the company Sarvam. It keeps a recording of this talk for one day, then deletes it.", helperTitle: "The helper", helperWait: "Connecting…", helperHears: "Listening. Please speak", helperSpeaks: "The helper is speaking",
     helperStop: "That is all", helperWrites: "Writing down your question…", helperCheck: "Is this right?", helperCheckWhy: "This is what your doctor will get. You can change the words.", helperAgain: "Start again", helperYou: "You", helperIt: "Helper", helperUrgent: "This sounds urgent. Do not wait for an answer here. Call 112 or go to a hospital now.",
@@ -524,6 +527,7 @@ const WORDS = {
       helped: () => `The first doctor can now read who answered and what was said. Press “${t("seen")}”.`,
       emergency: () => `Done. In an emergency the patient has nothing to say back. To try an everyday question, press “${t("askAnother")}”.`,
       understood: () => `Done. The doctor knows that the patient understood. To see a busy doctor, press “${t("askAnother")}”, ask again, then press “${t("docBusy")}”.`,
+      over: { called: "Done. The clinic has called.", emergency: "Done. In an emergency the patient has nothing to say back.", understood: "Done. The doctor knows that the patient understood." },
     },
 
     // When the doctor is busy.
@@ -600,7 +604,7 @@ const WORDS = {
     patientName: "లక్ష్మి అమ్మ", hearIt: "వినండి",
     // The recordings in static/voices say exactly these lines.
     demo: ["డాక్టర్ గారూ, నా మోకాళ్ళు నొప్పిగా ఉన్నాయి. నా దగ్గర ఐబుప్రొఫెన్ మాత్ర ఉంది. అది వేసుకోవచ్చా?", "మీ రిపోర్టులు చూశాను. ఐబుప్రొఫెన్ వేసుకోకండి, అది మీ కిడ్నీలకు హాని చేయవచ్చు. దాని బదులు, భోజనం తర్వాత ఒక పారాసిటమాల్ మాత్ర వేసుకోండి.", "ఐబుప్రొఫెన్ వేసుకోను. భోజనం తర్వాత ఒక పారాసిటమాల్ మాత్ర వేసుకుంటాను."],
-    tryNowButton: "డెమో ప్రయత్నించండి", docSettings: "సెట్టింగ్స్", docOthers: "ఇతర ప్రశ్నలు", tryMore: "మరికొందరు పేషెంట్లు, డాక్టర్లు", tryRestart: "డెమో మళ్ళీ మొదలుపెట్టండి", askVoiceSays: (language) => `మీరు వినేది (${language}):`,
+    tryNowButton: "డెమో ప్రయత్నించండి", settings: "సెట్టింగ్స్", docOthers: "ఇతర ప్రశ్నలు", tryMore: "మరికొందరు పేషెంట్లు, డాక్టర్లు", tryRestart: "డెమో మళ్ళీ మొదలుపెట్టండి", askVoiceSays: (language) => `మీరు వినేది (${language}):`,
     tryIt: "కల్పిత పేషెంట్‌తో ప్రయత్నించండి",
     footer: "వాయిస్ AIది. జవాబులు డాక్టర్లవి. Samjhe? తనంతట తాను ఎప్పుడూ వైద్య సలహా ఇవ్వదు.", call112: "ఎమర్జెన్సీ అయితే 112కి ఫోన్ చేయండి.",
     menuHow: "ఎలా పనిచేస్తుంది", menuPatients: "పేషెంట్ల కోసం", footDoctors: "డాక్టర్లు, క్లినిక్‌ల కోసం", footMine: "నా పేజీ తెరవండి", footCheck: "డాక్టర్‌ని ఎలా సరిచూస్తాం", footExplain: "మందుల చీటీ వివరించండి", footAbout: "Samjhe? గురించి", footFilm: "సినిమా చూడండి", footCode: "కోడ్ చూడండి", footMade: "సర్వం సంవత్సరాంతపు హ్యాకథాన్ కోసం తయారుచేశాం. ఇంకా ఏ నిజమైన క్లినిక్ దీన్ని వాడటం లేదు.",
@@ -706,6 +710,7 @@ const WORDS = {
     tryDemo: "డెమో, నిజమైన వాళ్ళు కాదు", practiceName: "డెమో డాక్టర్", practiceInside: "డెమో డాక్టర్", notReal: "సైట్ చూడటానికి మాత్రమే. నిజమైన డాక్టర్ కాదు.", registration: (n) => `రిజిస్ట్రేషన్ నంబర్ ${n}`,
     askDoctor: (name) => `${name} గారిని అడగండి`, askIn: "మీరు మాట్లాడే, వినే భాష", askWhat: "మీరు ఏం అడగాలనుకుంటున్నారు?", askPress: "బటన్ నొక్కి మాట్లాడండి", askListening: "వింటున్నాను. పూర్తయ్యాక బటన్ నొక్కండి",
     askKept: "డాక్టర్ మీ మాటలను తన భాషలో చదువుతారు, పక్కనే మీ కాగితాలు చూస్తారు. మీ ప్రశ్నను 30 రోజుల వరకే ఇక్కడ ఉంచుతాం.", askUrgent: "ఎమర్జెన్సీ అయితే ఇక్కడ జవాబు కోసం ఎదురు చూడకండి. 112కి ఫోన్ చేయండి.", askTurnOff: "ఆపండి, పంపకండి",
+    askHeard: "డాక్టర్ ఈ రికార్డింగ్‌ని కూడా వినగలరు. మీ ప్రశ్నతో పాటు ఇది కూడా తొలగిపోతుంది.", voiceChoice: "జవాబులు ఏ గొంతులో వినాలి?", voiceDoctor: "డాక్టర్ ఎంచుకున్నది", voiceWoman: "ఆడ గొంతు", voiceMan: "మగ గొంతు", docHearThem: "పేషెంట్ గొంతు వినండి", docHearFail: "ఈ ఫోన్ లేదా కంప్యూటర్‌లో రికార్డింగ్ ప్లే కాలేదు. వారి మాటలు పైన రాసి ఉన్నాయి.", docSpeaks: "మీ జవాబులు ఏ గొంతులో వినిపించాలి", docSpeaksWhy: "పేషెంట్లు మీ జవాబులను ఈ గొంతులో వింటారు. వారి పేజీలో వేరే గొంతు ఎంచుకోవచ్చు.",
     askLong: (n) => `ఒకసారి ${n} సెకన్ల వరకు మాట్లాడవచ్చు.`, askTimeUp: (n) => `${n} సెకన్లు రికార్డ్ అయ్యాయి. డాక్టర్‌కి పంపమంటారా?`, askKeptDemo: "ఇది డెమో. మీ ప్రశ్న 1 రోజు తర్వాత తొలగిపోతుంది.", askAsDoctor: "ఇప్పుడు డాక్టర్‌గా జవాబివ్వండి", helperMissed: (asked) => `సహాయకుడు ఇది కూడా అడిగింది: “${asked}” దానికి జవాబు వినిపించలేదు. కావాలంటే ఇక్కడ చేర్చండి.`,
     helperStart: "ముందు సహాయకుడితో మాట్లాడండి", helperAsk: "డాక్టర్‌కి ఏం చెప్పాలో తెలియడం లేదా?", helperWhy: "సహాయకుడు మిమ్మల్ని కొన్ని చిన్న ప్రశ్నలు అడుగుతాడు. ఇది కంప్యూటర్, సలహాలు ఇవ్వదు.", helperKept: "ఈ వాయిస్ Sarvam అనే కంపెనీది. ఈ సంభాషణ రికార్డింగ్‌ని ఆ కంపెనీ ఒక రోజు ఉంచి, తర్వాత తొలగిస్తుంది.", helperTitle: "సహాయకుడు", helperWait: "కలుపుతున్నాం…", helperHears: "వింటున్నాం. మాట్లాడండి", helperSpeaks: "సహాయకుడు మాట్లాడుతున్నాడు",
     helperStop: "అంతే, అయిపోయింది", helperWrites: "మీ ప్రశ్న రాస్తున్నాం…", helperCheck: "ఇది సరిగ్గా ఉందా?", helperCheckWhy: "మీ డాక్టర్‌కి ఇదే వెళ్తుంది. మాటలు మార్చవచ్చు.", helperAgain: "మళ్ళీ మొదలుపెట్టండి", helperYou: "మీరు", helperIt: "సహాయకుడు", helperUrgent: "ఇది అత్యవసరంలా ఉంది. ఇక్కడ జవాబు కోసం ఆగకండి. వెంటనే 112కి ఫోన్ చేయండి లేదా ఆసుపత్రికి వెళ్ళండి.",
@@ -819,6 +824,7 @@ const WORDS = {
       helped: () => `ఎవరు జవాబిచ్చారో, ఏం చెప్పారో మొదటి డాక్టర్ ఇప్పుడు చదవవచ్చు. “${t("seen")}” నొక్కండి.`,
       emergency: () => `పూర్తయింది. ఎమర్జెన్సీలో పేషెంట్ ఏదీ తిరిగి చెప్పనక్కరలేదు. మామూలు ప్రశ్నను ప్రయత్నించడానికి “${t("askAnother")}” నొక్కండి.`,
       understood: () => `పూర్తయింది. పేషెంట్‌కి అర్థమైందని డాక్టర్‌కి తెలుసు. డాక్టర్ బిజీగా ఉంటే ఏమవుతుందో చూడటానికి, “${t("askAnother")}” నొక్కి మళ్ళీ ప్రశ్న పంపండి, తర్వాత “${t("docBusy")}” నొక్కండి.`,
+      over: { called: "పూర్తయింది. క్లినిక్ ఫోన్ చేసింది.", emergency: "పూర్తయింది. ఎమర్జెన్సీలో పేషెంట్ ఏదీ తిరిగి చెప్పనక్కరలేదు.", understood: "పూర్తయింది. పేషెంట్‌కి అర్థమైందని డాక్టర్‌కి తెలుసు." },
     },
 
     // When the doctor is busy.
@@ -893,7 +899,7 @@ const WORDS = {
     patientName: "லக்ஷ்மி அம்மா", hearIt: "கேளுங்கள்",
     // The recordings in static/voices say exactly these lines.
     demo: ["டாக்டர், என் முழங்கால்கள் வலிக்கின்றன. என்னிடம் ஐப்யூபுரூஃபன் மாத்திரை இருக்கிறது. அதைப் போடலாமா?", "உங்கள் அறிக்கைகளைப் பார்த்தேன். ஐப்யூபுரூஃபன் போடாதீர்கள், அது உங்கள் சிறுநீரகங்களுக்குத் தீங்கு செய்யலாம். அதற்குப் பதிலாக, சாப்பாட்டுக்குப் பிறகு ஒரு பாராசிட்டமால் மாத்திரை போடுங்கள்.", "ஐப்யூபுரூஃபன் போட மாட்டேன். சாப்பாட்டுக்குப் பிறகு ஒரு பாராசிட்டமால் மாத்திரை போடுவேன்."],
-    tryNowButton: "டெமோவை முயலுங்கள்", docSettings: "அமைப்புகள்", docOthers: "மற்ற கேள்விகள்", tryMore: "மேலும் நோயாளிகள், டாக்டர்கள்", tryRestart: "டெமோவை மீண்டும் தொடங்குங்கள்", askVoiceSays: (language) => `நீங்கள் கேட்பது (${language}):`,
+    tryNowButton: "டெமோவை முயலுங்கள்", settings: "அமைப்புகள்", docOthers: "மற்ற கேள்விகள்", tryMore: "மேலும் நோயாளிகள், டாக்டர்கள்", tryRestart: "டெமோவை மீண்டும் தொடங்குங்கள்", askVoiceSays: (language) => `நீங்கள் கேட்பது (${language}):`,
     tryIt: "கற்பனை நோயாளியுடன் முயற்சி செய்யுங்கள்",
     footer: "குரல் AI உடையது. பதில்கள் டாக்டர்களுடையவை. Samjhe? தானாக ஒருபோதும் மருத்துவ ஆலோசனை தராது.", call112: "அவசரம் என்றால் 112ஐ அழையுங்கள்.",
     menuHow: "எப்படி வேலை செய்கிறது", menuPatients: "நோயாளிகளுக்கு", footDoctors: "டாக்டர்கள், கிளினிக்குகளுக்கு", footMine: "என் பக்கத்தைத் திறங்கள்", footCheck: "டாக்டரை எப்படிச் சரிபார்க்கிறோம்", footExplain: "மருந்துச் சீட்டை விளக்குங்கள்", footAbout: "Samjhe? பற்றி", footFilm: "படத்தைப் பாருங்கள்", footCode: "கோடைப் பாருங்கள்", footMade: "சர்வம் ஆண்டு இறுதி ஹேக்கத்தானுக்காக உருவாக்கப்பட்டது. இன்னும் எந்த உண்மையான கிளினிக்கும் இதைப் பயன்படுத்தவில்லை.",
@@ -999,6 +1005,7 @@ const WORDS = {
     tryDemo: "டெமோ, உண்மையானவர்கள் அல்ல", practiceName: "டெமோ டாக்டர்", practiceInside: "டெமோ டாக்டர்", notReal: "தளத்தைப் பார்க்க மட்டுமே. உண்மையான டாக்டர் இல்லை.", registration: (n) => `பதிவு எண் ${n}`,
     askDoctor: (name) => `${name} அவர்களிடம் கேளுங்கள்`, askIn: "நீங்கள் பேசும், கேட்கும் மொழி", askWhat: "நீங்கள் என்ன கேட்க விரும்புகிறீர்கள்?", askPress: "பட்டனை அழுத்திப் பேசுங்கள்", askListening: "கேட்கிறேன். முடிந்ததும் பட்டனை அழுத்துங்கள்",
     askKept: "டாக்டர் உங்கள் வார்த்தைகளைத் தங்கள் மொழியில், உங்கள் காகிதங்களுடன் படிப்பார். உங்கள் கேள்வி அதிகபட்சம் 30 நாட்கள் வைக்கப்படும்.", askUrgent: "அவசரம் என்றால் இங்கே காத்திருக்க வேண்டாம். 112-ஐ அழையுங்கள்.", askTurnOff: "நிறுத்துங்கள், அனுப்ப வேண்டாம்",
+    askHeard: "டாக்டர் இந்தப் பதிவையும் கேட்கலாம். உங்கள் கேள்வியுடன் இதுவும் அழிக்கப்படும்.", voiceChoice: "பதில்களை எந்தக் குரலில் கேட்க வேண்டும்?", voiceDoctor: "டாக்டர் தேர்ந்தெடுத்தது", voiceWoman: "பெண் குரல்", voiceMan: "ஆண் குரல்", docHearThem: "நோயாளியின் குரலைக் கேளுங்கள்", docHearFail: "இந்தச் சாதனத்தில் பதிவை இயக்க முடியவில்லை. நோயாளியின் வார்த்தைகள் மேலே உள்ளன.", docSpeaks: "உங்கள் பதில்களுக்கான குரல்", docSpeaksWhy: "நோயாளிகள் உங்கள் பதில்களை இந்தக் குரலில் கேட்பார்கள். அவர்கள் தங்கள் பக்கத்தில் வேறு குரலைத் தேர்ந்தெடுக்கலாம்.",
     askLong: (n) => `ஒரு முறை ${n} வினாடிகள் வரை பேசலாம்.`, askTimeUp: (n) => `${n} வினாடிகள் பதிவாகிவிட்டன. டாக்டருக்கு அனுப்பலாமா?`, askKeptDemo: "இது டெமோ. உங்கள் கேள்வி 1 நாளுக்குப் பிறகு அழிக்கப்படும்.", askAsDoctor: "இப்போது டாக்டராகப் பதில் சொல்லுங்கள்", helperMissed: (asked) => `உதவியாளர் இதையும் கேட்டது: “${asked}” அதற்குப் பதில் கேட்கவில்லை. விரும்பினால் இங்கே சேர்க்கலாம்.`,
     helperStart: "முதலில் உதவியாளரிடம் பேசுங்கள்", helperAsk: "டாக்டரிடம் என்ன சொல்வது என்று தெரியவில்லையா?", helperWhy: "உதவியாளர் உங்களிடம் சில சிறிய கேள்விகள் கேட்கும். இது ஒரு கணினி, ஆலோசனை தராது.", helperKept: "இந்தக் குரல் Sarvam என்ற நிறுவனத்துடையது. இந்த உரையாடலின் பதிவை அது ஒரு நாள் வைத்திருந்து, பிறகு அழித்துவிடும்.", helperTitle: "உதவியாளர்", helperWait: "இணைக்கிறோம்…", helperHears: "கேட்கிறோம். பேசுங்கள்", helperSpeaks: "உதவியாளர் பேசுகிறது",
     helperStop: "அவ்வளவுதான்", helperWrites: "உங்கள் கேள்வியை எழுதுகிறோம்…", helperCheck: "இது சரியா?", helperCheckWhy: "உங்கள் டாக்டருக்கு இதுவே செல்லும். வார்த்தைகளை நீங்கள் மாற்றலாம்.", helperAgain: "மீண்டும் தொடங்குங்கள்", helperYou: "நீங்கள்", helperIt: "உதவியாளர்", helperUrgent: "இது அவசரமாகத் தெரிகிறது. இங்கே பதிலுக்காகக் காத்திருக்காதீர்கள். உடனே 112-ஐ அழையுங்கள் அல்லது மருத்துவமனைக்குச் செல்லுங்கள்.",
@@ -1112,6 +1119,7 @@ const WORDS = {
       helped: () => `யார் பதில் சொன்னார், என்ன சொன்னார் என்று முதல் டாக்டர் இப்போது படிக்கலாம். “${t("seen")}” தொடுங்கள்.`,
       emergency: () => `முடிந்தது. அவசரநிலையில் நோயாளி எதையும் திரும்பச் சொல்ல வேண்டியதில்லை. சாதாரணக் கேள்வியை முயற்சிக்க “${t("askAnother")}” தொடுங்கள்.`,
       understood: () => `முடிந்தது. நோயாளி புரிந்துகொண்டது டாக்டருக்குத் தெரியும். டாக்டர் வேலையாக இருந்தால் என்ன ஆகும் என்று பார்க்க, “${t("askAnother")}” தொட்டு மீண்டும் கேள்வி அனுப்புங்கள், பிறகு “${t("docBusy")}” தொடுங்கள்.`,
+      over: { called: "முடிந்தது. கிளினிக் அழைத்துவிட்டது.", emergency: "முடிந்தது. அவசரநிலையில் நோயாளி எதையும் திரும்பச் சொல்ல வேண்டியதில்லை.", understood: "முடிந்தது. நோயாளி புரிந்துகொண்டது டாக்டருக்குத் தெரியும்." },
     },
 
     // When the doctor is busy.

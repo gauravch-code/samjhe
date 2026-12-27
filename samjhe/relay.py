@@ -60,6 +60,7 @@ class Settings(BaseModel):
     wait: Literal[3, 10, 30] = 10  # minutes before other doctors are asked
     phone: str = ""  # the clinic's own number, which the patient can call
     voice: Literal["", "ready", "on"] = ""  # the doctor's own voice: recorded, then chosen for patients
+    speaks: Literal["woman", "man"] = "woman"  # the voice that reads this doctor's answers aloud
     colleagues: bool = True  # asked when another doctor of the same clinic is busy
 
 
@@ -407,6 +408,10 @@ class Wait(ByDoctor):
     minutes: Literal[3, 10, 30]
 
 
+class Speaks(ByDoctor):
+    voice: Literal["woman", "man"]
+
+
 class About(ByDoctor):
     question: Key
 
@@ -424,6 +429,13 @@ async def can_help(request: Request, wanted: Helps):
 @router.post("/api/doctor/wait")
 async def how_long(request: Request, wanted: Wait):
     await change_settings(request, await allowed(request, wanted.doctor, "doctor"), wait=wanted.minutes)
+    return {}
+
+
+@router.post("/api/doctor/speaks")
+async def which_voice(request: Request, wanted: Speaks):
+    """Chosen by the doctor, never guessed from a name."""
+    await change_settings(request, await allowed(request, wanted.doctor, "doctor"), speaks=wanted.voice)
     return {}
 
 

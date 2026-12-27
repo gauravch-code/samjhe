@@ -79,7 +79,8 @@ $("tour").addEventListener("touchend", ({ changedTouches: [one] }) => {
 }, { passive: true });
 
 /* ---------- Hearing a step. While a voice speaks, the lines behind it move ---------- */
-function hush() { clips = []; demoVoice.pause(); }
+let rest = 0;
+function hush() { clearTimeout(rest); clips = []; demoVoice.pause(); }
 function playNext() {
   demoVoice.src = `/static/voices/${clips.shift()}.mp3?2`;
   demoVoice.play().catch(() => {});  // the words are on the screen as well
@@ -99,7 +100,7 @@ const marked = () => {
   for (const b of document.querySelectorAll("#tourWords .on .hear, #tongueTry")) b.firstChild?.replaceWith(lineIcon(on && (b.id === "tongueTry") === (heard === "language") ? "pause" : "play"));
 };
 demoVoice.onplaying = demoVoice.onpause = demoVoice.onerror = marked;
-demoVoice.onended = () => { marked(); if (clips.length) playNext(); };
+demoVoice.onended = () => { marked(); if (clips.length) rest = setTimeout(playNext, 700); };  // a breath between two people
 
 /* ---------- The eleven languages ---------- */
 // The recordings are of this one question in each language.

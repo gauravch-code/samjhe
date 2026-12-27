@@ -24,6 +24,7 @@ from . import config
 from .check import _plain
 from .doctors import allowed, still_answers
 from .languages import VOICES, Language
+from .pause import after_a_pause
 from .passes import Pass
 from .sarvam import FRIENDLY, LIMITS, SCRIPTS, SarvamError
 
@@ -206,8 +207,8 @@ async def helper(socket: WebSocket):
         await socket.send_json({"story": story, "urgent": urgent, "missed": "" if urgent else unanswered(lines)})
         # Whoever cannot read hears what will be sent. The text is on the screen already, so a missing voice is no error.
         with suppress(SarvamError):
-            for clip in await sarvam.speak_checked(VOICES[language], story):
-                await socket.send_json({"clip": clip})
+            for i, clip in enumerate(await sarvam.speak_checked(VOICES[language], story)):
+                await socket.send_json({"clip": after_a_pause(clip) if i else clip})
         await socket.close()
     except WebSocketDisconnect:
         pass  # they closed the page

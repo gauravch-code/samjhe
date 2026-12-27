@@ -20,6 +20,7 @@ from .known import in_english_words
 from .languages import VOICES, Language, Voice
 from .limits import Limits
 from .models import Food, Heard, Part, Slot, Unit
+from .pause import full_stop
 from .prescription import Draft, Found, clean, make_drafts
 from .typed import mended
 
@@ -337,7 +338,7 @@ class Sarvam:
         words = {word for name in printed for word in names.words_to_rewrite(name, voice.units)}
 
         async def rewrite(word: str) -> str:
-            if known := self._checked_names.get((voice.code, word)):
+            if known := names.usual(word, voice.language) or self._checked_names.get((voice.code, word)):
                 return known
 
             try:
@@ -383,6 +384,7 @@ class Sarvam:
                 yield clip
 
     async def _say(self, voice: Voice, piece: str, pace: float = 0.9) -> list[str]:
+        piece = full_stop(piece, voice.code)
         reply = await self._call(
             "POST",
             "/text-to-speech",
@@ -430,7 +432,7 @@ class Sarvam:
             "POST",
             "/voices/clone",
             files={"ref_audio": ("voice.wav", sample, "audio/wav")},
-            data={"text": piece, "language_code": voice.code, "output_audio_codec": "mp3"},
+            data={"text": full_stop(piece, voice.code), "language_code": voice.code, "output_audio_codec": "mp3"},
         )
         self._cost("speech in a doctor's voice", len(piece) * CLONE_CHAR)
         return base64.b64decode(reply["audio_b64"])

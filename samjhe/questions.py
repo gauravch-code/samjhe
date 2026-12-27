@@ -9,22 +9,25 @@ import secrets
 import time
 from contextlib import suppress
 from dataclasses import replace
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
+from fastapi.responses import Response
 from pydantic import BaseModel, Field, TypeAdapter, ValidationError
 
 from . import finder, helper, mail, passes, relay, voice
 from .alerts import alert
 from .aloud import written_out
-from .asked import GONE, Answer, Question, changing, every, find, locks, save, unfinished
+from .asked import GONE, Answer, Question, changing, every, find, keep_sound, locks, save, unfinished
 from .changes import differs, lost_yes_or_no
 from .clinic import MADE_UP, NO_PATIENT, Patient, find_patient, keep_for, medicines_of, patients_of, show_report
 from .doctors import BAD_PASS, Given, allowed, listed_doctor, still_answers
-from .languages import VOICES, FullLanguage, Language
+from .languages import VOICES, FullLanguage, Language, voice_for
 from .models import Medicine
+from .names import spelled_right
+from .pause import after_a_pause
 from .relay import TAKEN, Key
-from .reply import dictated, say, words_from
+from .reply import dictated, recorded, say, words_from
 from .sarvam import SarvamError
 from .typed import two_meanings
 
@@ -70,6 +73,12 @@ class OneReport(BaseModel):
     doctor: Given
     question: Key
     report: Key
+
+
+class OneSound(BaseModel):
+    doctor: Given
+    question: Key
+    part: Literal["asked", "back"]
 
 
 # What the first made-up patient asks, so that a visitor who tries the doctor's page finds a question there.
@@ -230,6 +239,8 @@ async def inbox(request: Request, opened: Opened):
             "language": question.language,
             "said": question.said,
             "talked": question.talked,
+            "recorded": question.recorded and (ours or question.state != "understood"),
+            "back_recorded": question.back_recorded and (ours or question.state != "understood"),
             "urgent": question.urgent,
             "shown": question.shown.get(language, ""),
             "translating": question.id in unready,
@@ -257,7 +268,7 @@ async def inbox(request: Request, opened: Opened):
         if relay.offered(owner, q, who) and (chosen.colleagues if owner.group() == who.group() else elsewhere)
     ]
     answer = {**who.about(), "questions": cards, "offers": offers, "colleagues": chosen.colleagues, "elsewhere": elsewhere, "wait": chosen.wait}
-    answer |= {"voice": chosen.voice, "voice_words": VOICES[language].words.MY_VOICE}
+    answer |= {"speaks": chosen.speaks, "voice": chosen.voice, "voice_words": VOICES[language].words.MY_VOICE}
     if mail.ready() and not who.practice:
         answer["email"] = (await listed_doctor(request, who)).email
     if who.name == passes.SECOND and who.practice:
@@ -269,14 +280,31 @@ async def inbox(request: Request, opened: Opened):
     return {**answer, "assistant": who.for_assistant(), "tries": tries, "second_link": second}
 
 
+async def _open_to(request: Request, doctor: str, key: str) -> tuple[passes.Pass, passes.Pass, Question]:
+    """May this doctor see what belongs to a question? Whoever helps may, until it is finished."""
+    who = await allowed(request, doctor, "doctor")
+    owner = await relay.owner_of(request, who, key)
+    question = await find(request, owner, key)
+    if owner.room != who.room and (question.state == "understood" or not question.helper or question.helper.room != who.room):
+        raise HTTPException(403, TAKEN)
+    return who, owner, question
+
+
+@router.post("/api/doctor/sound")
+async def hear_patient(request: Request, wanted: OneSound):
+    """The patient's own voice, for a doctor who may answer them."""
+    _, owner, question = await _open_to(request, wanted.doctor, wanted.question)
+    whole = await request.app.state.store.load("sound", owner.room, f"{wanted.part}-{question.id}")
+    if not whole:
+        raise HTTPException(404, GONE)
+    kind, _, sound = whole.partition(b"\n")
+    return Response(sound, media_type=kind.decode(), headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
+
+
 @router.post("/api/doctor/report")
 async def give_report(request: Request, wanted: OneReport):
     """A report opens only through a question that this doctor may answer."""
-    who = await allowed(request, wanted.doctor, "doctor")
-    owner = await relay.owner_of(request, who, wanted.question)
-    question = await find(request, owner, wanted.question)
-    if owner.room != who.room and (question.state == "understood" or not question.helper or question.helper.room != who.room):
-        raise HTTPException(403, TAKEN)
+    who, owner, question = await _open_to(request, wanted.doctor, wanted.question)
     patient = await find_patient(request, owner.room, question.patient)
     if not patient or wanted.report not in [report.id for report in patient.reports]:
         raise HTTPException(404, GONE)
@@ -395,6 +423,7 @@ async def draft(
     typed, said = said, await sarvam.in_script(said, language)
     plain = written_out(said)
     answer = await sarvam.pass_on(plain, language, asked.language, typed if typed != said else "")
+    answer = spelled_right(plain, language, answer, asked.language)
     # The second model never sees what the doctor said, only what the patient would hear.
     (back, second), meaning, go_now = await asyncio.gather(
         sarvam.pass_back(answer, asked.language, language), _meaning(request, plain, answer), _go_now(request, plain)
@@ -458,6 +487,7 @@ class To(BaseModel):
 
 class Mine(To):
     question: Key
+    voice: Literal["", "woman", "man"] = ""  # what this patient likes to hear. Otherwise as the doctor chose.
     warning: bool = False  # only what the page says about an emergency
 
 
@@ -526,6 +556,7 @@ async def ask(
     question.note("asked", text=said, language=language)
     if urgent:
         question.note("urgent")
+    question.recorded = await keep_sound(request, who, question, "asked", *await recorded(audio))
     await save(request, who, question)
     finder.begin(request, who, question)
     doctor = replace(who, kind="doctor", patient="")
@@ -547,16 +578,19 @@ async def hear(request: Request, mine: Mine):
     """
     who = await allowed(request, mine.to, "person")
     question = await find(request, who, mine.question)
+    doctor = (question.answer and question.answer.by) or replace(who, kind="doctor", patient="")
+    speaks, sarvam = voice_for(question.language, mine.voice or (await relay.settings(request, doctor)).speaks), request.app.state.sarvam
+    words, name = speaks.words, doctor.spoken_name
     if mine.warning:  # somebody who cannot read must hear this
-        return say(request, question.language, {}, VOICES[question.language].words.URGENT)
+        return say(request, question.language, {}, words.URGENT, clips=sarvam.speak(speaks, words.URGENT))
     if not question.answer and question.stage == "nobody":
-        return say(request, question.language, {}, VOICES[question.language].words.nobody(question.told))
+        told = words.nobody(question.told)
+        return say(request, question.language, {}, told, clips=sarvam.speak(speaks, told))
     if not question.answer:
         raise HTTPException(404, GONE)
-    speaks, sarvam, answer = VOICES[question.language], request.app.state.sarvam, question.answer.answer
-    doctor = question.answer.by or replace(who, kind="doctor", patient="")
-    words, name = speaks.words, doctor.spoken_name
-    sample = await voice.sample_of(request, doctor)
+    answer = question.answer.answer
+    # A patient who chose a voice for themself gets that one, and not a copy of the doctor's.
+    sample = None if mine.voice else await voice.sample_of(request, doctor)
     texts = [words.doctor_says(name), answer] + ([words.SAY_BACK] if question.state == "answered" and not question.emergency else [])
 
     async def noted(what: str) -> None:
@@ -595,7 +629,7 @@ async def hear(request: Request, mine: Mine):
         finally:
             checked.cancel()
         async for clip in sarvam.speak(speaks, *texts[2:]):
-            yield clip
+            yield after_a_pause(clip)  # a longer silence, because now the patient is asked something
 
     return say(request, question.language, {}, *texts, clips=clips())
 
@@ -646,6 +680,7 @@ async def say_back(
     if not said:
         raise HTTPException(422, NOT_HEARD)
     written = await _written(request, said, asked.language)
+    kept = await keep_sound(request, who, asked, "back", *await recorded(audio))
     lost, urgent = await asyncio.gather(_not_understood(request, written or said), _urgent(request, written or said))
     async with changing(request, who, question) as asked:
         if not _may_say_back(asked):
@@ -655,7 +690,7 @@ async def say_back(
         first = asked.state == "answered"
         asked.note("said_back", text=said, language=asked.language)
         asked.back, asked.back_written, asked.back_shown, asked.back_unsure, asked.state = said, written, {}, [], "said_back"
-        asked.back_lost = lost
+        asked.back_lost, asked.back_recorded = lost, kept
         worse, asked.urgent = urgent and not asked.urgent, urgent
         if worse:
             asked.note("urgent")

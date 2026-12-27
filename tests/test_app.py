@@ -205,12 +205,12 @@ def test_listening_page_has_every_sentence_once(words):
     assert not any("None" in line for line in lines)
 
 
-@pytest.mark.parametrize("back, said", [("Metformin", "మెట్ఫార్మిన్"), ("Metaformal", "Metformin")])
+@pytest.mark.parametrize("back, said", [("Metolar", "మెటోలార్"), ("Metaformal", "Metolar")])
 def test_name_is_rewritten_for_the_voice_only_if_it_comes_back_the_same(server, back, said):
-    server.names = {"Metformin": "మెట్ఫార్మిన్", "మెట్ఫార్మిన్": back}
-    facts = json.loads(FACTS) | {"name": "Metformin 500 mg"}
+    server.names = {"Metolar": "మెటోలార్", "మెటోలార్": back}
+    facts = json.loads(FACTS) | {"name": "Metolar 500 mg"}
     body = merge(server.client.post("/api/explain?language=te", json=facts))
-    assert "Metformin 500 mg" in body["text"]  # the screen always shows what is printed
+    assert "Metolar 500 mg" in body["text"]  # the screen always shows what is printed
     sent = " ".join(json.loads(content)["text"] for path, content in server.calls if path == "/text-to-speech")
     assert f"{said} 500 మిల్లీగ్రాములు" in sent
 

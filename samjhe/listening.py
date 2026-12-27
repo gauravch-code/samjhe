@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 
 from . import config
 from .languages import VOICES, FullLanguage, Language
+from .pause import after_a_pause
 from .models import Food, Heard, Medicine, Part, Slot, Unit, Verdict
 
 router = APIRouter()
@@ -83,7 +84,7 @@ async def lines(language: FullLanguage):
 @router.post("/api/listening/say")
 async def say(request: Request, line: Line):
     clips = request.app.state.sarvam.speak(VOICES[line.language], line.text, printed=["Paracetamol 500 mg"])
-    return {"clips": [clip async for clip in clips]}
+    return {"clips": [after_a_pause(clip) if i else clip for i, clip in enumerate([clip async for clip in clips])]}
 
 
 @router.post("/api/listening/mark")

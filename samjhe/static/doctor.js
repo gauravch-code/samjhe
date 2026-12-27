@@ -63,6 +63,41 @@ function openPapers(q, at) {
 $("viewer").onclose = () => { document.body.style.minHeight = ""; if (framed) setTimeout(() => parent.toScreens?.(), 60); };
 $("viewerClose").onclick = () => $("viewer").close();
 
+/* ---------- The patient's own voice ---------- */
+// How somebody says it can matter as much as what they say: out of breath, in pain, unsure.
+const theirVoice = new Audio();
+let hearing = "";  // the recording that is playing now
+function hearThem(q, part) {
+  const key = `${part}-${q.id}`, box = make("div", "", "hearThem"), wrong = make("p", "", "error");
+  const b = button("", "second small", async () => {
+    if (hearing === key) return stopHearing();
+    if (talking) return;  // the microphone is on
+    stopHearing();
+    hearing = key;
+    showHearing();
+    wrong.textContent = "";
+    theirVoice.src = SILENCE;
+    theirVoice.play().catch(() => {});  // lets phones play what arrives after this tap
+    let url = "";
+    try {
+      const sound = await (await post("/api/doctor/sound", json({ doctor: pass, question: q.id, part }))).blob();
+      if (hearing !== key) return;
+      url = URL.createObjectURL(sound);
+      await new Promise((over, failed) => { theirVoice.onended = theirVoice.onpause = over; theirVoice.onerror = failed; theirVoice.src = url; theirVoice.play().catch((error) => { if (error.name !== "AbortError") failed(error); }); });
+    } catch (error) { if (hearing === key) wrong.textContent = error.code ? explainFailure(error) : t("docHearFail"); }
+    if (url) URL.revokeObjectURL(url);
+    if (hearing === key) stopHearing();
+  });
+  wrong.setAttribute("role", "alert");
+  b.dataset.hears = key;
+  box.append(b, wrong);
+  nameHearing(b);
+  return box;
+}
+function nameHearing(b) { const on = b.dataset.hears === hearing; b.replaceChildren(lineIcon(on ? "pause" : "play"), make("span", t(on ? "stopVoice" : "docHearThem"))); }
+function showHearing() { for (const b of document.querySelectorAll("[data-hears]")) nameHearing(b); }
+function stopHearing() { hearing = ""; theirVoice.onended = theirVoice.onpause = theirVoice.onerror = null; theirVoice.pause(); showHearing(); }
+
 /* ---------- One question ---------- */
 // The lines that the paper agent picked for this question, word for word. Each one opens the paper it stands on.
 function drawFound(q) {
@@ -146,9 +181,10 @@ function drawCard(card) {
   else if (q.back !== q.back_shown) understood.push(said(t("docWords", inWords(q.language)), q.back, q.language));
   if (q.back_unsure) understood.push(make("p", t("docUnsure"), "error"));
   else if (q.back_differs) understood.push(make("p", t("docLost"), "error"));
+  if (q.back && q.back_recorded) understood.push(hearThem(q, "back"));
   const left = make("div", "", "asks"), body = make("div", "", "does");
   if (alarms(q)) left.append(make("p", t("docUrgent"), "alarm"));
-  left.append(top, question, ...asks);
+  left.append(top, question, ...(q.recorded ? [hearThem(q, "asked")] : []), ...asks);
   if (q.answer && !card.again) body.append(said(answeredBy(q), inExample(q.answer, news.practice, helper) || q.answer, helper));
   if (q.by && q.state === "waiting") body.append(make("p", t("docBy", nameInside(q.by)), "note"));
   if (q.state === "waiting" && !q.by && !q.of && q.stage !== "own") body.append(make("p", q.stage === "nobody" ? t("docNobody", q.told) : t("docPassed"), "note"));
@@ -260,6 +296,7 @@ async function prepare(card, fields) {
 }
 async function record(card, mic, text, check) {
   if (talking) { if (talking.mic === mic) talking.recorder?.stop(); return; }
+  stopHearing();
   const mine = (talking = { mic, recorder: null });
   card.error.textContent = "";
   mic.disabled = true;
@@ -331,6 +368,7 @@ function drawDoctor() {
   $("helpsFar").checked = news.elsewhere;
   $("helpsElse").hidden = news.practice;  // the demo has one clinic
   drawWaits();
+  drawSpeaker();
   drawMail();
   drawVoice();
   const seen = JSON.stringify([helper, news.tries]);
@@ -457,6 +495,18 @@ $("voiceRecord").onclick = async () => {
 };
 $("settings").addEventListener("close", () => { voicePlayer.pause(); if (talking?.mic === $("voiceRecord")) { const { recorder } = talking; talking = null; $("voiceRecord").classList.remove("on"); $("voice").dataset.seen = ""; recorder?.drop(); } });
 
+function drawSpeaker() {
+  const row = $("speaker").querySelector("div"), seen = `${helper} ${news.speaks}`;
+  if (row.dataset.seen === seen) return;
+  const inUse = row.contains(document.activeElement);
+  row.dataset.seen = seen;
+  row.replaceChildren(...[["woman", "voiceWoman"], ["man", "voiceMan"]].map(([sort, label]) => {
+    const b = button(t(label), "language", () => choose("/api/doctor/speaks", { voice: sort }));
+    b.setAttribute("aria-pressed", sort === news.speaks);
+    return b;
+  }));
+  if (inUse) row.querySelector("[aria-pressed=true]").focus();
+}
 function drawWaits() {
   const row = $("waits").querySelector("div"), seen = `${helper} ${news.wait}`;
   if (row.dataset.seen === seen) return;

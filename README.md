@@ -107,6 +107,13 @@ A question like "can I eat bananas?" is easy to answer, unless a blood test from
 
 It is off until the doctor wants it. In Settings, the doctor reads a sentence aloud that says "I agree". The app listens to it, so a recording of somebody saying something else is refused. The doctor then hears how they sound in Hindi, English and Telugu, and only after that can switch it on. Before each answer the patient is told: "This is a computer speaking in the doctor's voice." The whole answer is listened to first. If a number is wrong, or much of it is not recognised, the usual voice reads it. The doctor can delete the recording at any time, and it goes when their page is closed.
 
+### The voice she hears, and hers
+
+- **A woman's or a man's voice.** The doctor chooses it once in Settings. It is never guessed from a name. The patient can choose the other one for herself in Settings.
+- **A pause between sentences.** Each piece of speech begins with a short silence, and a longer one comes before "Now tell me in your own words".
+- **Medicine names.** Translations often misspell them, and the voice reads what is written. So 35 common names have a fixed spelling in ten languages. A spelling is only put right if the doctor named that medicine. We had the voice read all 350 and speech recognition wrote down 336 of them correctly. No native speaker has judged them yet.
+- **The doctor can hear the patient.** "Hear the patient" plays their own recording, because being out of breath or in pain does not show in a text.
+
 ### Three checks before she hears an answer
 
 | | What can go wrong | Who checks | What happens then |
@@ -417,5 +424,5 @@ uv run python -m evals.urgent
 - It never gives medical advice. It only repeats instructions a helper has confirmed, and answers a doctor has checked and sent.
 - An unclear answer is never counted as correct.
 - A demo doctor is never shown as a real one. Every screen calls them "Demo doctor". The voice does not, so that a demo sounds like real use.
-- When medicines are explained, photos, audio and text are not saved by this app. A clinic's patients, papers and questions are, encrypted, for 30 days at most. Recordings of questions and answers are never saved. Only a doctor who wants to answer in their own voice leaves a sample of up to 15 seconds. It is kept encrypted for a year at most, and sent to Sarvam with each answer that is read in that voice. Speech, questions and prescription photos to be read go to Sarvam AI, whose own retention rules apply. For the voice helper that is one day. So do papers added by a clinic, to find the medicine names.
+- When medicines are explained, photos, audio and text are not saved by this app. A clinic's patients, papers and questions are, encrypted, for 30 days at most. When a patient speaks to the doctor, that recording is kept too, encrypted, so that the doctor can hear them. It is deleted with the question, the patient reads this before speaking, and the clinic can never play it. What the doctor says is not saved. Only a doctor who wants to answer in their own voice leaves a sample of up to 15 seconds. It is kept encrypted for a year at most, and sent to Sarvam with each answer that is read in that voice. Speech, questions and prescription photos to be read go to Sarvam AI, whose own retention rules apply. For the voice helper that is one day. So do papers added by a clinic, to find the medicine names.
 - Voices are AI-generated.

@@ -106,7 +106,9 @@ function guide() {
   const step = person.had && toCall === false ? "called" : now === "answered" && frames.get(open.left).contentDocument.body.dataset.tried ? "answeredAgain" : explains ? "again" : now === "understood" && frames.get("first")?.contentWindow.unread?.(person.as) ? "helped" : now;
   const who = { say: person.id, answered: person.id, answeredAgain: person.id, understood: person.id, emergency: person.id, looking: "second", taken: "second", nobody: "clinic", called: person.id, said_back: by, lost: by, again: by }[step] ?? "first";
   const place = places.find((other) => other.id === who), idle = role === "clinic" && ["say", "understood", "emergency"].includes(step);
-  const onView = idle || open[place.side] === who && roleOf(place) === role;  // nobody has to ask first to look around in the clinic
+  const over = ["called", "understood", "emergency"].includes(step), elsewhere = over && role !== "patient";
+  // Nobody has to ask first to look around in the clinic, and when all is done there is no next screen to open.
+  const onView = idle || elsewhere || open[place.side] === who && roleOf(place) === role;
   if (next !== (onView ? "" : who)) { next = onView ? "" : who; draw(); }
   const busyInClinic = role === "clinic" && who !== "clinic" && !frames.get("clinic")?.contentWindow.atHome?.();  // a form of the clinic says itself what to do
   const seen = [helper, busyInClinic, role, person.id, step, next, place.waiting].join(), at = STEPS[step] + 1;
@@ -114,11 +116,11 @@ function guide() {
   $("now").dataset.seen = seen;
   $("now").hidden = busyInClinic;
   $("restart").hidden = role === "clinic" || step === "say";
-  const say = t("tryNow")[step] ?? t("tryNow").own;
+  const say = elsewhere ? () => t("tryNow").over[step] : t("tryNow")[step] ?? t("tryNow").own;
   if (lastStep && lastStep !== `${person.id} ${step}`) setTimeout(toNew, 60);  // once the new words have their place
   lastStep = `${person.id} ${step}`;
   // The screen to open is a button right here, because the buttons above may have scrolled away.
-  const over = ["called", "understood", "emergency"].includes(step), line = idle ? t("tryClinicNow") : next && !over ? "" : say(person.name());
+  const line = idle ? t("tryClinicNow") : next && !over ? "" : say(person.name());
   const go = next && !idle ? button(t("tryOpen", roleOf(place) === role ? place.name() : t(`go${start(roleOf(place))}`)).replace(/[.।]$/, ""), "solid small", openNext) : null;
   if (go && place.waiting) go.append(make("span", String(place.waiting), "count"));  // on a phone the places above may be out of sight
   $("now").replaceChildren(...(at > LAST || idle ? [] : [make("b", t("stepOf", at, LAST)), " "]), line,

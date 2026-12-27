@@ -17,6 +17,9 @@ from .doctors import AGAIN
 from .languages import Language
 from .models import Medicine
 
+MAX_SOUND = 1_500_000  # 25 seconds are about 400,000 bytes
+SOUNDS = ("audio/webm", "audio/mp4", "audio/ogg", "audio/wav", "audio/mpeg", "audio/aac", "audio/x-m4a")
+
 GONE = ("gone", "This question is no longer here. Please ask it again.")
 
 
@@ -64,6 +67,7 @@ class Question(BaseModel):
     language: Language
     said: str  # as they said or typed it
     written: str = ""  # the same in its own script, if they typed Telugu or Hindi in English letters
+    recorded: bool = False  # the doctor can hear them ask
     talked: bool = False  # the voice helper asked for the details, and the patient checked the text
     urgent: bool = False  # their newest words sound like an emergency: the patient is told to call 112, and the doctor sees it first
     emergency: bool = False  # the answer is about an emergency, so nobody is asked to say it back
@@ -79,6 +83,7 @@ class Question(BaseModel):
     back_written: str = ""
     back_shown: dict[Language, str] = {}
     back_unsure: list[Language] = []
+    back_recorded: bool = False
     back_lost: bool = False  # they said that they did not understand, so there is nothing to agree to
     # Who is being asked: their own doctor, then the clinic, the city, all checked doctors, and then nobody is left.
     stage: str = "own"
@@ -141,6 +146,19 @@ async def save(request: Request, owner: passes.Pass, question: Question, old: by
         await store.save("open", "open", f"open-{question.id}", f"{question.id}\n{doctor}".encode(), **rest)
     else:
         await store.remove(f"open-{question.id}")
+    return True
+
+
+async def keep_sound(request: Request, owner: passes.Pass, question: Question, part: str, sound: bytes, kind: str) -> bool:
+    """Keep the patient's own voice for the doctor. It leaves with the question. If it cannot be kept, the words are enough."""
+    store = request.app.state.store
+    try:
+        if not sound or len(sound) > MAX_SOUND or kind not in SOUNDS or not await store.has_room(len(sound), owner.practice):
+            return False
+        await store.save("sound", owner.room, f"{part}-{question.id}", kind.encode() + b"\n" + sound, **lasting(owner, question))
+    except Exception as error:  # noqa: BLE001 - a question must never get lost because of its recording
+        print(f"[store] a recording was not kept: {type(error).__name__}")
+        return False
     return True
 
 

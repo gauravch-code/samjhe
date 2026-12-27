@@ -147,23 +147,23 @@ def test_the_page_gets_them(site):  # noqa: F811
 
 def test_the_voice_gets_medicine_names_in_the_patients_letters(site, monkeypatch):  # noqa: F811
     """The screen keeps the name as it is on the packet."""
-    own = {"ibuprofen": "ఐబుప్రొఫెన్", "Metformin": "మెటాఫార్మల్"}
-    back = {"ఐబుప్రొఫెన్": "ibuprofen", "మెటాఫార్మల్": "Metaformal"}
+    own = {"Ascoril": "ఆస్కోరిల్", "Metolar": "మెటాఫార్మల్"}
+    back = {"ఆస్కోరిల్": "Ascoril", "మెటాఫార్మల్": "Metaformal"}
 
     async def rewritten(self, text, source, target, label):
         return (own if source == "en-IN" else back).get(text, "")
 
     monkeypatch.setattr("samjhe.sarvam.Sarvam._transliterate", rewritten)
-    site.replies["Telugu"] = "ibuprofen వద్దు. Metformin 500 mg వేసుకోండి."
+    site.replies["Telugu"] = "ibuprofen వద్దు, Ascoril వద్దు. Metolar 500 mg వేసుకోండి."
     link = add(site).json()["link"]
     sent = site.post("/api/ask", data={"to": link, "language": "te", "text": "వేసుకోవచ్చా?"}).json()
     answer(site, sent["id"])
     assert site.post("/api/ask/hear", json={"to": link, "question": sent["id"]}).status_code == 200
     spoken = " ".join(text for text, _ in site.spoken)
-    assert "ఐబుప్రొఫెన్ వద్దు" in spoken and "ibuprofen" not in spoken
+    assert "ఐబుప్రోఫెన్ వద్దు, ఆస్కోరిల్ వద్దు" in spoken and "ibuprofen" not in spoken
     shown = site.post("/api/ask/doctor", json={"to": link}).json()["questions"][0]
     assert "ibuprofen వద్దు" in json.dumps(shown, ensure_ascii=False)
-    assert "Metformin 500 mg" in spoken  # its other spelling did not sound the same, so the printed one is read
+    assert "Metolar 500 mg" in spoken  # its other spelling did not sound the same, so the printed one is read
 
 
 def test_android_gets_an_app_and_an_iphone_an_icon_of_this_very_page(site):  # noqa: F811
