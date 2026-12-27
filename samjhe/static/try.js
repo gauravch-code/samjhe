@@ -1,5 +1,5 @@
 // The demo: a visitor takes the place of the patient, the doctor or the clinic, all in one made-up clinic.
-// That place has the wide side of the page, and who is on the other end is beside it.
+// The patient and the doctor have the other one beside them. The clinic sees only its own screen, as in real life.
 // On a phone there is room for one screen at a time.
 "use strict";
 let doctor = location.hash.slice(1) || demoDoctor(), places = [], open = { left: "", right: "first" };
@@ -47,7 +47,7 @@ function draw() {
   const people = places.filter((place) => place.side === "left"), rooms = places.filter(needed);
   $("people").hidden = !more;
   $("rooms").hidden = rooms.length < 2 || role === "clinic";
-  $("more").hidden = more;
+  $("more").hidden = more || role === "clinic";
   for (const place of places) if (place.id === open[place.side]) frame(place);
   for (const [id, box] of frames) box.hidden = !Object.values(open).includes(id);
   const focused = document.activeElement?.dataset?.id;
@@ -56,6 +56,7 @@ function draw() {
   $("rooms").replaceChildren(...rooms.map((place) => tab(place, place.id === open.right, pick(place))));
   $("sides").replaceChildren(...ROLES.map(roleButton));
   $("screens").dataset.main = side();
+  $("screens").classList.toggle("alone", role === "clinic");
   if (focused) [...document.querySelectorAll(`[data-id="${focused}"]`)].find((b) => b.offsetParent)?.focus();
 }
 function roleButton(who) {
@@ -83,29 +84,49 @@ function toScreens(down = 0) {  // `down` is how far down in the screen the want
 }
 // What to do next, in one sentence. It follows the patient whose screen is open.
 let lastStep = "";
-const LAST = 4, STEPS = { say: 0, here: 1, alerted: 1, away: 1, looking: 1, taken: 1, nobody: 1, called: 1, answered: 2, said_back: 3, again: 3, helped: 4, understood: 4 };
+const LAST = 4, STEPS = { say: 0, here: 1, alerted: 1, away: 1, looking: 1, taken: 1, nobody: 1, called: 4, answered: 2, answeredAgain: 2, said_back: 3, again: 3, helped: 4, understood: 4 };
 function guide() {
   const person = places.find((place) => place.id === open.left), { step: now, by } = frames.get(open.left)?.contentDocument?.body?.dataset ?? {};
   if (!(now in STEPS)) return;
-  for (const id of ["first", "second"]) frames.get(id)?.contentWindow.putFirst?.(person.name());
-  // Once the clinic has pressed "I have called", its list is empty again.
-  const clinic = places.find((place) => place.id === "clinic");
-  if (now !== "nobody") clinic.had = false; else if (clinic.waiting) clinic.had = true;
-  const explains = now === "said_back" && ["first", "second"].some((id) => frames.get(id)?.contentWindow.explaining?.(person.name()));
-  const step = now === "nobody" && clinic.had && !clinic.waiting ? "called" : explains ? "again" : now === "understood" && frames.get("first")?.contentWindow.unread?.(person.name()) ? "helped" : now;
-  const who = { say: person.id, answered: person.id, understood: person.id, looking: "second", taken: "second", nobody: "clinic", called: "clinic", said_back: by, again: by }[step] ?? "first";
+  for (const id of ["first", "second"]) frames.get(id)?.contentWindow.putFirst?.(person.as);
+  // Once the clinic has pressed "I have called", this patient is not on its list any more. That is also so when this
+  // page was opened again after the call.
+  const toCall = now === "nobody" ? frames.get("clinic")?.contentWindow.hasToCall?.(person.as) : null;
+  if (now !== "nobody") Object.assign(person, { had: false, began: true });
+  else if (toCall || (toCall === false && !person.began)) person.had = true;
+  const explains = now === "said_back" && ["first", "second"].some((id) => frames.get(id)?.contentWindow.explaining?.(person.as));
+  const step = person.had && toCall === false ? "called" : now === "answered" && frames.get(open.left).contentDocument.body.dataset.tried ? "answeredAgain" : explains ? "again" : now === "understood" && frames.get("first")?.contentWindow.unread?.(person.as) ? "helped" : now;
+  const who = { say: person.id, answered: person.id, answeredAgain: person.id, understood: person.id, looking: "second", taken: "second", nobody: "clinic", called: person.id, said_back: by, again: by }[step] ?? "first";
   const place = places.find((other) => other.id === who), idle = role === "clinic" && ["say", "understood"].includes(step);
-  const onView = idle || open[place.side] === who && (!small.matches || side() === place.side);  // nobody has to ask first to look around in the clinic
+  const onView = idle || open[place.side] === who && (side() === place.side || !(small.matches || role === "clinic"));  // nobody has to ask first to look around in the clinic
   if (next !== (onView ? "" : who)) { next = onView ? "" : who; draw(); }
-  const seen = [helper, role, person.id, step, next, small.matches].join(), at = STEPS[step] + 1;
+  const busyInClinic = idle && !frames.get("clinic")?.contentWindow.atHome?.();  // a form of the clinic says itself what to do
+  const seen = [helper, busyInClinic, role, person.id, step, next, small.matches].join(), at = STEPS[step] + 1;
   if ($("now").dataset.seen === seen) return;
   $("now").dataset.seen = seen;
-  $("now").hidden = false;
-  const say = t("tryNow")[step] ?? t("tryNow").own, tabName = roleOf(place) === role ? place.name() : t(`go${start(roleOf(place))}`);
+  $("now").hidden = busyInClinic;
+  $("restart").hidden = role === "clinic" || step === "say";
+  const say = t("tryNow")[step] ?? t("tryNow").own;
   if (lastStep && lastStep !== `${person.id} ${step}`) setTimeout(toScreens, 60);  // once the new words have their place
   lastStep = `${person.id} ${step}`;
-  const line = idle ? t("tryClinicNow") : next && step !== "understood" ? t("tryOpen", tabName) : say(person.name());
-  $("now").replaceChildren(...(at > LAST || idle ? [] : [make("b", t("stepOf", at, LAST)), " "]), line);
+  // The screen to open is a button right here, because the buttons above may have scrolled away.
+  const over = ["called", "understood"].includes(step), line = idle ? t("tryClinicNow") : next && !over ? "" : say(person.name());
+  $("now").replaceChildren(...(at > LAST || idle ? [] : [make("b", t("stepOf", at, LAST)), " "]), line,
+    ...(next && !idle ? [" ", button(t("tryOpen", beside(place) ? place.name() : t(`go${start(roleOf(place))}`)).replace(/[.।]$/, ""), "solid small", openNext)] : []));
+}
+// Is this screen one of the tabs on view now, or does it need another role?
+const beside = (place) => roleOf(place) === role || !(small.matches || role === "clinic" || place.id === "clinic");
+function openNext() {
+  const place = places.find((other) => other.id === next);
+  if (!place) return;
+  if (beside(place)) { open[place.side] = place.id; draw(); guide(); } else take(roleOf(place));
+  toScreens();
+  $("now").focus({ preventScroll: true });
+}
+// The part of a screen that can be seen now, counted from its top. A box that opens in there has to be in it.
+function inView(box) {
+  const { top } = box.getBoundingClientRect(), menu = document.querySelector(".pages"), low = menu && getComputedStyle(menu).position === "fixed" && menu.getBoundingClientRect().top > innerHeight / 2 ? menu.offsetHeight : 0;
+  return [Math.max(0, $("pilot").getBoundingClientRect().bottom - top), Math.min(innerHeight - low - top, box.offsetHeight)];
 }
 // The number of waiting questions is in each page's title already.
 function count() {
@@ -130,7 +151,7 @@ async function begin() {
     history.replaceState(null, "", `?as=${role}#${doctor}`);
     const { tries, second_link: second, assistant } = await (await post("/api/doctor/inbox", json({ doctor, language: helper }))).json();
     places = [
-      ...tries.map((person, i) => ({ id: `person${i}`, side: "left", url: `/ask#${person.link}`, name: () => person.name })),
+      ...tries.map((person, i) => ({ id: `person${i}`, side: "left", url: `/ask#${person.link}`, as: person.name, name: () => inDemo(person.name, true) })),
       { id: "first", side: "right", url: `/doctor#${doctor}`, name: () => t("tryFirst") },
       { id: "second", side: "right", url: `/doctor#${second}`, name: () => t("trySecond") },
       { id: "clinic", side: "right", url: `/clinic#${assistant}`, name: () => t("tryClinic") },
@@ -166,6 +187,8 @@ function setLanguage(code) {
   if (places.length) { draw(); guide(); }
 }
 $("more").onclick = () => { more = true; draw(); guide(); $("people").querySelector("button")?.focus(); };
+// A new demo clinic, for whoever wants to see it from the start.
+$("restart").onclick = () => { rememberDemo(""); location.href = `/try?as=${role}`; };
 setLanguage(firstLanguage());
 showPages("demo");
 begin();

@@ -6,7 +6,7 @@ import time
 
 import httpx
 
-from samjhe import main, passes, questions
+from samjhe import clinic, main, passes, questions
 from samjhe.config import ROOT
 from tests.clinic_site import ASSISTANT, DOCTOR, add, ask, draft, inbox, report, site  # noqa: F401
 
@@ -174,3 +174,18 @@ def test_no_page_has_a_script_inside_it():
     for page in (ROOT / "samjhe" / "static").glob("*.html"):
         text = page.read_text(encoding="utf-8")
         assert not re.search(r"<script(?![^>]*\bsrc=)|\son\w+=", text), page.name
+
+
+def test_an_address_without_a_page_gets_a_page_that_says_so(site):
+    for path in ("/nothing", "/demo", "/ask/more"):
+        reply = site.get(path)
+        assert reply.status_code == 404 and "missTitle" in reply.text and "Not Found" not in reply.text
+    # Programs and files still get a short answer.
+    for reply in (site.get("/api/nothing"), site.get("/static/nothing.js"), site.post("/nothing")):
+        assert reply.status_code in (404, 405) and reply.json()["error"]
+
+
+def test_the_made_up_patients_have_words_in_every_language():
+    words = (ROOT / "samjhe" / "static" / "words.js").read_text(encoding="utf-8")
+    for name, note, *_ in clinic.MADE_UP:
+        assert f'"{name}", "{note}"' in words

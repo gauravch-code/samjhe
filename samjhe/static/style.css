@@ -140,9 +140,9 @@ body[data-screen=start]:not(.visitor) footer{margin-top:0}
 .door{--paper:var(--lift);flex:1;width:min(920px,100% - 2*max(2.5vw,14px));max-width:none!important;margin:clamp(6px,2vh,20px) auto 0;padding:clamp(76px,9vw,118px) clamp(20px,8vw,110px) 56px!important;border-radius:clamp(130px,24vw,460px) clamp(130px,24vw,460px) 0 0;background:#fcfdff}
 .door:not([hidden]){display:block}
 body:not([data-screen=desk],[data-screen=talk],[data-screen=end],[data-screen=reading]):has(.door:not([hidden]))::before{background:url(/static/voice.svg) 50% 30%/cover no-repeat,var(--wall)}
-#gate .actions+p{margin-top:16px}:is(#gate,#explain,#checking) .actions,.door:has(>#noLink:not([hidden])) .actions{justify-content:center}
-:is(#gate,#explain,#checking,#noLink),#asking>:is(#askFor,h1,#askIs),#home>h1{text-align:center}
-:is(#gate,#explain,#checking,#noLink) p{margin-inline:auto;text-wrap:balance}
+#gate .actions+p{margin-top:16px}#missing p{margin-top:14px}#explain .fine+p{margin-top:18px}.actions>:is(a,button,label){text-wrap:balance}:is(#gate,#explain,#checking,#missing) .actions,.door:has(>#noLink:not([hidden])) .actions{justify-content:center}
+:is(#gate,#explain,#checking,#noLink,#missing),#asking>:is(#askFor,h1,#askIs),#home>h1{text-align:center}.door:has(>#noLink:not([hidden])) :is(.error,.aboutData){margin-inline:auto;text-align:center}
+:is(#gate,#explain,#checking,#noLink,#missing) p{margin-inline:auto;text-wrap:balance}
 #explain{scroll-margin-top:200px}#explain h1+p{margin-top:18px;max-width:34em}#startError{margin-top:16px}#explain .fine{margin-top:20px}
 .on-touch{display:none}
 #camera,#photo{position:absolute;opacity:0;pointer-events:none}
@@ -261,7 +261,7 @@ summary{padding:12px 0;cursor:pointer;font-weight:600}
 #noteReady{margin-top:20px}audio{display:block;width:min(100%,460px)}
 
 /* ---------- The patient's own page ---------- */
-#home h1{font-size:var(--t2)}
+#home h1{font-size:var(--t2)}#home:has(>#homeWork[hidden]) h1{font-size:var(--t3)}
 #listen{min-width:240px}#home #speaks{margin-top:26px}#homeList{margin-top:30px}#homeList+p:empty,#homeDone:empty,#openEnded:empty{display:none}
 #clocks{margin-top:18px;max-width:460px;padding:4px 22px;background:var(--paper);border-radius:var(--r)}
 #clocks label{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:11px 0;border-top:1px solid var(--rule);font-size:20px;font-weight:600}
@@ -431,9 +431,11 @@ body:has(#screens){overflow-anchor:none}  /* a box that grows must not move the 
 #screens{flex:1;display:grid;grid-template-columns:minmax(380px,460px) minmax(0,1fr);gap:28px;align-items:start;align-content:start;margin-top:14px;min-height:480px}
 /* Each box is as tall as what is in it. The shorter one stays in view while the longer one scrolls (try.js says where). */
 .side{position:sticky;display:flex;flex-direction:column;gap:12px}#people,#rooms{display:flex;flex-wrap:wrap;gap:4px}
-.side>:last-child{position:relative;overflow:hidden;background:var(--bg);border:3px solid var(--edge-line);border-radius:var(--r)}#more{align-self:center}
+.side>:last-child{position:relative;overflow:hidden;background:var(--bg);border:3px solid var(--edge-line);border-radius:var(--r)}#under{display:flex;flex-wrap:wrap;justify-content:center;gap:0 28px;margin-top:14px}#under>*{margin:0}#homeBack{justify-content:center}#now{outline:0}#now button{margin:2px 0 2px 2px;vertical-align:middle}.answerText+.heard{margin:-6px 0 18px;line-height:1.5}
 #phoneScreen{border-width:10px!important;border-radius:36px!important}
 #screens[data-main=right]{grid-template-columns:minmax(0,1fr) minmax(330px,390px)}[data-main=right] .doctorSide{order:-1}
+/* The clinic works alone, on a screen as wide as its forms. */
+#screens.alone{grid-template-columns:minmax(0,1fr);width:min(100%,820px);margin-inline:auto}.alone .patientSide{display:none}@media(min-width:901px){#pilot:has(+.alone){width:min(100%,820px);margin-inline:auto}}.framed :is(#newPatient,#one,#fixPatient){max-width:none}
 #screens iframe{display:block;width:100%;height:480px;border:0}
 .framed .inline .mic{width:92px;height:92px}.framed .inline .mic svg{width:42px}.framed .inline .speak{flex-direction:row;margin:18px 0 10px;gap:18px;text-align:start}.framed .inline .speak .now span{font-size:20px}
 #people{flex-wrap:nowrap}#people .language{flex:1 1 auto;padding-inline:8px;font-size:18px;white-space:nowrap}
@@ -563,12 +565,12 @@ body[data-screen]:is([data-screen=desk],[data-screen=talk],[data-screen=end],[da
 }
 @media(max-width:760px){
   .arches{grid-template-columns:minmax(0,1fr);gap:10px}.arches a{grid-template-columns:44px minmax(0,1fr);justify-items:start;gap:0 18px;padding:16px 18px;border-radius:14px;text-align:start}.arches .ic{grid-row:1/3;align-self:center}
-  .framed #inbox.none{min-height:300px}#tourViews>div:not(.on){display:none}#tourViews>.on{animation:turn .35s}@keyframes turn{from{opacity:0;transform:translateX(26px)}}
+  .framed #inbox.none{min-height:330px;padding-top:74px!important}#tourViews>div:not(.on){display:none}#tourViews>.on{animation:turn .35s}@keyframes turn{from{opacity:0;transform:translateX(26px)}}
   #tour{gap:6px;padding-top:2px}#tourWords h2{font-size:23px}#tourWords p{font-size:18px;line-height:1.4}
   .scene{grid-template-columns:auto 1fr auto;gap:8px 12px}.scene #tourViews{grid-column:1/-1;grid-row:2}#tourBack{grid-row:1}#tourAt{grid-row:1;grid-column:2}#tourNext{grid-row:1;grid-column:3}.scene .arrow{width:50px;height:50px}
   .far{display:none}.phone{margin:0!important;width:250px}.phone>div{min-height:300px}.desk{max-width:none}.phone~.desk .bar,.phone~.desk .pad{padding-left:20px}.desk .pad{padding-inline:20px}.says1{font-size:22px}
   #tour .actions{width:min(100%,420px);margin:6px 0 10px}#tongues .language{font-size:18px;padding-inline:13px}
-  .door{padding-top:74px!important}
+  .door{padding-top:74px!important}body[data-screen]:has(.door:not([hidden]))::before{background:var(--wall)!important}  /* beside the arch there is no room for the lines */
 }
 @media(prefers-reduced-motion:reduce){*,::before{animation:none!important;transition:none!important}}
 @media print{body::before{display:none}header,footer,.pages,.showMe,.guideBox,.noprint{display:none!important}#end{padding:0}body{font-size:12pt}#end h1{font-size:24pt}}

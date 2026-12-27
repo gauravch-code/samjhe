@@ -22,7 +22,7 @@ function setReads(code) {
   document.title = p("askTitle");
   $("askTitle").textContent = doctor ? p("askDoctor", inSentence()) : p(link ? "askTitle" : "noLinkTitle");
   if (!doctor) return;
-  $("askFor").textContent = p("forPatient", doctor.patient);
+  $("askFor").textContent = p("forPatient", inDemo(doctor.patient, doctor.practice, p));
   $("askIs").textContent = doctorIs(doctor, p);
   $("askIs").className = doctor.practice ? "pretend" : "";
   // What this person has typed so far stays.
@@ -93,7 +93,7 @@ addEventListener("beforeinstallprompt", (event) => { event.preventDefault(); ins
 addEventListener("appinstalled", () => { if (link) keep("ask", link); });
 const isIcon = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
 function drawKeep() {
-  $("keep").hidden = isIcon || window !== window.top;
+  $("keep").hidden = !doctor || isIcon || window !== window.top;
   $("forget").hidden = !here();
 }
 const here = () => [kept("ask"), kept("alerts-ask")].includes(link);  // is this person's link kept on this phone?

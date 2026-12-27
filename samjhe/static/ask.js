@@ -63,7 +63,7 @@ function drawAsk(words = "") {
   title.tabIndex = -1;
   const step = asked?.state ?? "say";
   // For the page that shows both sides: how far this is, and whether another doctor is answering.
-  if (askInline) Object.assign(document.body.dataset, { step: step === "waiting" ? asked.reach : step, by: asked?.by ? "second" : "first" });
+  if (askInline) Object.assign(document.body.dataset, { step: step === "waiting" ? asked.reach : step, by: asked?.by ? "second" : "first", tried: saidBack.has(asked?.id) ? "yes" : "" });
   if (step === "say") {
     title.textContent = p("askWhat");
     body.push(...speakOrType((fields) => askSend("/api/ask", { to: doctor.to, language: patient, medicines: JSON.stringify(askAbout()), ...fields }), words));
@@ -84,7 +84,7 @@ function drawAsk(words = "") {
     body.push(askAnother());
   } else if (step === "answered") {
     title.textContent = p("askAnswered", whoAnswers(asked));
-    body.push(answerText(asked), hearButton(asked, "solid big"));
+    body.push(answerText(asked), ...alsoHeard(asked), hearButton(asked, "solid big"));
     note(p("askBack"), "next");
     const examples = make("div", "", "actions");
     // The first example is wrong on purpose, so that visitors see the doctor catch it. After that comes a right one.
@@ -95,6 +95,7 @@ function drawAsk(words = "") {
     if (doctor.practice && !framed) body.push(examples);
   } else {
     title.textContent = step === "said_back" ? p("askChecking") : p("askDone");
+    if (step === "said_back" && asked.back) note(p("youSaid", asked.back), "mine");
     body.push(answerText(asked), hearButton(asked, "second"), askAnother());
   }
   askBox.replaceChildren(...(askInline ? [] : [head]), title, error, ...body);
@@ -166,10 +167,18 @@ function drawEarlier() {
 }
 // Written in a language this person reads, if there is one: their own, or the doctor's.
 function answerText(q) {
-  const a = q.answer, own = reads !== q.language && reads === a.language;
-  const el = make("p", own ? a.said : a.answer, "answerText");
-  el.lang = own ? a.language : q.language;
+  const a = q.answer, own = reads === q.language ? "" : inExample(a.said, doctor.practice, reads) || (reads === a.language ? a.said : "");
+  const el = make("p", own || a.answer, "answerText");
+  el.lang = own ? reads : q.language;
   return el;
+}
+// Whoever reads another language than they hear sees the words of the voice as well.
+function alsoHeard(q) {
+  if (answerText(q).lang === q.language || !WORDS[reads].askVoiceSays) return [];
+  const words = make("span", q.answer.answer), el = make("p", `${p("askVoiceSays", new Intl.DisplayNames([reads], { type: "language" }).of(q.language))} `, "fine heard");
+  words.lang = q.language;
+  el.append(words);
+  return [el];
 }
 
 /* ---------- Speaking or typing ---------- */

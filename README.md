@@ -6,7 +6,7 @@
 
 "Samjhe?" is Hindi for "Understood?". Built for the Sarvam Year-End Hackathon, Dec 25 to 30, 2026 (India time).
 
-**Try it in two minutes: https://samjhe.onrender.com/try**. Choose to be the patient, the doctor or the clinic, and change places whenever you like. The other side is always next to you, and the patients and reports are made up. One line at the top says what to press next. If nobody has used the site for a while, it takes about a minute to wake up.
+**Try it in two minutes: https://samjhe.onrender.com/try**. Choose to be the patient, the doctor or the clinic, and change places whenever you like. On a computer, the patient and the doctor are next to each other. The patients and reports are made up. One line at the top says what to press next. If nobody has used the site for a while, it takes about a minute to wake up.
 
 [![Watch the film: Samjhe? It means "Understood?"](docs/film.jpg)](https://x.com/Ginzer23/status/2136602668097511889)
 

@@ -56,6 +56,13 @@ function grow(field) {
   if (field.scrollHeight) field.style.height = `${field.scrollHeight + field.offsetHeight - field.clientHeight}px`;
 }
 for (const event of ["input", "focusin", "toggle"]) document.addEventListener(event, ({ target }) => { for (const field of target.tagName === "TEXTAREA" ? [target] : event === "toggle" ? target.querySelectorAll("textarea") : []) grow(field); }, true);
+// Inside the demo a page is as tall as its words, so the middle of it may be out of sight. A box opens where the visitor looks.
+function openBox(box) {
+  box.showModal();
+  if (window === window.top || !parent.inView) return;
+  const [top, bottom] = parent.inView(frameElement), room = bottom - top - 24;
+  Object.assign(box.style, { margin: "0 auto", maxHeight: `${room}px`, top: `${top + 12 + Math.max(0, (room - box.offsetHeight) / 2)}px` });
+}
 // How long ago, in the language of the page.
 function ago(minutes, say = helper) {
   const words = new Intl.RelativeTimeFormat(say, { numeric: "auto" });
@@ -66,6 +73,14 @@ function ago(minutes, say = helper) {
 // A practice doctor has no name, so that nobody mistakes them for a real one.
 const nameOf = (who, say = t) => (who.practice ? say(who.second ? "practiceSecond" : "practiceName") : who.name);
 const nameInside = (who, say = t) => (who.practice ? say(who.second ? "practiceSecondInside" : "practiceInside") : who.name);
+// The names and notes of the made-up patients of a demo, in the language of the page. What a clinic wrote itself stays as it is.
+const inDemo = (text, practice, say = t) => (practice && say("madeUp")[WORDS.en.madeUp.indexOf(text)]) || text;
+// The example answers of a demo exist in every language, so whoever changes the language in the middle can still read them.
+function inExample(text, practice, to) {
+  if (!practice || PATIENTS_ONLY.has(to)) return "";
+  const which = ["docExample", "docExampleShort"].find((key) => Object.keys(WORDS).some((code) => WORDS[code][key] === text));
+  return which ? WORDS[to][which] : "";
+}
 const doctorIs = (who, say = t) => (who.practice ? say("notReal") : [say("specialties")[who.specialty], say("registration", who.registration)].filter(Boolean).join(", "));
 // A list of every kind of doctor, in the language of the page.
 function fillSpecialties(select, chosen = "") {

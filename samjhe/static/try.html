@@ -19,12 +19,12 @@
   <section id="try">
     <div id="tryAbout"><div class="titled"><h1 data-t="asTitle"></h1><p id="demoStrip" data-t="tryDemo"></p></div>
       <div id="sides" role="group" data-t-label="asTitle" hidden></div><p id="tryWait" role="status"></p><p class="error" id="tryError" role="alert"></p></div>
-    <div id="pilot"><p id="now" role="status" hidden></p></div>
+    <div id="pilot"><p id="now" role="status" tabindex="-1" hidden></p></div>
     <div id="screens" hidden>
       <div class="side patientSide"><h2 class="sees" data-t="asPatient"></h2><div id="people" role="group" data-t-label="tryPatient"></div><div id="phoneScreen"></div></div>
       <div class="side doctorSide"><h2 class="sees" data-t="asDoctor"></h2><div id="rooms" role="group" data-t-label="asDoctor"></div><div id="roomScreen"></div></div>
     </div>
-    <button id="more" class="plain" data-t="tryMore" hidden></button>
+    <div id="under"><button id="more" class="plain" data-t="tryMore" hidden></button><button id="restart" class="plain" data-t="tryRestart" hidden></button></div>
   </section>
 </main>
 <script src="/patient-words.js"></script>

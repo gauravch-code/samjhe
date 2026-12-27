@@ -460,7 +460,7 @@ def _seen(question: Question, who: passes.Pass) -> dict:
     own = "here" if relay.here(replace(who, kind="doctor")) else "alerted" if question.alerted else "away"
     reach = "taken" if question.helper else {"own": own, "nobody": "nobody"}.get(question.stage, "looking")
     by = question.answer.by if question.answer else question.helper
-    return {**question.model_dump(include={"id", "state", "language", "said", "answer", "told"}), "reach": reach, "by": by.about() if by else None}
+    return {**question.model_dump(include={"id", "state", "language", "said", "answer", "back", "told"}), "reach": reach, "by": by.about() if by else None}
 
 
 @router.post("/api/ask/doctor")

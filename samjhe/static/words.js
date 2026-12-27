@@ -7,7 +7,7 @@ const start = (name) => `${name[0].toUpperCase()}${name.slice(1)}`;
 const WORDS = {
   hi: {
     language: "हिन्दी",
-    title: "समझे? घर से अपने डॉक्टर से पूछिए",
+    title: "Samjhe? घर से अपने डॉक्टर से पूछिए",
     chooseLanguage: "भाषा चुनिए",
     slots: { morning: "सुबह", afternoon: "दोपहर", evening: "शाम", night: "रात" },
     units: { tablet: ["गोली", "गोलियाँ"], capsule: ["कैप्सूल", "कैप्सूल"], ml: ["ml", "ml"], drop: ["बूँद", "बूँदें"] },
@@ -16,7 +16,7 @@ const WORDS = {
     days: (n) => `${n} दिन`,
 
     explainTitle: "“हाँ, समझ में आ गया” कहना और सच में समझना, एक ही बात नहीं है।", headline: "घर बैठे अपने डॉक्टर से पूछिए, अपनी भाषा में।",
-    explainIntro: "क्लिनिक के स्टाफ़ के लिए। “समझे?” हर दवा बोलकर समझाता है, फिर मरीज़ से कहता है कि वही बात अपने शब्दों में दोहराएँ। जो छूट गया, वह आपको दिखता है।",
+    explainIntro: "क्लिनिक के स्टाफ़ के लिए। “Samjhe?” हर दवा बोलकर समझाता है, फिर मरीज़ से कहता है कि वही बात अपने शब्दों में दोहराएँ। जो छूट गया, वह आपको दिखता है।",
     photo: "पर्चे की फ़ोटो लीजिए",
     type: "लिखकर भरिए",
     privacy: "पहले मरीज़ का नाम और फ़ोन नंबर ढक दीजिए। फ़ोटो Sarvam AI पढ़ता है। यह ऐप फ़ोटो नहीं रखता।",
@@ -26,9 +26,9 @@ const WORDS = {
     patientName: "लक्ष्मी अम्मा", hearIt: "सुनिए",
     // The recordings in static/voices say exactly these lines.
     demo: ["डॉक्टर साहब, मेरे घुटनों में दर्द है। मेरे पास आइबुप्रोफेन की गोली है। क्या मैं ले लूँ?", "मैंने आपकी रिपोर्ट देखी है। आइबुप्रोफेन मत लीजिए, वह आपके गुर्दों को नुकसान पहुँचा सकती है। उसकी जगह, खाने के बाद पैरासिटामोल की एक गोली लीजिए।", "आइबुप्रोफेन नहीं लूँगी। खाने के बाद पैरासिटामोल की एक गोली लूँगी।"],
-    tryNowButton: "डेमो आज़माइए", docSettings: "सेटिंग", docOthers: "दूसरे सवाल", tryMore: "और मरीज़, और डॉक्टर",
+    tryNowButton: "डेमो आज़माइए", docSettings: "सेटिंग", docOthers: "दूसरे सवाल", tryMore: "और मरीज़, और डॉक्टर", tryRestart: "डेमो फिर से शुरू कीजिए", askVoiceSays: (language) => `आप ${language} में यह सुनते हैं:`,
     tryIt: "डेमो मरीज़ के साथ आज़माइए",
-    footer: "आवाज़ AI की है। जवाब डॉक्टर देते हैं। “समझे?” ख़ुद कभी इलाज की सलाह नहीं देता।", call112: "इमरजेंसी में 112 पर फ़ोन कीजिए।",
+    footer: "आवाज़ AI की है। जवाब डॉक्टर देते हैं। “Samjhe?” ख़ुद कभी इलाज की सलाह नहीं देता।", call112: "इमरजेंसी में 112 पर फ़ोन कीजिए।",
     menuHow: "कैसे काम करता है", menuPatients: "मरीज़ों के लिए", footDoctors: "डॉक्टरों और क्लिनिक के लिए", footMine: "मेरा पेज खोलिए", footCheck: "डॉक्टर की जाँच कैसे होती है", footExplain: "पर्चा समझाइए", footAbout: "Samjhe? के बारे में", footFilm: "फ़िल्म देखिए", footCode: "कोड देखिए", footMade: "सर्वम के साल के आख़िरी हैकाथॉन के लिए बनाया गया। अभी कोई असली क्लिनिक इसे इस्तेमाल नहीं करता।",
 
     stop: "यहीं रोकिए", clear: "सब मिटाइए", cancel: "रद्द कीजिए",
@@ -46,7 +46,7 @@ const WORDS = {
     compare: (i, n) => `दवा ${i} (कुल ${n}): पर्चे से मिलाइए`,
     yourself: (i, n) => `दवा ${i} (कुल ${n}): यह आप ख़ुद समझाइए`,
     why: { as_needed: "यह दवा सिर्फ़ ज़रूरत पड़ने पर लेनी है।", varies: "इसकी मात्रा दिन में बदलती है।" },
-    cannotCheck: "“समझे?” अभी ऐसी दवा नहीं जाँच सकता। यह आख़िरी सूची में रहेगी, ताकि छूट न जाए।",
+    cannotCheck: "“Samjhe?” अभी ऐसी दवा नहीं जाँच सकता। यह आख़िरी सूची में रहेगी, ताकि छूट न जाए।",
     addInPerson: "ख़ुद समझाने वाली सूची में रखिए", readWrong: "ग़लत पढ़ा गया। सुधारिए",
     name: "दवा का नाम और मात्रा (mg)", when: "कब लेनी है? समय चुनिए।", each: "एक बार में", form: "दवा का रूप",
     food: "खाना", daysLabel: "कितने दिन", notOnPaper: "पर्चे पर नहीं है",
@@ -67,7 +67,7 @@ const WORDS = {
     allCorrect: (n) => (n === 1 ? "मरीज़ ने दवा सही बताई" : `मरीज़ ने सभी ${n} दवाएँ सही बताईं`),
     askedQuestion: "मरीज़ ने कोई सवाल पूछा या तकलीफ़ बताई। मरीज़ के जाने से पहले डॉक्टर या फ़ार्मासिस्ट से बात कराइए।",
     stillUnclear: (parts) => `दो बार के बाद भी साफ़ नहीं: ${parts}।`,
-    notChecked: "आज नहीं पूछी गई।", notExplained: "“समझे?” ने यह नहीं समझाई।",
+    notChecked: "आज नहीं पूछी गई।", notExplained: "“Samjhe?” ने यह नहीं समझाई।",
     saidRight: "सही बताईं", firstTry: "पहली बार में सही।", secondTry: (parts) => `दूसरी बार में सही। मुश्किल बात: ${parts}।`,
     daily: "रोज़ की दवाएँ", print: "सूची प्रिंट कीजिए",
 
@@ -172,8 +172,9 @@ const WORDS = {
     pasteLink: "या अपना निजी लिंक यहाँ डालिए", pasteOpen: "खोलिए",
 
     // The front page and the page that shows both sides.
-    demoNote: "उम्र 71 साल। शुगर है। गुर्दे कमज़ोर हैं।", forDoctors: "डॉक्टर और क्लिनिक के लिए",
-    explainBack: "पहले पेज पर जाइए",
+    demoNote: "उम्र 71 साल। शुगर है। गुर्दे कमज़ोर हैं।", madeUp: ["लक्ष्मी अम्मा", "71 साल। शुगर है, और गुर्दे कमज़ोर हैं।", "रवि कुमार", "46 साल। हाई ब्लड प्रेशर। पेनिसिलिन से एलर्जी।", "फ़रीदा बेगम", "29 साल। पाँच महीने की गर्भवती। आयरन कम है।"],
+    missTitle: "यह पेज नहीं मिला", missText: "हो सकता है पते में कोई ग़लती हो।", forDoctors: "डॉक्टर और क्लिनिक के लिए",
+    explainBack: "होम पर जाइए",
     tryBothWait: "डेमो क्लिनिक बन रहा है…",
     tryPatient: "मरीज़", tryFirst: "डॉक्टर", trySecond: "दूसरे डॉक्टर", tryClinic: "क्लिनिक",
 
@@ -217,7 +218,7 @@ const WORDS = {
       "आप व्यस्त हों, तो दूसरे डॉक्टर से पूछा जा सकता है।",
     ],
     // What visitors can use instead of inventing something: an answer, and saying it back right or wrong.
-    docExample: "मैंने आपकी रिपोर्ट देखी है। आइबुप्रोफेन मत लीजिए, वह आपके गुर्दों को नुकसान पहुँचा सकती है। उसकी जगह, खाने के बाद पैरासिटामोल की एक गोली लीजिए।", docUseExample: "नमूने का जवाब लीजिए",
+    docExample: "मैंने आपकी रिपोर्ट देखी है। आइबुप्रोफेन मत लीजिए, वह आपके गुर्दों को नुकसान पहुँचा सकती है। उसकी जगह, खाने के बाद पैरासिटामोल की एक गोली लीजिए।", docExampleShort: "आइबुप्रोफेन मत लीजिए। खाने के बाद पैरासिटामोल की एक गोली लीजिए।", docUseExample: "नमूने का जवाब लीजिए",
     askRight: "आइबुप्रोफेन नहीं लेनी है। खाने के बाद पैरासिटामोल की एक गोली लेनी है।", askUseReply: "नमूने के शब्द लीजिए",
     askWrong: "खाने के बाद आइबुप्रोफेन ले सकते हैं।",
     tryOpen: (name) => `“${name}” खोलिए।`,
@@ -229,9 +230,10 @@ const WORDS = {
       own: () => `डॉक्टर की स्क्रीन पर “${t("docUseExample")}” दबाइए, फिर “${t("docCheck")}”, और भेजिए।`,
       looking: () => `पहले डॉक्टर व्यस्त हैं। दूसरे डॉक्टर की स्क्रीन पर “${t("docAccept")}” दबाइए।`,
       taken: () => `अब दूसरे डॉक्टर को सवाल और काग़ज़ दिखते हैं। “${t("docUseExample")}” दबाइए, फिर “${t("docCheck")}”, और भेजिए।`,
-      nobody: () => "कोई डॉक्टर ख़ाली नहीं है। क्लिनिक को सिर्फ़ यह दिखता है कि फ़ोन करना है, सवाल कभी नहीं।",
+      nobody: () => `कोई डॉक्टर ख़ाली नहीं है। क्लिनिक को सिर्फ़ यह दिखता है कि फ़ोन करना है, सवाल कभी नहीं। “${t("clinicCalled")}” दबाइए।`,
       called: () => `क्लिनिक ने फ़ोन कर लिया। फिर से शुरू करने के लिए मरीज़ की स्क्रीन पर “${t("askAnother")}” दबाइए।`,
       answered: () => `मरीज़ की स्क्रीन पर “${t("askUseReply")}” दबाइए, फिर “${t("send")}”। पहले नमूने में जान-बूझकर ग़लती है, ताकि डॉक्टर उसे पकड़ें।`,
+      answeredAgain: () => `मरीज़ की स्क्रीन पर “${t("askUseReply")}” दबाइए, फिर “${t("send")}”। इस बार जवाब सही है।`,
       said_back: (name) => `डॉक्टर पढ़ते हैं कि ${name} ने क्या समझा। ग़लत हो, तो “${t("docAgain")}” दबाइए। सही हो, तो “${t("docRight")}”।`,
       again: () => `और आसान शब्दों में फिर से समझाइए। फिर “${t("docCheck")}” दबाइए और भेजिए।`,
       helped: () => `अब पहले डॉक्टर पढ़ सकते हैं कि जवाब किसने दिया और क्या बात हुई। “${t("seen")}” दबाइए।`,
@@ -308,7 +310,7 @@ const WORDS = {
     patientName: "Lakshmi Amma", hearIt: "Listen",
     // The recordings in static/voices say exactly these lines.
     demo: ["Doctor, my knees hurt. I have an ibuprofen tablet. Can I take it?", "I have read your reports. Do not take ibuprofen. It can harm your kidneys. Take one paracetamol tablet after food instead.", "I will not take ibuprofen. I will take one paracetamol tablet after food."],
-    tryNowButton: "Try the demo", docSettings: "Settings", docOthers: "Other questions", tryMore: "More patients and doctors",
+    tryNowButton: "Try the demo", docSettings: "Settings", docOthers: "Other questions", tryMore: "More patients and doctors", tryRestart: "Start the demo again", askVoiceSays: (language) => `The voice says it in ${language}:`,
     tryIt: "Try it with a made-up patient",
     footer: "The voice is AI. The answers come from doctors. Samjhe? never gives medical advice itself.", call112: "In an emergency, call 112.",
     menuHow: "How it works", menuPatients: "For patients", footDoctors: "For doctors and clinics", footMine: "Open my page", footCheck: "How a doctor is checked", footExplain: "Explain a prescription", footAbout: "About Samjhe?", footFilm: "Watch the film", footCode: "See the code", footMade: "Made for the Sarvam Year-End Hackathon. No real clinic uses it yet.",
@@ -440,8 +442,9 @@ const WORDS = {
     pasteLink: "Or paste your private link here", pasteOpen: "Open",
 
     // The front page and the page that shows both sides.
-    demoNote: "71 years. Diabetes. Her kidneys are weak.", forDoctors: "For doctors and clinics",
-    explainBack: "Back to the front page",
+    demoNote: "71 years. Diabetes. Her kidneys are weak.", madeUp: ["Lakshmi Amma", "71 years. Diabetes, and her kidneys are weak.", "Ravi Kumar", "46 years. High blood pressure. Allergic to penicillin.", "Farida Begum", "29 years. Five months pregnant. Low iron."],
+    missTitle: "There is no page here", missText: "The address may have a typing mistake in it.", forDoctors: "For doctors and clinics",
+    explainBack: "Back to Home",
     tryBothWait: "Setting up a made-up clinic…",
     tryPatient: "Patient", tryFirst: "Doctor", trySecond: "Second doctor", tryClinic: "Clinic",
 
@@ -485,7 +488,7 @@ const WORDS = {
       "If you are busy, another doctor can be asked.",
     ],
     // What visitors can use instead of inventing something: an answer, and saying it back right or wrong.
-    docExample: "I have read your reports. Do not take ibuprofen. It can harm your kidneys. Take one paracetamol tablet after food instead.", docUseExample: "Use an example answer",
+    docExample: "I have read your reports. Do not take ibuprofen. It can harm your kidneys. Take one paracetamol tablet after food instead.", docExampleShort: "Do not take ibuprofen. Take one paracetamol tablet after food.", docUseExample: "Use an example answer",
     askRight: "I will not take ibuprofen. I will take one paracetamol tablet after food.", askUseReply: "Use an example reply",
     askWrong: "I can take the ibuprofen after food.",
     tryOpen: (name) => `Open “${name}”.`,
@@ -497,9 +500,10 @@ const WORDS = {
       own: () => `On the doctor’s screen, press “${t("docUseExample")}”, then “${t("docCheck")}”, and send it.`,
       looking: () => `The first doctor is busy. On the second doctor’s screen, press “${t("docAccept")}”.`,
       taken: () => `The second doctor now sees the question and the papers. Press “${t("docUseExample")}”, then “${t("docCheck")}”, and send it.`,
-      nobody: () => "No doctor is free. The clinic sees only that it has to call, never the question.",
+      nobody: () => `No doctor is free. The clinic sees only that it has to call, never the question. Press “${t("clinicCalled")}”.`,
       called: () => `The clinic has called. To start again, press “${t("askAnother")}” on the patient’s screen.`,
       answered: () => `On the patient’s screen, press “${t("askUseReply")}”, then “${t("send")}”. The first one has a mistake on purpose, for the doctor to catch.`,
+      answeredAgain: () => `On the patient’s screen, press “${t("askUseReply")}”, then “${t("send")}”. This time it is right.`,
       said_back: (name) => `The doctor reads what ${name} understood. If it is wrong, press “${t("docAgain")}”. If it is right, press “${t("docRight")}”.`,
       again: () => `Explain it again in simpler words. Then press “${t("docCheck")}” and send it.`,
       helped: () => `The first doctor can now read who answered and what was said. Press “${t("seen")}”.`,
@@ -580,7 +584,7 @@ const WORDS = {
     patientName: "లక్ష్మి అమ్మ", hearIt: "వినండి",
     // The recordings in static/voices say exactly these lines.
     demo: ["డాక్టర్ గారూ, నా మోకాళ్ళు నొప్పిగా ఉన్నాయి. నా దగ్గర ఐబుప్రొఫెన్ మాత్ర ఉంది. అది వేసుకోవచ్చా?", "మీ రిపోర్టులు చూశాను. ఐబుప్రొఫెన్ వేసుకోకండి, అది మీ కిడ్నీలకు హాని చేయవచ్చు. దాని బదులు, భోజనం తర్వాత ఒక పారాసిటమాల్ మాత్ర వేసుకోండి.", "ఐబుప్రొఫెన్ వేసుకోను. భోజనం తర్వాత ఒక పారాసిటమాల్ మాత్ర వేసుకుంటాను."],
-    tryNowButton: "డెమో ప్రయత్నించండి", docSettings: "సెట్టింగ్స్", docOthers: "ఇతర ప్రశ్నలు", tryMore: "మరికొందరు పేషెంట్లు, డాక్టర్లు",
+    tryNowButton: "డెమో ప్రయత్నించండి", docSettings: "సెట్టింగ్స్", docOthers: "ఇతర ప్రశ్నలు", tryMore: "మరికొందరు పేషెంట్లు, డాక్టర్లు", tryRestart: "డెమో మళ్ళీ మొదలుపెట్టండి", askVoiceSays: (language) => `మీరు వినేది (${language}):`,
     tryIt: "కల్పిత పేషెంట్‌తో ప్రయత్నించండి",
     footer: "వాయిస్ AIది. జవాబులు డాక్టర్లవి. Samjhe? తనంతట తాను ఎప్పుడూ వైద్య సలహా ఇవ్వదు.", call112: "ఎమర్జెన్సీ అయితే 112కి ఫోన్ చేయండి.",
     menuHow: "ఎలా పనిచేస్తుంది", menuPatients: "పేషెంట్ల కోసం", footDoctors: "డాక్టర్లు, క్లినిక్‌ల కోసం", footMine: "నా పేజీ తెరవండి", footCheck: "డాక్టర్‌ని ఎలా సరిచూస్తాం", footExplain: "మందుల చీటీ వివరించండి", footAbout: "Samjhe? గురించి", footFilm: "సినిమా చూడండి", footCode: "కోడ్ చూడండి", footMade: "సర్వం సంవత్సరాంతపు హ్యాకథాన్ కోసం తయారుచేశాం. ఇంకా ఏ నిజమైన క్లినిక్ దీన్ని వాడటం లేదు.",
@@ -725,8 +729,9 @@ const WORDS = {
     pasteLink: "లేదా మీ ప్రైవేట్ లింక్ ఇక్కడ పెట్టండి", pasteOpen: "తెరవండి",
 
     // The front page and the page that shows both sides.
-    demoNote: "71 ఏళ్ళు. షుగర్ ఉంది. కిడ్నీలు బలహీనంగా ఉన్నాయి.", forDoctors: "డాక్టర్లు, క్లినిక్‌ల కోసం",
-    explainBack: "మొదటి పేజీకి వెళ్ళండి",
+    demoNote: "71 ఏళ్ళు. షుగర్ ఉంది. కిడ్నీలు బలహీనంగా ఉన్నాయి.", madeUp: ["లక్ష్మి అమ్మ", "71 ఏళ్ళు. షుగర్ ఉంది, కిడ్నీలు బలహీనంగా ఉన్నాయి.", "రవి కుమార్", "46 ఏళ్ళు. బీపీ ఎక్కువ. పెన్సిలిన్ అలర్జీ ఉంది.", "ఫరీదా బేగం", "29 ఏళ్ళు. ఐదు నెలల గర్భవతి. ఐరన్ తక్కువ."],
+    missTitle: "ఈ పేజీ దొరకలేదు", missText: "అడ్రస్‌లో ఏదైనా తప్పు ఉండవచ్చు.", forDoctors: "డాక్టర్లు, క్లినిక్‌ల కోసం",
+    explainBack: "హోమ్‌కి వెళ్ళండి",
     tryBothWait: "కల్పిత క్లినిక్ సిద్ధమవుతోంది…",
     tryPatient: "పేషెంట్", tryFirst: "డాక్టర్", trySecond: "రెండో డాక్టర్", tryClinic: "క్లినిక్",
 
@@ -770,7 +775,7 @@ const WORDS = {
       "మీరు బిజీగా ఉంటే వేరే డాక్టర్‌ని అడగవచ్చు.",
     ],
     // What visitors can use instead of inventing something: an answer, and saying it back right or wrong.
-    docExample: "మీ రిపోర్టులు చూశాను. ఐబుప్రొఫెన్ వేసుకోకండి, అది మీ కిడ్నీలకు హాని చేయవచ్చు. దాని బదులు, భోజనం తర్వాత ఒక పారాసిటమాల్ మాత్ర వేసుకోండి.", docUseExample: "ఉదాహరణ జవాబు వాడండి",
+    docExample: "మీ రిపోర్టులు చూశాను. ఐబుప్రొఫెన్ వేసుకోకండి, అది మీ కిడ్నీలకు హాని చేయవచ్చు. దాని బదులు, భోజనం తర్వాత ఒక పారాసిటమాల్ మాత్ర వేసుకోండి.", docExampleShort: "ఐబుప్రొఫెన్ వేసుకోకండి. భోజనం తర్వాత ఒక పారాసిటమాల్ మాత్ర వేసుకోండి.", docUseExample: "ఉదాహరణ జవాబు వాడండి",
     askRight: "ఐబుప్రొఫెన్ వేసుకోను. భోజనం తర్వాత ఒక పారాసిటమాల్ మాత్ర వేసుకుంటాను.", askUseReply: "ఉదాహరణ మాటలు వాడండి",
     askWrong: "భోజనం తర్వాత ఐబుప్రొఫెన్ వేసుకోవచ్చు.",
     tryOpen: (name) => `“${name}” తెరవండి.`,
@@ -782,9 +787,10 @@ const WORDS = {
       own: () => `డాక్టర్ స్క్రీన్‌లో “${t("docUseExample")}”, తర్వాత “${t("docCheck")}” నొక్కి పంపండి.`,
       looking: () => `మొదటి డాక్టర్ బిజీగా ఉన్నారు. రెండో డాక్టర్ స్క్రీన్‌లో “${t("docAccept")}” నొక్కండి.`,
       taken: () => `ఇప్పుడు రెండో డాక్టర్‌కి ప్రశ్న, కాగితాలు కనిపిస్తాయి. “${t("docUseExample")}”, తర్వాత “${t("docCheck")}” నొక్కి పంపండి.`,
-      nobody: () => "డాక్టర్లు ఎవరూ ఖాళీగా లేరు. ఫోన్ చేయాలని మాత్రమే క్లినిక్‌కి కనిపిస్తుంది, ప్రశ్న ఎప్పుడూ కనిపించదు.",
+      nobody: () => `డాక్టర్లు ఎవరూ ఖాళీగా లేరు. ఫోన్ చేయాలని మాత్రమే క్లినిక్‌కి కనిపిస్తుంది, ప్రశ్న ఎప్పుడూ కనిపించదు. “${t("clinicCalled")}” నొక్కండి.`,
       called: () => `క్లినిక్ ఫోన్ చేసింది. మళ్ళీ మొదలుపెట్టడానికి పేషెంట్ స్క్రీన్‌లో “${t("askAnother")}” నొక్కండి.`,
       answered: () => `పేషెంట్ స్క్రీన్‌లో “${t("askUseReply")}” నొక్కి, తర్వాత “${t("send")}” నొక్కండి. డాక్టర్ పట్టుకోవడానికి, మొదటి ఉదాహరణలో కావాలనే ఒక తప్పు పెట్టాం.`,
+      answeredAgain: () => `పేషెంట్ స్క్రీన్‌లో “${t("askUseReply")}” నొక్కి, తర్వాత “${t("send")}” నొక్కండి. ఈసారి జవాబు సరైనది.`,
       said_back: (name) => `${name} గారికి ఏం అర్థమైందో డాక్టర్ చదువుతారు. తప్పుగా ఉంటే “${t("docAgain")}” నొక్కండి. సరిగ్గా ఉంటే “${t("docRight")}” నొక్కండి.`,
       again: () => `ఇంకా సులువైన మాటల్లో మళ్ళీ వివరించండి. తర్వాత “${t("docCheck")}” నొక్కి పంపండి.`,
       helped: () => `ఎవరు జవాబిచ్చారో, ఏం చెప్పారో మొదటి డాక్టర్ ఇప్పుడు చదవవచ్చు. “${t("seen")}” నొక్కండి.`,
@@ -863,7 +869,7 @@ const WORDS = {
     patientName: "லக்ஷ்மி அம்மா", hearIt: "கேளுங்கள்",
     // The recordings in static/voices say exactly these lines.
     demo: ["டாக்டர், என் முழங்கால்கள் வலிக்கின்றன. என்னிடம் ஐப்யூபுரூஃபன் மாத்திரை இருக்கிறது. அதைப் போடலாமா?", "உங்கள் அறிக்கைகளைப் பார்த்தேன். ஐப்யூபுரூஃபன் போடாதீர்கள், அது உங்கள் சிறுநீரகங்களுக்குத் தீங்கு செய்யலாம். அதற்குப் பதிலாக, சாப்பாட்டுக்குப் பிறகு ஒரு பாராசிட்டமால் மாத்திரை போடுங்கள்.", "ஐப்யூபுரூஃபன் போட மாட்டேன். சாப்பாட்டுக்குப் பிறகு ஒரு பாராசிட்டமால் மாத்திரை போடுவேன்."],
-    tryNowButton: "டெமோவை முயலுங்கள்", docSettings: "அமைப்புகள்", docOthers: "மற்ற கேள்விகள்", tryMore: "மேலும் நோயாளிகள், டாக்டர்கள்",
+    tryNowButton: "டெமோவை முயலுங்கள்", docSettings: "அமைப்புகள்", docOthers: "மற்ற கேள்விகள்", tryMore: "மேலும் நோயாளிகள், டாக்டர்கள்", tryRestart: "டெமோவை மீண்டும் தொடங்குங்கள்", askVoiceSays: (language) => `நீங்கள் கேட்பது (${language}):`,
     tryIt: "கற்பனை நோயாளியுடன் முயற்சி செய்யுங்கள்",
     footer: "குரல் AI உடையது. பதில்கள் டாக்டர்களுடையவை. Samjhe? தானாக ஒருபோதும் மருத்துவ ஆலோசனை தராது.", call112: "அவசரம் என்றால் 112ஐ அழையுங்கள்.",
     menuHow: "எப்படி வேலை செய்கிறது", menuPatients: "நோயாளிகளுக்கு", footDoctors: "டாக்டர்கள், கிளினிக்குகளுக்கு", footMine: "என் பக்கத்தைத் திறங்கள்", footCheck: "டாக்டரை எப்படிச் சரிபார்க்கிறோம்", footExplain: "மருந்துச் சீட்டை விளக்குங்கள்", footAbout: "Samjhe? பற்றி", footFilm: "படத்தைப் பாருங்கள்", footCode: "கோடைப் பாருங்கள்", footMade: "சர்வம் ஆண்டு இறுதி ஹேக்கத்தானுக்காக உருவாக்கப்பட்டது. இன்னும் எந்த உண்மையான கிளினிக்கும் இதைப் பயன்படுத்தவில்லை.",
@@ -1008,8 +1014,9 @@ const WORDS = {
     pasteLink: "அல்லது உங்கள் தனிப்பட்ட இணைப்பை இங்கே ஒட்டுங்கள்", pasteOpen: "திறங்கள்",
 
     // The front page and the page that shows both sides.
-    demoNote: "71 வயது. சர்க்கரை நோய். சிறுநீரகங்கள் பலவீனமாக உள்ளன.", forDoctors: "டாக்டர்கள், கிளினிக்குகளுக்கு",
-    explainBack: "முதல் பக்கத்துக்குச் செல்லுங்கள்",
+    demoNote: "71 வயது. சர்க்கரை நோய். சிறுநீரகங்கள் பலவீனமாக உள்ளன.", madeUp: ["லக்ஷ்மி அம்மா", "71 வயது. சர்க்கரை நோய், சிறுநீரகங்கள் பலவீனமாக உள்ளன.", "ரவி குமார்", "46 வயது. உயர் இரத்த அழுத்தம். பென்சிலின் ஒவ்வாமை.", "ஃபரீதா பேகம்", "29 வயது. ஐந்து மாத கர்ப்பிணி. இரும்புச்சத்து குறைவு."],
+    missTitle: "இந்தப் பக்கம் கிடைக்கவில்லை", missText: "முகவரியில் ஏதேனும் தவறு இருக்கலாம்.", forDoctors: "டாக்டர்கள், கிளினிக்குகளுக்கு",
+    explainBack: "முகப்புக்குச் செல்லுங்கள்",
     tryBothWait: "கற்பனை கிளினிக் தயாராகிறது…",
     tryPatient: "நோயாளி", tryFirst: "டாக்டர்", trySecond: "இரண்டாவது டாக்டர்", tryClinic: "கிளினிக்",
 
@@ -1053,7 +1060,7 @@ const WORDS = {
       "நீங்கள் வேலையாக இருந்தால் வேறு டாக்டரைக் கேட்கலாம்.",
     ],
     // What visitors can use instead of inventing something: an answer, and saying it back right or wrong.
-    docExample: "உங்கள் அறிக்கைகளைப் பார்த்தேன். ஐப்யூபுரூஃபன் போடாதீர்கள், அது உங்கள் சிறுநீரகங்களுக்குத் தீங்கு செய்யலாம். அதற்குப் பதிலாக, சாப்பாட்டுக்குப் பிறகு ஒரு பாராசிட்டமால் மாத்திரை போடுங்கள்.", docUseExample: "மாதிரி பதிலைப் பயன்படுத்துங்கள்",
+    docExample: "உங்கள் அறிக்கைகளைப் பார்த்தேன். ஐப்யூபுரூஃபன் போடாதீர்கள், அது உங்கள் சிறுநீரகங்களுக்குத் தீங்கு செய்யலாம். அதற்குப் பதிலாக, சாப்பாட்டுக்குப் பிறகு ஒரு பாராசிட்டமால் மாத்திரை போடுங்கள்.", docExampleShort: "ஐப்யூபுரூஃபன் போடாதீர்கள். சாப்பாட்டுக்குப் பிறகு ஒரு பாராசிட்டமால் மாத்திரை போடுங்கள்.", docUseExample: "மாதிரி பதிலைப் பயன்படுத்துங்கள்",
     askRight: "ஐப்யூபுரூஃபன் போட மாட்டேன். சாப்பாட்டுக்குப் பிறகு ஒரு பாராசிட்டமால் மாத்திரை போடுவேன்.", askUseReply: "மாதிரிச் சொற்களைப் பயன்படுத்துங்கள்",
     askWrong: "சாப்பாட்டுக்குப் பிறகு ஐப்யூபுரூஃபன் போடலாம்.",
     tryOpen: (name) => `“${name}” திறக்கவும்.`,
@@ -1065,9 +1072,10 @@ const WORDS = {
       own: () => `டாக்டரின் திரையில் “${t("docUseExample")}”, பிறகு “${t("docCheck")}” தொட்டு அனுப்புங்கள்.`,
       looking: () => `முதல் டாக்டர் வேலையாக இருக்கிறார். இரண்டாவது டாக்டரின் திரையில் “${t("docAccept")}” தொடுங்கள்.`,
       taken: () => `இப்போது இரண்டாவது டாக்டருக்குக் கேள்வியும் காகிதங்களும் தெரிகின்றன. “${t("docUseExample")}”, பிறகு “${t("docCheck")}” தொட்டு அனுப்புங்கள்.`,
-      nobody: () => "எந்த டாக்டரும் ஓய்வாக இல்லை. அழைக்க வேண்டும் என்பது மட்டுமே கிளினிக்குக்குத் தெரியும், கேள்வி ஒருபோதும் தெரியாது.",
+      nobody: () => `எந்த டாக்டரும் ஓய்வாக இல்லை. அழைக்க வேண்டும் என்பது மட்டுமே கிளினிக்குக்குத் தெரியும், கேள்வி ஒருபோதும் தெரியாது. “${t("clinicCalled")}” தொடுங்கள்.`,
       called: () => `கிளினிக் அழைத்துவிட்டது. மீண்டும் தொடங்க, நோயாளியின் திரையில் “${t("askAnother")}” தொடுங்கள்.`,
       answered: () => `நோயாளியின் திரையில் “${t("askUseReply")}”, பிறகு “${t("send")}” தொடுங்கள். டாக்டர் கண்டுபிடிப்பதற்காக, முதல் மாதிரியில் வேண்டுமென்றே ஒரு தவறு இருக்கிறது.`,
+      answeredAgain: () => `நோயாளியின் திரையில் “${t("askUseReply")}”, பிறகு “${t("send")}” தொடுங்கள். இந்த முறை பதில் சரியானது.`,
       said_back: (name) => `${name} அவர்களுக்கு என்ன புரிந்தது என்று டாக்டர் படிக்கிறார். தவறாக இருந்தால் “${t("docAgain")}” தொடுங்கள். சரியாக இருந்தால் “${t("docRight")}” தொடுங்கள்.`,
       again: () => `இன்னும் எளிய சொற்களில் மீண்டும் விளக்குங்கள். பிறகு “${t("docCheck")}” தொட்டு அனுப்புங்கள்.`,
       helped: () => `யார் பதில் சொன்னார், என்ன சொன்னார் என்று முதல் டாக்டர் இப்போது படிக்கலாம். “${t("seen")}” தொடுங்கள்.`,

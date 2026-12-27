@@ -59,7 +59,7 @@ function showPages(page) {
 // For each page, what to point at. What is not on the screen at the moment is left out.
 const GUIDE = {
   start: [["#tryNow", "guideTry"], ["#tourNext", "guideTour"], ["#languages", "guideLanguage"]],
-  patient: [["#askHere .mic", "guideMic"], ["#askHere .typing", "guideType"], ["#speaks", "guideVoice"]],
+  patient: [["[data-step=say] #askHere .mic", "guideMic"], ["[data-step=say] #askHere .typing", "guideType"], ["#speaks", "guideVoice"]],
   doctor: [["#cards .question", "guideQuestion"], ["#cards .about", "guidePapers"], ["#cards .speakIt", "guideSpeak"], ["#cards .busyOne", "guideBusy"]],
   clinic: [["#add", "guideAdd"], ["#patients .person", "guidePerson"]],
 };
@@ -72,11 +72,15 @@ function startGuide(page) {
   open.dataset.t = "guideOpen";
   document.querySelector("main").after(open);
   fillWords();
-  if (seen(page)) return;
+  // It is there only while there is something to show, in a language the box knows.
+  const check = () => { open.hidden = PATIENTS_ONLY.has(helper) || !GUIDE[page].some(([place]) => visible(place)); };
+  check();
+  setInterval(check, 500);
+  if (page === "start" || seen(page)) return;  // the front page has its own steps with arrows, and the box would cover them
   // Once the page has its first news and its letters.
   let tries = 0;
   const wait = setInterval(() => {
-    if (GUIDE[page].some(([place]) => visible(place)) && !document.querySelector(".opening")) { clearInterval(wait); setTimeout(() => openGuide(page, false), 700); }
+    if (!open.hidden && !document.querySelector(".opening")) { clearInterval(wait); setTimeout(() => openGuide(page, false), 700); }
     else if (++tries > 40) clearInterval(wait);
   }, 250);
 }

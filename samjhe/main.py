@@ -12,6 +12,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
+from starlette.exceptions import HTTPException as NoSuchPage
 
 from . import alerts, clinic, config, handover, listening, mail, questions, relay, take_home, team, voice
 from .check import check, only_spoken_times
@@ -86,6 +87,14 @@ async def bad_input(request: Request, error: RequestValidationError):
 async def plain_problem(request: Request, error: HTTPException):
     code, message = error.detail if isinstance(error.detail, tuple) else ("", error.detail)
     return JSONResponse({"error": message, "code": code}, status_code=error.status_code)
+
+
+@app.exception_handler(NoSuchPage)
+async def no_such_page(request: Request, error: NoSuchPage):
+    """An address nobody made. Only people who look at a page get a page back."""
+    if error.status_code == 404 and request.method == "GET" and not request.url.path.startswith(("/api/", "/static/")):
+        return FileResponse(STATIC / "missing.html", status_code=404)
+    return JSONResponse({"error": error.detail, "code": ""}, status_code=error.status_code, headers=error.headers)
 
 
 @app.get("/")

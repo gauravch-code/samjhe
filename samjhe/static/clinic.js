@@ -164,12 +164,13 @@ function startAgain() {
 }
 
 /* ---------- One patient ---------- */
+const called = (person) => inDemo(person.name, clinic.practice);
 function drawOne() {
   const patient = shown();
   if (!patient) return;
-  $("oneName").textContent = now.fresh ? t("clinicReady", patient.name) : patient.name;
+  $("oneName").textContent = now.fresh ? t("clinicReady", patient.name) : called(patient);
   $("oneNew").hidden = !now.fresh;
-  $("oneNote").textContent = patient.note;
+  $("oneNote").textContent = inDemo(patient.note, clinic.practice);
   $("onePapers").textContent = [t("clinicReports", patient.reports.length), t("clinicDays", patient.days_left)].join(", ");
   $("oneOpen").href = askLink(patient);
   $("oneExplain").href = `${location.origin}/#to=${patient.link}`;
@@ -248,13 +249,13 @@ function drawPatients() {
   $("knownNone").textContent = found.length ? "" : looked ? t("clinicNobody", $("find").value.trim()) : t("clinicNone");
   $("patients").replaceChildren(...fewer(found, listed, $("morePatients")).map((patient) => {
     const li = make("li"), row = button("", "person", () => go({ view: "one", id: patient.id }));
-    row.append(make("b", patient.name), make("span", patient.note || t("clinicReports", patient.reports.length)));
+    row.append(make("b", called(patient)), make("span", inDemo(patient.note, clinic.practice) || t("clinicReports", patient.reports.length)));
     li.append(row);
     return li;
   }));
 }
 function sure(patient) {
-  $("sureTitle").textContent = t("clinicSure", patient.name);
+  $("sureTitle").textContent = t("clinicSure", called(patient));
   $("sureNo").onclick = () => $("sure").close();
   $("sureYes").onclick = async () => {
     $("sure").close();
@@ -266,7 +267,7 @@ function sure(patient) {
       if (now.view === "one") { if (framed) show({ view: "home" }); else history.back(); }
     } catch (error) { $("knownError").textContent = explainFailure(error); }
   };
-  $("sure").showModal();
+  openBox($("sure"));
   $("sureNo").focus();
 }
 
@@ -284,7 +285,11 @@ async function lookForCalls() {
   clearTimeout(callTimer);
   callTimer = setTimeout(lookForCalls, window === window.top ? 8000 : 2000);  // visitors who try both sides should not wait
 }
+let toCall = null;  // the names on the list, once it is known
+function hasToCall(name) { return toCall && toCall.includes(name); }  // for the page that shows both sides
+function atHome() { return now.view === "home"; }
 function drawCalls(calls) {
+  toCall = calls.map((call) => call.name);
   const seen = JSON.stringify([helper, calls]);
   if (seen === callsSeen) return;
   callsSeen = seen;
@@ -293,13 +298,13 @@ function drawCalls(calls) {
   $("callsDone").textContent = "";
   $("callList").replaceChildren(...calls.map((call) => {
     const li = make("li"), row = make("div", "", "actions"), told = () => { $("callsDone").textContent = t("callPractice"); };
-    if (call.phone || clinic.practice) row.append(callButton(call.phone, t("clinicCall", call.phone || call.name), "solid", clinic.practice, told));
+    if (call.phone || clinic.practice) row.append(callButton(call.phone, t("clinicCall", call.phone || called(call)), "solid", clinic.practice, told));
     else row.append(make("p", t("clinicNoNumber"), "fine"));
     row.append(button(t("clinicCalled"), "second", async () => {
       try { await post("/api/clinic/called", json({ clinic: pass, question: call.question })); lookForCalls(); }
       catch (error) { $("callsDone").textContent = explainFailure(error); }
     }));
-    li.append(make("b", call.name), make("p", t("clinicCallWhy", ago(call.minutes))), row);
+    li.append(make("b", called(call)), make("p", t("clinicCallWhy", ago(call.minutes))), row);
     return li;
   }));
 }
@@ -316,7 +321,7 @@ const alerts = alertsFor("clinic", pass, { ask: "alertsAsk", why: "clinicAlertsW
 if (canAlert) navigator.serviceWorker.addEventListener("message", () => { lookForCalls(); scrollTo({ top: 0 }); });
 // A real clinic has two things to set up once. Until then, one line on the first screen says so.
 function drawSetup() { $("setup").hidden = clinic.practice || (hasNumber && (!canAlert || kept("alerts-clinic") === pass)); }
-$("setup").onclick = $("openSettings").onclick = () => $("settings").showModal();
+$("setup").onclick = $("openSettings").onclick = () => openBox($("settings"));
 $("settingsClose").onclick = () => $("settings").close();
 $("settings").onclose = drawSetup;
 

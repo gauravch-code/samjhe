@@ -101,7 +101,7 @@ if (plan) {
     label.append(name, input);
     return label;
   }));
-} else $("homeWork").hidden = true;
+} else { $("homeWork").hidden = true; $("homeBack").hidden = false; }
 setLanguage(plan && OFFERED.includes(plan.reads) ? plan.reads : firstLanguage());
 if (plan) setVoice(OFFERED.includes(plan.language) ? plan.language : reads);
 if (plan?.doctor) {

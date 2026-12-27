@@ -532,11 +532,15 @@ setHelper(firstLanguage());
 if (!location.hash.startsWith("#to=")) showPages($("explain").hidden ? "start" : "explain");
 if (location.hash === "#flow") $("flow").scrollIntoView();
 findDoctor();
+addEventListener("load", () => setTimeout(() => { history.scrollRestoration = "auto"; }));
 addEventListener("hashchange", () => {
   if (location.hash.startsWith("#to=")) return location.reload();
   const wasHere = !$("hello").hidden;
   chooseStart();
   if ($("start").hidden) return;
-  if (wasHere !== !$("hello").hidden) return location.reload();  // the menu and the box belong to one of the two
+  if (wasHere !== !$("hello").hidden) {  // the menu and the box belong to one of the two
+    history.scrollRestoration = "manual";  // or the new page would open as far down as the old one was
+    return location.reload();
+  }
   if (location.hash === "#flow") $("flow").scrollIntoView();
 });
