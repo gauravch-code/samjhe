@@ -29,6 +29,12 @@ DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
 MAIL_KEY = os.getenv("BREVO_API_KEY", "").strip()
 MAIL_FROM = os.getenv("MAIL_FROM", "").strip()
 
+# The voice helper that asks what a doctor needs to know: "organisation/workspace/agent", from Sarvam Voice Agents.
+# Voice Agents has a key of its own. Without both, the page does not offer the helper. prompts/helper.md holds its instructions.
+_agent = tuple(part.strip() for part in os.getenv("VOICE_AGENT", "").split("/"))
+VOICE_AGENT = _agent if len(_agent) == 3 and all(_agent) else ()
+VOICE_AGENT_KEY = os.getenv("VOICE_AGENT_KEY", "").strip()
+
 # Limits for a site that anyone can open, in rupees. 0 means no limit.
 DAILY_LIMIT = float(os.getenv("DAILY_LIMIT_RUPEES", "").strip() or 0)
 VISITOR_LIMIT = float(os.getenv("VISITOR_LIMIT_RUPEES", "").strip() or 0)  # for one hour

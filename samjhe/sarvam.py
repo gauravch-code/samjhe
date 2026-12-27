@@ -15,8 +15,9 @@ from pydantic import BaseModel, ValidationError
 from . import config, names
 from .aloud import aloud
 from .changes import differs, lost_yes_or_no, misspoken
-from .check import numbers_said, times_said
-from .languages import Language, Voice
+from .check import _plain, every_number, numbers_said, times_said
+from .known import in_english_words
+from .languages import VOICES, Language, Voice
 from .limits import Limits
 from .models import Food, Heard, Part, Slot, Unit
 from .prescription import Draft, Found, clean, make_drafts
@@ -24,6 +25,7 @@ from .typed import mended
 
 BASE_URL = "https://api.sarvam.ai"
 MAX_SPEECH_CHARS = 500
+MAX_STORY = 600  # as long as a typed question may be
 CHECKED_CHARS = 180  # about 20 seconds, because Sarvam listens to at most 30
 
 # List prices in rupees, December 2026.
@@ -141,6 +143,7 @@ _FOUND = _object(
 PAGE_SCHEMA = _object({"medicines": {"type": "array", "items": _FOUND}})
 
 
+STORY_SCHEMA = _object({"quotes": {"type": "array", "items": {"type": "string"}}, "message": {"type": "string"}, "urgent": {"type": "boolean"}})
 PASS_ON_SCHEMA = _object({"english": {"type": "string"}, "answer": {"type": "string"}})
 # The name each language has in the prompt, and its letters.
 SCRIPTS = {
@@ -154,6 +157,7 @@ SCRIPTS = {
     Language.KANNADA: ("Kannada", "\u0c80-\u0cff"),
     Language.MALAYALAM: ("Malayalam", "\u0d00-\u0d7f"),
     Language.PUNJABI: ("Punjabi", "\u0a00-\u0a7f"),
+    Language.ODIA: ("Odia", "\u0b00-\u0b7f"),
 }
 # Hindi and Marathi have the same letters. These small words tell them apart.
 SAME_LETTERS = {
@@ -242,6 +246,12 @@ def alike(text: str, heard: str) -> float:
 class PassedOn(BaseModel):
     english: str
     answer: str
+
+
+class Story(BaseModel):
+    quotes: list[str]
+    message: str
+    urgent: bool
 
 
 class Page(BaseModel):
@@ -347,8 +357,8 @@ class Sarvam:
     async def _for_voice(self, text: str, voice: Voice) -> str:
         """A doctor's answer as the voice should read it. The screen keeps the names as they are on the packet.
 
-        In nine languages, five medicine names in English letters were understood 33 times out of 45, and
-        43 times in the language's own letters. "ibuprofen" was wrong in every one.
+        In ten languages, five medicine names in English letters were understood 37 times out of 50, and
+        48 times in the language's own letters. "ibuprofen" was wrong in every one.
         """
         said = aloud(text, voice)
         if voice.code == "en-IN":
@@ -397,7 +407,7 @@ class Sarvam:
         """
 
         async def sure(piece: str) -> list[str]:
-            if not misspoken(piece, "", voice.code[:2]):
+            if not misspoken(piece, "", voice.language):
                 return await self._say(voice, piece)  # it has nothing of that kind
             for pace in (0.9, 0.85):
                 clips = await self._say(voice, piece, pace)
@@ -407,7 +417,7 @@ class Sarvam:
                 except SarvamError as error:
                     print(f"[sarvam] the voice could not be checked: {error.code}")
                     return clips  # the voice itself is fine as far as we know, and the text is on the screen too
-                if not misspoken(piece, heard, voice.code[:2]):
+                if not misspoken(piece, heard, voice.language):
                     return clips
             raise SarvamError("garbled", "The voice did not say a number or a time clearly, so it was stopped. Please call the clinic.")
 
@@ -435,7 +445,7 @@ class Sarvam:
             for _ in range(2):
                 sound = await self._say_like(voice, piece, sample)
                 heard = await self.listen(voice, sound, "answer.mp3", "audio/mpeg", len(sound) / SOUND_BYTES)
-                if not misspoken(piece, heard, voice.code[:2]) and alike(piece, heard) >= ALIKE:
+                if not misspoken(piece, heard, voice.language) and alike(piece, heard) >= ALIKE:
                     return base64.b64encode(sound).decode()
             raise SarvamError("garbled", "Your voice did not come out clearly. Please try again.")
 
@@ -565,6 +575,33 @@ class Sarvam:
             return second_best[1]  # whoever shows it says that something may be missing
         raise SarvamError("translate", "That could not be translated. Please say it another way.")
 
+    async def story(self, talk: list[dict], language: Language) -> tuple[str, bool]:
+        """One message to the doctor out of a conversation with the voice helper, and whether it sounds urgent.
+
+        The model must name the patient's own words for it. If it cannot, or if a number is new, or if the model
+        cannot be reached, the patient's words are used as they are: less tidy, but nothing is made up.
+        In a test with seven conversations, sarvam-105b often gave back an empty form. gemma4 never did.
+        """
+        told = " ".join(line["words"] for line in talk if line["who"] == "patient")
+        words = json.dumps({"write_in": SCRIPTS[language][0], "conversation": talk}, ensure_ascii=False)
+        try:
+            found = await self._ask("story.md", words, STORY_SCHEMA, Story, "writing down", model=config.CHECK_MODEL)
+        except SarvamError as error:
+            print(f"[sarvam] the message could not be written: {error.code}")
+            return told[:MAX_STORY], False
+        message = found.message.strip()
+        if not message:
+            return "", found.urgent
+        both = " ".join(line["words"] for line in talk)
+        # In any order: "I want to ask if I can take it" is often quoted as "can I take it?".
+        said = set(_plain(told).split())
+        real = bool(found.quotes) and all(set(_plain(quote).split()) <= said for quote in found.quotes)
+        new = every_number(in_english_words(message, language)) - every_number(in_english_words(both, language)) - {1.0}
+        if not real or new or len(message) > MAX_STORY:
+            print(f"[sarvam] the message was not used: {'words' if not real else 'numbers' if new else 'length'}")
+            message = told[:MAX_STORY]
+        return message, found.urgent
+
     async def pass_back(self, answer: str, source: Language, target: Language) -> tuple[str, bool]:
         """Translate an answer back for the doctor with a second model, which never saw what the doctor said.
 
@@ -636,7 +673,7 @@ class Sarvam:
                 language, enough = speaks, 0
             if sure["words"].get(language, 0) < enough or language not in SCRIPTS or language == Language.ENGLISH:
                 return typed
-            code = f"{language}-IN"
+            code = VOICES[language].code
             written = await _soon(self._transliterate(typed, "en-IN", code, "their own script"))
         except SarvamError as error:
             print(f"[sarvam] typed words were left in English letters: {error.code}")

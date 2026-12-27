@@ -49,6 +49,7 @@ class Question(BaseModel):
     language: Language
     said: str  # as they said or typed it
     written: str = ""  # the same in its own script, if they typed Telugu or Hindi in English letters
+    talked: bool = False  # the voice helper asked for the details, and the patient checked the text
     made: float = Field(default_factory=time.time)
     ends: float = 0  # it leaves together with the patient's papers
     state: str = "waiting"  # then answered, said_back, understood

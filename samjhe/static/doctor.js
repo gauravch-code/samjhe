@@ -88,7 +88,7 @@ const needsMe = (q) => q.unseen || (!q.by && (q.state === "waiting" || q.state =
 // Every other question is one line, with its first words and how far it is.
 function drawRow(card) {
   const q = card.q, name = make("b", called(q)), about = make("span", "", "about"), when = make("span", ago(q.minutes), "ago"), words = make("span", q.shown || q.said, "start");
-  const state = q.unseen ? t("unseenRow") : q.by ? t("docBy", nameInside(q.by)) : { waiting: "", said_back: `${t("docUnderstood")}: ${q.back_shown || q.back}`, answered: t("docSentWaiting"), understood: t("docDone") }[q.state];
+  const state = q.unseen ? t("unseenRow") : q.by && q.state === "waiting" ? t("docBy", nameInside(q.by)) : { waiting: "", said_back: `${t("docUnderstood")}: ${q.back_shown || q.back}`, answered: t("docSentWaiting"), understood: t("docDone") }[q.state];
   const b = button("", "row", () => { if (talking) return; opened = picked = q.id; drawCards(); card.el.focus({ preventScroll: true }); card.el.scrollIntoView({ block: "nearest" }); });
   words.lang = q.shown ? helper : q.language;
   about.append(name, when);
@@ -114,6 +114,7 @@ function drawCard(card) {
   if (q.translating && !q.shown) asks.push(make("p", t("docWorking"), "note"));
   else if (!q.shown) asks.push(make("p", t("docUntranslated"), "error"));
   else if (q.said !== q.shown) asks.push(said(t("docWords", inWords(q.language)), q.said, q.language));
+  if (q.talked) asks.push(make("p", t("docTalked"), "fine"));
   if (q.said_unsure) asks.push(make("p", t("docUnsure"), "error"));
   else if (q.said_differs) asks.push(make("p", t("docLost"), "error"));
   const understood = q.back ? [said(t("docUnderstood"), q.back_shown || q.back, q.back_shown ? helper : q.language, "strong")] : [];

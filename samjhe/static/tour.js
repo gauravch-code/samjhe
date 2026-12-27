@@ -1,4 +1,4 @@
-// Front page only: the way of one question in six steps, the ten languages, and what happens when a doctor is busy.
+// Front page only: the way of one question in six steps, the eleven languages, and what happens when a doctor is busy.
 // Nothing here is needed to use the app.
 "use strict";
 const { hush, fillFront, chooseStart } = (() => {
@@ -101,7 +101,7 @@ const marked = () => {
 demoVoice.onplaying = demoVoice.onpause = demoVoice.onerror = marked;
 demoVoice.onended = () => { marked(); if (clips.length) playNext(); };
 
-/* ---------- The ten languages ---------- */
+/* ---------- The eleven languages ---------- */
 // The recordings are of this one question in each language.
 const example = (code) => WORDS[code].demo && !WORDS[code].byMachine ? WORDS[code].demo[0] : WORDS[code].askExample;
 function drawTongues() {

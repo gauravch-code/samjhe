@@ -160,11 +160,26 @@ def _turned(one: list, two: list) -> bool:
     return one != two and len(set(one)) > 1 and sorted(one) == sorted(two)
 
 
+# "2 tablets at noon" once came back in Odia as "2 times a day". The number is the same, so it needs a look of its own.
+HOW_OFTEN = re.compile(r"(?<![\d.])(?:[2-9]|1\d) ?(?:times?\b|बार|दफ़ा|दफा|సార్లు|முறை|தடவை|வேளை)")
+OFTEN_IN_ENGLISH = re.compile(r"\b(?:times?|twice|thrice|once|doses?)\b", re.IGNORECASE)
+
+
+def _became_how_often(said: str, answer: str, said_in: str, answer_in: str) -> bool:
+    """Only against English, where every way of saying it is known. "দুবার" is one word that only counts as a number."""
+    if (said_in == "en") == (answer_in == "en"):
+        return False
+    english, other = (said, answer) if said_in == "en" else (answer, said)
+    return bool(HOW_OFTEN.search(_plainer(in_english_words(other, answer_in if said_in == "en" else said_in)))) and not OFTEN_IN_ENGLISH.search(english)
+
+
 def differs(said: str, answer: str, said_in: str = "", answer_in: str = "") -> bool:
     """True if a number, a time of day or a "before" or "after" may have changed on the way.
 
     "One" is left out, because "a tablet" and "one tablet" mean the same.
     """
+    if _became_how_often(said, answer, said_in, answer_in):
+        return True
     said, answer = _plainer(in_english_words(said, said_in, answer)), _plainer(in_english_words(answer, answer_in, said))
     if every_number(said) - {1.0} != every_number(answer) - {1.0}:
         return True

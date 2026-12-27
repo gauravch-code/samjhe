@@ -69,6 +69,7 @@ function drawAsk(words = "") {
     body.push(...speakOrType((fields) => askSend("/api/ask", { to: doctor.to, language: patient, medicines: JSON.stringify(askAbout()), ...fields }), words));
     // On the page with both sides this button comes first: visitors there try the site, they have no question.
     if (doctor.practice && !words) body[framed ? "unshift" : "push"](example("askUseExample", "askExample", patient));
+    if (askInline && !words) body.push(...helperOffer());
     note(p("askUrgent"), "urgent");
     body.push(...calls(false));
     note(p("askKept"));
@@ -257,7 +258,7 @@ async function askSend(url, fields) {
     if (error.code === "gone") return askLost(error);
     if (!error.code) unsure ??= known;
     for (const el of held) el.disabled = false;
-    status.textContent = p("askPress");
+    status.textContent = row.classList.contains("told") ? "" : p("askPress");
     $("askError").textContent = explainFailure(error);
     bring($("askError"));
   }

@@ -2,7 +2,7 @@
 
 **Ask your own doctor from home, by voice, in your language. The doctor then finds out whether you understood the answer.**
 
-**Patients can ask and listen in ten languages: Hindi, Telugu, Tamil, Bengali, Marathi, Gujarati, Kannada, Malayalam, Punjabi and English.** To try them, open the [demo](https://samjhe.onrender.com/try) and pick a language on the patient's screen. The [front page](https://samjhe.onrender.com) plays the same question in all ten. [How each one was checked](#languages).
+**Patients can ask and listen in ten Indian languages: Hindi, Telugu, Tamil, Bengali, Marathi, Gujarati, Kannada, Malayalam, Punjabi and Odia. English works too.** To try them, open the [demo](https://samjhe.onrender.com/try) and pick a language on the patient's screen. The [front page](https://samjhe.onrender.com) plays the same question in all eleven. [How each one was checked](#languages).
 
 "Samjhe?" is Hindi for "Understood?". Built for the Sarvam Year-End Hackathon, Dec 25 to 30, 2026 (India time).
 
@@ -57,6 +57,7 @@ flowchart TB
 | Product | What it does | Why that one |
 | --- | --- | --- |
 | Saaras | Writes down what the patient says, and listens to the AI voice before she does | Her exact words matter, so nothing may tidy them |
+| Voice Agents | The helper: asks the patient, by voice, what the doctor will want to know | "My knees hurt" is not enough for a doctor to answer. Asking back one question at a time needs a real conversation, not a form |
 | Dictate | Writes down what the doctor says | It gets the medicine names from this patient's papers, so "Metola 25" becomes "Metolar 25". The doctor sees what was changed |
 | Sarvam 105B | Translates questions and answers, and reads out what a patient said | Told to write the plain meaning first, it kept meanings that the translation models changed |
 | Token Factory (Gemma 4) | Translates the answer back for the doctor | It never sees what the doctor said. A model that checks its own work can make the same mistake twice |
@@ -67,6 +68,16 @@ flowchart TB
 | Document AI | Reads a prescription, and the medicine names on the clinic's papers | Nobody has to type them |
 
 If Dictate, the second model or the doctor's voice cannot be reached, Saaras, Sarvam 105B or the usual voice takes over, and the answer still arrives.
+
+### The voice helper
+
+A patient writes "my knees hurt, can I take a painkiller?". The doctor has to ask back: since when, is it getting worse, what did you take already? Each of those can cost a day. So a patient who is not sure what to say can talk to a helper first. Nobody has to: the big button for asking directly stays above it.
+
+- **It asks what fits the question.** Pain or something new: since when, better or worse, what else, what was taken. A tablet taken twice: first, whether they feel different now. "With milk or without?": nothing more. Never more than four questions. [Its instructions](prompts/helper.md).
+- **It never advises.** Asked "what do you think it is?", it says that only the doctor can answer that, and passes the question on.
+- **Danger ends the conversation.** With a heavy chest, or weakness after too many sugar tablets, it stops asking and says to call 112 or go to the nearest hospital. The page then shows 112 as the first button.
+- **The patient sends it, not the helper.** Gemma 4 turns the conversation into one short message. The patient reads or hears it, can change it, and sends it. If a word it quotes was never said, or a number is new, the patient's own words are used instead.
+- **What it cannot do yet.** It is only in the demo, with made-up patients. We tried it in all eleven languages with an AI voice as the patient, and not yet with real patients. Sarvam keeps the recording for one day, which is the shortest it allows. The page says so before the patient begins. It costs ₹3.50 for each minute that begins and ends after three.
 
 ### The doctor's own voice
 
@@ -201,23 +212,23 @@ The person holding the phone and the patient can use different languages. A nurs
 
 | Who | Languages |
 | --- | --- |
-| Patients who ask their doctor | Hindi, Telugu, Tamil, Bengali, Marathi, Gujarati, Kannada, Malayalam, Punjabi, English |
+| Patients who ask their doctor | Hindi, Telugu, Tamil, Bengali, Marathi, Gujarati, Kannada, Malayalam, Punjabi, Odia, English |
 | Doctors, clinics, and the page that explains a prescription | Hindi, Telugu, English |
 
-**No person has checked Tamil, Bengali, Marathi, Gujarati, Kannada, Malayalam and Punjabi yet.** The patient's page says so, in that language. Nobody in this project reads them, so machines checked each other:
+**No person has checked Tamil, Bengali, Marathi, Gujarati, Kannada, Malayalam, Punjabi and Odia yet.** The patient's page says so, in that language. Nobody in this project reads them, so machines checked each other:
 
 1. Gemma 4 wrote the lines, except in Tamil. GLM 5.3 and DeepSeek V4.1, which had not seen the English, each translated them back and named what had changed. Sarvam 105B looked for sentences that sound wrong.
-2. To see whether that works at all, we hid mistakes in the lines, such as "before food" for "after food". Both found all 70 in these seven languages. In Hindi and Telugu, which we could compare, they found 28 of 28, and wrongly objected to 3 and 4 of 54 good lines.
-3. They objected together to 14 of about 1,040 real lines. Those were rewritten and checked again.
+2. To see whether that works at all, we hid mistakes in the lines, such as "before food" for "after food". Both found all 80 in these eight languages. In Hindi and Telugu, which we could compare, they found 28 of 28, and wrongly objected to 3 and 4 of 54 good lines.
+3. They objected together to 17 of about 1,200 real lines. Those were rewritten and checked again.
 4. The word lists for numbers, times, "before" and "after" were written separately, because a mistake there would switch off a safety check.
-5. We sent 14 answers from a doctor through the app's own translation into each language. Four times "afternoon" became "evening". The app noticed each one. It now asks for a second translation when a number or a time differs, and all four came out right.
+5. We sent 14 answers from a doctor through the app's own translation into each language. Four times "afternoon" became "evening". The app noticed each one. It now asks for a second translation when a number or a time differs, and all four came out right. In Odia, "2 tablets in the afternoon" once became "2 times a day". The app missed it, because the number was the same. It now looks for that too, in every language.
 6. In every language we then went the whole way in the running app: a question by voice, the answer in English, the voice, and the patient saying it back. The questions were spoken by an AI voice, so this says little about a real person in a noisy room.
 
-Hindi, Telugu, Tamil and English are blocks in `samjhe/static/words.js`, with a file of spoken sentences each, such as `samjhe/speech_hi.py`. The other six are one file each in `samjhe/patient_languages/`. A test fails if a language is missing a word.
+Hindi, Telugu, Tamil and English are blocks in `samjhe/static/words.js`, with a file of spoken sentences each, such as `samjhe/speech_hi.py`. The other seven are one file each in `samjhe/patient_languages/`. A test fails if a language is missing a word.
 
-One calm voice speaks all ten languages. We compared several by how sharp they sound and by how much Saaras understood.
+One calm voice speaks all eleven languages. We compared several by how sharp they sound and by how much Saaras understood.
 
-The voices read English letters badly, so medicine names are rewritten in the patient's script for the voice. In nine languages, five names were understood 33 times out of 45 in English letters, and 43 times in the patient's. In English letters, "ibuprofen" was wrong in every one. The rewriting makes mistakes: it once turned Metformin into "Metaformal". Each word is therefore turned back into English letters, and used only if its consonants still match. If not, the voice reads the printed name. The screen always shows the printed name.
+The voices read English letters badly, so medicine names are rewritten in the patient's script for the voice. In ten languages, five names were understood 37 times out of 50 in English letters, and 48 times in the patient's. In English letters, "ibuprofen" was wrong in every one. The rewriting makes mistakes: it once turned Metformin into "Metaformal". Each word is therefore turned back into English letters, and used only if its consonants still match. If not, the voice reads the printed name. The screen always shows the printed name.
 
 ## How to run
 
@@ -249,6 +260,8 @@ The storage tests run in memory. To run them on Postgres too, put the address of
 If `render.yaml` changes later, press **Manual sync** on the Blueprint's page. **Manual Deploy** only updates the code: it does not add new settings or the database, and nothing on the site tells you that they are missing. To check, look for `DOCTOR_SECRET` and `DATABASE_URL` under Environment.
 
 Emails to doctors are optional. Make a free account at Brevo, confirm a sender address there, and set `BREVO_API_KEY` and `MAIL_FROM`. The free plan sends 300 a day. Render's free plan blocks ordinary email sending, so the app uses Brevo's web address instead. If the sender is a Gmail address, Brevo replaces it with one of its own, and the first emails can land in spam.
+
+The voice helper is optional too. In Sarvam's Voice Agents, make an agent with the text of `prompts/helper.md`, with the variables `language_name` and `specialty`, and commit it. Put our greeting (`HELPER_HELLO`) into its translations, because those are spoken instead of what the app sends. Then set `VOICE_AGENT` to `organisation/workspace/agent` and `VOICE_AGENT_KEY` to a key from its own Settings: the usual Sarvam key does not work there.
 
 Anyone can open the site, so it has two spending limits: ₹150 a day in total and ₹40 an hour for each visitor. Change them with `DAILY_LIMIT_RUPEES` and `VISITOR_LIMIT_RUPEES`. The amounts are estimates from list prices.
 
@@ -334,7 +347,7 @@ The same question to Prism gave no false alarm on 30 translations that the app i
 - The record is deleted with the patient, after 30 days or when the clinic removes them. A hospital has to keep records for years, so it would need longer storage and backups. Whoever runs the database could also delete rows.
 - A doctor who is also a patient could be offered their own question, without a name on it, if they help other doctors of that specialty.
 - Anyone with a patient's link can read that patient's questions and answers. It does not open their papers. The assistant makes these links, so the assistant could open one too.
-- The privacy page is in Hindi, Telugu, Tamil and English. Patients who read one of the other six languages see it in English. No lawyer has read it, and no fluent reader has checked the Hindi, Telugu and Tamil.
+- The privacy page is in Hindi, Telugu, Tamil and English. Patients who read one of the other seven languages see it in English. No lawyer has read it, and no fluent reader has checked the Hindi, Telugu and Tamil.
 - Uploaded papers are not checked for viruses.
 - The key to the encrypted papers is on the same server that shows them. It protects a stolen copy of the database, not a stolen server.
 - While alerts are on, the private link is kept in that browser, so an alert can open the right page. A patient's page is remembered on their phone after the first question. "Forget me on this phone" removes it.
@@ -349,7 +362,7 @@ The same question to Prism gave no false alarm on 30 translations that the app i
 - The voice check listens for numbers, times, "before" and "after", and not for other words. If Saaras cannot be reached, the answer is played unchecked.
 - Telugu and Hindi typed in English letters are often unclear. "vellanu" may be "I went" or "I will not go", so the doctor is always warned about such words. Speaking works better, and is the big button.
 - Only common shorthand is written out: OD, BD, TDS, QID, HS, SOS, "1-0-1" and "x 3 days".
-- No doctor and no fluent Hindi reader has checked the translations. In seven of the ten languages no person has checked anything, see [Languages](#languages).
+- No doctor and no fluent Hindi reader has checked the translations. In eight of the eleven languages no person has checked anything, see [Languages](#languages).
 - Real translations into the newer languages were tried on 14 answers each. The checks for numbers and times were corrected on those same answers, so new false warnings may turn up.
 - Checked medicine words are kept in memory until the server restarts, without any link to a patient.
 - On Android, a link cannot set when the alert sounds, so the page asks the person to set it. Some other calendar apps ignore the alarm in a calendar file. On one real iPhone, reminders, sharing the voice note, opening the camera and the front page all worked. Android has not been tested on a real phone yet.
@@ -364,5 +377,5 @@ The same question to Prism gave no false alarm on 30 translations that the app i
 - It never gives medical advice. It only repeats instructions a helper has confirmed, and answers a doctor has checked and sent.
 - An unclear answer is never counted as correct.
 - A demo doctor is never shown as a real one. Every screen calls them "Demo doctor". The voice does not, so that a demo sounds like real use.
-- When medicines are explained, photos, audio and text are not saved by this app. A clinic's patients, papers and questions are, encrypted, for 30 days at most. Recordings of questions and answers are never saved. Only a doctor who wants to answer in their own voice leaves a sample of up to 15 seconds. It is kept encrypted for a year at most, and sent to Sarvam with each answer that is read in that voice. Speech, questions and prescription photos to be read go to Sarvam AI, whose own retention rules apply. So do papers added by a clinic, to find the medicine names.
+- When medicines are explained, photos, audio and text are not saved by this app. A clinic's patients, papers and questions are, encrypted, for 30 days at most. Recordings of questions and answers are never saved. Only a doctor who wants to answer in their own voice leaves a sample of up to 15 seconds. It is kept encrypted for a year at most, and sent to Sarvam with each answer that is read in that voice. Speech, questions and prescription photos to be read go to Sarvam AI, whose own retention rules apply. For the voice helper that is one day. So do papers added by a clinic, to find the medicine names.
 - Voices are AI-generated.

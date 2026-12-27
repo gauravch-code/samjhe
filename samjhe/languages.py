@@ -22,6 +22,7 @@ class Language(StrEnum):
     KANNADA = "kn"
     MALAYALAM = "ml"
     PUNJABI = "pa"
+    ODIA = "or"
 
 
 @dataclass(frozen=True)
@@ -32,6 +33,11 @@ class Voice:
     speaker: str = config.TTS_SPEAKER
     # Units as words. A voice that has them also gets medicine names in its own script.
     units: dict[str, str] = field(default_factory=dict)
+
+    @property
+    def language(self) -> str:
+        """The language in this app, which for Odia is not the start of Sarvam's code."""
+        return next(language for language, voice in VOICES.items() if voice.code == self.code)
 
 
 TELUGU_UNITS = {"mg": "మిల్లీగ్రాములు", "mcg": "మైక్రోగ్రాములు", "ml": "మిల్లీలీటర్లు"}
@@ -46,8 +52,9 @@ VOICES = {
 
 # In these, a patient can ask their doctor and hear the answer. Doctors, clinics and the page for prescriptions
 # stay in the languages above.
-FOR_PATIENTS = (Language.BENGALI, Language.MARATHI, Language.GUJARATI, Language.KANNADA, Language.MALAYALAM, Language.PUNJABI)
-VOICES |= {one: Voice(f"{one}-IN", Spoken(one)) for one in FOR_PATIENTS}
+FOR_PATIENTS = (Language.BENGALI, Language.MARATHI, Language.GUJARATI, Language.KANNADA, Language.MALAYALAM, Language.PUNJABI, Language.ODIA)
+SARVAM_CODES = {Language.ODIA: "od-IN"}  # browsers and the standard say "or"
+VOICES |= {one: Voice(SARVAM_CODES.get(one, f"{one}-IN"), Spoken(one)) for one in FOR_PATIENTS}
 
 
 def _everywhere(language: Language) -> Language:

@@ -151,7 +151,7 @@ function choice(code, chosen, act) {
   return b;
 }
 
-// Ten languages as buttons would fill the screen of a phone, so here they are one list to choose from.
+// Eleven languages as buttons would fill the screen of a phone, so here they are one list to choose from.
 function languageList(codes, chosen, act, named = (code) => WORDS[code].language) {
   const list = make("select", "", "languageList");
   for (const code of codes) {

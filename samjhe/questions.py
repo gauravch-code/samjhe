@@ -14,7 +14,7 @@ from typing import Annotated
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field, TypeAdapter, ValidationError
 
-from . import mail, passes, relay, voice
+from . import helper, mail, passes, relay, voice
 from .alerts import alert
 from .aloud import written_out
 from .asked import GONE, Answer, Question, changing, every, find, locks, save, unfinished
@@ -220,6 +220,7 @@ async def inbox(request: Request, opened: Opened):
             "medicines": question.medicines,
             "language": question.language,
             "said": question.said,
+            "talked": question.talked,
             "shown": question.shown.get(language, ""),
             "translating": question.id in unready,
             "said_differs": _lost(question.written or question.said, question.shown.get(language, ""), question.language, language),
@@ -469,7 +470,7 @@ async def which_doctor(request: Request, to: To):
     who, patient = await _asking(request, to.to)
     mine = [_seen(q, who) for q in await every(request, who, patient.id)]
     phone = (await relay.settings(request, who)).phone
-    return {**who.about(), "patient": patient.name, "language": patient.language, "phone": phone, "questions": mine}
+    return {**who.about(), "patient": patient.name, "language": patient.language, "phone": phone, "helper": helper.offered(who), "questions": mine}
 
 
 @router.post("/api/ask")
@@ -481,6 +482,7 @@ async def ask(
     seconds: Annotated[float, Form(ge=0, le=60)] = 10,
     text: Annotated[str, Form(max_length=MAX_TEXT)] = "",
     audio: Annotated[UploadFile | None, File()] = None,
+    talked: Annotated[bool, Form()] = False,
 ):
     who, patient = await _asking(request, to)
     try:
@@ -499,7 +501,7 @@ async def ask(
     who, patient = await _asking(request, to)  # hearing them took a while, and the clinic may have changed something
     question = Question(
         patient=patient.id, medicines=taking, language=language, said=said, written=written,
-        shared=patient.share, specialty=who.specialty, ends=ends,
+        shared=patient.share, specialty=who.specialty, ends=ends, talked=talked,
     )  # fmt: skip
     question.note("asked", text=said, language=language)
     await save(request, who, question)

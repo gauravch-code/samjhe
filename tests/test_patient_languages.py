@@ -21,6 +21,7 @@ SAID = {
     "kn": ("ಬೇಡ, ರಾತ್ರಿ ಊಟದ ನಂತರ 1 ಮಾತ್ರೆ 5 ದಿನ ತೆಗೆದುಕೊಳ್ಳಿ. ಮೂರು ದಿನಗಳ ನಂತರ ಬನ್ನಿ.", "ಊಟದ ನಂತರ", "ಊಟದ ಮೊದಲು"),
     "ml": ("വേണ്ട, രാത്രി ഭക്ഷണത്തിനുശേഷം 1 ഗുളിക 5 ദിവസം കഴിക്കുക. മൂന്ന് ദിവസത്തിന് ശേഷം വരിക.", "ഭക്ഷണത്തിനുശേഷം", "ഭക്ഷണത്തിനുമുമ്പ്"),
     "pa": ("ਨਹੀਂ, ਰਾਤ ਨੂੰ ਖਾਣੇ ਤੋਂ ਬਾਅਦ 1 ਗੋਲੀ 5 ਦਿਨ ਲਓ। ਤਿੰਨ ਦਿਨਾਂ ਬਾਅਦ ਆਓ।", "ਖਾਣੇ ਤੋਂ ਬਾਅਦ", "ਖਾਣੇ ਤੋਂ ਪਹਿਲਾਂ"),
+    "or": ("ନା, ରାତିରେ ଖାଇବା ପରେ 1ଟି ଟାବଲେଟ୍ 5 ଦିନ ଖାଆନ୍ତୁ। ତିନି ଦିନ ପରେ ଆସନ୍ତୁ।", "ଖାଇବା ପରେ", "ଖାଇବା ପୂର୍ବରୁ"),
 }
 # Real translations by Sarvam of "Take 2 paracetamol in the afternoon and 1 at night". These said evening.
 EVENING = {
@@ -66,7 +67,7 @@ def test_the_voice_is_stopped_if_it_says_before_instead_of_after(code):
 def test_halves_are_said_in_words(code):
     """The voice leaves out "½" without a sound."""
     voice = VOICES[Language(code)]
-    tablet = {"bn": "ট্যাবলেট", "mr": "गोळी", "gu": "ગોળી", "kn": "ಮಾತ್ರೆ", "ml": "ഗുളിക", "pa": "ਗੋਲੀ"}[code]
+    tablet = {"bn": "ট্যাবলেট", "mr": "गोळी", "gu": "ગોળી", "kn": "ಮಾತ್ರೆ", "ml": "ഗുളിക", "pa": "ਗੋਲੀ", "or": "ଟାବଲେଟ୍"}[code]
     said = aloud(", ".join(f"{size} {tablet}" for size in ("½", "1.5", "2.5", "3.5")), voice)
     assert not re.search(r"[\d½]", said), said
     assert aloud("101.5", voice) == "101.5"  # a fever is read as it is written
@@ -95,6 +96,29 @@ def test_hindi_is_not_taken_for_marathi():
     assert not already_in(hindi, Language.MARATHI, Language.HINDI)
     assert not already_in(marathi, Language.HINDI, Language.MARATHI)
     assert already_in(hindi, Language.HINDI, Language.HINDI) and already_in(marathi, Language.MARATHI, Language.MARATHI)
+
+
+@pytest.mark.parametrize(
+    "code, wrong, right",
+    [
+        ("or", "ଦିନକୁ 2 ଥର 500 mg paracetamol tablet ଖାଆନ୍ତୁ।", "500 mg paracetamol ର 2 ଟି tablet ଖାଆନ୍ତୁ।"),  # Sarvam really wrote the first
+        ("hi", "दिन में 2 बार paracetamol 500 mg लीजिए।", "paracetamol 500 mg की 2 गोलियाँ लीजिए।"),
+        ("te", "రోజుకు 2 సార్లు paracetamol 500 mg వేసుకోండి.", "paracetamol 500 mg 2 మాత్రలు వేసుకోండి."),
+        ("mr", "दिवसातून 2 वेळा paracetamol 500 mg घ्या.", "paracetamol 500 mg च्या 2 गोळ्या घ्या."),
+    ],
+)
+def test_two_tablets_are_not_two_times(code, wrong, right):
+    tablets, times = "Take 2 paracetamol 500 mg tablets.", "Take paracetamol 500 mg 2 times a day."
+    assert differs(tablets, wrong, "en", code) and differs(wrong, tablets, code, "en")
+    assert not differs(tablets, right, "en", code) and not differs(times, wrong, "en", code)
+    assert not differs("Take paracetamol 500 mg twice a day.", wrong, "en", code)
+
+
+def test_odia_has_another_code_at_sarvam():
+    """Browsers say "or" and Sarvam says "od". The check of the voice looks for the words of "or"."""
+    voice = VOICES[Language.ODIA]
+    assert voice.code == "od-IN" and voice.language == "or"
+    assert all(voice.language == language for language, voice in VOICES.items())
 
 
 def test_a_patient_can_ask_and_hear_in_bengali(site):  # noqa: F811

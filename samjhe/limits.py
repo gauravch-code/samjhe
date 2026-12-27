@@ -58,6 +58,6 @@ class KnowVisitor:
         self.app, self.header = app, header.lower().encode()
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] == "http" and self.header:
+        if scope["type"] in ("http", "websocket") and self.header:
             visitor.set(dict(scope["headers"]).get(self.header, b"").decode("latin-1"))
         await self.app(scope, receive, send)

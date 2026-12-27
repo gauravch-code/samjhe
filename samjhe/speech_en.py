@@ -162,6 +162,7 @@ def doctor_says(name: str) -> str:
 # A doctor reads the first aloud to add their voice, and hears the second in it. Patients hear the third before it.
 MY_VOICE = "This is my own voice. I agree that Samjhe may use it to read my answers aloud to my patients, in the language they speak. Before I send an answer, I check it myself. I can delete my voice here at any time."
 VOICE_TRY = "Hello. Take one tablet after food. Please do not stop it without asking me."
+HELPER_HELLO = "Hello. I am a computer, and I help you tell your doctor everything. What do you want to ask the doctor?"
 OWN_VOICE = "This is a computer speaking in the doctor's voice. The doctor checked the answer."
 
 ICON = "Ask my doctor"  # under the icon on their home screen

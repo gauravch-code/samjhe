@@ -113,7 +113,7 @@ body[data-screen=start] footer{padding-block:52px 30px;background:var(--deep);co
 /* The side that this step is about lies in front. */
 .near{z-index:1}.far{filter:opacity(.62)}.phone.near{margin-bottom:-14px}.near:hover{outline:2px solid var(--main);outline-offset:3px}
 #tour .actions{justify-content:center;margin:8px 0 12px}
-/* The ten languages */
+/* The eleven languages */
 #talks,#flow,#ready{padding:clamp(52px,7vw,92px) var(--edge) 0;text-align:center}
 :is(#talks,#flow,#ready) h2{font-size:var(--t3);line-height:1.18}
 #tongues{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 6px;max-width:820px;margin:26px auto 0}#tongues .language{padding:5px 17px;font-size:20px;font-weight:500}#tongues .language:not([aria-pressed=true]):hover{background:var(--paper)}
@@ -459,7 +459,7 @@ body:has(#screens){overflow-anchor:none}  /* a box that grows must not move the 
 #askHere{margin-top:24px}
 dialog.ask.inline{position:static;width:100%;height:auto;max-height:none;margin:0;padding:0;overflow:visible;background:none;border-radius:0}
 /* One thing to do: press the button and speak. */
-.inline,.inline h2{outline:0}[data-step=say] .inline h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.inline,.inline h2{outline:0}[data-step=say] .inline h2:not(.shown){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .inline .speak{flex-direction:column;gap:22px;margin:34px 0 26px;text-align:center}.inline .speak .now span{font-size:24px}/* An empty box is one line with its own hint. How to send appears with the first letter. */.typing{width:100%}.typing:has(textarea:placeholder-shown)>:is(.note,.solid){display:none}
 .inline .mic{width:172px;height:172px}.inline .mic svg{width:74px}
 #earlier{margin-top:40px}#earlierList{margin-top:12px}#earlierList li{padding:18px 0;border-top:1px solid var(--line)}#earlierList .answerText{margin:6px 0 12px!important;font-size:20px}
@@ -575,3 +575,16 @@ body[data-screen]:is([data-screen=desk],[data-screen=talk],[data-screen=end],[da
 }
 @media(prefers-reduced-motion:reduce){*,::before{animation:none!important;transition:none!important}}
 @media print{body::before{display:none}header,footer,.pages,.showMe,.guideBox,.noprint{display:none!important}#end{padding:0}body{font-size:12pt}#end h1{font-size:24pt}}
+
+/* ---------- The voice helper that asks before the doctor does ---------- */
+.helperOffer{margin-top:26px;padding-top:22px;border-top:1px solid var(--rule)}.helperOffer p{max-width:34em;margin:0 0 14px;color:var(--soft)}.helperOffer .note{margin:14px 0 0}
+.orb{--level:0;display:grid;place-items:center;width:132px;height:132px;margin:26px auto 16px;border-radius:50%;background:var(--lift);color:var(--main);box-shadow:0 0 0 calc(2px + 16px*var(--level)) #3b4a2f33;transition:box-shadow .09s linear,background .2s}
+.orb svg{width:54px;fill:var(--main);stroke:var(--main);stroke-width:3;stroke-linecap:round}.orb path{fill:none}.orb .s{display:none}
+.orb[data-now=speak]{background:var(--main);animation:orb 1.5s ease-in-out infinite alternate}.orb[data-now=speak] svg{fill:var(--on);stroke:var(--on)}
+@keyframes orb{from{box-shadow:0 0 0 2px #3b4a2f33}to{box-shadow:0 0 0 14px #3b4a2f33}}
+.helperNow{margin:0 0 18px!important;text-align:center;font-size:24px;font-weight:600}
+.helperTalk{list-style:none;max-height:260px;margin:0 0 20px;padding:0;overflow-y:auto}.helperTalk:empty{display:none}
+.helperTalk li{padding:12px 0;border-top:1px solid var(--rule)}.helperTalk b{display:block;font-size:16px;color:var(--soft)}.helperTalk [data-who=patient] span{font-weight:600}
+.ask h2.shown{margin:26px 0 14px}.danger{margin:18px 0 0!important;font-size:22px}.typing.story{margin-bottom:12px}.typing.story .note{margin:0 0 16px}.typing.story textarea{font-size:22px;line-height:1.45}.typing.story>.note{display:block!important}.told .now:has(span:empty){display:none}.speak.told:not(:has(span:not(:empty))){display:none}
+@media(prefers-reduced-motion:reduce){.orb[data-now=speak]{animation:none}}
+@media(max-width:560px){.orb{width:112px;height:112px}.helperOffer button,.typing.story button{width:100%}}
