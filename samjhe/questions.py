@@ -26,6 +26,7 @@ from .languages import VOICES, FullLanguage, Language, voice_for
 from .models import Medicine
 from .names import spelled_right
 from .pause import after_a_pause
+from .reasons import lost_reason
 from .relay import TAKEN, Key
 from .reply import dictated, recorded, say, words_from
 from .sarvam import SarvamError
@@ -428,7 +429,8 @@ async def draft(
     (back, second), meaning, go_now = await asyncio.gather(
         sarvam.pass_back(answer, asked.language, language), _meaning(request, plain, answer), _go_now(request, plain)
     )
-    if lost_yes_or_no(plain, answer, language, asked.language):  # Prism lets a lost "no" pass
+    # Prism lets a lost "no" pass, and a lost reason
+    if lost_yes_or_no(plain, answer, language, asked.language) or lost_reason(plain, answer, language, asked.language):
         meaning = "changed"
     key = secrets.token_urlsafe(9)
     async with changing(request, owner, question) as asked:

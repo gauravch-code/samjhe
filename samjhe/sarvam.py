@@ -14,7 +14,7 @@ from pydantic import BaseModel, ValidationError
 
 from . import config, names
 from .aloud import aloud
-from .changes import differs, lost_yes_or_no, misspoken
+from .changes import differs, lost_yes_or_no, misspoken, without_extra_no
 from .check import _plain, every_number, numbers_said, times_said
 from .known import in_english_words
 from .languages import VOICES, Language, Voice
@@ -22,7 +22,7 @@ from .limits import Limits
 from .models import Food, Heard, Part, Slot, Unit
 from .pause import full_stop
 from .prescription import Draft, Found, clean, make_drafts
-from .reasons import broken_reason, reason_first, said_once_why
+from .reasons import broken_reason, lost_reason, reason_first, said_once_why
 from .typed import mended
 
 BASE_URL = "https://api.sarvam.ai"
@@ -567,12 +567,13 @@ class Sarvam:
             # Now and then the model copies the sentence instead of translating it. Medicine names stay in English.
             right, all_letters = len(re.findall(f"[{letters}]", answer)), len(re.findall(r"[^\W\d_]|[\u0900-\u0d7f]", answer))
             if right and right >= all_letters * (0.9 if target is Language.ENGLISH else 0.4) and _the_other_one(answer, target) <= 0:
-                answer = said_once_why(said, said_once(answer, said), source, target)
-                lost = lost_yes_or_no(said, answer, source, target)
-                if not lost and not differs(said, answer, source, target) and not broken_reason(said, answer, source, target):
+                answer = without_extra_no(said, said_once(answer, said), source, target)
+                answer = said_once_why(said, answer, source, target)
+                lost = lost_yes_or_no(said, answer, source, target), lost_reason(said, answer, source, target)
+                if not any(lost) and not differs(said, answer, source, target) and not broken_reason(said, answer, source, target):
                     return answer
                 # "Afternoon" once became "evening" in four languages. A second try often gets it right.
-                if not second_best or second_best[0] and not lost:
+                if not second_best or lost < second_best[0]:
                     second_best = lost, answer
         if second_best:
             return second_best[1]  # whoever shows it says that something may be missing

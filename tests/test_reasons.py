@@ -2,8 +2,9 @@
 
 import pytest
 
+from samjhe.changes import without_extra_no
 from samjhe.languages import Language
-from samjhe.reasons import BECAUSE_OF, broken_reason, reason_first, said_once_why
+from samjhe.reasons import BECAUSE_OF, broken_reason, lost_reason, reason_first, said_once_why
 from samjhe.sarvam import _the_other_one
 
 SAID = "Do not take ibuprofen, because of your kidneys."
@@ -43,7 +44,6 @@ def test_the_reason_comes_first(said, given):
         ("ta", "இப்யூப்ரோஃபனை எடுத்துக்கொள்ளாதீர்கள், ஏனென்றால் உங்கள் சிறுநீரகங்கள்."),
         ("mr", "आयबुप्रोफेन घेऊ नका, कारण तुमच्या किडनीला."),
         ("bn", "কালকে না খেয়ে আসুন, কারণ রক্ত পরীক্ষা."),
-        ("te", "ఎక్కువ నీరు తాగండి."),  # the reason is gone
     ],
 )
 def test_a_broken_reason_is_seen(code, answer):
@@ -65,6 +65,31 @@ def test_a_broken_reason_is_seen(code, answer):
 def test_because_is_said_once(code, answer, better):
     assert said_once_why(SAID, answer, EN, Language(code)) == better
     assert not broken_reason(SAID, better, EN, Language(code))
+
+
+def test_a_reason_that_is_gone_is_seen():
+    heat = "Drink more water because of the heat."
+    assert lost_reason(heat, "ఎక్కువ నీరు తాగండి.", EN, Language.TELUGU)
+    assert not lost_reason(heat, "వేడి వల్ల ఎక్కువ నీరు తాగండి.", EN, Language.TELUGU)
+    assert not lost_reason("Drink more water.", "ఎక్కువ నీరు తాగండి.", EN, Language.TELUGU)
+
+
+@pytest.mark.parametrize(
+    "said, code, answer, better",
+    [
+        ("Rest for 3 days and drink water.", "bn", "না, ৩ দিন বিশ্রাম নিন এবং জল খান।", "৩ দিন বিশ্রাম নিন এবং জল খান।"),
+        ("Rest for 3 days.", "hi", "नहीं, 3 दिन आराम कीजिए।", "3 दिन आराम कीजिए।"),
+        ("Rest for 3 days.", "te", "వద్దు, 3 రోజులు విశ్రాంతి తీసుకోండి.", "3 రోజులు విశ్రాంతి తీసుకోండి."),
+        # A "no" that the doctor said, or may have meant, stays.
+        ("No, rest for 3 days.", "bn", "না, ৩ দিন বিশ্রাম নিন।", None),
+        ("Do not take it.", "bn", "না, এটা খাবেন না।", None),
+        ("You must not take it.", "hi", "नहीं, इसे मत लीजिए।", None),
+        ("Come tomorrow without eating.", "bn", "কালকে না খেয়ে আসুন।", None),
+        ("Of course, take it.", "hi", "हाँ, ज़रूर लीजिए।", None),
+    ],
+)
+def test_nobody_hears_a_no_that_was_not_said(said, code, answer, better):
+    assert without_extra_no(said, answer, "en", code) == (better or answer)
 
 
 def test_come_tomorrow_in_marathi_is_not_hindi():

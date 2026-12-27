@@ -2,7 +2,7 @@
 
 In these languages "because of" comes after the thing, and "because" is another word, which needs a whole sentence.
 With the wrong one of the two, a patient hears "because you have a kidney". They also say the reason first, so the
-translating model gets it first. In a test with 120 sentences in 10 languages that made 114 natural instead of 101.
+translating model gets it first. In a test with 120 sentences in 10 languages that made 116 natural instead of 101.
 A rule in the prompt made it worse: it copied the example, and "liver" became "kidney".
 """
 
@@ -20,10 +20,10 @@ BECAUSE_OF = {
     Language.BENGALI: ("কারণে|জন্য", f"{_START}কারণ{_END}"),
     Language.MARATHI: ("मुळे", f"{_START}कारण{_END}"),
     Language.GUJARATI: ("કારણે|લીધે", "કારણ કે|કેમ કે"),
-    Language.KANNADA: ("ಕಾರಣದಿಂದ|ದಾಗಿ", "ಏಕೆಂದರೆ|ಯಾಕೆಂದರೆ"),
+    Language.KANNADA: ("ಕಾರಣ|ದಾಗಿ", "ಏಕೆಂದರೆ|ಯಾಕೆಂದರೆ"),
     Language.MALAYALAM: ("കാരണം|മൂലം|കൊണ്ട്", "(?<=, )കാരണം|എന്തെന്നാൽ"),
     Language.PUNJABI: ("ਕਰਕੇ|ਕਾਰਨ|ਵਜ੍ਹਾ", "ਕਿਉਂਕਿ"),
-    Language.ODIA: ("କାରଣରୁ|ଯୋଗୁଁ", f"{_START}କାରଣ{_END}"),
+    Language.ODIA: ("କାରଣରୁ|ଯୋଗୁଁ|ପାଇଁ", f"{_START}କାରଣ{_END}"),
 }
 
 
@@ -61,11 +61,13 @@ def _both(said: str) -> bool:
 
 
 def broken_reason(said: str, answer: str, source: Language, target: Language) -> bool:
-    """Whether "because" stands where the doctor said "because of", or the reason is gone."""
-    if not has_reason(said, source, target) or _both(said):
-        return False
-    ending, word = BECAUSE_OF[target]
-    return bool(re.search(word, answer)) or not re.search(ending, answer)
+    """Whether "because" stands where the doctor said "because of"."""
+    return has_reason(said, source, target) and not _both(said) and bool(re.search(BECAUSE_OF[target][1], answer))
+
+
+def lost_reason(said: str, answer: str, source: Language, target: Language) -> bool:
+    """Whether the doctor gave a reason and the translation has no word for "because" or "because of"."""
+    return has_reason(said, source, target) and not re.search("|".join(BECAUSE_OF[target]), answer)
 
 
 def said_once_why(said: str, answer: str, source: Language, target: Language) -> str:

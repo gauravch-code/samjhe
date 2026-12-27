@@ -211,6 +211,22 @@ def lost_yes_or_no(said: str, answer: str, said_in: str = "", answer_in: str = "
     return bool(opened) and (not begins or begins.lastgroup != opened.lastgroup)
 
 
+# The first word or two, up to a comma or a full stop, with more after it
+FIRST_WORDS = re.compile(r"\s*([^\s,.।!]+(?: [^\s,.।!]+)?)\s*[,.।!]\s+(?=\S)")
+
+
+def without_extra_no(said: str, answer: str, said_in: str, answer_in: str) -> str:
+    """The answer without a "no" at its start that nobody said: "Rest for 3 days" once became "No, rest for 3 days" in Bengali.
+
+    Only for English, where it is plain that there was none. If a "not" or "never" stands near the start, nothing is cut.
+    """
+    start = FIRST_WORDS.match(answer)
+    if said_in != "en" or not start or re.search(r"\b(no|not|never|nope|none|nothing|cannot)\b|n['’]t\b", " ".join(said.split()[:5]), re.IGNORECASE):
+        return answer
+    opened = OPENS.match(in_english_words(start[1] + ",", answer_in))
+    return answer[start.end():] if opened and opened.lastgroup == "no" else answer
+
+
 def _in_order(text: str) -> list[float | str]:
     """Every number, time of day, "before" and "after", one after the other. "One" is left out, as in `differs`."""
     text = re.sub(r"(?<=\d)\s*([ap])\.?\s?m\b\.?", r" \1m", _plainer(text), flags=re.IGNORECASE)
