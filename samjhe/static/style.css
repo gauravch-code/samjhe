@@ -118,9 +118,7 @@ body[data-screen=start] footer{padding-block:52px 30px;background:var(--deep);co
 :is(#talks,#flow,#ready) h2{font-size:var(--t3);line-height:1.18}
 #tongues{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 6px;max-width:820px;margin:26px auto 0}#tongues .language{padding:5px 17px;font-size:20px;font-weight:500}#tongues .language:not([aria-pressed=true]):hover{background:var(--paper)}
 #tongueLine{display:grid;place-items:center;max-width:30em;min-height:3.1em;margin:24px auto 20px;font:400 var(--t5)/1.5 var(--serif);text-wrap:balance}#tongueTry{gap:10px}#tongueTry .ic{fill:currentColor}
-#ready{padding-bottom:20px}
-/* Its headline is on the screen right after the pictures, so that nobody takes them for the whole page. */
-#talks{padding-top:clamp(34px,4vw,48px)}#ready p{margin:14px auto 0;text-wrap:balance}
+#ready{padding-bottom:20px}#ready p{margin:14px auto 0;text-wrap:balance}
 /* Three ways into the demo, and the page that explains a prescription. */
 .arches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:38px}
 .arches a{display:grid;justify-items:center;align-content:start;gap:8px;padding:54px 16px 34px;border-radius:999px 999px 0 0;background:var(--paper);color:inherit;text-decoration:none;transition:background .2s,color .2s}.arches a:hover{background:var(--main);color:var(--on)}
@@ -542,7 +540,7 @@ body[data-screen]:is([data-screen=desk],[data-screen=talk],[data-screen=end],[da
 @media(min-width:1181px){.visitor header{position:relative}.visitor .pages{position:absolute;left:50%;transform:translateX(-50%)}}
 /* What moves on the front page while scrolling (motion.js). */
 .waves canvas{display:block;width:100%;height:100%}.waves.alive{background:none;animation:none!important}
-.moves :is(#talks>:not(h2),#ready>*),.moves #flow>:not(ol){opacity:0;translate:0 26px;transition:opacity .7s,translate .8s cubic-bezier(.2,.7,.2,1)}.moves #hello .seen{opacity:1;translate:none}
+.moves :is(#talks,#ready)>*,.moves #flow>:not(ol){opacity:0;translate:0 26px;transition:opacity .7s,translate .8s cubic-bezier(.2,.7,.2,1)}.moves #hello .seen{opacity:1;translate:none}
 .moves #tongues .language{opacity:0;translate:0 16px;transition:opacity .5s,translate .5s cubic-bezier(.2,.7,.2,1)}.moves #tongues.seen .language{opacity:1;translate:none}
 .moves #tongues .language:nth-child(2){transition-delay:.06s}.moves #tongues .language:nth-child(3){transition-delay:.12s}.moves #tongues .language:nth-child(4){transition-delay:.18s}.moves #tongues .language:nth-child(5){transition-delay:.24s}.moves #tongues .language:nth-child(6){transition-delay:.3s}.moves #tongues .language:nth-child(7){transition-delay:.36s}.moves #tongues .language:nth-child(8){transition-delay:.42s}.moves #tongues .language:nth-child(9){transition-delay:.48s}.moves #tongues .language:nth-child(10){transition-delay:.54s}
 .moves #ready>.arches{translate:none;clip-path:inset(-4px -4px 0)}.moves .arches a{translate:0 105%;transition:translate .9s cubic-bezier(.2,.7,.2,1),background .2s,color .2s}.moves .arches.seen a{translate:none}
