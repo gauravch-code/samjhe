@@ -61,7 +61,7 @@ function draw() {
 }
 function roleButton(who) {
   const wants = places.find((place) => place.id === next), waiting = who === role ? 0 : places.reduce((sum, place) => sum + (roleOf(place) === who && place.waiting || 0), 0);
-  const b = button("", `as${wants && roleOf(wants) === who && who !== role ? " next" : ""}`, () => take(who)), words = make("span");
+  const b = button("", `as${wants && roleOf(wants) === who && who !== role ? " next" : ""}`, () => { const wanted = wants && roleOf(wants) === who; take(who); if (wanted && small.matches) setTimeout(toNew, 60); }), words = make("span");
   b.setAttribute("aria-pressed", who === role);
   b.dataset.id = who;
   words.append(make("b", t(`go${start(who)}`)), make("small", t("asLine")[who]));
@@ -81,6 +81,19 @@ function take(who) {
 function toScreens(down = 0) {  // `down` is how far down in the screen the wanted place is
   const covered = $("pilot").getBoundingClientRect().bottom + 8, top = $("screens").getBoundingClientRect().top + down;
   if (down || top < covered) scrollBy({ top: top - covered, behavior: "instant" });
+}
+// On a phone: moves until `el`, inside the screen `box`, can be seen. With `first` it starts right under the guide.
+function bringTo(box, el, first = false) {
+  if (!small.matches || box.hidden) return;
+  const { top } = box.getBoundingClientRect(), part = el.getBoundingClientRect();
+  const above = top + part.top - $("pilot").getBoundingClientRect().bottom - 12, below = top + part.bottom - lowest() + 12;
+  if (first || above < 0) scrollBy({ top: above, behavior: "instant" });
+  else if (below > 0) scrollBy({ top: Math.min(below, above), behavior: "instant" });
+}
+// What the doctor has to look at now may be far down, under a question that was read before.
+function toNew() {
+  const box = frames.get(open[side()]), part = small.matches && box?.contentWindow.newPart?.();
+  if (part) bringTo(box, part, true); else toScreens();
 }
 // What to do next, in one sentence. It follows the patient whose screen is open.
 let lastStep = "";
@@ -107,7 +120,7 @@ function guide() {
   $("now").hidden = busyInClinic;
   $("restart").hidden = role === "clinic" || step === "say";
   const say = t("tryNow")[step] ?? t("tryNow").own;
-  if (lastStep && lastStep !== `${person.id} ${step}`) setTimeout(toScreens, 60);  // once the new words have their place
+  if (lastStep && lastStep !== `${person.id} ${step}`) setTimeout(toNew, 60);  // once the new words have their place
   lastStep = `${person.id} ${step}`;
   // The screen to open is a button right here, because the buttons above may have scrolled away.
   const over = ["called", "understood"].includes(step), line = idle ? t("tryClinicNow") : next && !over ? "" : say(person.name());
@@ -121,12 +134,13 @@ function openNext() {
   if (!place) return;
   if (beside(place)) { open[place.side] = place.id; draw(); guide(); } else take(roleOf(place));
   toScreens();
+  setTimeout(toNew, 60);  // once that screen has its height
   $("now").focus({ preventScroll: true });
 }
 // The part of a screen that can be seen now, counted from its top. A box that opens in there has to be in it.
 function inView(box) {
-  const { top } = box.getBoundingClientRect(), menu = document.querySelector(".pages"), low = menu && getComputedStyle(menu).position === "fixed" && menu.getBoundingClientRect().top > innerHeight / 2 ? menu.offsetHeight : 0;
-  return [Math.max(0, $("pilot").getBoundingClientRect().bottom - top), Math.min(innerHeight - low - top, box.offsetHeight)];
+  const { top } = box.getBoundingClientRect();
+  return [Math.max(0, $("pilot").getBoundingClientRect().bottom - top), Math.min(lowest() - top, box.offsetHeight)];
 }
 // The number of waiting questions is in each page's title already.
 function count() {

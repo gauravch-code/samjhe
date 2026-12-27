@@ -92,12 +92,17 @@ async def plain_problem(request: Request, error: HTTPException):
 @app.exception_handler(NoSuchPage)
 async def no_such_page(request: Request, error: NoSuchPage):
     """An address nobody made. Only people who look at a page get a page back."""
-    if error.status_code == 404 and request.method == "GET" and not request.url.path.startswith(("/api/", "/static/")):
+    if error.status_code == 404 and request.method in ("GET", "HEAD") and not request.url.path.startswith(("/api/", "/static/")):
         return FileResponse(STATIC / "missing.html", status_code=404)
     return JSONResponse({"error": error.detail, "code": ""}, status_code=error.status_code, headers=error.headers)
 
 
-@app.get("/")
+def page(address: str):
+    """A page people open. Link checkers and previews ask with HEAD first whether it is there."""
+    return app.api_route(address, methods=["GET", "HEAD"])
+
+
+@page("/")
 async def home():
     return FileResponse(STATIC / "index.html")
 
@@ -129,43 +134,43 @@ async def explain(
     )
 
 
-@app.get("/home")
+@page("/home")
 async def at_home():
     """What the patient opens later. Its medicines are in the link, after the #, which browsers never send."""
     return FileResponse(STATIC / "home.html")
 
 
-@app.get("/doctor")
+@page("/doctor")
 async def doctor():
     """The doctor's page. Without a private link after the #, a doctor can only ask to join, or try a demo."""
     return FileResponse(STATIC / "doctor.html")
 
 
-@app.get("/team")
+@page("/team")
 async def team_page():
     """For whoever checks the doctors."""
     return FileResponse(STATIC / "team.html")
 
 
-@app.get("/clinic")
+@page("/clinic")
 async def clinic_page():
     """The assistant's page."""
     return FileResponse(STATIC / "clinic.html")
 
 
-@app.get("/ask")
+@page("/ask")
 async def ask_page():
     """The patient's page, with one thing to do."""
     return FileResponse(STATIC / "ask.html")
 
 
-@app.get("/privacy")
+@page("/privacy")
 async def privacy_page():
     """What is kept, where, for how long, and whom to ask."""
     return FileResponse(STATIC / "privacy.html")
 
 
-@app.get("/try")
+@page("/try")
 async def both_sides():
     """A practice clinic with the patient's phone and the doctor's screen next to each other."""
     return FileResponse(STATIC / "try.html")

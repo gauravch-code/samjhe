@@ -68,7 +68,7 @@ async function begin() {
     rememberQuestions();
     drawKeep();
     askBox.className = "ask patient inline";
-    askBox.show();
+    askBox.open = true;  // show() would move the page to the first field
     // The clinic knows which language this person speaks. A choice made on this phone comes first.
     // In a demo the page is read by a visitor, who may not know the language of the made-up patient.
     setReads(FOR_PATIENTS.includes(remembered) ? remembered : doctor.practice ? firstLanguage() : patient);
@@ -105,6 +105,7 @@ $("keepButton").onclick = async () => {
   const added = install && (install.prompt(), (await install.userChoice).outcome === "accepted");
   install = null;
   $("keepHow").textContent = p(added ? "keepDone" : isApple ? "keepIphone" : "keepOther");
+  bring($("keepHow"));
 };
 // Nothing about this person stays on the screen or in the address.
 $("forget").onclick = async () => { await forgetPage("ask", link); location.replace("/ask#forgotten"); };

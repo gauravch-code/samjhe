@@ -60,8 +60,14 @@ function showStep(to) {
 }
 $("tourBack").append(lineIcon("back"));
 $("tourNext").append(lineIcon("next"));
-for (const [id, by] of [["tourBack", -1], ["tourNext", 1]]) $(id).onclick = () => {
+// On a small phone the picture of a step is below the window. Whoever turns the steps gets words and picture together.
+function turn(by) {
   showStep(view + by);
+  if ($("tourViews").getBoundingClientRect().bottom <= lowest() || $("tourWords").getBoundingClientRect().top < 40) return;
+  scrollBy({ top: $("tourWords").getBoundingClientRect().top - 14, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "instant" : "smooth" });
+}
+for (const [id, by] of [["tourBack", -1], ["tourNext", 1]]) $(id).onclick = () => {
+  turn(by);
   if ($(id).disabled) $(by > 0 ? "tourBack" : "tourNext").focus({ preventScroll: true });
 };
 // On a phone, a swipe turns to the next step.
@@ -69,7 +75,7 @@ let from = null;
 $("tour").addEventListener("touchstart", ({ touches: [one] }) => { from = [one.clientX, one.clientY]; }, { passive: true });
 $("tour").addEventListener("touchend", ({ changedTouches: [one] }) => {
   const x = one.clientX - from[0], y = one.clientY - from[1];
-  if (Math.abs(x) > 50 && Math.abs(x) > 2 * Math.abs(y)) showStep(view + (x < 0 ? 1 : -1));
+  if (Math.abs(x) > 50 && Math.abs(x) > 2 * Math.abs(y)) turn(x < 0 ? 1 : -1);
 }, { passive: true });
 
 /* ---------- Hearing a step. While a voice speaks, the lines behind it move ---------- */

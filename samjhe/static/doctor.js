@@ -117,6 +117,7 @@ function drawCard(card) {
   if (q.said_unsure) asks.push(make("p", t("docUnsure"), "error"));
   else if (q.said_differs) asks.push(make("p", t("docLost"), "error"));
   const understood = q.back ? [said(t("docUnderstood"), q.back_shown || q.back, q.back_shown ? helper : q.language, "strong")] : [];
+  understood[0]?.classList.add("understood");
   if (q.back && q.translating && !q.back_shown) understood.push(make("p", t("docWorking"), "note"));
   else if (q.back && !q.back_shown) understood.push(make("p", t("docUntranslated"), "error"));
   else if (q.back !== q.back_shown) understood.push(said(t("docWords", inWords(q.language)), q.back, q.language));
@@ -143,7 +144,7 @@ function drawCard(card) {
     // Neither button stands out: a quick press on the wrong one would hide a misunderstanding.
     row.append(
       button(t("docRight"), "second", () => act(card, () => post("/api/doctor/agree", json({ doctor: pass, question: q.id })))),
-      button(t("docAgain"), "second", () => { Object.assign(card, { again: true, text: inExample(q.answer, news.practice, helper) || q.answer }); drawCard(card); card.el.querySelector(".speakIt").focus(); }));
+      button(t("docAgain"), "second", () => { Object.assign(card, { again: true, text: inExample(q.answer, news.practice, helper) || q.answer }); drawCard(card); card.el.querySelector(".speakIt").focus({ preventScroll: true }); if (framed) parent.guide?.(); else bring(card.el.querySelector(".reply")); }));
     body.append(row);
   }
   if (!q.by && (q.state === "waiting" || card.again)) body.append(card.draft ? drawDraft(card) : drawReply(card));
@@ -151,6 +152,12 @@ function drawCard(card) {
   card.el.replaceChildren(left, drawAbout(q), body, drawRecord(card));
   const field = card.el.querySelector(".reply textarea");
   if (field?.value) grow(field);
+}
+// For the page with both sides: the part of the open question that the doctor has not dealt with yet.
+function newPart() {
+  const card = cards.get(opened);
+  if (card?.again) return card.el.querySelector(".draft, .reply");
+  return card?.q.state === "said_back" && !card.q.by ? card.el.querySelector(".understood") : null;
 }
 const answeredBy = (q) => (q.answered_by ? t("docByDone", nameInside(q.answered_by)) : t("docYou"));
 function drawReply(card) {
@@ -221,6 +228,7 @@ async function prepare(card, fields) {
   drawCard(card);
   card.error.textContent = failure;
   card.el.querySelector(".draft .solid")?.focus({ preventScroll: true });
+  bring(card.el.querySelector(".draft") ?? card.error);
 }
 async function record(card, mic, text, check) {
   if (talking) { if (talking.mic === mic) talking.recorder?.stop(); return; }
@@ -560,10 +568,12 @@ $("join").onsubmit = async (event) => {
   const phone = $("joinPhone").value.trim(), bad = empty ?? (!/^[+\d][\d -]{4,18}$/.test(phone) ? $("joinPhone") : isEmail($("joinEmail").value) ? null : $("joinEmail"));
   for (const field of fields) if (field === bad) field.setAttribute("aria-invalid", "true"); else field.removeAttribute("aria-invalid");
   $("joinError").textContent = bad ? t(empty ? "joinMissing" : bad === $("joinEmail") ? "joinBadEmail" : "clinicBadPhone") : "";
-  if (bad) return bad.focus();
+  // One field under the other makes a long page, so there the problem is said at the field. Otherwise above the button.
+  if (bad && innerWidth < 1280) bad.closest(".field").append($("joinError")); else $("joinSend").parentNode.before($("joinError"));
+  if (bad) { bad.focus(); return bring(innerWidth < 1280 ? bad.closest(".field") : $("joinError")); }
   $("joinSend").disabled = true;
   try { location.hash = (await (await post("/api/team/join", json({ language: helper, elsewhere: $("joinHelps").checked, ...Object.fromEntries(fields.map((field) => [field.name, field.value.trim()])) }))).json()).doctor; }
-  catch (error) { $("joinError").textContent = explainFailure(error); }
+  catch (error) { $("joinError").textContent = explainFailure(error); bring($("joinError")); }
   $("joinSend").disabled = false;
 };
 $("paste").querySelector("form").onsubmit = (event) => {

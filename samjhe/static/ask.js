@@ -185,7 +185,8 @@ function alsoHeard(q) {
 const MIC = '<svg viewBox="0 0 48 48" aria-hidden="true"><g class="m"><rect x="18" y="6" width="12" height="23" rx="6"/><path d="M11 23a13 13 0 0 0 26 0M24 36v7"/></g><rect class="s" x="14" y="14" width="20" height="20"/></svg>';
 function speakOrType(send, words = "") {
   const row = make("div", "", "speak"), mic = make("button", "", "mic"), now = make("div", "", "now"), status = make("span", p("askPress"));
-  const drop = make("button", p("askTurnOff"), "second small"), typing = make("form", "", "typing"), text = make("textarea");
+  const drop = make("button", p("askTurnOff"), "second small"), typing = make("form", "", "typing"), text = make("textarea"), noMic = make("p", "", "error noMic");
+  noMic.setAttribute("role", "alert");
   mic.type = drop.type = "button";
   mic.innerHTML = MIC;
   mic.setAttribute("aria-label", p("speak"));
@@ -195,7 +196,7 @@ function speakOrType(send, words = "") {
     wakePlayer();
     if (askRecorder) return askRecorder.stop();
     askVoice?.abort();
-    $("askError").textContent = "";
+    $("askError").textContent = noMic.textContent = "";
     mic.disabled = true;
     try {
       askRecorder = await openMic({
@@ -211,7 +212,7 @@ function speakOrType(send, words = "") {
       row.dataset.voice = "recording";
       mic.setAttribute("aria-label", p("stopSpeaking"));
       drop.hidden = false;
-    } catch (error) { $("askError").textContent = p("mic")[error.name] ?? p("mic").other; }
+    } catch (error) { noMic.textContent = p("mic")[error.name] ?? p("mic").other; bring(noMic); }  // next to the button that was pressed
     mic.disabled = false;
   };
   Object.assign(text, { rows: 1, maxLength: 600, value: words, placeholder: p("typeInstead") });
@@ -220,7 +221,7 @@ function speakOrType(send, words = "") {
   typing.onsubmit = (event) => { event.preventDefault(); if (text.value.trim()) send({ text: text.value }); else text.focus(); };
   now.append(status, drop);
   row.append(mic, now);
-  return words ? [typing, row] : [row, typing];
+  return words ? [typing, row, noMic] : [row, noMic, typing];
 }
 function dropRecording() { const old = askRecorder; askRecorder = null; old?.drop(); }
 // If the reply got lost on the way, the question may have arrived all the same. It must not be sent twice.
@@ -258,6 +259,7 @@ async function askSend(url, fields) {
     for (const el of held) el.disabled = false;
     status.textContent = p("askPress");
     $("askError").textContent = explainFailure(error);
+    bring($("askError"));
   }
 }
 
@@ -313,7 +315,7 @@ function hearButton(q, cls) {
     const failure = await playAsTheyCome(askPlayer, (onClip) => fetchClips("/api/ask/hear", json({ question: q.id, to: doctor.to }), onClip, now.signal), now.signal, () => { b.textContent = p("stopVoice"); });
     if (askVoice === now) askVoice = null;
     b.textContent = p(label);
-    if (failure && !now.signal.aborted) $("askError").textContent = explainFailure(failure);
+    if (failure && !now.signal.aborted) { $("askError").textContent = explainFailure(failure); bring($("askError")); }
   });
   return b;
 }

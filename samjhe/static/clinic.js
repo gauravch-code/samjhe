@@ -27,6 +27,7 @@ function show(next, focus = true) {
   if (!focus) return;
   [...$(VIEWS[now.view]).querySelectorAll("h1")].find((title) => title.offsetParent)?.focus({ preventScroll: true });
   scrollTo({ top: 0 });
+  if (framed) setTimeout(() => parent.toScreens?.(), 60);  // there the page around this one has to move
 }
 // The phone's own back button works too. Inside the demo page there is no history of its own.
 function go(next, instead = false) {
@@ -120,7 +121,7 @@ $("newPatient").onsubmit = async (event) => {
   if (step === 1) return toPapers();
   const name = $("name").value.trim(), phone = $("phone").value.trim(), agreed = $("agreed").checked;
   $("agreedError").textContent = agreed ? "" : t("clinicNeedAgreed");
-  if (!agreed) return $("agreed").focus();
+  if (!agreed) { $("agreed").focus(); return bring($("agreedError")); }
   busy = true;
   canSave();
   $("save").textContent = t("clinicSaving");
@@ -147,6 +148,7 @@ function whoIs(nameId, phoneId) {
   $(phoneId).toggleAttribute("aria-invalid", !goodPhone);
   if (name && goodPhone) return { name, phone };
   $(name ? phoneId : nameId).focus();
+  bring($(`${name ? phoneId : nameId}Error`));
   return null;
 }
 function toPapers() {

@@ -56,6 +56,23 @@ function grow(field) {
   if (field.scrollHeight) field.style.height = `${field.scrollHeight + field.offsetHeight - field.clientHeight}px`;
 }
 for (const event of ["input", "focusin", "toggle"]) document.addEventListener(event, ({ target }) => { for (const field of target.tagName === "TEXTAREA" ? [target] : event === "toggle" ? target.querySelectorAll("textarea") : []) grow(field); }, true);
+// Pages fade into each other, but not into the demo: its screens arrive during the fade, and that can crash Safari's
+// engine. try.html has no fade either, for browsers that do not say here where the visitor is going.
+addEventListener("pageswap", ({ viewTransition: fade, activation }) => {
+  if (!fade || new URL(activation?.entry?.url ?? location.href).pathname !== "/try") return;
+  fade.ready.catch(() => {});  // ended on purpose, so this is no error
+  fade.skipTransition();
+});
+// Where the part of the window that can be seen ends: on a phone the menu lies over the lowest part.
+function lowest() {
+  const menu = document.querySelector(".pages");
+  return innerHeight - (menu && getComputedStyle(menu).position === "fixed" && menu.getBoundingClientRect().top > innerHeight / 2 ? menu.offsetHeight : 0);
+}
+// Something new to read or press has to be on the screen. In the demo the page around this one does the scrolling.
+function bring(el) {
+  if (window === window.top) el.scrollIntoView({ block: el.offsetHeight < lowest() - 28 ? "nearest" : "start" });
+  else setTimeout(() => { if (el.isConnected) parent.bringTo?.(frameElement, el); }, 60);
+}
 // Inside the demo a page is as tall as its words, so the middle of it may be out of sight. A box opens where the visitor looks.
 function openBox(box) {
   box.showModal();
