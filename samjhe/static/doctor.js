@@ -64,10 +64,26 @@ $("viewer").onclose = () => { document.body.style.minHeight = ""; if (framed) se
 $("viewerClose").onclick = () => $("viewer").close();
 
 /* ---------- One question ---------- */
+// The lines that the paper agent picked for this question, word for word. Each one opens the paper it stands on.
+function drawFound(q) {
+  if (q.looking) return [make("p", t("docLooking"), "note looking")];
+  if (!q.found) return [];
+  const list = make("ul", "", "found");
+  for (const line of q.found.lines) {
+    const li = make("li"), at = q.patient.reports.findIndex((report) => report.id === line.report);
+    const row = at < 0 ? make("div") : button("", "", () => openPapers(q, at));
+    row.append(make("b", line.text), make("span", at < 0 ? t("docFoundBefore") : line.title || `${t("docPapers")} ${at + 1}`));
+    li.append(row);
+    list.append(li);
+  }
+  const read = make("p", t("docFoundRead", q.found.read, q.found.papers), "fine");
+  return [make("h3", t("docFound")), q.found.lines.length ? list : make("p", t("docFoundNone")), read];
+}
 const called = (q) => inDemo(q.patient.name, news.practice);
 function drawAbout(q) {
   const box = make("div", "", "about"), before = news.questions.filter((other) => other.patient.id === q.patient.id && other.id !== q.id && other.answer);
   if (q.patient.note) box.append(make("p", inDemo(q.patient.note, news.practice), "remember"));
+  if (q.state === "waiting" && !q.by) box.append(...drawFound(q));
   // Another doctor's patient: once they have understood, their papers are closed again.
   const none = t(q.of && q.state === "understood" ? "docClosed" : "docNoPapers");
   box.append(make("h3", t("docPapers")), q.patient.reports.length ? thumbnails(q) : make("p", none, "fine"));
@@ -288,7 +304,7 @@ async function look() {
     if (news) $("inboxError").textContent = explainFailure(error); else wait.failed(error);
   }
   clearTimeout(timer);
-  timer = setTimeout(look, news?.questions.some((q) => q.translating) ? SOON : EVERY);
+  timer = setTimeout(look, news?.questions.some((q) => q.translating || q.looking) ? SOON : EVERY);
 }
 function drawDoctor() {
   $("doctorName").textContent = nameOf(news);

@@ -329,6 +329,9 @@ a.brand{display:inline-flex;align-items:center;min-height:44px;color:inherit;tex
 .card>.about{grid-area:p;align-self:start;padding-left:40px;border-left:1px solid var(--rule)}
 .about h3{margin-top:14px;font-size:18px}.about h3:first-child{margin-top:0}
 .remember{font-size:20px;font-weight:600;line-height:1.4;color:var(--red)}
+.found{margin-top:6px}.found li{border-bottom:1px solid var(--rule)}.found li>*{display:block;width:100%;min-height:0;padding:9px 0;font-weight:400;text-align:left}
+.found b{display:block;font-size:19px;font-weight:600;line-height:1.35}.found span{font-size:16px;color:var(--soft)}.found button span{text-decoration:underline;text-underline-offset:3px}.found button:hover span{color:var(--ink)}
+.found+.fine,h3+p+.fine{margin-top:10px;font-size:16px}.papers:has(:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}
 .papers{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px;margin-top:10px}
 .paper{display:grid;place-items:center;max-width:220px;aspect-ratio:5/6;padding:0;overflow:hidden;background:var(--lift);border:2px solid var(--edge-line);border-radius:var(--r);font-size:16px;font-weight:600;text-align:center;transition:border-color .15s}
 .paper:hover{border-color:var(--ink)}.paper img{width:100%;height:100%;object-fit:cover;object-position:top;font-size:16px}
@@ -500,7 +503,7 @@ dialog p{margin-top:10px}
   dialog.ask.inline{padding:0;height:auto;width:100%}#viewer{height:100dvh;border-radius:0}#viewer figure{padding-inline:12px}#viewer .askHead{padding:14px 16px}
   #paste div{flex-direction:column}#picked li{width:calc(50% - 7px)}
   #clinic .starts{grid-template-columns:minmax(0,1fr)}
-  .papers{grid-template-columns:repeat(auto-fill,92px)}.about h3{position:absolute;clip-path:inset(50%)}.reply{margin-top:16px}.card>.about{padding-top:12px!important;margin-top:12px!important}#inbox{padding-top:16px!important}
+  .papers{grid-template-columns:repeat(auto-fill,92px)}.about h3:not(:has(+.found,+p+.fine)){position:absolute;clip-path:inset(50%)}.reply{margin-top:16px}.card>.about{padding-top:12px!important;margin-top:12px!important}#inbox{padding-top:16px!important}
   .offer{display:block;padding:16px 18px 20px}#settings{width:100vw;height:100dvh;max-height:none;border-radius:0;padding:18px 20px 32px}.offer .solid{width:100%;margin-top:16px}#number div{flex-direction:column}#calls{padding:18px 18px 22px}
   .ask .calls{gap:12px}
   .small{padding-inline:16px;font-size:16px}

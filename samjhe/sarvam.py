@@ -684,8 +684,8 @@ class Sarvam:
         # In Telugu, "can I take it?" and "you can take it" differ by one long vowel, which people do not type.
         return written if sure["asking"] < 0.5 or "?" in written else f"{written.rstrip('.। ')}?"
 
-    async def read_prescription(self, photo: bytes, filename: str, content_type: str) -> tuple[list[Draft], int]:
-        """Read a photo or PDF into drafts for the helper to check. The photo is never saved here."""
+    async def read_paper(self, photo: bytes, filename: str, content_type: str) -> str:
+        """Everything written on a photo or PDF. The photo is never saved here."""
         # Count the most this file can cost now, so that many files at once cannot run past the limits.
         most = (MOST_PAGES if content_type == "application/pdf" else 1) * PAGE
         if limit := self.limits.reached():
@@ -717,8 +717,14 @@ class Sarvam:
             for page in pages
             for block in sorted(page.get("blocks", []), key=lambda b: b.get("reading_order") or 0)
         ]
-        text = clean("\n".join(blocks))
-        if not text:
+        return "\n".join(blocks)
+
+    async def read_prescription(self, photo: bytes, filename: str, content_type: str) -> tuple[list[Draft], int]:
+        """Read a photo or PDF into drafts for the helper to check."""
+        return await self.medicines_in(await self.read_paper(photo, filename, content_type))
+
+    async def medicines_in(self, paper: str) -> tuple[list[Draft], int]:
+        if not (text := clean(paper)):
             return [], 0
         found = await self._ask("prescription.md", text[:MAX_PAGE_CHARS], PAGE_SCHEMA, Page, "finding medicines")
         drafts, left_out = make_drafts(found.medicines, text)

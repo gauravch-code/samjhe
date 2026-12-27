@@ -14,7 +14,7 @@ from typing import Annotated
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field, TypeAdapter, ValidationError
 
-from . import helper, mail, passes, relay, voice
+from . import finder, helper, mail, passes, relay, voice
 from .alerts import alert
 from .aloud import written_out
 from .asked import GONE, Answer, Question, changing, every, find, locks, save, unfinished
@@ -92,6 +92,7 @@ async def practice_doctor(request: Request, wanted: Practice | None = None):
         question = Question(patient=patient.id, medicines=[], language=language, said=FIRST_QUESTION[language], shown=FIRST_QUESTION, shared=True, specialty=first.specialty, ends=ends)
         question.note("asked", text=question.said, language=language, shown=FIRST_QUESTION)
         await save(request, first, question)
+        finder.begin(request, first, question)
     return {"doctor": passes.write(first)}
 
 
@@ -208,6 +209,9 @@ async def inbox(request: Request, opened: Opened):
         about = patient.model_dump(include={"id", "name", "note", "reports"})
         if not ours and question.state == "understood":
             about.update(note="", reports=[])  # this doctor's part is over
+        found = question.found if about["reports"] else None
+        if found and not ours:  # they agreed that another doctor sees their papers, not what was said before
+            found = found.model_copy(update={"lines": [line for line in found.lines if line.report]})
         answered = question.answer and (question.answer.by or owner)
         return {
             "id": question.id,
@@ -218,6 +222,8 @@ async def inbox(request: Request, opened: Opened):
             "minutes": int((time.time() - question.made) / 60),
             "patient": about,
             "medicines": question.medicines,
+            "found": found,
+            "looking": question.id in finder.looking,
             "language": question.language,
             "said": question.said,
             "talked": question.talked,
@@ -505,6 +511,7 @@ async def ask(
     )  # fmt: skip
     question.note("asked", text=said, language=language)
     await save(request, who, question)
+    finder.begin(request, who, question)
     doctor = replace(who, kind="doctor", patient="")
     alerted = await alert(request, doctor, "ALERT_QUESTION", question.id)
     if alerted or relay.here(doctor):

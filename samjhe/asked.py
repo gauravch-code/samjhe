@@ -27,6 +27,20 @@ class Answer(BaseModel):
     by: passes.Pass | None = None  # the other doctor who gave it, if it was not their own
 
 
+class Line(BaseModel):
+    """One line that the paper agent picked for the doctor, word for word."""
+
+    text: str
+    report: str = ""  # the paper it stands on, or nothing for something this doctor answered before
+    title: str = ""  # what that paper calls itself, and its date
+
+
+class Found(BaseModel):
+    lines: list[Line]
+    read: int  # how many papers the agent opened
+    papers: int  # of how many
+
+
 class Event(BaseModel):
     """One line in the patient's record. Lines are only ever added."""
 
@@ -55,6 +69,7 @@ class Question(BaseModel):
     state: str = "waiting"  # then answered, said_back, understood
     shown: dict[Language, str] = {}  # the question, in the doctor's language
     unsure: list[Language] = []  # that translation may mean something else
+    found: Found | None = None  # what the paper agent picked out of the papers for this question
     drafts: dict[str, Answer] = {}  # an answer the doctor has not sent yet
     answer: Answer | None = None
     back: str = ""  # what the patient understood, in their words

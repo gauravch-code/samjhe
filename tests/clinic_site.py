@@ -36,6 +36,8 @@ def site(monkeypatch):
     replies = {"Telugu": IN_TELUGU, "English": IN_ENGLISH}
 
     def sarvam(request):
+        if request.url.host == "chat.sarvamclaw.sarvam.ai":
+            return client.paper_agent(request) if client.paper_agent else httpx.Response(500)
         if request.url.path == "/text-to-speech":
             asked = json.loads(request.content)
             client.spoken.append((asked["text"], asked["pace"]))
@@ -91,6 +93,7 @@ def site(monkeypatch):
         client.written = ""  # words typed in English letters, in their own script
         client.spoken, client.listened, client.hears, client.passed_on = [], [], [], []  # `hears`: what the app's own voice sounds like
         client.dictated, client.cloned, client.read, client.models = [], [], [], []
+        client.paper_agent = None  # a function that answers for the agent that looks through papers
         client.finished, client.clones, client.checks = {}, True, True  # does each of them work?
         client.portal.call(main.app.state.store.shelf.forget, float("inf"))  # start empty
 

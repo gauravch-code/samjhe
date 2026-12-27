@@ -17,7 +17,7 @@ from pydantic import BaseModel, Field
 from . import config, passes
 from .doctors import AGAIN, Given, allowed, still_answers
 from .languages import Language
-from .sarvam import SarvamError
+from .sarvam import MAX_PAGE_CHARS, SarvamError
 from .store import DAY, KEEP, KEEP_PRACTICE
 
 MOST_PATIENTS = 500  # for one doctor
@@ -25,6 +25,7 @@ MOST_IN_PRACTICE = 10
 MOST_REPORTS = 12  # for one patient
 MAX_REPORT_BYTES = 5_000_000
 SAMPLES = config.ROOT / "samjhe" / "static" / "practice"
+READ_BEFORE = config.ROOT / "samjhe" / "made_up_papers.json"  # what Document AI read on them
 
 PHONE = r"^[+\d][\d -]{4,18}$|^$"
 
@@ -147,7 +148,7 @@ MOST_NAMES = 60
 
 
 async def _read_names(request: Request, who: passes.Pass, patient: Patient, report: Report) -> None:
-    """Only the names are kept. The doctor still sees the paper itself, and never what was read from it.
+    """The names are kept, and in the demo also the text, for the agent that looks through the papers (finder.py).
 
     A clinic can add hundreds of papers in a morning. They wait here for their turn, so that questions do not wait
     behind them. The paper is opened only then: hundreds of them would fill the memory, and some are removed by then.
@@ -157,12 +158,25 @@ async def _read_names(request: Request, who: passes.Pass, patient: Patient, repo
         if not (whole := await request.app.state.store.load("report", who.room, report.id)):
             return
         try:
-            found, _ = await sarvam.read_prescription(whole.partition(b"\n")[2], f"paper.{report.kind.split('/')[-1]}", report.kind)
+            text = await sarvam.read_paper(whole.partition(b"\n")[2], f"paper.{report.kind.split('/')[-1]}", report.kind)
+            if who.practice and text.strip() and await find_patient(request, who.room, patient.id):
+                kept = text[:MAX_PAGE_CHARS].encode()
+                await request.app.state.store.save("text", who.room, f"text-{report.id}", kept, parent=patient.id, made=patient.made, keep=keep_for(who))
+            found, _ = await sarvam.medicines_in(text)
         except SarvamError:
             return  # most papers have no medicines on them. The doctor can answer without this.
     if (names := [draft.name for draft in found]) and await find_patient(request, who.room, patient.id):
         kept = json.dumps(names).encode()
         await request.app.state.store.save("names", who.room, f"names-{report.id}", kept, parent=patient.id, made=patient.made, keep=keep_for(who))
+
+
+async def text_of(request: Request, room: str, report: str) -> str:
+    """What Sarvam read on a demo patient's paper, or nothing if it has not been read."""
+    store = request.app.state.store
+    if kept := await store.load("text", room, f"text-{report}"):
+        return kept.decode()
+    kind, _, name = (await store.load("report", room, report) or b"").partition(b"\n")
+    return json.loads(READ_BEFORE.read_text("utf-8")).get(name.decode(), "") if kind == b"sample" else ""
 
 
 def _as_said(name: str) -> str:
@@ -181,7 +195,7 @@ async def medicines_of(request: Request, room: str, patient: str, known: list[st
 # ---------- A practice clinic starts with three made-up patients ----------
 
 MADE_UP = [
-    ("Lakshmi Amma", "71 years. Diabetes, and her kidneys are weak.", Language.TELUGU, ["lakshmi-prescription", "lakshmi-blood"]),
+    ("Lakshmi Amma", "71 years. Diabetes, and her kidneys are weak.", Language.TELUGU, ["lakshmi-prescription", "lakshmi-blood", "lakshmi-blood-june", "lakshmi-eyes"]),
     ("Ravi Kumar", "46 years. High blood pressure. Allergic to penicillin.", Language.HINDI, ["ravi-prescription", "ravi-blood"]),
     ("Farida Begum", "29 years. Five months pregnant. Low iron.", Language.ENGLISH, ["farida-prescription", "farida-blood"]),
 ]

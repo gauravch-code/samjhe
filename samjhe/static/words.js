@@ -166,6 +166,8 @@ const WORDS = {
     clinicHistory: { agreed: "राज़ी हुए", shares: "दूसरे डॉक्टरों के लिए राज़ी हुए", shares_not: "दूसरे डॉक्टरों के लिए अब राज़ी नहीं", corrected: "जानकारी ठीक की गई। पहले यह था:" }, clinicShareStop: "अब दूसरे डॉक्टरों के लिए राज़ी नहीं", clinicShareStart: "अब दूसरे डॉक्टरों के लिए राज़ी हैं", clinicAgreedAll: "अगर मरीज़ अब किसी भी बात पर राज़ी नहीं हैं, तो “हटाइए” दबाइए। इससे सब कुछ मिट जाता है।",
 
     // Reports and alerts on the doctor's page.
+    docFound: "इस सवाल के लिए काग़ज़ों में मिला", docLooking: "काग़ज़ देखे जा रहे हैं…", docFoundNone: "इस सवाल के लिए कोई लाइन नहीं चुनी गई।", docFoundBefore: "आपका पहले का जवाब",
+    docFoundRead: (n, of) => `AI ने ${of} में से ${n} काग़ज़ खोले। उससे कुछ छूट सकता है, इसलिए जवाब देने से पहले आप भी देख लीजिए।`,
     docPapers: "उनके काग़ज़", docNoPapers: "क्लिनिक ने कोई काग़ज़ नहीं जोड़ा।", docBefore: "पहले पूछा था", docPdf: "PDF फ़ाइल", docBig: "नए टैब में खोलिए",
     docAssistant: "आपके सहायक का पेज", docAssistantAbout: "सहायक वहाँ मरीज़ और उनके काग़ज़ जोड़ते हैं। उनके पेज पर सवाल और जवाब नहीं दिखते।", docAssistantOpen: "खोलिए", docAssistantSend: "लिंक भेजिए",
     docTry: "मरीज़ की तरफ़ से देखिए", docTryAbout: "डेमो मरीज़ बनकर कुछ पूछिए, और यहाँ जवाब दीजिए।",
@@ -438,6 +440,8 @@ const WORDS = {
     clinicHistory: { agreed: "Agreed", shares: "Agreed to other doctors", shares_not: "No longer agrees to other doctors", corrected: "Details corrected. Before:" }, clinicShareStop: "They no longer agree to other doctors", clinicShareStart: "They now agree to other doctors", clinicAgreedAll: "If they no longer agree to any of this, press “Remove”. That deletes everything.",
 
     // Reports and alerts on the doctor's page.
+    docFound: "Found for this question", docLooking: "Looking through the papers…", docFoundNone: "No line was picked for this question.", docFoundBefore: "Your earlier answer",
+    docFoundRead: (n, of) => `The AI opened ${n} of ${of} papers. It can miss things, so look at them too before you answer.`,
     docPapers: "Their papers", docNoPapers: "The clinic added no papers.", docBefore: "Asked before", docPdf: "PDF file", docBig: "Open in a new tab",
     docAssistant: "Your assistant’s page", docAssistantAbout: "Your assistant adds patients and their papers there. Their page does not show the questions or answers.", docAssistantOpen: "Open it", docAssistantSend: "Send the link",
     docTry: "See the patient’s side", docTryAbout: "Ask something as a made-up patient, and answer it here.",
@@ -727,6 +731,8 @@ const WORDS = {
     clinicHistory: { agreed: "ఒప్పుకున్నారు", shares: "వేరే డాక్టర్లకు ఒప్పుకున్నారు", shares_not: "వేరే డాక్టర్లకు ఇప్పుడు ఒప్పుకోవడం లేదు", corrected: "వివరాలు సరిచేశారు. ముందు ఇలా ఉంది:" }, clinicShareStop: "వేరే డాక్టర్లకు ఇప్పుడు ఒప్పుకోవడం లేదు", clinicShareStart: "వేరే డాక్టర్లకు ఇప్పుడు ఒప్పుకున్నారు", clinicAgreedAll: "వీటిలో దేనికీ ఇప్పుడు ఒప్పుకోకపోతే, “తీసేయండి” నొక్కండి. అప్పుడు అన్నీ తొలగిపోతాయి.",
 
     // Reports and alerts on the doctor's page.
+    docFound: "ఈ ప్రశ్న కోసం కాగితాల్లో దొరికింది", docLooking: "కాగితాలు చూస్తున్నాం…", docFoundNone: "ఈ ప్రశ్నకు ఏ లైనూ ఎంచుకోలేదు.", docFoundBefore: "మీ ముందటి జవాబు",
+    docFoundRead: (n, of) => `AI ${of} కాగితాల్లో ${n} తెరిచింది. ఏదైనా వదిలేసి ఉండవచ్చు, కాబట్టి జవాబు ఇచ్చే ముందు మీరూ చూడండి.`,
     docPapers: "వారి కాగితాలు", docNoPapers: "క్లినిక్ కాగితాలు చేర్చలేదు.", docBefore: "ఇంతకు ముందు అడిగినవి", docPdf: "PDF ఫైల్", docBig: "కొత్త ట్యాబ్‌లో తెరవండి",
     docAssistant: "మీ అసిస్టెంట్ పేజీ", docAssistantAbout: "మీ అసిస్టెంట్ అక్కడ పేషెంట్ల వివరాలు, కాగితాలు పెడతారు. అసిస్టెంట్ పేజీలో ప్రశ్నలు, జవాబులు కనిపించవు.", docAssistantOpen: "తెరవండి", docAssistantSend: "లింక్ పంపండి",
     docTry: "పేషెంట్‌కి ఎలా కనిపిస్తుందో చూడండి", docTryAbout: "కల్పిత పేషెంట్‌లా ఏదైనా అడగండి, ఇక్కడ జవాబివ్వండి.",
@@ -1014,6 +1020,8 @@ const WORDS = {
     clinicHistory: { agreed: "சம்மதித்தார்", shares: "வேறு டாக்டர்களுக்குச் சம்மதித்தார்", shares_not: "வேறு டாக்டர்களுக்கு இப்போது சம்மதிக்கவில்லை", corrected: "விவரங்கள் திருத்தப்பட்டன. முன்பு இருந்தது:" }, clinicShareStop: "வேறு டாக்டர்களுக்கு இப்போது சம்மதிக்கவில்லை", clinicShareStart: "வேறு டாக்டர்களுக்கு இப்போது சம்மதிக்கிறார்", clinicAgreedAll: "இதில் எதற்கும் இப்போது சம்மதம் இல்லை என்றால், “நீக்குங்கள்” அழுத்துங்கள். எல்லாம் அழிந்துவிடும்.",
 
     // Reports and alerts on the doctor's page.
+    docFound: "இந்தக் கேள்விக்குக் காகிதங்களில் கிடைத்தது", docLooking: "காகிதங்களைப் பார்க்கிறோம்…", docFoundNone: "இந்தக் கேள்விக்கு எந்த வரியும் தேர்வாகவில்லை.", docFoundBefore: "உங்கள் முந்தைய பதில்",
+    docFoundRead: (n, of) => `AI ${of} காகிதங்களில் ${n} காகிதங்களைத் திறந்தது. ஏதாவது விடுபட்டிருக்கலாம். பதில் சொல்லும் முன் நீங்களும் பாருங்கள்.`,
     docPapers: "அவர்களின் காகிதங்கள்", docNoPapers: "கிளினிக் காகிதங்களைச் சேர்க்கவில்லை.", docBefore: "முன்பு கேட்டது", docPdf: "PDF கோப்பு", docBig: "புதிய தாவலில் திறங்கள்",
     docAssistant: "உங்கள் உதவியாளரின் பக்கம்", docAssistantAbout: "உதவியாளர் அங்கே நோயாளிகளையும் காகிதங்களையும் சேர்ப்பார். அவர்கள் பக்கத்தில் கேள்விகளும் பதில்களும் தெரியாது.", docAssistantOpen: "திறங்கள்", docAssistantSend: "இணைப்பை அனுப்புங்கள்",
     docTry: "நோயாளியின் பக்கத்தைப் பாருங்கள்", docTryAbout: "கற்பனை நோயாளியாக ஏதாவது கேளுங்கள், இங்கே பதில் சொல்லுங்கள்.",
