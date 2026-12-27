@@ -1,8 +1,8 @@
-/* A clean clinic: soft sky blue, white paper and dark olive ink. Every word is dark on light.
+/* A clean clinic: white with a pinch of blue, white paper and dark olive ink. Every word is dark on light.
    The dark olive is only for the one thing to press. Ochre is only in the logo and the marks that point at something.
    Red is only for medicine and for things that need a person's attention.
    Marcellus is for headings. Everything a person must read and act on is in the plain letters, at 16px or more. */
-:root{color-scheme:light;--bg:#e2ecf6;--deep:#cddceb;--wall:#dce8f4;--lift:#edf3fa;--paper:#fcfdff;--ink:#242a1e;--soft:#4f5843;--red:#9c1f25;--rule:#242a1e26;--main:#3b4a2f;--main-over:#2a3721;--on:#ffffff;--alarm:#a32228;--line:#242a1e33;--edge-line:#7a8563;--way:#a5792a;--cast:rgb(45 58 80/.38);--hair:#bfcfe0;--r:4px;--bar:78px;--edge:max(6vw,20px);--t1:clamp(33px,4.1vw,58px);--t2:clamp(32px,4vw,52px);--t3:clamp(29px,3.4vw,46px);--t4:clamp(27px,2.9vw,38px);--t5:clamp(23px,2.2vw,29px);--serif:Marcellus,"Tiro Devanagari Hindi","Tiro Telugu","Tiro Tamil","Anek Bangla","Anek Gujarati","Anek Kannada","Anek Malayalam","Anek Gurmukhi","Nirmala UI",Georgia,serif;--plain:"Hanken Grotesk","Anek Devanagari","Anek Telugu","Anek Tamil","Anek Bangla","Anek Gujarati","Anek Kannada","Anek Malayalam","Anek Gurmukhi","Nirmala UI",system-ui,sans-serif}
+:root{color-scheme:light;--bg:#f5f8fc;--deep:#e3eaf3;--wall:#f1f5fb;--lift:#f1f5fa;--paper:#ffffff;--ink:#11150c;--soft:#2e3625;--red:#9c1f25;--rule:#242a1e26;--main:#3b4a2f;--main-over:#2a3721;--on:#ffffff;--alarm:#a32228;--line:#242a1e33;--edge-line:#7a8563;--way:#a5792a;--cast:rgb(45 58 80/.38);--hair:#d5deea;--r:4px;--bar:78px;--edge:max(6vw,20px);--t1:clamp(33px,4.1vw,58px);--t2:clamp(32px,4vw,52px);--t3:clamp(29px,3.4vw,46px);--t4:clamp(27px,2.9vw,38px);--t5:clamp(23px,2.2vw,29px);--serif:Marcellus,"Tiro Devanagari Hindi","Tiro Telugu","Tiro Tamil","Anek Bangla","Anek Gujarati","Anek Kannada","Anek Malayalam","Anek Gurmukhi","Nirmala UI",Georgia,serif;--plain:"Hanken Grotesk","Anek Devanagari","Anek Telugu","Anek Tamil","Anek Bangla","Anek Gujarati","Anek Kannada","Anek Malayalam","Anek Gurmukhi","Nirmala UI",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{background:var(--bg);scrollbar-color:var(--ink) var(--bg);-webkit-text-size-adjust:100%}
@@ -137,7 +137,7 @@ body[data-screen=start]:has(#hello:not([hidden])) main{padding-bottom:20px}
 body[data-screen=start]:not(.visitor) footer{margin-top:0}
 
 /* ---------- An arch: every page that has one thing to say ---------- */
-.door{--paper:var(--lift);flex:1;width:min(920px,100% - 2*max(2.5vw,14px));max-width:none!important;margin:clamp(6px,2vh,20px) auto 0;padding:clamp(76px,9vw,118px) clamp(20px,8vw,110px) 56px!important;border-radius:clamp(130px,24vw,460px) clamp(130px,24vw,460px) 0 0;background:#fcfdff}
+.door{--paper:var(--lift);flex:1;width:min(920px,100% - 2*max(2.5vw,14px));max-width:none!important;margin:clamp(6px,2vh,20px) auto 0;padding:clamp(76px,9vw,118px) clamp(20px,8vw,110px) 56px!important;border-radius:clamp(130px,24vw,460px) clamp(130px,24vw,460px) 0 0;background:#ffffff}
 .door:not([hidden]){display:block}
 body:not([data-screen=desk],[data-screen=talk],[data-screen=end],[data-screen=reading]):has(.door:not([hidden]))::before{background:url(/static/voice.svg) 50% 30%/cover no-repeat,var(--wall)}
 #gate .actions+p{margin-top:16px}#missing p{margin-top:14px}#explain .fine+p{margin-top:18px}.actions>:is(a,button,label){text-wrap:balance}:is(#gate,#explain,#checking,#missing) .actions,.door:has(>#noLink:not([hidden])) .actions{justify-content:center}
@@ -175,7 +175,7 @@ textarea{display:block;resize:none}
 .name textarea{font-size:24px;font-weight:600;line-height:1.35;overflow:hidden}
 [aria-invalid]:not(fieldset){border-color:var(--red)!important}
 .field .error,.when .error{margin-top:8px;font-size:18px}
-::placeholder{color:#5f6850;opacity:1;font-weight:400}
+::placeholder{color:#474f39;opacity:1;font-weight:400}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}.row .field:first-child{grid-column:1/-1}
 .two{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px}
 .when{margin:26px 0 0;padding:0;border:0}
@@ -522,13 +522,13 @@ dialog p{margin-top:10px}
 @media(max-width:1000px){.ways4{grid-template-columns:1fr 1fr}.ways4>div{grid-column:1/-1}}
 @media(max-width:560px){:root{--bar:68px}body[data-screen=start] footer{padding-top:36px}.ways4{gap:24px 20px}.ways4 .brand{font-size:34px}body[data-screen=start] .small-print{margin-top:28px}}
 @media(max-width:374px){.brand{font-size:23px}.brand::before{margin-right:.18em}#languages .language{padding-inline:6px;font-size:15px}header{gap:6px;padding-inline:14px}}
-/* Cards are white on pale blue: a thin line shows where they end. */
+/* Cards are white on nearly white: a thin line shows where they end. */
 /* ---------- Visitors: the next page, and the small box that points at each place ---------- */
 body[data-screen]:is([data-screen=desk],[data-screen=talk],[data-screen=end],[data-screen=reading]) :is(.pages,.showMe),body:has(:is(#gate,#join,#noLink):not([hidden])) .showMe{display:none}
 .showMe{align-self:center;min-height:48px;margin:26px auto;padding:6px 22px;border-radius:999px;background:var(--paper);font-size:17px;font-weight:600}.showMe:hover{background:var(--deep)}
-.guideBox{position:fixed;z-index:20;width:min(330px,100vw - 24px);padding:18px 20px 16px;border:1.5px solid var(--main);border-radius:10px;background:#fcfdff;color:var(--ink);box-shadow:0 22px 40px -16px var(--cast);animation:come .25s both}
+.guideBox{position:fixed;z-index:20;width:min(330px,100vw - 24px);padding:18px 20px 16px;border:1.5px solid var(--main);border-radius:10px;background:#ffffff;color:var(--ink);box-shadow:0 22px 40px -16px var(--cast);animation:come .25s both}
 .guideBox:focus{outline:0}.guideBox h2{padding-right:36px;font-size:25px}.guideBox p{margin-top:6px;font-size:18px;line-height:1.45}
-.guideBox>i{position:absolute;left:var(--point);top:-9px;width:16px;height:16px;margin-left:-8px;border:solid var(--main);border-width:1.5px 0 0 1.5px;background:#fcfdff;transform:rotate(45deg)}.guideBox.over>i{top:auto;bottom:-9px;transform:rotate(225deg)}.guideBox.loose>i{display:none}
+.guideBox>i{position:absolute;left:var(--point);top:-9px;width:16px;height:16px;margin-left:-8px;border:solid var(--main);border-width:1.5px 0 0 1.5px;background:#ffffff;transform:rotate(45deg)}.guideBox.over>i{top:auto;bottom:-9px;transform:rotate(225deg)}.guideBox.loose>i{display:none}
 .guideBox>div{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:17px;font-weight:600}.guideBox .arrow{width:48px;height:48px;background:none}.guideBox .arrow.next{background:var(--main)}
 .shut{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:44px;height:44px;border-radius:50%}.shut:hover{background:var(--bg)}
 .lit{outline:3px solid var(--way)!important;outline-offset:4px;border-radius:var(--r)}.pages .lit,.lit#languages,.lit.mic,.lit.arrow{border-radius:999px}
@@ -556,7 +556,7 @@ body[data-screen]:is([data-screen=desk],[data-screen=talk],[data-screen=end],[da
 @media(max-width:1180px){
   .visitor{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
   html{scroll-padding-bottom:86px}  /* the menu lies over the lowest part */
-  .pages{position:fixed;z-index:8;inset:auto 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px));border-radius:0;border-top:1px solid var(--line);background:#fcfdff}
+  .pages{position:fixed;z-index:8;inset:auto 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px));border-radius:0;border-top:1px solid var(--line);background:#ffffff}
   .pages a{flex-direction:column;justify-content:center;gap:2px;min-height:58px;padding:5px 0;border-radius:10px;font-size:15px}
   .visitor #talk .speak{z-index:9}
 }
