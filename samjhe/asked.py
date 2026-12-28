@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field, model_validator
 
 from . import passes
 from .clinic import keep_for
+from .compare import ToCheck
 from .doctors import AGAIN
 from .languages import Language
 from .models import Medicine
@@ -83,6 +84,7 @@ class Question(BaseModel):
     back_written: str = ""
     back_shown: dict[Language, str] = {}
     back_unsure: list[Language] = []
+    to_check: dict[Language, list[ToCheck]] = {}  # words that may not match the answer. Not there yet, or it could not be done: no entry
     back_recorded: bool = False
     back_lost: bool = False  # they said that they did not understand, so there is nothing to agree to
     # Who is being asked: their own doctor, then the clinic, the city, all checked doctors, and then nobody is left.

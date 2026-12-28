@@ -69,6 +69,10 @@ def site(monkeypatch):
         client.models.append(json.loads(request.content)["model"])
         if client.models[-1] == config.CHECK_MODEL and not client.checks:
             return httpx.Response(500)
+        if b"doctor_said" in request.content:
+            client.compared.append(json.loads(json.loads(request.content)["messages"][1]["content"]))
+            message = {"content": json.dumps({"parts": client.parts})}
+            return httpx.Response(500 if client.parts is None else 200, json={"choices": [{"message": message}], "usage": {}})
         if b"say_it_in" not in request.content:  # looking for medicines on a paper
             found = {"written": "Tab. Metolar 25 mg 1-0-1", "name": "Metolar 25 mg", "amount": None, "unit": None, "slots": [], "food": None, "days": None, "as_needed": False}
             page = {"medicines": [{**{name: "" for name in Found.model_fields}, **found}]}
@@ -94,6 +98,7 @@ def site(monkeypatch):
         client.spoken, client.listened, client.hears, client.passed_on = [], [], [], []  # `hears`: what the app's own voice sounds like
         client.dictated, client.cloned, client.read, client.models = [], [], [], []
         client.paper_agent = None  # a function that answers for the agent that looks through papers
+        client.parts, client.compared = [], []  # where the reply does not match the answer. None: it cannot be compared
         client.finished, client.clones, client.checks = {}, True, True  # does each of them work?
         client.portal.call(main.app.state.store.shelf.forget, float("inf"))  # start empty
 

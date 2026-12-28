@@ -8,6 +8,7 @@ import re
 from collections.abc import AsyncIterator
 from contextlib import suppress
 from difflib import SequenceMatcher
+from typing import Literal
 
 import httpx
 from pydantic import BaseModel, ValidationError
@@ -16,6 +17,7 @@ from . import config, names
 from .aloud import aloud
 from .changes import differs, lost_yes_or_no, misspoken, without_extra_no
 from .check import _plain, every_number, numbers_said, times_said
+from .compare import ToCheck, to_check
 from .known import in_english_words
 from .languages import VOICES, Language, Voice
 from .limits import Limits
@@ -147,6 +149,7 @@ PAGE_SCHEMA = _object({"medicines": {"type": "array", "items": _FOUND}})
 
 STORY_SCHEMA = _object({"quotes": {"type": "array", "items": {"type": "string"}}, "message": {"type": "string"}, "urgent": {"type": "boolean"}})
 PASS_ON_SCHEMA = _object({"english": {"type": "string"}, "answer": {"type": "string"}})
+COMPARE_SCHEMA = _object({"parts": {"type": "array", "items": _object({"doctor": {"type": "string"}, "patient": {"type": "string"}, "match": {"type": "string", "enum": ["same", "different", "missing"]}})}})
 # The name each language has in the prompt, and its letters.
 SCRIPTS = {
     Language.HINDI: ("Hindi", "\u0900-\u097f"),
@@ -248,6 +251,16 @@ def alike(text: str, heard: str) -> float:
 class PassedOn(BaseModel):
     english: str
     answer: str
+
+
+class Matched(BaseModel):
+    doctor: str
+    patient: str
+    match: Literal["same", "different", "missing"]
+
+
+class Compared(BaseModel):
+    parts: list[Matched]
 
 
 class Story(BaseModel):
@@ -634,6 +647,15 @@ class Sarvam:
             return 1.0
         # Nothing was translated. That is right for English words, and not for Telugu in English letters.
         return 1.0 if (await _soon(self._decide("typed.json", said)))["words"]["en"] > 0.3 else 0.0
+
+    async def compare(self, answer: str, back: str, model: str = config.CHECK_MODEL) -> list[ToCheck]:
+        """Where the patient's own words may not match the doctor's answer. Both are in the doctor's language.
+
+        The model may only point at words that are really there. It never writes anything the doctor reads.
+        """
+        words = json.dumps({"doctor_said": answer, "patient_said": back}, ensure_ascii=False)
+        found = await self._ask("compare.md", words, COMPARE_SCHEMA, Compared, "comparing", model=model)
+        return to_check(answer, back, [(part.doctor, part.patient, part.match) for part in found.parts])
 
     async def not_understood(self, said: str) -> float:
         """How likely it is that a patient only said that they did not understand."""

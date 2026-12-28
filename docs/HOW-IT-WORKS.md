@@ -60,6 +60,12 @@ Her words are checked too. If their translation may be wrong, the doctor reads i
 
 A doctor may write "Tab Dolo 650 1-0-1 x 3 days". The app writes that out in words before it is translated, so she hears "1 in the morning, 1 at night, for 3 days".
 
+## When she says it back
+
+The doctor sees her words next to the answer. If "do not take ibuprofen" came back as "I can take ibuprofen", both places are highlighted. If nothing is wrong but she left something out, that part of the answer is underlined. Only one kind of mark is shown at a time, so a reply that is wrong and also leaves something out shows only what is wrong. Her next reply is compared again.
+
+Gemma 4 only points at words. Code throws away every word that is not really in the text, and the sentence under it is always the same one. The doctor still decides. If there is nothing to point at, or the model cannot be reached, the page says nothing, and it never says that a reply is right. The highlights come about 3 seconds after the reply, so nobody waits for them.
+
 ## When the doctor is busy
 
 | | Who is asked | For how long | What they see |

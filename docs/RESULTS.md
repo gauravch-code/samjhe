@@ -65,6 +65,22 @@ uv run python -m evals.meaning
 
 The same question to Prism gave no false alarm on 30 translations that the app itself had made.
 
+### Does it point at what a patient got wrong?
+
+We wrote 14 answers from a doctor, each with four replies in seven languages: right, wrong, or with something left out. The prompt was written with six of the answers. These are the other eight, once each for a doctor who reads English, Hindi and Telugu:
+
+| | |
+|---|---|
+| Wrong replies with a highlight | **30 of 30** |
+| Replies with something left out, and an underline | **14 of 15** |
+| Right replies with a highlight that they did not need | **2 of 45** |
+
+For English we also checked that the right words were marked, and they were. In Hindi and Telugu we only counted whether anything was marked. Six more replies got no result, because Sarvam was busy. The miss was "no sweets and no juice", where she only mentioned the sweets: it was highlighted as wrong, not as left out. One needless mark was "afternoon" for "lunch". This is a small sample, and we wrote the replies ourselves, so real ones will be harder. It costs about ₹0.03 for each reply.
+
+```
+uv run python -m evals.compare gemma scoring en
+```
+
 ### Does it notice an emergency?
 
 We wrote 73 messages a patient might send, 32 emergencies and 41 everyday ones, in English, and had Sarvam's model put them into the other ten languages:

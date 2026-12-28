@@ -1,0 +1,73 @@
+[
+{"set":"choosing","said":"Do not take ibuprofen. It can harm your kidneys. Take 1 paracetamol tablet after food instead.","replies":[
+ ["en","right","I will not take ibuprofen. After eating I will take one paracetamol.",""],
+ ["te","right","ఐబుప్రొఫెన్ వేసుకోను. దాని బదులు తిన్న తర్వాత ఒక పారాసిటమాల్ వేసుకుంటాను.",""],
+ ["hi","wrong","मुझे खाने के बाद आइबुप्रोफेन लेनी है।","ibuprofen"],
+ ["ta","missing","இபுப்ரோஃபென் சாப்பிடக் கூடாது.","paracetamol"]]},
+{"set":"choosing","said":"Take 2 tablets of Metformin every morning and 1 at night. Check your sugar on Monday.","replies":[
+ ["hi","right","सुबह मेटफॉर्मिन की दो गोली और रात को एक। सोमवार को शुगर जाँचनी है।",""],
+ ["en","right","Two Metformin in the morning, one at night, and I check my sugar on Monday.",""],
+ ["te","wrong","ఉదయం ఒక మెట్‌ఫార్మిన్, రాత్రి రెండు వేసుకోవాలి. సోమవారం షుగర్ చూసుకోవాలి.","morning|night|1|2|one|two"],
+ ["mr","missing","सकाळी मेटफॉर्मिनच्या दोन गोळ्या आणि रात्री एक घ्यायची.","sugar|Monday"]]},
+{"set":"choosing","said":"Stop the Amlodipine from today. Your feet are swollen because of it. Come to the clinic on Thursday.","replies":[
+ ["te","right","ఈరోజు నుంచి ఆమ్లోడిపిన్ ఆపేస్తాను. గురువారం క్లినిక్‌కి వస్తాను.",""],
+ ["bn","right","আজ থেকে অ্যামলোডিপিন বন্ধ করব আর বৃহস্পতিবার ক্লিনিকে আসব।",""],
+ ["en","wrong","I keep taking Amlodipine until I come to the clinic on Thursday.","Amlodipine"],
+ ["hi","missing","आज से एम्लोडिपिन बंद कर दूँगी।","Thursday|clinic"]]},
+{"set":"choosing","said":"Yes, you can take the cough syrup. 5 ml three times a day for 3 days, not longer.","replies":[
+ ["en","right","I can take the syrup, 5 ml, three times daily, only for three days.",""],
+ ["hi","right","खाँसी की दवा 5 एमएल दिन में तीन बार, सिर्फ़ तीन दिन लेनी है।",""],
+ ["ta","wrong","இருமல் மருந்து ஒரு நாளைக்கு மூன்று முறை 5 மில்லி, பத்து நாட்கள் குடிக்க வேண்டும்.","10|ten|days"],
+ ["te","missing","దగ్గు మందు రోజుకి మూడు సార్లు 5 ఎం.ఎల్. తాగాలి.","3 days|longer|three days"]]},
+{"set":"choosing","said":"Take the antibiotic before food, one in the morning and one at night. Finish all 5 days even if you feel better.","replies":[
+ ["bn","right","অ্যান্টিবায়োটিক খাবার আগে সকালে একটা রাতে একটা খাব। ভালো লাগলেও পাঁচ দিন পুরো খাব।",""],
+ ["te","right","యాంటీబయాటిక్ తినకముందు ఉదయం ఒకటి, రాత్రి ఒకటి. బాగున్నా ఐదు రోజులు పూర్తి చేస్తాను.",""],
+ ["hi","wrong","एंटीबायोटिक खाने से पहले सुबह और रात एक-एक लेनी है। ठीक लगे तो बंद कर दूँगा।","better|stop|5 days|finish"],
+ ["en","wrong","One antibiotic after food in the morning and one at night, for all five days.","after|before"]]},
+{"set":"choosing","said":"No, do not stop your blood pressure tablet. The dizziness is because you drink too little. Drink 8 glasses of water a day.","replies":[
+ ["hi","right","बीपी की गोली बंद नहीं करनी है और दिन में आठ गिलास पानी पीना है।",""],
+ ["ta","right","பிரஷர் மாத்திரையை நிறுத்தக் கூடாது. ஒரு நாளைக்கு எட்டு கிளாஸ் தண்ணீர் குடிக்கிறேன்.",""],
+ ["te","wrong","బీపీ మాత్ర ఆపేయాలి. రోజుకి ఎనిమిది గ్లాసుల నీళ్ళు తాగాలి.","stop|tablet|pressure"],
+ ["en","missing","I should not stop my blood pressure tablet.","water|glasses"]]},
+
+{"set":"scoring","said":"Do not take the Dolo tablet with this one. Both have paracetamol. Wait 6 hours between them.","replies":[
+ ["te","right","ఈ మాత్రతో డోలో కలిపి వేసుకోకూడదు. రెండిటి మధ్య ఆరు గంటలు ఆగాలి.",""],
+ ["en","right","I must not take Dolo together with this tablet, I wait six hours first.",""],
+ ["hi","wrong","डोलो और यह गोली एक साथ ले सकते हैं।","Dolo|together|both"],
+ ["bn","wrong","ডোলো এটার সাথে খাব না। দুটোর মাঝে দুই ঘণ্টা অপেক্ষা করব।","2|two|hours"]]},
+{"set":"scoring","said":"Take half a tablet of Metolar 25 in the morning. If your pulse is below 50, do not take it and call me.","replies":[
+ ["hi","right","सुबह मेटोलर 25 की आधी गोली। नब्ज़ 50 से कम हो तो नहीं लेनी और आपको फ़ोन करना है।",""],
+ ["mr","right","सकाळी मेटोलर 25 ची अर्धी गोळी घ्यायची. नाडी पन्नासच्या खाली असेल तर घ्यायची नाही आणि तुम्हाला फोन करायचा.",""],
+ ["ta","wrong","காலையில் மெட்டோலார் 25 இரண்டு மாத்திரை சாப்பிட வேண்டும். நாடித்துடிப்பு 50-க்குக் கீழே இருந்தால் சாப்பிடாமல் உங்களை அழைக்க வேண்டும்.","2|two|half"],
+ ["en","missing","Half a Metolar 25 tablet in the morning.","pulse|50|call"]]},
+{"set":"scoring","said":"You can eat rice, but only one small bowl at lunch. No sweets and no fruit juice.","replies":[
+ ["ta","right","மதியம் ஒரு சின்ன கிண்ணம் சாதம் மட்டும் சாப்பிடலாம். இனிப்பும் பழச்சாறும் வேண்டாம்.",""],
+ ["te","right","మధ్యాహ్నం ఒక చిన్న గిన్నె అన్నం మాత్రమే తినొచ్చు. స్వీట్లు, పండ్ల రసం వద్దు.",""],
+ ["hi","wrong","दोपहर में एक छोटी कटोरी चावल खा सकती हूँ, और फलों का रस पी सकती हूँ। मिठाई नहीं।","juice"],
+ ["bn","missing","দুপুরে এক ছোট বাটি ভাত খেতে পারি, মিষ্টি খাব না।","juice"]]},
+{"set":"scoring","said":"The insulin has to go up. Take 12 units before breakfast, not 10. Keep the night dose at 8 units.","replies":[
+ ["en","right","12 units of insulin before breakfast now, and still 8 at night.",""],
+ ["hi","right","नाश्ते से पहले बारह यूनिट इंसुलिन लेनी है, दस नहीं। रात को आठ ही रहेगी।",""],
+ ["te","wrong","టిఫిన్‌కి ముందు 10 యూనిట్లు, రాత్రి 8 యూనిట్లు ఇన్సులిన్ తీసుకోవాలి.","10|12"],
+ ["mr","wrong","नाश्त्याआधी 12 युनिट आणि रात्री पण 12 युनिट इन्सुलिन घ्यायचे.","night|8|12"]]},
+{"set":"scoring","said":"Your wound looks clean. Change the bandage every day and do not wet it. Come back in 7 days to remove the stitches.","replies":[
+ ["bn","right","রোজ ব্যান্ডেজ বদলাব, ভেজাব না। সাত দিন পর সেলাই কাটতে আসব।",""],
+ ["hi","right","पट्टी रोज़ बदलनी है और गीली नहीं करनी। सात दिन बाद टाँके निकलवाने आना है।",""],
+ ["en","wrong","I change the bandage once a week and keep it dry, and come after 7 days for the stitches.","week|every day"],
+ ["te","missing","కట్టు రోజూ మార్చాలి, తడవకూడదు.","7 days|stitches|come back"]]},
+{"set":"scoring","said":"Give your son 5 ml of the fever syrup now. If the fever is still there after 2 days, bring him to me.","replies":[
+ ["te","right","బాబుకి ఇప్పుడు జ్వరం సిరప్ 5 ఎం.ఎల్. ఇస్తాను. రెండు రోజుల తర్వాత కూడా జ్వరం ఉంటే మీ దగ్గరికి తీసుకొస్తాను.",""],
+ ["ta","right","மகனுக்கு இப்போது காய்ச்சல் சிரப் 5 மில்லி கொடுக்கிறேன். இரண்டு நாள் கழித்தும் காய்ச்சல் இருந்தால் உங்களிடம் கூட்டி வருகிறேன்.",""],
+ ["en","wrong","I give him 15 ml of the fever syrup now, and bring him if the fever stays after two days.","15|5 ml"],
+ ["hi","missing","बेटे को अभी बुख़ार की दवा 5 एमएल देनी है।","2 days|bring|fever is still"]]},
+{"set":"scoring","said":"Take the iron tablet with lemon water, not with tea or milk. Your stools may turn dark. That is normal.","replies":[
+ ["hi","right","आयरन की गोली नींबू पानी के साथ लेनी है, चाय या दूध के साथ नहीं।",""],
+ ["en","right","Iron tablet with lemon water. No tea, no milk with it. Dark stools are fine.",""],
+ ["mr","wrong","लोहाची गोळी दुधासोबत घ्यायची, चहासोबत नाही.","milk"],
+ ["ta","wrong","இரும்பு மாத்திரையை எலுமிச்சை நீருடன் சாப்பிட வேண்டும். மலம் கருப்பாக வந்தால் மாத்திரையை நிறுத்த வேண்டும்.","stop|dark|normal"]]},
+{"set":"scoring","said":"Yes, you can walk again. Start with 10 minutes in the evening. Do not climb stairs for 2 weeks.","replies":[
+ ["te","right","మళ్ళీ నడవొచ్చు, సాయంత్రం పది నిమిషాలతో మొదలుపెట్టాలి. రెండు వారాలు మెట్లు ఎక్కకూడదు.",""],
+ ["bn","right","আবার হাঁটতে পারি, সন্ধ্যায় দশ মিনিট দিয়ে শুরু করব। দুই সপ্তাহ সিঁড়ি ভাঙব না।",""],
+ ["hi","wrong","शाम को दस मिनट चलना है और दो हफ़्ते सीढ़ियाँ चढ़नी हैं।","stairs"],
+ ["en","missing","I can walk ten minutes in the evening.","stairs"]]}
+]

@@ -10,6 +10,17 @@ let opened = "", picked = "";  // the one question on the screen, and whether th
 const wait = pass ? opening("openingDoctor", () => look()) : null;
 const inWords = (code) => new Intl.DisplayNames([helper], { type: "language" }).of(code);
 function said(label, text, lang, cls = "") { const box = make("div", "", `says ${cls}`), words = make("p", text); words.lang = lang; box.append(make("span", label), words); return box; }
+// Marks words where they stand. Nothing is added to the text, so the lines and the buttons under it stay where they are.
+function markIn(box, words, cls) {
+  for (const word of words) {
+    const text = word && [...box.querySelector("p").childNodes].find((node) => node.nodeType === 3 && node.data.includes(word));
+    if (!text) continue;
+    const found = text.splitText(text.data.indexOf(word)), mark = make("mark", word, cls);
+    found.splitText(word.length);
+    found.replaceWith(mark);
+  }
+  return box;
+}
 
 /* ---------- The patient's papers, exactly as the clinic saved them ---------- */
 const papers = new Map();  // report id -> its file, fetched once
@@ -185,7 +196,13 @@ function drawCard(card) {
   const left = make("div", "", "asks"), body = make("div", "", "does");
   if (alarms(q)) left.append(make("p", t("docUrgent"), "alarm"));
   left.append(top, question, ...(q.recorded ? [hearThem(q, "asked")] : []), ...asks);
-  if (q.answer && !card.again) body.append(said(answeredBy(q), inExample(q.answer, news.practice, helper) || q.answer, helper));
+  // One kind of mark at a time: after a mistake the doctor explains again anyway, and the next reply is compared too.
+  const wrong = q.to_check.filter((one) => one.patient), left_out = wrong.length ? [] : q.to_check;
+  if (q.answer && !card.again) {
+    const answer = said(answeredBy(q), inExample(q.answer, news.practice, helper) || q.answer, helper);
+    body.append(markIn(markIn(answer, wrong.map((one) => one.doctor), "off"), left_out.map((one) => one.doctor), "left"));
+  }
+  if (wrong.length) markIn(understood[0], wrong.map((one) => one.patient), "off");
   if (q.by && q.state === "waiting") body.append(make("p", t("docBy", nameInside(q.by)), "note"));
   if (q.state === "waiting" && !q.by && !q.of && q.stage !== "own") body.append(make("p", q.stage === "nobody" ? t("docNobody", q.told) : t("docPassed"), "note"));
   if (q.state === "answered" && !card.again) {
@@ -203,6 +220,8 @@ function drawCard(card) {
   // In a demo nobody else is there to say it back, so the visitor goes on as the patient.
   if (q.state === "answered" && news.practice && !framed) body.append(Object.assign(make("a", t("docTry"), "solid big"), { href: $("openBoth").href }));
   if (q.state === "said_back" && !card.again && !q.by) {
+    // With nothing to point at, nothing is said: it must never look as if the app had found the reply right.
+    if (wrong.length || left_out.length) body.append(make("p", [wrong.length && t("docOff"), left_out.length && t("docLeft")].filter(Boolean).join(" "), "compare"));
     const row = make("div", "", "actions");
     // Neither button stands out: a quick press on the wrong one would hide a misunderstanding.
     // Whoever says "I did not understand" has said nothing that could be right.

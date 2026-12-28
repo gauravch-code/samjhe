@@ -53,6 +53,7 @@ FULL = ("full", "Too many questions are waiting. Please call the doctor instead.
 router = APIRouter()
 not_before: dict[str, float] = {}  # when a failed translation may be tried again
 translating: dict[str, asyncio.Task] = {}  # they go on when the page has been answered already
+comparing: dict[str, asyncio.Task] = {}  # the same for the look at what may not match
 MEDICINES = TypeAdapter(Annotated[list[Medicine], Field(max_length=30)])
 
 
@@ -152,6 +153,36 @@ async def _in_language(request: Request, found: list[tuple[passes.Pass, Question
     return now, {key for key, task in started.items() if not task.done()}
 
 
+def _compare_soon(request: Request, owner: passes.Pass, question: Question, language: Language) -> None:
+    """Look for words of the reply that may not match the answer. The page never waits for it."""
+    back, name = question.back_shown.get(language, ""), f"{question.id} {language} compare"
+    # Only two texts in one language can be compared word for word.
+    fits = question.state == "said_back" and question.answer and question.answer.language == language
+    if not back or not fits or question.back_lost or language in question.to_check:
+        return
+    if name in comparing or time.monotonic() < not_before.get(name, 0):
+        return
+    comparing[name] = task = asyncio.create_task(_compare(request, owner, question, language, back, name))
+    task.add_done_callback(lambda task: task.cancelled() or task.exception())
+
+
+async def _compare(request: Request, owner: passes.Pass, asked: Question, language: Language, back: str, name: str) -> None:
+    try:
+        marks = await request.app.state.sarvam.compare(asked.answer.said, back)
+        async with changing(request, owner, asked.id) as question:
+            # They may have said it again, or the doctor explained again, in the meantime.
+            if question.state == "said_back" and question.answer == asked.answer and question.back_shown.get(language) == back:
+                question.to_check[language] = marks
+        not_before.pop(name, None)
+    except SarvamError as error:
+        print(f"[sarvam] the reply was not compared: {error.code}")
+        not_before[name] = time.monotonic() + TRY_AGAIN_SECONDS  # the doctor compares the two, as always
+    except HTTPException:
+        pass  # removed in the meantime
+    finally:
+        comparing.pop(name, None)
+
+
 async def _translate(request: Request, owner: passes.Pass, question: Question, language: Language) -> None:
     """Each text is translated once, however often the page asks."""
     name = f"{question.id} {language}"
@@ -215,6 +246,8 @@ async def inbox(request: Request, opened: Opened):
             others.append((owner, question))
             patients[question.patient] = patient
     texts, unready = await _in_language(request, mine + others, language)
+    for (owner, _), question in zip(mine + others, texts, strict=True):
+        _compare_soon(request, owner, question, language)
 
     async def card(owner: passes.Pass, question: Question) -> dict:
         ours = owner.room == who.room
@@ -255,6 +288,7 @@ async def inbox(request: Request, opened: Opened):
             "back_differs": _lost(question.back_written or question.back, question.back_shown.get(language, ""), question.language, language),
             "back_unsure": language in question.back_unsure,
             "back_lost": question.back_lost,
+            "to_check": question.to_check.get(language, []) if question.state == "said_back" else [],
             "of": None if ours else owner.about(),  # whose patient this really is
             "by": question.helper.about() if ours and question.helper else None,  # who is answering instead
             "answered_by": answered.about() if answered and answered.room != who.room else None,
@@ -453,6 +487,7 @@ async def send(request: Request, chosen: Chosen):
             raise HTTPException(409, GONE)
         asked.answer = asked.drafts.pop(chosen.draft).model_copy(update={"by": asked.helper})
         asked.state, asked.back, asked.back_written, asked.back_shown, asked.back_unsure = "answered", "", "", {}, []
+        asked.to_check = {}
         # Somebody with chest pain has to go, and not to repeat what the doctor said.
         asked.emergency = asked.urgent or asked.answer.go_now
         # Nobody has to call any more.
@@ -692,7 +727,7 @@ async def say_back(
         first = asked.state == "answered"
         asked.note("said_back", text=said, language=asked.language)
         asked.back, asked.back_written, asked.back_shown, asked.back_unsure, asked.state = said, written, {}, [], "said_back"
-        asked.back_lost, asked.back_recorded = lost, kept
+        asked.back_lost, asked.back_recorded, asked.to_check = lost, kept, {}
         worse, asked.urgent = urgent and not asked.urgent, urgent
         if worse:
             asked.note("urgent")

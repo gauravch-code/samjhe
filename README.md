@@ -67,7 +67,7 @@ Every part is explained in [How it works, in detail](docs/HOW-IT-WORKS.md): the 
 | Sarvam 105B | Translates questions and answers | Told to write the plain meaning first, it kept meanings that the translation models changed |
 | Bulbul | Reads everything aloud | She does not need to read |
 | Dictate | Writes down what the doctor says | It knows the medicine names on this patient's papers, so "Metola 25" becomes "Metolar 25" |
-| Token Factory (Gemma 4) | Translates the answer back for the doctor | A model that checks its own work can make the same mistake twice |
+| Token Factory (Gemma 4) | Translates the answer back for the doctor, and points at the words she got wrong when she says it back | A model that checks its own work can make the same mistake twice |
 | Prism | Says how sure it is that the meaning stayed the same, and whether a question is an emergency | It only decides and never writes, so it cannot put words into the doctor's mouth |
 | Managed Agents (Cowork) | Finds the lines in her papers that matter for this question | Which paper to open next depends on what the last one said |
 | Voice Agents | A helper that asks what the doctor will want to know | "My knees hurt" is not enough for a doctor to answer |
@@ -85,6 +85,7 @@ If Dictate, the second model or the doctor's voice cannot be reached, another on
 | Emergencies noticed, in eleven languages | **350 of 352** |
 | Everyday questions wrongly called an emergency | **0 of 451** |
 | Changed meanings noticed in translations | **43 of 46**, with no false alarm |
+| Wrong replies to the doctor with the wrong words highlighted | **30 of 30**. 2 of 45 right replies got a mark too |
 
 We wrote these tests ourselves, with AI voices, and the first row is from explaining a prescription at the clinic. **No real patient has used it yet.** [How we tested, and what the numbers do not show](docs/RESULTS.md).
 
