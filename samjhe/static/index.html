@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,viewport-fit=cover">
 <title>Samjhe?</title>
 <link rel="icon" href="/static/mark.svg">
+<link rel="manifest" href="/static/samjhe.webmanifest">
+<link rel="apple-touch-icon" href="/static/icons/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Samjhe?">
 <meta name="theme-color" content="#f1f5fb">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,7 +34,7 @@
       <div id="tour">
         <div class="waves" aria-hidden="true"></div>
         <h1 tabindex="-1" data-t="headline"></h1>
-        <div class="actions"><a class="solid big" id="myPage" href="/ask" data-t="askTitle" hidden></a><a class="solid big" id="tryNow" href="/try" data-t="tryNowButton"></a></div>
+        <div class="actions"><a class="solid big" id="myPage" href="/ask" data-t="askTitle" hidden></a><a class="solid big" id="tryNow" href="/try" data-t="tryNowButton"></a><button class="second big" id="getApp" data-t="getApp"></button></div>
         <div id="tourWords" aria-live="polite"></div>
         <div class="scene">
           <button id="tourBack" class="arrow" data-t-label="back"></button>
@@ -170,6 +173,13 @@
   <p id="sureText"></p>
   <div class="actions"><button id="sureYes" class="solid" data-t="clear"></button><button id="sureNo" class="second" data-t="keep"></button></div>
 </dialog>
+<dialog id="app" aria-labelledby="appTitle">
+  <h2 id="appTitle" tabindex="-1" autofocus data-t="getApp"></h2>
+  <p data-t="appWhy"></p>
+  <ol id="appSteps"></ol>
+  <p id="appOwn" class="fine" data-t="appOwn"></p>
+  <div class="actions"><button id="appClose" class="second" data-t="close"></button></div>
+</dialog>
 <footer>
   <div class="ways4">
     <div><p class="brand" lang="en">Samjhe?</p><p data-t="headline"></p><p class="call" data-t="call112"></p></div>
@@ -186,6 +196,7 @@
 <script src="/static/calendar.js"></script>
 <script src="/static/day.js"></script>
 <script src="/static/phone.js"></script>
+<script src="/static/install.js"></script>
 <script src="/static/tour.js"></script>
 <script src="/static/ask.js"></script>
 <script src="/static/app.js"></script>

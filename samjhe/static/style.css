@@ -481,6 +481,7 @@ dialog.ask.inline{position:static;width:100%;height:auto;max-height:none;margin:
 dialog{background:var(--paper);width:min(460px,calc(100vw - 40px));padding:28px;border:0;border-radius:var(--r);color:inherit}
 dialog::backdrop{background:#242a1ea6}
 dialog p{margin-top:10px}
+#appTitle{outline:0}#appSteps{margin:16px 0 0;padding:0;list-style:none}#appSteps li{display:flex;align-items:center;gap:16px;padding:11px 0;border-top:1px solid var(--rule);font-size:19px;line-height:1.4}#appSteps .ic{flex:none;width:32px;height:32px}#appOwn{margin-top:0;padding-top:12px;border-top:1px solid var(--rule)}#app .actions{margin-top:20px}
 
 @media(hover:none) and (pointer:coarse){
   .on-touch{display:inline-flex}.on-mouse{display:none}

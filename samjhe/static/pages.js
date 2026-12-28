@@ -10,6 +10,7 @@ const LINES = {
   clinic: '<path d="M4 21V7l8-4 8 4v14M2.500 21h19M12 8v5M9.500 10.500h5M10 21v-4h4v4"/>',
   explain: '<path d="M6 3h9l4 4v14H6zM9.500 11h6M9.500 15h6M9.500 7H12"/>',
   back: '<path d="M19 12H5M11 6l-6 6 6 6"/>', next: '<path d="M5 12h14M13 6l6 6-6 6"/>', done: '<path d="M5 12l5 5L20 7"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  share: '<path d="M12 15V3M8 7l4-4 4 4M8 10H5.500v11h13V10H16"/>', add: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8.500v7M8.500 12h7"/>', more: '<path d="M12 5.500v.01M12 12v.01M12 18.500v.01" stroke-width="3"/>', install: '<path d="M12 4v10M8 10l4 4 4-4M4 16v4h16v-4"/>',
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/>', play: '<path d="M8 5l11 7-11 7z"/>', pause: '<path d="M8 5v14M16 5v14"/>',
 };
 function lineIcon(name) {

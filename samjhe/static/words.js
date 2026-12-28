@@ -27,6 +27,9 @@ const WORDS = {
     patientName: "लक्ष्मी अम्मा", hearIt: "सुनिए",
     // The recordings in static/voices say exactly these lines.
     demo: ["डॉक्टर साहब, मेरे घुटनों में दर्द है। मेरे पास आइबुप्रोफेन की गोली है। क्या मैं ले लूँ?", "मैंने आपकी रिपोर्ट देखी है। आइबुप्रोफेन मत लीजिए, वह आपके गुर्दों को नुकसान पहुँचा सकती है। उसकी जगह, खाने के बाद पैरासिटामोल की एक गोली लीजिए।", "आइबुप्रोफेन नहीं लूँगी। खाने के बाद पैरासिटामोल की एक गोली लूँगी।"],
+    getApp: "ऐप लीजिए", appWhy: "मुफ़्त है, कुछ डाउनलोड नहीं करना। एक छोटी तस्वीर बनेगी, जो Samjhe? को ऐप की तरह खोलेगी।",
+    appOwn: "क्लिनिक ने निजी लिंक भेजा है? तो यह उसी पेज पर कीजिए। तब सीधे आपका पेज खुलेगा।",
+    appSteps: { iphone: [["share", "ब्राउज़र में Share दबाइए। नहीं दिखे, तो पहले •••।"], ["add", "“Add to Home Screen” चुनिए।"], ["done", "“Add” दबाइए।"]], android: [["more", "ब्राउज़र का मेन्यू खोलिए।"], ["add", "“Add to Home screen” या “Install app” दबाइए।"]], computer: [["demo", "यह साइट Chrome या Edge में खोलिए।"], ["install", "पते वाली पट्टी के दाएँ सिरे पर इंस्टॉल का निशान दबाइए।"]] },
     tryNowButton: "डेमो आज़माइए", settings: "सेटिंग", docOthers: "दूसरे सवाल", tryMore: "और मरीज़, और डॉक्टर", tryRestart: "डेमो फिर से शुरू कीजिए", askVoiceSays: (language) => `आप ${language} में यह सुनते हैं:`,
     tryIt: "डेमो मरीज़ के साथ आज़माइए",
     footer: "आवाज़ AI की है। जवाब डॉक्टर देते हैं। “Samjhe?” ख़ुद कभी इलाज की सलाह नहीं देता।", call112: "इमरजेंसी में 112 पर फ़ोन कीजिए।",
@@ -322,6 +325,9 @@ const WORDS = {
     patientName: "Lakshmi Amma", hearIt: "Listen",
     // The recordings in static/voices say exactly these lines.
     demo: ["Doctor, my knees hurt. I have an ibuprofen tablet. Can I take it?", "I have read your reports. Do not take ibuprofen. It can harm your kidneys. Take one paracetamol tablet after food instead.", "I will not take ibuprofen. I will take one paracetamol tablet after food."],
+    getApp: "Get the app", appWhy: "Free, with nothing to download. You get an icon that opens Samjhe? like an app.",
+    appOwn: "Do you have a private link from your clinic? Do this on that page, and the icon opens your own page.",
+    appSteps: { iphone: [["share", "Tap Share in your browser. Not there? Tap ••• first."], ["add", "Choose “Add to Home Screen”."], ["done", "Tap “Add”."]], android: [["more", "Open the browser’s menu."], ["add", "Tap “Add to Home screen” or “Install app”."]], computer: [["start", "Open this site in Chrome or Edge."], ["install", "Click the install sign at the right end of the address bar."]] },
     tryNowButton: "Try the demo", settings: "Settings", docOthers: "Other questions", tryMore: "More patients and doctors", tryRestart: "Start the demo again", askVoiceSays: (language) => `The voice says it in ${language}:`,
     tryIt: "Try it with a made-up patient",
     footer: "The voice is AI. The answers come from doctors. Samjhe? never gives medical advice itself.", call112: "In an emergency, call 112.",
@@ -607,6 +613,9 @@ const WORDS = {
     patientName: "లక్ష్మి అమ్మ", hearIt: "వినండి",
     // The recordings in static/voices say exactly these lines.
     demo: ["డాక్టర్ గారూ, నా మోకాళ్ళు నొప్పిగా ఉన్నాయి. నా దగ్గర ఐబుప్రొఫెన్ మాత్ర ఉంది. అది వేసుకోవచ్చా?", "మీ రిపోర్టులు చూశాను. ఐబుప్రొఫెన్ వేసుకోకండి, అది మీ కిడ్నీలకు హాని చేయవచ్చు. దాని బదులు, భోజనం తర్వాత ఒక పారాసిటమాల్ మాత్ర వేసుకోండి.", "ఐబుప్రొఫెన్ వేసుకోను. భోజనం తర్వాత ఒక పారాసిటమాల్ మాత్ర వేసుకుంటాను."],
+    getApp: "యాప్ తీసుకోండి", appWhy: "ఉచితం, ఏదీ డౌన్‌లోడ్ చేయక్కర్లేదు. ఒక గుర్తు వస్తుంది, నొక్కితే Samjhe? యాప్‌లా తెరుచుకుంటుంది.",
+    appOwn: "క్లినిక్ ప్రైవేట్ లింక్ పంపిందా? ఆ పేజీలోనే ఇది చేయండి. అప్పుడు నేరుగా మీ పేజీ తెరుచుకుంటుంది.",
+    appSteps: { iphone: [["share", "బ్రౌజర్‌లో Share నొక్కండి. లేకపోతే ముందు •••."], ["add", "“Add to Home Screen” ఎంచుకోండి."], ["done", "“Add” నొక్కండి."]], android: [["more", "బ్రౌజర్ మెనూ తెరవండి."], ["add", "“Add to Home screen” లేదా “Install app” నొక్కండి."]], computer: [["demo", "ఈ సైట్‌ని Chrome లేదా Edge లో తెరవండి."], ["install", "అడ్రస్ బార్ కుడి చివర ఉన్న ఇన్‌స్టాల్ గుర్తుని నొక్కండి."]] },
     tryNowButton: "డెమో ప్రయత్నించండి", settings: "సెట్టింగ్స్", docOthers: "ఇతర ప్రశ్నలు", tryMore: "మరికొందరు పేషెంట్లు, డాక్టర్లు", tryRestart: "డెమో మళ్ళీ మొదలుపెట్టండి", askVoiceSays: (language) => `మీరు వినేది (${language}):`,
     tryIt: "కల్పిత పేషెంట్‌తో ప్రయత్నించండి",
     footer: "వాయిస్ AIది. జవాబులు డాక్టర్లవి. Samjhe? తనంతట తాను ఎప్పుడూ వైద్య సలహా ఇవ్వదు.", call112: "ఎమర్జెన్సీ అయితే 112కి ఫోన్ చేయండి.",
@@ -903,6 +912,9 @@ const WORDS = {
     patientName: "லக்ஷ்மி அம்மா", hearIt: "கேளுங்கள்",
     // The recordings in static/voices say exactly these lines.
     demo: ["டாக்டர், என் முழங்கால்கள் வலிக்கின்றன. என்னிடம் ஐப்யூபுரூஃபன் மாத்திரை இருக்கிறது. அதைப் போடலாமா?", "உங்கள் அறிக்கைகளைப் பார்த்தேன். ஐப்யூபுரூஃபன் போடாதீர்கள், அது உங்கள் சிறுநீரகங்களுக்குத் தீங்கு செய்யலாம். அதற்குப் பதிலாக, சாப்பாட்டுக்குப் பிறகு ஒரு பாராசிட்டமால் மாத்திரை போடுங்கள்.", "ஐப்யூபுரூஃபன் போட மாட்டேன். சாப்பாட்டுக்குப் பிறகு ஒரு பாராசிட்டமால் மாத்திரை போடுவேன்."],
+    getApp: "ஆப் பெறுங்கள்", appWhy: "இலவசம், எதையும் பதிவிறக்க வேண்டாம். ஒரு சின்னம் வரும், அதைத் தொட்டால் Samjhe? ஆப் போலத் திறக்கும்.",
+    appOwn: "கிளினிக் தனி இணைப்பு அனுப்பியதா? அந்தப் பக்கத்திலேயே இதைச் செய்யுங்கள். அப்போது நேராக உங்கள் பக்கம் திறக்கும்.",
+    appSteps: { iphone: [["share", "பிரவுசரில் Share தொடுங்கள். இல்லையென்றால் முதலில் •••."], ["add", "“Add to Home Screen” தேர்ந்தெடுங்கள்."], ["done", "“Add” தொடுங்கள்."]], android: [["more", "பிரவுசர் மெனுவைத் திறங்கள்."], ["add", "“Add to Home screen” அல்லது “Install app” தொடுங்கள்."]], computer: [["demo", "இந்தத் தளத்தை Chrome அல்லது Edge-ல் திறங்கள்."], ["install", "முகவரிப் பட்டியின் வலது ஓரத்தில் உள்ள இன்ஸ்டால் குறியை அழுத்துங்கள்."]] },
     tryNowButton: "டெமோவை முயலுங்கள்", settings: "அமைப்புகள்", docOthers: "மற்ற கேள்விகள்", tryMore: "மேலும் நோயாளிகள், டாக்டர்கள்", tryRestart: "டெமோவை மீண்டும் தொடங்குங்கள்", askVoiceSays: (language) => `நீங்கள் கேட்பது (${language}):`,
     tryIt: "கற்பனை நோயாளியுடன் முயற்சி செய்யுங்கள்",
     footer: "குரல் AI உடையது. பதில்கள் டாக்டர்களுடையவை. Samjhe? தானாக ஒருபோதும் மருத்துவ ஆலோசனை தராது.", call112: "அவசரம் என்றால் 112ஐ அழையுங்கள்.",
