@@ -2,7 +2,13 @@
    The dark olive is only for the one thing to press. Ochre is only in the logo and the marks that point at something.
    Red is only for medicine and for things that need a person's attention.
    Marcellus is for headings. Everything a person must read and act on is in the plain letters, at 16px or more. */
-:root{color-scheme:light;--bg:#f5f8fc;--deep:#e3eaf3;--wall:#f1f5fb;--lift:#f1f5fa;--paper:#ffffff;--ink:#11150c;--soft:#2e3625;--red:#9c1f25;--rule:#242a1e26;--main:#3b4a2f;--main-over:#2a3721;--on:#ffffff;--alarm:#a32228;--line:#242a1e33;--edge-line:#7a8563;--way:#a5792a;--cast:rgb(45 58 80/.38);--hair:#d5deea;--r:4px;--bar:78px;--edge:max(6vw,20px);--t1:clamp(33px,4.1vw,58px);--t2:clamp(32px,4vw,52px);--t3:clamp(29px,3.4vw,46px);--t4:clamp(27px,2.9vw,38px);--t5:clamp(23px,2.2vw,29px);--serif:Marcellus,"Tiro Devanagari Hindi","Tiro Telugu","Tiro Tamil","Anek Bangla","Anek Gujarati","Anek Kannada","Anek Malayalam","Anek Gurmukhi","Nirmala UI",Georgia,serif;--plain:"Hanken Grotesk","Anek Devanagari","Anek Telugu","Anek Tamil","Anek Bangla","Anek Gujarati","Anek Kannada","Anek Malayalam","Anek Gurmukhi","Nirmala UI",system-ui,sans-serif}
+:root{color-scheme:light;--bg:#f5f8fc;--deep:#e3eaf3;--wall:#f1f5fb;--lift:#f1f5fa;--paper:#ffffff;--ink:#11150c;--soft:#2e3625;--red:#9c1f25;--rule:#242a1e26;--main:#3b4a2f;--main-over:#2a3721;--on:#ffffff;--alarm:#a32228;--line:#242a1e33;--edge-line:#7a8563;--way:#a5792a;--cast:rgb(45 58 80/.38);--hair:#d5deea;--ground:#cfd8bb;--glass:#ffffffcc;--hint:#474f39;--voice:url(/static/voice.svg);--bubble:url(/static/bubble.svg);--r:4px;--bar:78px;--edge:max(6vw,20px);--t1:clamp(33px,4.1vw,58px);--t2:clamp(32px,4vw,52px);--t3:clamp(29px,3.4vw,46px);--t4:clamp(27px,2.9vw,38px);--t5:clamp(23px,2.2vw,29px);--serif:Marcellus,"Tiro Devanagari Hindi","Tiro Telugu","Tiro Tamil","Anek Bangla","Anek Gujarati","Anek Kannada","Anek Malayalam","Anek Gurmukhi","Nirmala UI",Georgia,serif;--plain:"Hanken Grotesk","Anek Devanagari","Anek Telugu","Anek Tamil","Anek Bangla","Anek Gujarati","Anek Kannada","Anek Malayalam","Anek Gurmukhi","Nirmala UI",system-ui,sans-serif}
+/* The dark look, only for whoever asks for it. Not black: a very dark olive. Paper stays white when printed. */
+@media screen{
+:root[data-look=dark]{color-scheme:dark;--bg:#161a13;--deep:#0f120d;--wall:#12160f;--lift:#272d21;--paper:#1f241a;--ink:#eff1e8;--soft:#c6ccb9;--red:#ffa69e;--rule:#eff1e826;--main:#b7c68f;--main-over:#cbd8a8;--on:#14180f;--alarm:#f29a92;--line:#eff1e833;--edge-line:#8b9673;--way:#dbac52;--cast:rgb(0 0 0/.7);--hair:#3a4230;--ground:#39432c;--glass:#1f241acc;--hint:#aeb59e;--voice:url(/static/voice-dark.svg);--bubble:url(/static/bubble-dark.svg)}
+:root[data-look=dark] :is(select,.languageList){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' fill='none' stroke='%23eff1e8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 2l6 6 6-6'/%3E%3C/svg%3E")}
+:root[data-look=dark] dialog::backdrop{background:#000000b3}
+}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{background:var(--bg);scrollbar-color:var(--ink) var(--bg);-webkit-text-size-adjust:100%}
@@ -20,6 +26,7 @@ b,h1,.quote,#said{overflow-wrap:anywhere}
 /* The bar at the top: the name, the pages, the languages. */
 header{display:flex;justify-content:space-between;align-items:center;gap:12px 20px;min-height:var(--bar);padding:0 var(--edge);color:var(--ink)}
 header>*{flex:none}header>nav:last-child{align-items:center;margin-left:auto}
+#darkSwitch{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:50%}#darkSwitch:hover{background:color-mix(in srgb,var(--ink) 10%,#0000)}#darkSwitch .sunny,[data-look=dark] #darkSwitch .moon{display:none}[data-look=dark] #darkSwitch .sunny{display:block}
 /* Visitors have one menu on every page: in the bar, or at the foot of the screen where a thumb reaches it. */
 .ic{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .pages{gap:4px;margin:0 auto;padding:5px;border-radius:999px;background:var(--paper)}
@@ -72,12 +79,12 @@ button:disabled{cursor:not-allowed;opacity:.42}
 :lang(te) :is(h1,h2){line-height:1.5}
 
 /* ---------- The day ---------- */
-.sun{background:linear-gradient(#0000 56.25%,#cfd8bb 56.25%);overflow-x:clip}
+.sun{background:linear-gradient(#0000 56.25%,var(--ground) 56.25%);overflow-x:clip}
 .sun svg{display:block;width:min(100%,600px);margin:auto;overflow:visible}
 .path{fill:none;stroke:var(--red);stroke-width:4}
 .sun text{font-size:24px;text-anchor:middle;fill:var(--ink)}
 .sun .morning{text-anchor:end}.sun .evening{text-anchor:start}
-.sun .dose{font:600 20px var(--plain);fill:var(--ink)}
+.sun .dose{font:600 20px var(--plain);fill:#242a1e}/* on a white pill, in both looks */
 .arrive{animation:arrive .45s cubic-bezier(.2,.8,.3,1)}
 @keyframes arrive{from{transform:translateY(-34px);opacity:0}}
 .light{transition:opacity .35s}.dim{opacity:.26}
@@ -87,8 +94,8 @@ button:disabled{cursor:not-allowed;opacity:.42}
 body[data-screen=start] header{background:var(--wall)}
 body[data-screen=start] footer{padding-block:52px 30px;background:var(--deep);color:var(--ink)}
 /* One question in six steps. Her phone and the clinic's screen stand on a table, with a voice in the air behind them. */
-#tour{position:relative;display:grid;justify-items:center;gap:10px;padding:clamp(6px,2vh,22px) var(--edge) 22px;background:linear-gradient(#0000 calc(100% - 84px),#ffffffcc 0,#ffffffcc calc(100% - 81px),var(--deep) 0);background-color:var(--wall);overflow:clip}
-.waves{position:absolute;grid-area:4/1;inset:0 calc(-1*var(--edge)) 62px;-webkit-mask:linear-gradient(#0000,#000 34%);mask:linear-gradient(#0000,#000 34%);background:url(/static/voice.svg) 50% 60%/cover no-repeat}
+#tour{position:relative;display:grid;justify-items:center;gap:10px;padding:clamp(6px,2vh,22px) var(--edge) 22px;background:linear-gradient(#0000 calc(100% - 84px),var(--glass) 0,var(--glass) calc(100% - 81px),var(--deep) 0);background-color:var(--wall);overflow:clip}
+.waves{position:absolute;grid-area:4/1;inset:0 calc(-1*var(--edge)) 62px;-webkit-mask:linear-gradient(#0000,#000 34%);mask:linear-gradient(#0000,#000 34%);background:var(--voice) 50% 60%/cover no-repeat}
 .speaking .waves{animation:sway 1.5s ease-in-out infinite alternate}@keyframes sway{from{transform:scaleY(.97)}to{transform:scaleY(1.09) translateX(1.2%)}}
 #tour>:not(.waves){position:relative}
 #tour h1{max-width:21em;font-size:var(--t1);line-height:1.12;text-align:center}
@@ -137,9 +144,9 @@ body[data-screen=start]:has(#hello:not([hidden])) main{padding-bottom:20px}
 body[data-screen=start]:not(.visitor) footer{margin-top:0}
 
 /* ---------- An arch: every page that has one thing to say ---------- */
-.door{--paper:var(--lift);flex:1;width:min(920px,100% - 2*max(2.5vw,14px));max-width:none!important;margin:clamp(6px,2vh,20px) auto 0;padding:clamp(76px,9vw,118px) clamp(20px,8vw,110px) 56px!important;border-radius:clamp(130px,24vw,460px) clamp(130px,24vw,460px) 0 0;background:#ffffff}
+.door{--paper:var(--lift);flex:1;width:min(920px,100% - 2*max(2.5vw,14px));max-width:none!important;margin:clamp(6px,2vh,20px) auto 0;padding:clamp(76px,9vw,118px) clamp(20px,8vw,110px) 56px!important;border-radius:clamp(130px,24vw,460px) clamp(130px,24vw,460px) 0 0;background:var(--paper)}
 .door:not([hidden]){display:block}
-body:not([data-screen=desk],[data-screen=talk],[data-screen=end],[data-screen=reading]):has(.door:not([hidden]))::before{background:url(/static/voice.svg) 50% 30%/cover no-repeat,var(--wall)}
+body:not([data-screen=desk],[data-screen=talk],[data-screen=end],[data-screen=reading]):has(.door:not([hidden]))::before{background:var(--voice) 50% 30%/cover no-repeat,var(--wall)}
 #gate .actions+p{margin-top:16px}#missing p{margin-top:14px}#explain .fine+p{margin-top:18px}.actions>:is(a,button,label){text-wrap:balance}:is(#gate,#explain,#checking,#missing) .actions,.door:has(>#noLink:not([hidden])) .actions{justify-content:center}
 :is(#gate,#explain,#checking,#noLink,#missing),#asking>:is(#askFor,h1,#askIs),#home>h1{text-align:center}.door:has(>#noLink:not([hidden])) :is(.error,.aboutData){margin-inline:auto;text-align:center}
 :is(#gate,#explain,#checking,#noLink,#missing) p{margin-inline:auto;text-wrap:balance}
@@ -175,7 +182,7 @@ textarea{display:block;resize:none}
 .name textarea{font-size:24px;font-weight:600;line-height:1.35;overflow:hidden}
 [aria-invalid]:not(fieldset){border-color:var(--red)!important}
 .field .error,.when .error{margin-top:8px;font-size:18px}
-::placeholder{color:#474f39;opacity:1;font-weight:400}
+::placeholder{color:var(--hint);opacity:1;font-weight:400}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}.row .field:first-child{grid-column:1/-1}
 .two{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px}
 .when{margin:26px 0 0;padding:0;border:0}
@@ -231,7 +238,7 @@ dl svg{width:26px;height:26px;fill:none;stroke-width:3.5}
 .mic svg{display:block;width:52px;margin:auto;fill:var(--on);stroke:var(--on);stroke-width:3;stroke-linecap:round}
 .mic path{fill:none}.mic .s{display:none;stroke:none}
 [data-voice=ready] .mic{animation:invite 1.6s ease-out 3}
-@keyframes invite{from{box-shadow:0 0 0 0 #3b4a2f59}to{box-shadow:0 0 0 18px #3b4a2f00}}
+@keyframes invite{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--main) 35%,#0000)}to{box-shadow:0 0 0 18px color-mix(in srgb,var(--main) 0%,#0000)}}
 [data-voice=recording] .mic{background:var(--alarm);box-shadow:0 0 0 calc(4px + 18px*var(--level)) #a3222859;transition:box-shadow .09s linear}
 [data-voice=recording] .mic .s{display:block}[data-voice=recording] .mic .m{display:none}
 [data-voice=thinking] .now span,[data-voice=loading] .now span{animation:wait 1.4s ease-in-out infinite}
@@ -513,7 +520,7 @@ dialog p{margin-top:10px}
   .actions>*{width:100%;margin:0}
   .starts>.big{grid-column:1/-1}
   .starts>.second{grid-column:1/-1}
-  .brand{font-size:28px}header{gap:8px}#languages .language{padding-inline:9px;font-size:16px}
+  .brand{font-size:28px}header{gap:8px}header>nav:last-child{gap:4px}#darkSwitch{width:40px}#darkSwitch:not(:has(~:not([hidden]))){margin-right:-8px}#languages .language{padding-inline:7px;font-size:16px}
   #languages{padding:3px}.language{padding-inline:10px;font-size:16px}
   :is(#speaks,#reads) .language{flex:1 1 0;min-width:0;padding-inline:4px;font-size:18px}
   .row{grid-template-columns:minmax(0,1fr)}.work h1{font-size:28px}#paper{padding-bottom:12px}
@@ -526,14 +533,15 @@ dialog p{margin-top:10px}
 @media(max-width:400px){.reply .speakIt{font-size:20px}}
 @media(max-width:1000px){.ways4{grid-template-columns:1fr 1fr}.ways4>div{grid-column:1/-1}}
 @media(max-width:560px){:root{--bar:68px}body[data-screen=start] footer{padding-top:36px}.ways4{gap:24px 20px}.ways4 .brand{font-size:34px}body[data-screen=start] .small-print{margin-top:28px}}
-@media(max-width:374px){.brand{font-size:23px}.brand::before{margin-right:.18em}#languages .language{padding-inline:6px;font-size:15px}header{gap:6px;padding-inline:14px}}
+@media(max-width:399px){.brand{font-size:25px}#languages .language{padding-inline:6px;font-size:15px}}
+@media(max-width:374px){.brand{font-size:23px}.brand::before{margin-right:.18em}#languages .language{padding-inline:5px;font-size:14px}header{gap:4px;padding-inline:14px}}@media(max-width:339px){.brand{font-size:21px}}
 /* Cards are white on nearly white: a thin line shows where they end. */
 /* ---------- Visitors: the next page, and the small box that points at each place ---------- */
 body[data-screen]:is([data-screen=desk],[data-screen=talk],[data-screen=end],[data-screen=reading]) :is(.pages,.showMe),body:has(:is(#gate,#join,#noLink):not([hidden])) .showMe{display:none}
 .showMe{align-self:center;min-height:48px;margin:26px auto;padding:6px 22px;border-radius:999px;background:var(--paper);font-size:17px;font-weight:600}.showMe:hover{background:var(--deep)}
-.guideBox{position:fixed;z-index:20;width:min(330px,100vw - 24px);padding:18px 20px 16px;border:1.5px solid var(--main);border-radius:10px;background:#ffffff;color:var(--ink);box-shadow:0 22px 40px -16px var(--cast);animation:come .25s both}
+.guideBox{position:fixed;z-index:20;width:min(330px,100vw - 24px);padding:18px 20px 16px;border:1.5px solid var(--main);border-radius:10px;background:var(--paper);color:var(--ink);box-shadow:0 22px 40px -16px var(--cast);animation:come .25s both}
 .guideBox:focus{outline:0}.guideBox h2{padding-right:36px;font-size:25px}.guideBox p{margin-top:6px;font-size:18px;line-height:1.45}
-.guideBox>i{position:absolute;left:var(--point);top:-9px;width:16px;height:16px;margin-left:-8px;border:solid var(--main);border-width:1.5px 0 0 1.5px;background:#ffffff;transform:rotate(45deg)}.guideBox.over>i{top:auto;bottom:-9px;transform:rotate(225deg)}.guideBox.loose>i{display:none}
+.guideBox>i{position:absolute;left:var(--point);top:-9px;width:16px;height:16px;margin-left:-8px;border:solid var(--main);border-width:1.5px 0 0 1.5px;background:var(--paper);transform:rotate(45deg)}.guideBox.over>i{top:auto;bottom:-9px;transform:rotate(225deg)}.guideBox.loose>i{display:none}
 .guideBox>div{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:17px;font-weight:600}.guideBox .arrow{width:48px;height:48px;background:none}.guideBox .arrow.next{background:var(--main)}
 .shut{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:44px;height:44px;border-radius:50%}.shut:hover{background:var(--bg)}
 .lit{outline:3px solid var(--way)!important;outline-offset:4px;border-radius:var(--r)}.pages .lit,.lit#languages,.lit.mic,.lit.arrow{border-radius:999px}
@@ -550,7 +558,7 @@ body[data-screen]:is([data-screen=desk],[data-screen=talk],[data-screen=end],[da
 .moves #hang .lit-up :is(.frame,.arrow,.frame~div){opacity:1;translate:none;scale:1}
 @media(min-width:901px){
   .moves #hang{border-color:#0000}.moves #hang::before{content:"";position:absolute;inset:-3px 0 auto;height:3px;background:var(--main);transform:scaleX(var(--far,0));transform-origin:0 0}
-  .moves #hang::after{content:"";position:absolute;bottom:100%;left:calc(var(--far,0)*100%);width:36px;height:36px;margin:0 0 5px -30px;background:url(/static/bubble.svg) center/contain no-repeat;transition:opacity .5s}.moves #hang.arrived::after{opacity:0}
+  .moves #hang::after{content:"";position:absolute;bottom:100%;left:calc(var(--far,0)*100%);width:36px;height:36px;margin:0 0 5px -30px;background:var(--bubble) center/contain no-repeat;transition:opacity .5s}.moves #hang.arrived::after{opacity:0}
   .moves #hang li::before{opacity:0;transition:opacity .3s}.moves #hang .lit-up::before{opacity:1}
   .moves #hang li::before{transform-origin:50% 0}.moves #hang .frame{transform-origin:50% calc(-1*var(--drop))}
   .moves #hang:not(.arrived) .lit-up::before,.moves #hang:not(.arrived) .lit-up .frame{animation:swing 1.5s ease-out}
@@ -561,7 +569,7 @@ body[data-screen]:is([data-screen=desk],[data-screen=talk],[data-screen=end],[da
 @media(max-width:1180px){
   .visitor{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
   html{scroll-padding-bottom:86px}  /* the menu lies over the lowest part */
-  .pages{position:fixed;z-index:8;inset:auto 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px));border-radius:0;border-top:1px solid var(--line);background:#ffffff}
+  .pages{position:fixed;z-index:8;inset:auto 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px));border-radius:0;border-top:1px solid var(--line);background:var(--paper)}
   .pages a{flex-direction:column;justify-content:center;gap:2px;min-height:58px;padding:5px 0;border-radius:10px;font-size:15px}
   .visitor #talk .speak{z-index:9}
 }
@@ -583,10 +591,10 @@ body[data-screen]:is([data-screen=desk],[data-screen=talk],[data-screen=end],[da
 
 /* ---------- The voice helper that asks before the doctor does ---------- */
 .helperOffer{margin-top:24px;border:solid var(--rule);border-width:1px 0}.helperOffer summary{padding:16px 0}.helperOffer[open]{padding-bottom:22px}.helperOffer~.calls{margin-top:24px}.danger+.calls+.fine+.hear{margin-top:12px}.hear.warns+h2{margin-top:30px;padding-top:24px;border-top:1px solid var(--rule)}.helperOffer p{max-width:34em;margin:0 0 14px;color:var(--soft)}.helperOffer .note{margin:14px 0 0}
-.orb{--level:0;display:grid;place-items:center;width:132px;height:132px;margin:26px auto 16px;border-radius:50%;background:var(--lift);color:var(--main);box-shadow:0 0 0 calc(2px + 16px*var(--level)) #3b4a2f33;transition:box-shadow .09s linear,background .2s}
+.orb{--level:0;display:grid;place-items:center;width:132px;height:132px;margin:26px auto 16px;border-radius:50%;background:var(--lift);color:var(--main);box-shadow:0 0 0 calc(2px + 16px*var(--level)) color-mix(in srgb,var(--main) 20%,#0000);transition:box-shadow .09s linear,background .2s}
 .orb svg{width:54px;fill:var(--main);stroke:var(--main);stroke-width:3;stroke-linecap:round}.orb path{fill:none}.orb .s{display:none}
 .orb[data-now=speak]{background:var(--main);animation:orb 1.5s ease-in-out infinite alternate}.orb[data-now=speak] svg{fill:var(--on);stroke:var(--on)}
-@keyframes orb{from{box-shadow:0 0 0 2px #3b4a2f33}to{box-shadow:0 0 0 14px #3b4a2f33}}
+@keyframes orb{from{box-shadow:0 0 0 2px color-mix(in srgb,var(--main) 20%,#0000)}to{box-shadow:0 0 0 14px color-mix(in srgb,var(--main) 20%,#0000)}}
 .missed{margin:0 0 16px!important;padding:14px 18px;border-left:4px solid var(--main);background:var(--lift);font-weight:600}
 .ask .now small{display:block;margin-top:4px;font-size:17px;color:var(--soft)}[data-voice] .now small,.told .now small{display:none}[data-voice=full] .mic{display:none}[data-voice=full] .now{display:flex;flex-wrap:wrap;align-items:center;gap:12px}[data-voice=full] .now span{flex-basis:100%}body:not(.framed) .inline [data-voice=full] .now{justify-content:center}.ask [data-voice=full] .now button{margin-top:4px}
 .helperNow{margin:0 0 18px!important;text-align:center;font-size:24px;font-weight:600}

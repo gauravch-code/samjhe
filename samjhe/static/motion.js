@@ -57,7 +57,7 @@ function size() {
 function draw() {
   const { width, height } = canvas, scale = Math.max(width / WIDE, height / HIGH), left = (width - WIDE * scale) / 2, up = (height - HIGH * scale) * 0.6;
   pen.clearRect(0, 0, width, height);
-  pen.strokeStyle = "#59602a";
+  pen.strokeStyle = document.documentElement.dataset.look === "dark" ? "#8f9b69" : "#59602a";
   pen.lineWidth = 1.5 * scale;
   lines.forEach(({ ys, faint }, row) => {
     pen.globalAlpha = faint;
