@@ -2,12 +2,18 @@
 
 import os
 import secrets
+import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT / ".env", encoding="utf-8-sig")
+
+# On Windows, a log file or an editor may not know "₹". A line in the log must never stop a question.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(errors="replace")
 
 API_KEY = os.getenv("SARVAM_API_KEY", "").strip()
 TTS_MODEL = os.getenv("TTS_MODEL", "").strip() or "bulbul:v4-flash"

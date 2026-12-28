@@ -1,5 +1,8 @@
 """Strangers must not be able to use up the credits."""
 
+import os
+import subprocess
+import sys
 from datetime import datetime, timedelta
 
 import pytest
@@ -75,3 +78,9 @@ def test_files_are_counted_before_they_are_read(server):  # noqa: F811
     pdf = {"photo": ("a.pdf", b"%PDF", "application/pdf")}
     assert server.client.post("/api/read", files=pdf).json()["code"] == "down"
     assert server.client.post("/api/read", files=pdf).json()["code"] == "today"
+
+
+def test_a_log_that_does_not_know_the_rupee_sign_stops_nothing():
+    code = "from samjhe import config; print('about \\u20b91')"
+    done = subprocess.run([sys.executable, "-c", code], capture_output=True, env={**os.environ, "PYTHONIOENCODING": "cp1252", "PYTHONUTF8": "0"})
+    assert done.returncode == 0, done.stderr.decode()
