@@ -216,7 +216,14 @@ function speakOrType(send, words = "") {
         hear: (level, seconds, loudest) => {
           mic.style.setProperty("--level", level.toFixed(2));
           const left = Math.ceil(MAX_SECONDS - seconds);
-          status.textContent = seconds > 3 && loudest < 0.02 ? p("silent") : left <= 10 ? p("secondsLeft", left) : p("askListening");
+          status.textContent = seconds > 3 && loudest < TOO_QUIET ? p("silent") : left <= 10 ? p("secondsLeft", left) : p("askListening");
+        },
+        nothing: () => {
+          askRecorder = null;
+          if (!mic.isConnected || !askBox.open) return;
+          drawAsk();
+          $("askError").textContent = p("silent");
+          bring($("askError"));
         },
         done: (audio, seconds, full) => {
           askRecorder = null;

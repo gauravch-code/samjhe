@@ -253,9 +253,10 @@ async function plainSound(audio) {
   wave.forEach((v, i) => file.setInt16(44 + i * 2, Math.max(-1, Math.min(1, v)) * 32767, true));
   return new Blob([file], { type: "audio/wav" });
 }
-const MAX_SECONDS = 25;
+const MAX_SECONDS = 25, TOO_QUIET = 0.02;
 // Records until stop(), or until the time is up, and then says that it was the time. drop() throws the sound away.
-async function openMic({ wanted, hear, done }) {
+// A recording without any voice is never handed on: out of silence, the speech model writes "yes".
+async function openMic({ wanted, hear, done, nothing }) {
   if (!navigator.mediaDevices || !window.MediaRecorder) throw new DOMException("", "NotSupportedError");
   const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
   const release = () => stream.getTracks().forEach((track) => track.stop());
@@ -263,11 +264,12 @@ async function openMic({ wanted, hear, done }) {
   const chunks = [], began = Date.now(), me = new MediaRecorder(stream);
   const context = new AudioContext(), meter = context.createAnalyser(), wave = new Float32Array(meter.fftSize);
   context.createMediaStreamSource(stream).connect(meter);
-  let loudest = 0, dropped = false, full = false;
+  let loudest = 0, dropped = false, full = false, looks = 0;
   const timer = setInterval(() => {
     meter.getFloatTimeDomainData(wave);
     const level = Math.min(1, Math.sqrt(wave.reduce((sum, v) => sum + v * v, 0) / wave.length) * 8), seconds = (Date.now() - began) / 1000;
     loudest = Math.max(loudest, level);
+    if (context.state === "running") looks++;  // on some phones the meter sleeps, and then it cannot say that nobody spoke
     hear(level, seconds, loudest);
     if (seconds >= MAX_SECONDS) { full = true; stop(); }
   }, 90);
@@ -277,7 +279,8 @@ async function openMic({ wanted, hear, done }) {
     clearInterval(timer);
     release();
     context.close();
-    if (!dropped) done(new Blob(chunks, { type: me.mimeType || "audio/webm" }), Math.min(60, (Date.now() - began) / 1000), full);
+    if (dropped) return;
+    if (looks > 2 && loudest < TOO_QUIET) nothing(); else done(new Blob(chunks, { type: me.mimeType || "audio/webm" }), Math.min(60, (Date.now() - began) / 1000), full);
   };
   me.start();
   return { stop, drop: () => { dropped = true; stop(); } };

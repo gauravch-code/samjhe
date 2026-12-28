@@ -324,6 +324,7 @@ async function record(card, mic, text, check) {
     mine.recorder = await openMic({
       wanted: () => mic.isConnected,
       hear: (level, seconds) => { mic.style.setProperty("--level", level.toFixed(2)); mic.textContent = `${t("docStop")} (${Math.max(0, Math.ceil(MAX_SECONDS - seconds))})`; },
+      nothing: () => { talking = null; if (mic.isConnected) { drawCard(card); card.error.textContent = translated("nothing", "Nothing was heard. Please say it again."); } },
       done: (audio, seconds) => { talking = null; if (mic.isConnected) prepare(card, { audio, seconds }); },
     });
     if (!mine.recorder) return void (talking = null);
@@ -500,6 +501,7 @@ $("voiceRecord").onclick = async () => {
     mine.recorder = await openMic({
       wanted: () => $("settings").open,
       hear: (level, seconds) => { mic.style.setProperty("--level", level.toFixed(2)); mic.textContent = `${t("docStop")} (${Math.max(0, Math.ceil(MAX_SECONDS - seconds))})`; },
+      nothing: () => { over(); $("voiceError").textContent = translated("nothing", "Nothing was heard. Please say it again."); },
       done: (audio) => {
         over();
         voiceWork(async () => {

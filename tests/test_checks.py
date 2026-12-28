@@ -288,6 +288,23 @@ def test_the_doctor_sees_what_was_typed_and_the_check_reads_telugu(site):
     assert "rendu matralu vesukovacha" in site.passed_on[-1].values()
 
 
+@pytest.mark.parametrize("typed, written, read", [
+    ("mathirai sapidalam", "மாத்திரை சாப்பிடலாம்", "மாத்திரை சாப்பிடலாம்"),  # you can take it
+    ("mathirai sapidalama", "மாத்திரை சாப்பிடலாம்", "மாத்திரை சாப்பிடலாம்?"),  # can I take it?
+])  # fmt: skip
+def test_a_tamil_permission_does_not_become_a_question(site, typed, written, read):
+    typed_in(site, "ta", written, asking=0.95)
+    site.replies["English"] = "About the tablet"
+    assert ask(site, add(site).json()["link"], language="ta", text=typed).status_code == 200
+    inbox(site)
+    assert site.passed_on[-1]["said"] == read
+
+
+def test_the_translator_is_told_what_the_typed_words_are():
+    """Without this it believed the machine's spelling, and "can I take it?" became "sublingual"."""
+    assert '"the_same_as_typed_in_english_letters"' in (sarvam.config.ROOT / "prompts" / "pass_on.md").read_text("utf-8")
+
+
 def test_what_a_patient_understood_may_be_typed_that_way_too(site, answered):
     link, question = answered
     typed_in(site, "te", "పాలతో వద్దు, 2 గంటలు ఆగాలి")

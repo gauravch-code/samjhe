@@ -720,7 +720,9 @@ class Sarvam:
         if not written or re.search("[a-zA-Z][\u0900-\u0d7f]|[\u0900-\u0d7f][a-zA-Z]", written):
             return typed  # a word that is half in one script and half in another is a mistake
         # In Telugu, "can I take it?" and "you can take it" differ by one long vowel, which people do not type.
-        return written if sure["asking"] < 0.5 or "?" in written else f"{written.rstrip('.। ')}?"
+        # In Tamil they do type it: "sapidalam" is "you can take it", and it must not become a question.
+        allowed = language == Language.TAMIL and re.search(r"l[ae]*m\b", typed.lower())
+        return written if sure["asking"] < 0.5 or "?" in written or allowed else f"{written.rstrip('.। ')}?"
 
     async def read_paper(self, photo: bytes, filename: str, content_type: str) -> str:
         """Everything written on a photo or PDF. The photo is never saved here."""

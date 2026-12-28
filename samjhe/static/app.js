@@ -372,7 +372,14 @@ async function record() {
       hear: (level, seconds, loudest) => {
         const left = Math.ceil(MAX_SECONDS - seconds);
         $("mic").style.setProperty("--level", level.toFixed(2));
-        $("status").textContent = seconds > 3 && loudest < 0.02 ? p("silent") : left <= 7 ? p("secondsLeft", left) : p("pressWhenDone");
+        $("status").textContent = seconds > 3 && loudest < TOO_QUIET ? p("silent") : left <= 7 ? p("secondsLeft", left) : p("pressWhenDone");
+      },
+      nothing: () => {
+        recorder = null;
+        $("mic").style.removeProperty("--level");
+        if (state !== mine) return;
+        setStatus("ready");
+        $("status").textContent = p("silent");
       },
       done: (audio, seconds) => {
         recorder = null;
