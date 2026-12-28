@@ -2,7 +2,7 @@
   "name": "Samjhe?",
   "short_name": "Samjhe?",
   "id": "/",
-  "start_url": "/?app",
+  "start_url": "/app?start",
   "scope": "/",
   "display": "standalone",
   "background_color": "#f1f5fb",

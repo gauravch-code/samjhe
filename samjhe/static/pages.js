@@ -2,7 +2,7 @@
 // small box that points at each place and says what it is for.
 // A real patient or clinic, who came with a private link, sees none of this.
 "use strict";
-const { showPages, openDemo, rememberDemo, demoDoctor, lineIcon, fillLinks } = (() => {
+const { showBar, barAt, barCount, showPages, openDemo, rememberDemo, demoDoctor, lineIcon, fillLinks } = (() => {
 const LINES = {
   start: '<path d="M3.500 11.500L12 4l8.500 7.500M6 9.500V20h12V9.500M10 20v-5.500h4V20"/>', demo: '<circle cx="12" cy="12" r="9"/><path d="M10 8.500l5.500 3.500-5.500 3.500z"/>',
   patient: '<rect x="7" y="2.500" width="10" height="19" rx="2.500"/><path d="M11 18.500h2"/>',
@@ -11,6 +11,7 @@ const LINES = {
   explain: '<path d="M6 3h9l4 4v14H6zM9.500 11h6M9.500 15h6M9.500 7H12"/>',
   back: '<path d="M19 12H5M11 6l-6 6 6 6"/>', next: '<path d="M5 12h14M13 6l6 6-6 6"/>', done: '<path d="M5 12l5 5L20 7"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>',
   share: '<path d="M12 15V3M8 7l4-4 4 4M8 10H5.500v11h13V10H16"/>', add: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8.500v7M8.500 12h7"/>', more: '<path d="M12 5.500v.01M12 12v.01M12 18.500v.01" stroke-width="3"/>', install: '<path d="M12 4v10M8 10l4 4 4-4M4 16v4h16v-4"/>',
+  questions: '<path d="M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12.500h5"/>', settings: '<path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h9M17 17h3"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="17" r="2"/>', call: '<path d="M6 3h3.500l1.500 5-2.200 1.600a12 12 0 0 0 5.600 5.600L16 13l5 1.500V18a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/>',
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/>', play: '<path d="M8 5l11 7-11 7z"/>', pause: '<path d="M8 5v14M16 5v14"/>',
 };
 function lineIcon(name) {
@@ -44,7 +45,7 @@ function menuLink(page) {
   return link;
 }
 function showPages(page) {
-  if (framedHere || shown) return;
+  if (framedHere || shown || document.documentElement.classList.contains("app")) return;
   shown = true;
   current = page;
   document.body.classList.add("visitor");
@@ -55,6 +56,43 @@ function showPages(page) {
   fillLinks();
   fillWords();
   if (GUIDE[page]) startGuide(page);
+}
+/* ---------- The installed app: a bar with the few places its owner needs, their name in a frame, and a last line ---------- */
+// Each tab: its icon, its word, and where it goes. `say` is the attribute that fills the words: data-t, or data-p for a patient.
+function showBar(tabs, me, icon, say = "t") {
+  if (framedHere || shown || !document.documentElement.classList.contains("app")) return;
+  shown = true;
+  document.body.classList.add("visitor");
+  const bar = make("nav", "", "pages");
+  bar.dataset.tLabel = "pagesLabel";
+  bar.style.setProperty("--tabs", tabs.length);
+  bar.append(...tabs.map(([key, sign, word, to]) => {
+    const tab = make(typeof to === "string" ? "a" : "button"), name = make("span");
+    if (typeof to === "string") tab.href = to; else { tab.type = "button"; tab.onclick = to; }
+    tab.dataset.tab = key;
+    // 112 is the same in every language, and needs no explaining. A screen reader says the whole of it.
+    if (key === "call") { name.textContent = "112"; tab.dataset[`${say}Label`] = word; } else name.dataset[say] = word;
+    tab.append(lineIcon(sign), name);
+    return tab;
+  }));
+  document.querySelector("header .brand").after(bar);
+  me.classList.add("me");
+  me.prepend(lineIcon(icon));
+  const foot = make("footer"), help = make("p"), about = make("a");
+  help.dataset[say] = say === "p" ? "askUrgent" : "call112";
+  about.dataset[say] = "privacyLink";
+  about.href = "/privacy";
+  foot.append(help, about);
+  document.querySelector("main").after(foot);
+  barAt(tabs[0][0]);
+  fillWords();
+}
+function barAt(key) { for (const tab of document.querySelectorAll(".pages [data-tab]")) if (tab.dataset.tab === key) tab.setAttribute("aria-current", "page"); else tab.removeAttribute("aria-current"); }
+function barCount(key, count) {
+  const tab = document.querySelector(`.pages [data-tab=${key}]`);
+  if (!tab) return;
+  const old = tab.querySelector("b");
+  if (!count) old?.remove(); else if (old) old.textContent = count; else tab.append(make("b", count));
 }
 /* ---------- The small box that shows the way: where to do what ---------- */
 // For each page, what to point at. What is not on the screen at the moment is left out.
@@ -163,5 +201,5 @@ document.addEventListener("click", ({ target }) => {
   if (target.closest?.("#languages") || target.matches?.(".language")) return void setTimeout(drawGuide, 60);
   if (target.closest?.("a, button, input, textarea, select, summary")) closeGuide(false);
 });
-return { showPages, openDemo, rememberDemo, demoDoctor, lineIcon, fillLinks };
+return { showBar, barAt, barCount, showPages, openDemo, rememberDemo, demoDoctor, lineIcon, fillLinks };
 })();

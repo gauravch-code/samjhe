@@ -28,6 +28,9 @@ const WORDS = {
     // The recordings in static/voices say exactly these lines.
     demo: ["डॉक्टर साहब, मेरे घुटनों में दर्द है। मेरे पास आइबुप्रोफेन की गोली है। क्या मैं ले लूँ?", "मैंने आपकी रिपोर्ट देखी है। आइबुप्रोफेन मत लीजिए, वह आपके गुर्दों को नुकसान पहुँचा सकती है। उसकी जगह, खाने के बाद पैरासिटामोल की एक गोली लीजिए।", "आइबुप्रोफेन नहीं लूँगी। खाने के बाद पैरासिटामोल की एक गोली लूँगी।"],
     getApp: "ऐप लीजिए", appWhy: "मुफ़्त है, कुछ डाउनलोड नहीं करना। एक छोटी तस्वीर बनेगी, जो Samjhe? को ऐप की तरह खोलेगी।",
+    barQuestions: "सवाल", appWho: "Samjhe? कौन इस्तेमाल कर रहा है?", appLink: "आपका निजी लिंक", appBadLink: "यह Samjhe? का लिंक नहीं है। पूरा लिंक कॉपी करके फिर से डालिए।",
+    appRoles: { patient: "अपने डॉक्टर से पूछिए", doctor: "अपने मरीज़ों को जवाब दीजिए", clinic: "मरीज़ जोड़िए और उन्हें लिंक भेजिए" },
+    appHow: { patient: "आपके क्लिनिक ने आपको एक निजी लिंक भेजा है, जैसे WhatsApp पर। उसे कॉपी करके यहाँ डालिए।", doctor: "नए हैं? जुड़ने के लिए अपनी जानकारी भेजिए। लिंक पहले से है, तो उसे यहाँ डालिए।", clinic: "पहले डॉक्टर जुड़ते हैं। फिर उनकी सेटिंग्स में क्लिनिक का निजी लिंक मिलता है। उसे यहाँ डालिए।" },
     appOwn: "क्लिनिक ने निजी लिंक भेजा है? तो यह उसी पेज पर कीजिए। तब सीधे आपका पेज खुलेगा।",
     appSteps: { iphone: [["share", "ब्राउज़र में Share दबाइए। नहीं दिखे, तो पहले •••।"], ["add", "“Add to Home Screen” चुनिए।"], ["done", "“Add” दबाइए।"]], android: [["more", "ब्राउज़र का मेन्यू खोलिए।"], ["add", "“Add to Home screen” या “Install app” दबाइए।"]], computer: [["demo", "यह साइट Chrome या Edge में खोलिए।"], ["install", "पते वाली पट्टी के दाएँ सिरे पर इंस्टॉल का निशान दबाइए।"]] },
     tryNowButton: "डेमो आज़माइए", settings: "सेटिंग", docOthers: "दूसरे सवाल", tryMore: "और मरीज़, और डॉक्टर", tryRestart: "डेमो फिर से शुरू कीजिए", askVoiceSays: (language) => `आप ${language} में यह सुनते हैं:`,
@@ -327,6 +330,9 @@ const WORDS = {
     // The recordings in static/voices say exactly these lines.
     demo: ["Doctor, my knees hurt. I have an ibuprofen tablet. Can I take it?", "I have read your reports. Do not take ibuprofen. It can harm your kidneys. Take one paracetamol tablet after food instead.", "I will not take ibuprofen. I will take one paracetamol tablet after food."],
     getApp: "Get the app", appWhy: "Free, with nothing to download. You get an icon that opens Samjhe? like an app.",
+    barQuestions: "Questions", appWho: "Who is using Samjhe?", appLink: "Your private link", appBadLink: "This is not a Samjhe? link. Copy the whole link and paste it again.",
+    appRoles: { patient: "Ask your doctor", doctor: "Answer your patients", clinic: "Add patients and send their links" },
+    appHow: { patient: "Your clinic sent you a private link, for example on WhatsApp. Copy it and paste it here.", doctor: "New here? Ask to join. If you already have your link, paste it here.", clinic: "The doctor joins first. Their settings then have a private link for the clinic. Paste it here." },
     appOwn: "Do you have a private link from your clinic? Do this on that page, and the icon opens your own page.",
     appSteps: { iphone: [["share", "Tap Share in your browser. Not there? Tap ••• first."], ["add", "Choose “Add to Home Screen”."], ["done", "Tap “Add”."]], android: [["more", "Open the browser’s menu."], ["add", "Tap “Add to Home screen” or “Install app”."]], computer: [["start", "Open this site in Chrome or Edge."], ["install", "Click the install sign at the right end of the address bar."]] },
     tryNowButton: "Try the demo", settings: "Settings", docOthers: "Other questions", tryMore: "More patients and doctors", tryRestart: "Start the demo again", askVoiceSays: (language) => `The voice says it in ${language}:`,
@@ -616,6 +622,9 @@ const WORDS = {
     // The recordings in static/voices say exactly these lines.
     demo: ["డాక్టర్ గారూ, నా మోకాళ్ళు నొప్పిగా ఉన్నాయి. నా దగ్గర ఐబుప్రొఫెన్ మాత్ర ఉంది. అది వేసుకోవచ్చా?", "మీ రిపోర్టులు చూశాను. ఐబుప్రొఫెన్ వేసుకోకండి, అది మీ కిడ్నీలకు హాని చేయవచ్చు. దాని బదులు, భోజనం తర్వాత ఒక పారాసిటమాల్ మాత్ర వేసుకోండి.", "ఐబుప్రొఫెన్ వేసుకోను. భోజనం తర్వాత ఒక పారాసిటమాల్ మాత్ర వేసుకుంటాను."],
     getApp: "యాప్ తీసుకోండి", appWhy: "ఉచితం, ఏదీ డౌన్‌లోడ్ చేయక్కర్లేదు. ఒక గుర్తు వస్తుంది, నొక్కితే Samjhe? యాప్‌లా తెరుచుకుంటుంది.",
+    barQuestions: "ప్రశ్నలు", appWho: "Samjhe? ఎవరు వాడుతున్నారు?", appLink: "మీ ప్రైవేట్ లింక్", appBadLink: "ఇది Samjhe? లింక్ కాదు. మొత్తం లింక్‌ని కాపీ చేసి మళ్ళీ పెట్టండి.",
+    appRoles: { patient: "మీ డాక్టర్‌ని అడగండి", doctor: "మీ పేషెంట్లకు జవాబు ఇవ్వండి", clinic: "పేషెంట్లను చేర్చి, వారి లింక్ పంపండి" },
+    appHow: { patient: "మీ క్లినిక్ మీకు ఒక ప్రైవేట్ లింక్ పంపింది, ఉదాహరణకు WhatsAppలో. దాన్ని కాపీ చేసి ఇక్కడ పెట్టండి.", doctor: "కొత్తగా వచ్చారా? చేరడానికి మీ వివరాలు పంపండి. లింక్ ఇప్పటికే ఉంటే ఇక్కడ పెట్టండి.", clinic: "ముందు డాక్టర్ చేరతారు. తర్వాత వారి సెట్టింగ్స్‌లో క్లినిక్ కోసం ప్రైవేట్ లింక్ ఉంటుంది. దాన్ని ఇక్కడ పెట్టండి." },
     appOwn: "క్లినిక్ ప్రైవేట్ లింక్ పంపిందా? ఆ పేజీలోనే ఇది చేయండి. అప్పుడు నేరుగా మీ పేజీ తెరుచుకుంటుంది.",
     appSteps: { iphone: [["share", "బ్రౌజర్‌లో Share నొక్కండి. లేకపోతే ముందు •••."], ["add", "“Add to Home Screen” ఎంచుకోండి."], ["done", "“Add” నొక్కండి."]], android: [["more", "బ్రౌజర్ మెనూ తెరవండి."], ["add", "“Add to Home screen” లేదా “Install app” నొక్కండి."]], computer: [["demo", "ఈ సైట్‌ని Chrome లేదా Edge లో తెరవండి."], ["install", "అడ్రస్ బార్ కుడి చివర ఉన్న ఇన్‌స్టాల్ గుర్తుని నొక్కండి."]] },
     tryNowButton: "డెమో ప్రయత్నించండి", settings: "సెట్టింగ్స్", docOthers: "ఇతర ప్రశ్నలు", tryMore: "మరికొందరు పేషెంట్లు, డాక్టర్లు", tryRestart: "డెమో మళ్ళీ మొదలుపెట్టండి", askVoiceSays: (language) => `మీరు వినేది (${language}):`,
@@ -916,6 +925,9 @@ const WORDS = {
     // The recordings in static/voices say exactly these lines.
     demo: ["டாக்டர், என் முழங்கால்கள் வலிக்கின்றன. என்னிடம் ஐப்யூபுரூஃபன் மாத்திரை இருக்கிறது. அதைப் போடலாமா?", "உங்கள் அறிக்கைகளைப் பார்த்தேன். ஐப்யூபுரூஃபன் போடாதீர்கள், அது உங்கள் சிறுநீரகங்களுக்குத் தீங்கு செய்யலாம். அதற்குப் பதிலாக, சாப்பாட்டுக்குப் பிறகு ஒரு பாராசிட்டமால் மாத்திரை போடுங்கள்.", "ஐப்யூபுரூஃபன் போட மாட்டேன். சாப்பாட்டுக்குப் பிறகு ஒரு பாராசிட்டமால் மாத்திரை போடுவேன்."],
     getApp: "ஆப் பெறுங்கள்", appWhy: "இலவசம், எதையும் பதிவிறக்க வேண்டாம். ஒரு சின்னம் வரும், அதைத் தொட்டால் Samjhe? ஆப் போலத் திறக்கும்.",
+    barQuestions: "கேள்விகள்", appWho: "Samjhe? யார் பயன்படுத்துகிறார்கள்?", appLink: "உங்கள் தனிப்பட்ட இணைப்பு", appBadLink: "இது Samjhe? இணைப்பு அல்ல. முழு இணைப்பையும் நகலெடுத்து மீண்டும் ஒட்டுங்கள்.",
+    appRoles: { patient: "உங்கள் டாக்டரிடம் கேளுங்கள்", doctor: "உங்கள் நோயாளிகளுக்குப் பதில் சொல்லுங்கள்", clinic: "நோயாளிகளைச் சேர்த்து, அவர்களின் இணைப்பை அனுப்புங்கள்" },
+    appHow: { patient: "உங்கள் கிளினிக் ஒரு தனிப்பட்ட இணைப்பை அனுப்பியுள்ளது, உதாரணமாக WhatsApp-இல். அதை நகலெடுத்து இங்கே ஒட்டுங்கள்.", doctor: "புதியவரா? சேர உங்கள் விவரங்களை அனுப்புங்கள். இணைப்பு ஏற்கனவே இருந்தால் இங்கே ஒட்டுங்கள்.", clinic: "முதலில் டாக்டர் சேர்வார். பிறகு அவரின் அமைப்புகளில் கிளினிக்கிற்கான தனிப்பட்ட இணைப்பு இருக்கும். அதை இங்கே ஒட்டுங்கள்." },
     appOwn: "கிளினிக் தனி இணைப்பு அனுப்பியதா? அந்தப் பக்கத்திலேயே இதைச் செய்யுங்கள். அப்போது நேராக உங்கள் பக்கம் திறக்கும்.",
     appSteps: { iphone: [["share", "பிரவுசரில் Share தொடுங்கள். இல்லையென்றால் முதலில் •••."], ["add", "“Add to Home Screen” தேர்ந்தெடுங்கள்."], ["done", "“Add” தொடுங்கள்."]], android: [["more", "பிரவுசர் மெனுவைத் திறங்கள்."], ["add", "“Add to Home screen” அல்லது “Install app” தொடுங்கள்."]], computer: [["demo", "இந்தத் தளத்தை Chrome அல்லது Edge-ல் திறங்கள்."], ["install", "முகவரிப் பட்டியின் வலது ஓரத்தில் உள்ள இன்ஸ்டால் குறியை அழுத்துங்கள்."]] },
     tryNowButton: "டெமோவை முயலுங்கள்", settings: "அமைப்புகள்", docOthers: "மற்ற கேள்விகள்", tryMore: "மேலும் நோயாளிகள், டாக்டர்கள்", tryRestart: "டெமோவை மீண்டும் தொடங்குங்கள்", askVoiceSays: (language) => `நீங்கள் கேட்பது (${language}):`,
@@ -1223,6 +1235,7 @@ function fillWords() {
     for (const el of document.querySelectorAll(`[data-${mark}]`)) el.textContent = say(el.dataset[mark]);
   }
   for (const el of document.querySelectorAll("[data-t-label]")) el.setAttribute(el.tagName === "IMG" ? "alt" : "aria-label", t(el.dataset.tLabel));
+  for (const el of document.querySelectorAll("[data-p-label]")) el.setAttribute("aria-label", p(el.dataset.pLabel));
   for (const el of document.querySelectorAll("[data-t-hint]")) el.placeholder = t(el.dataset.tHint);
   for (const el of document.querySelectorAll("[data-p-hint]")) el.placeholder = p(el.dataset.pHint);
   for (const el of document.querySelectorAll("[data-t-slot]")) el.textContent = t("slots")[el.dataset.tSlot];

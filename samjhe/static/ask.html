@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Hanken+Grotesk:wght@400..700&family=Anek+Devanagari:wght@400..700&family=Anek+Telugu:wght@400..700&family=Anek+Tamil:wght@400..700&family=Anek+Bangla:wght@400..700&family=Anek+Gujarati:wght@400..700&family=Anek+Kannada:wght@400..700&family=Anek+Malayalam:wght@400..700&family=Anek+Gurmukhi:wght@400..700&family=Tiro+Devanagari+Hindi&family=Tiro+Telugu&family=Tiro+Tamil&display=swap">
 <script src="/static/look.js"></script>
 <link rel="stylesheet" href="/static/style.css">
-<style>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
+<style>@media(prefers-reduced-motion:no-preference) and (display-mode:browser){@view-transition{navigation:auto}}</style>
 <link rel="manifest" id="icon" href="/ask.webmanifest">
 <link rel="apple-touch-icon" href="/static/icons/icon-180.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -23,11 +23,11 @@
 <main>
   <section id="asking" class="door patient">
     <button id="openSettings" class="second small" data-p="settings" hidden></button>
-    <p id="askFor"></p>
+    <div id="whom"><p id="askFor"></p>
     <h1 id="askTitle"></h1>
-    <p id="askIs"></p>
+    <p id="askIs"></p></div>
     <p class="error" id="askPageError" role="alert"></p>
-    <div id="noLink" hidden><p id="forgotten" data-p="forgotten" hidden></p><p id="whereLink" data-p="noLinkAsk"></p><div class="actions"><button id="tryPatient" class="solid big" data-p="tryIt"></button></div></div>
+    <div id="noLink" hidden><p id="forgotten" data-p="forgotten" hidden></p><p id="whereLink" data-p="noLinkAsk"></p><div class="actions"><button id="tryPatient" class="solid big" data-p="tryIt"></button><a class="second big inApp" href="/app" data-p="helperAgain"></a></div></div>
     <div id="askNew">
       <fieldset id="speaks" hidden><legend data-p="askIn"></legend></fieldset>
       <div id="askHere" hidden></div>

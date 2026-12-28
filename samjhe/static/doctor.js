@@ -353,6 +353,9 @@ async function look() {
     if (Date.now() > sayUntil) $("inboxError").textContent = "";
     if (first) {
       wait.done();
+      if (isApp && !news.practice) keep("doctor", pass);
+      // The assistant's page is there for the doctor too: many small clinics have no assistant.
+      showBar([["questions", "questions", "barQuestions", "/doctor"], ...news.assistant ? [["patients", "clinic", "clinicPatients", `/clinic#${news.assistant}`]] : [], ["settings", "settings", "settings", () => openBox($("settings"))]], $("whose"), "doctor");
       $("checking").hidden = true;
       $("gate").hidden = true;
       $("inbox").hidden = $("openSettings").hidden = false;
@@ -603,6 +606,7 @@ function drawCards() {
   // The next patient's question starts at the top, so that the doctor sees whose it is.
   if (before && opened !== before && $("cards").getBoundingClientRect().top < 0) $("cards").scrollIntoView({ block: "start" });
   const waiting = list.filter(needsMe).length + news.offers.length;
+  barCount("questions", waiting);
   const text = list.length || news.offers.length ? (waiting ? t("docWaiting", waiting) : "") : t(framed ? "tryWaits" : "docNone");
   if ($("waiting").textContent !== text) $("waiting").textContent = text;
   // In the demo the other side is empty until somebody asks.
@@ -646,6 +650,7 @@ function refuse(error) {
 // They have their link already. It opens the page once somebody has checked them.
 function stillChecking() {
   wait.done();
+  if (isApp) keep("doctor", pass);
   news = null;
   $("inbox").hidden = $("gate").hidden = true;
   $("checking").hidden = false;
@@ -661,7 +666,7 @@ function openJoin(yes) {
   scrollTo({ top: 0 });
 }
 $("openJoin").onclick = () => openJoin(true);
-$("joinBack").onclick = () => openJoin(false);
+$("joinBack").onclick = () => { if (isApp) location.replace("/app"); else openJoin(false); };
 // A field that is being corrected is not marked as wrong any more.
 $("join").oninput = ({ target }) => { target.removeAttribute("aria-invalid"); $("joinError").textContent = ""; };
 $("join").onsubmit = async (event) => {
@@ -699,5 +704,6 @@ function setLanguage(code) {
 if (!pass) refuse();
 setLanguage(firstLanguage());
 if (!pass) showPages("doctor");
+if (!pass && isApp) openJoin(true);  // the app has asked already who they are
 addEventListener("hashchange", () => location.reload());
 document.addEventListener("visibilitychange", () => { if (!document.hidden && news) look(); });

@@ -244,7 +244,7 @@ async def patients_of(request: Request, who: passes.Pass) -> list[Patient]:
 async def open_clinic(request: Request, opened: Opened):
     who = await allowed(request, opened.clinic, "assistant", "doctor")
     patients = sorted(await patients_of(request, who), key=lambda patient: -patient.made)
-    return {**who.about(), "patients": [shown(who, patient) for patient in patients]}
+    return {**who.about(), "clinic": who.clinic, "patients": [shown(who, patient) for patient in patients]}
 
 
 @router.post("/api/clinic/patient")

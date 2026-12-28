@@ -392,7 +392,7 @@ def test_the_doctor_is_warned_when_the_patients_words_lost_a_time(site):
 
 def test_pages_answer_whoever_only_asks_whether_they_are_there(site):
     """Link checkers and previews send HEAD. A refusal would look like a broken link."""
-    for path in ("/", "/try", "/ask", "/doctor", "/clinic", "/team", "/privacy", "/home"):
+    for path in ("/", "/app", "/try", "/ask", "/doctor", "/clinic", "/team", "/privacy", "/home"):
         reply = site.head(path)
         assert (reply.status_code, reply.content) == (200, b""), path
     assert site.head("/nothing").status_code == 404

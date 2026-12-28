@@ -1,11 +1,6 @@
 // "Get the app" on the front page. The website itself goes on the phone or computer, there is no file to download.
 "use strict";
 (() => {
-const isApp = matchMedia("(display-mode: standalone)").matches || Boolean(navigator.standalone);
-// Somebody with a private page of their own wants the app to open that one, not the front page.
-const mine = ["ask", "doctor", "clinic"].filter((key) => kept(key));
-if (isApp && location.search === "?app" && mine.length === 1) return void location.replace(`/${mine[0]}`);
-
 const button = $("getApp"), box = $("app");
 let install = null;  // only some browsers can ask by themselves
 addEventListener("beforeinstallprompt", (event) => { event.preventDefault(); install = event; });

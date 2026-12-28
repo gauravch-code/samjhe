@@ -22,6 +22,7 @@ function show(next, focus = true) {
   $("who").hidden = step !== 1;
   $("papersStep").hidden = step !== 2;
   $("papersFor").textContent = $("name").value.trim();
+  barAt(now.view === "new" && !kept("doctor") ? "add" : "patients");
   if (now.view === "one") drawOne();
   if (now.view === "fix") fillFix();
   if (!focus) return;
@@ -350,7 +351,8 @@ function setLanguage(code) {
   if (language) setSpeaks(language);
   for (const id of ["nameError", "agreedError", "filesError", "saveError", "phoneError", "fixNameError", "fixPhoneError", "fixError", "numberDone", "knownError", "knownDone"]) $(id).textContent = "";
   if (!clinic) return;
-  $("clinicOf").textContent = nameOf(clinic);
+  if (isApp && !clinic.practice) $("clinicOf").replaceChildren(lineIcon("clinic"), make("b", clinic.clinic || nameOf(clinic)), ...clinic.clinic ? [make("span", nameOf(clinic))] : []);
+  else $("clinicOf").textContent = nameOf(clinic);
   drawPicked();
   drawPatients();
   alerts.draw();
@@ -363,11 +365,16 @@ let wait = null;
 async function open() {
   setLanguage(firstLanguage());
   setSpeaks(helper);
+  if (!pass && isApp) return void location.replace("/app");
   if (!pass) { $("gate").hidden = false; return void showPages("clinic"); }
   wait ??= opening("openingClinic", open);
   try {
     clinic = await (await post("/api/clinic/open", json({ clinic: pass }))).json();
     wait.done();
+    const own = Boolean(kept("doctor"));  // this app is a doctor's, who looks after their patients here too
+    if (isApp && !own && !clinic.practice) keep("clinic", pass);
+    showBar([...own ? [["questions", "questions", "barQuestions", "/doctor"]] : [], ["patients", "clinic", "clinicPatients", () => { if (now.view !== "home") go({ view: "home" }); }], ...own ? [] : [["add", "add", "clinicTitle", () => $("add").click()]], ["settings", "settings", "settings", () => openBox($("settings"))]], $("clinicOf"), "clinic");
+    if (own) barAt("patients"); else document.body.classList.add("hasTab");
     $("madeUp").hidden = !clinic.practice;
     if (clinic.practice) document.querySelector("[data-t=clinicAgreed]").dataset.t = "clinicAgreedDemo";
     $("clinic").hidden = $("openSettings").hidden = false;

@@ -65,6 +65,7 @@ let wait = null;
 async function begin() {
   setReads(firstLanguage(FOR_PATIENTS));
   if (!link) {  // say where links come from, and let visitors try the page
+    if (isApp && location.hash !== "#forgotten") return void location.replace("/app");
     $("noLink").hidden = false;
     $("whereLink").hidden = !($("forgotten").hidden = location.hash !== "#forgotten");
     showPages("patient");
@@ -80,6 +81,8 @@ async function begin() {
     if (doctor.practice && !framed && !here() && !wanted && asked?.state === "waiting") asked = null;
     $("askHere").hidden = $("speaks").hidden = $("extra").hidden = $("openSettings").hidden = false;
     $("extra").append(document.querySelector(".aboutData"));
+    if (isApp && !doctor.practice) keep("ask", link);  // whoever puts their link into the app wants to find it there again
+    showBar([["ask", "mic", "askTitle", () => scrollTo({ top: 0, behavior: "smooth" })], ["call", "call", "callEmergency", "tel:112"], ["settings", "settings", "settings", () => openBox($("settings"))]], $("whom"), "doctor", "p");
     rememberQuestions();
     drawKeep();
     askBox.className = "ask patient inline";

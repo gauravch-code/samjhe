@@ -2,6 +2,7 @@
 "use strict";
 const canAlert = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 const isApple = /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const isApp = document.documentElement.classList.contains("app");  // opened from its icon. See look.js.
 const kept = (key) => { try { return localStorage.getItem(key) ?? ""; } catch { return ""; } };
 function keep(key, pass) {
   try { if (pass) localStorage.setItem(key, pass); else localStorage.removeItem(key); } catch { /* storage can be blocked */ }
@@ -50,7 +51,7 @@ function alertsFor(key, pass, words, say = t) {
     b.disabled = false;
     b.textContent = say(address ? "alertsOff" : words.ask);
     b.className = address ? "second" : words.cls ?? "solid";
-    const state = !canAlert ? (isApple ? "alertsIphone" : "alertsNo") : address ? words.on : words.why;
+    const state = !canAlert ? (isApple && !isApp ? "alertsIphone" : "alertsNo") : address ? words.on : words.why;
     text.textContent = problem || (state ? say(state) : "");
     text.className = problem ? "error" : "";
     // Until alerts are on, they are offered on the page itself. After that they are one of the settings.

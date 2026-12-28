@@ -160,7 +160,7 @@ PAPER = b"\x89PNG\r\n\x1a\n paper"
 
 
 def test_every_page_and_answer_carries_the_safety_headers(site):
-    pages = ["/", "/ask", "/doctor", "/clinic", "/team", "/try", "/home", "/privacy", "/static/style.css", "/nothing"]
+    pages = ["/", "/app", "/ask", "/doctor", "/clinic", "/team", "/try", "/home", "/privacy", "/static/style.css", "/nothing"]
     for reply in [*map(site.get, pages), inbox(site), site.post("/api/ask", data={})]:
         assert "script-src" not in reply.headers["content-security-policy"]  # so scripts follow the rule for everything: only our own
         assert reply.headers["content-security-policy"].startswith("default-src 'self';")

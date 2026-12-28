@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,viewport-fit=cover">
+<title>Samjhe?</title>
+<link rel="icon" href="/static/mark.svg">
+<link rel="manifest" href="/static/samjhe.webmanifest">
+<link rel="apple-touch-icon" href="/static/icons/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Samjhe?">
+<meta name="theme-color" content="#f1f5fb">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Hanken+Grotesk:wght@400..700&family=Anek+Devanagari:wght@400..700&family=Anek+Telugu:wght@400..700&family=Anek+Tamil:wght@400..700&family=Tiro+Devanagari+Hindi&family=Tiro+Telugu&family=Tiro+Tamil&display=swap">
+<script src="/static/look.js"></script>
+<link rel="stylesheet" href="/static/style.css">
+<style>@media(prefers-reduced-motion:no-preference) and (display-mode:browser){@view-transition{navigation:auto}}</style>
+</head>
+<body data-screen="app">
+<header><a class="brand" href="/app" lang="en">Samjhe?</a><nav><div id="languages" role="group" data-t-label="chooseLanguage"></div><button id="darkSwitch" type="button" data-t-label="darkLook" aria-pressed="false"></button></nav></header>
+<main>
+  <section id="whoIs" class="door">
+    <h1 tabindex="-1" data-t="appWho"></h1>
+    <div id="roles"></div>
+  </section>
+  <section id="mine" class="door" hidden>
+    <button id="mineBack" type="button" class="plain" data-t="back"></button>
+    <h1 id="mineTitle" tabindex="-1"></h1>
+    <div class="actions"><a id="mineOpen" class="solid big" data-t="footMine" hidden></a><a id="mineJoin" class="solid big" href="/doctor#join" data-t="joinTitle" hidden></a></div>
+    <p id="mineHow"></p>
+    <form id="mineForm" novalidate>
+      <label for="mineLink" data-t="appLink"></label>
+      <div><input id="mineLink" type="url" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="mineError"><button class="second" data-t="pasteOpen"></button></div>
+      <p id="mineError" class="error" role="alert"></p>
+    </form>
+  </section>
+</main>
+<footer><p data-t="call112"></p><a href="/privacy" data-t="privacyLink"></a></footer>
+<script src="/static/words.js"></script>
+<script src="/static/common.js"></script>
+<script src="/static/pages.js"></script>
+<script src="/static/phone.js"></script>
+<script src="/static/start.js"></script>
+</body>
+</html>

@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Hanken+Grotesk:wght@400..700&family=Anek+Devanagari:wght@400..700&family=Anek+Telugu:wght@400..700&family=Anek+Tamil:wght@400..700&family=Tiro+Devanagari+Hindi&family=Tiro+Telugu&family=Tiro+Tamil&display=swap">
 <script src="/static/look.js"></script>
 <link rel="stylesheet" href="/static/style.css">
-<style>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
+<style>@media(prefers-reduced-motion:no-preference) and (display-mode:browser){@view-transition{navigation:auto}}</style>
 <link rel="manifest" href="/static/doctor.webmanifest">
 <link rel="apple-touch-icon" href="/static/icons/icon-180.png">
 <meta name="theme-color" content="#f1f5fb">
@@ -23,7 +23,7 @@
     <h1 data-t="docInvited"></h1>
     <ul id="gets"></ul>
     <p class="error" id="gateError" role="alert"></p>
-    <div class="actions"><button id="practice" class="solid big" data-t="docPractice"></button><button id="openJoin" class="second big" data-t="joinTitle"></button></div>
+    <div class="actions"><button id="practice" class="solid big" data-t="docPractice"></button><button id="openJoin" class="second big" data-t="joinTitle"></button><a class="second big inApp" href="/app" data-t="back"></a></div>
     <p><a class="plain" href="/team#demo" data-t="tryTeam"></a></p>
     <details id="paste"><summary data-t="pasteLink"></summary><form><div><input id="pasted" type="url" autocomplete="off" spellcheck="false" data-t-label="pasteLink"><button class="second" data-t="pasteOpen"></button></div></form></details>
   </section>

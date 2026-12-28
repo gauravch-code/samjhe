@@ -107,6 +107,12 @@ async def home():
     return FileResponse(STATIC / "index.html")
 
 
+@page("/app")
+async def app_start():
+    """What the installed app opens: patient, doctor or clinic, each with their own link, and no demo."""
+    return FileResponse(STATIC / "app.html")
+
+
 @app.post("/api/explain")
 async def explain(
     request: Request,
