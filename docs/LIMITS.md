@@ -12,7 +12,8 @@ Back to the [README](../README.md).
 - An answer plays by itself only if the phone allows that. If not, the patient presses the button.
 - The name check compares consonants only, so a rewritten name with a wrong vowel can pass.
 - The spending limits start again if the server restarts. While a limit is on, visitor addresses are kept in memory for up to an hour, and never saved.
-- The check on a doctor is only as good as the person who does it. The app cannot tell whether they really looked and phoned.
+- The check on a doctor or a clinic is only as good as the person who does it. The app cannot tell whether they really looked and phoned. It is not automatic: we found no official way for a program to ask the medical register, and India's health registries (ABDM) need an approved connection. With one, doctors could sign in there with a code sent to the phone the registry knows.
+- A real clinic can still vouch for somebody who is not a doctor. The look into the medical register makes that harder, and the history shows who confirmed whom.
 - Anyone who gets a private link can use it until it is cancelled. A doctor's and an assistant's are cancelled with a new link, a patient's by removing the patient. The link of whoever checks the doctors ends after 90 days, or when the secret changes, which cancels everything. Real use would need sign-ins.
 - A doctor has one specialty here. The names follow common practice in India, but no medical council has reviewed the list.
 - The record is deleted with the patient, after 30 days or when the clinic removes them. A hospital has to keep records for years, so it would need longer storage and backups. Whoever runs the database could also delete rows.

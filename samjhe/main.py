@@ -14,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 from starlette.exceptions import HTTPException as NoSuchPage
 
-from . import alerts, clinic, config, handover, helper, listening, mail, questions, relay, take_home, team, voice
+from . import alerts, clinic, config, desk, handover, helper, listening, mail, questions, relay, take_home, team, voice
 from .check import check, only_spoken_times
 from .languages import VOICES, FullLanguage, Language
 from .limits import KnowVisitor
@@ -60,7 +60,7 @@ app.add_middleware(KnowVisitor, header=config.VISITOR_HEADER)
 if config.CACHE_TEST_DATA:
     app.include_router(listening.router)
 app.include_router(handover.router)
-for part in (clinic, questions, helper, relay, alerts, mail, team, voice):
+for part in (clinic, questions, helper, relay, alerts, mail, team, desk, voice):
     app.include_router(part.router)
 app.mount("/static", FreshFiles(directory=STATIC), name="static")
 
@@ -156,6 +156,12 @@ async def doctor():
 async def team_page():
     """For whoever checks the doctors."""
     return FileResponse(STATIC / "team.html")
+
+
+@page("/clinics")
+async def desk_page():
+    """A clinic signs up here, and later brings its doctors."""
+    return FileResponse(STATIC / "clinics.html")
 
 
 @page("/clinic")

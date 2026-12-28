@@ -2,7 +2,8 @@
 "use strict";
 const EVERY = 4000;  // milliseconds between looks for news
 const SOON = 1200;  // while something is still being translated
-const pass = ownLink("doctor");
+const invite = /^#join=(.+)/.exec(location.hash)?.[1] ?? "";  // a clinic asked this doctor to join
+const pass = invite ? "" : ownLink("doctor");
 const cards = new Map();  // question id -> what is on the screen, and what the doctor has typed so far
 let news = null, timer = null, talking = null;
 let opened = "", picked = "";  // the one question on the screen, and whether the doctor chose it themself
@@ -658,6 +659,8 @@ function stillChecking() {
   timer = setTimeout(look, 20000);
 }
 $("joinCopy").onclick = () => sendLink(location.href, "Samjhe?", $("joinCopied"));
+let inviter = "";
+function sayInviter() { if (inviter) { $("joinTitle").textContent = t("deskInvited", inviter); $("joinWhy").textContent = t("deskInvitedWhy"); } }
 function openJoin(yes) {
   $("join").hidden = !yes;
   $("gate").hidden = yes;
@@ -671,15 +674,15 @@ $("joinBack").onclick = () => { if (isApp) location.replace("/app"); else openJo
 $("join").oninput = ({ target }) => { target.removeAttribute("aria-invalid"); $("joinError").textContent = ""; };
 $("join").onsubmit = async (event) => {
   event.preventDefault();
-  const fields = [...$("join").querySelectorAll(".field :is(input, select)")], empty = fields.find((field) => field.value.trim().length < (field.tagName === "SELECT" ? 1 : 2));
-  const phone = $("joinPhone").value.trim(), bad = empty ?? (!/^[+\d][\d -]{4,18}$/.test(phone) ? $("joinPhone") : isEmail($("joinEmail").value) ? null : $("joinEmail"));
+  const fields = [...$("join").querySelectorAll(".field:not([hidden]) :is(input, select)")], empty = fields.find((field) => field.value.trim().length < (field.tagName === "SELECT" ? 1 : 2));
+  const phone = $("joinPhone").value.trim(), bad = empty ?? (invite ? null : !/^[+\d][\d -]{4,18}$/.test(phone) ? $("joinPhone") : isEmail($("joinEmail").value) ? null : $("joinEmail"));
   for (const field of fields) if (field === bad) field.setAttribute("aria-invalid", "true"); else field.removeAttribute("aria-invalid");
   $("joinError").textContent = bad ? t(empty ? "joinMissing" : bad === $("joinEmail") ? "joinBadEmail" : "clinicBadPhone") : "";
   // One field under the other makes a long page, so there the problem is said at the field. Otherwise above the button.
   if (bad && innerWidth < 1280) bad.closest(".field").append($("joinError")); else $("joinSend").parentNode.before($("joinError"));
   if (bad) { bad.focus(); return bring(innerWidth < 1280 ? bad.closest(".field") : $("joinError")); }
   $("joinSend").disabled = true;
-  try { location.hash = (await (await post("/api/team/join", json({ language: helper, elsewhere: $("joinHelps").checked, ...Object.fromEntries(fields.map((field) => [field.name, field.value.trim()])) }))).json()).doctor; }
+  try { location.hash = (await (await post(invite ? "/api/clinics/doctor" : "/api/team/join", json({ ...invite && { invite }, language: helper, elsewhere: $("joinHelps").checked, ...Object.fromEntries(fields.map((field) => [field.name, field.value.trim()])) }))).json()).doctor; }
   catch (error) { $("joinError").textContent = explainFailure(error); bring($("joinError")); }
   $("joinSend").disabled = false;
 };
@@ -696,6 +699,7 @@ function setLanguage(code) {
   fillWords();
   $("gets").replaceChildren(...t("docGets").map((line) => make("li", line)));
   document.title = t("docInvited");
+  sayInviter();
   fillSpecialties($("joinSpecialty"), $("joinSpecialty").value);
   for (const card of cards.values()) card.draft = null;  // it was written in the other language
   if (news) alerts.draw();
@@ -703,7 +707,17 @@ function setLanguage(code) {
 }
 if (!pass) refuse();
 setLanguage(firstLanguage());
-if (!pass) showPages("doctor");
-if (!pass && isApp) openJoin(true);  // the app has asked already who they are
+if (!pass && !invite) showPages("doctor");
+if (invite) join(); else if (!pass && isApp) openJoin(true);  // the app has asked already who they are
+// The clinic is known already, and vouches for its doctor. So there is less to fill in.
+async function join() {
+  try {
+    const { clinic } = await (await post("/api/clinics/invited", json({ invite }))).json();
+    for (const field of $("join").querySelectorAll(".field:has(#joinClinic, #joinCity, #joinPhone, #joinEmail)")) field.hidden = true;
+    inviter = clinic;
+    openJoin(true);
+    sayInviter();
+  } catch (error) { $("gateError").textContent = explainFailure(error); }
+}
 addEventListener("hashchange", () => location.reload());
 document.addEventListener("visibilitychange", () => { if (!document.hidden && news) look(); });

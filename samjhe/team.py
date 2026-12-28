@@ -19,6 +19,7 @@ from . import passes, relay, voice
 from .alerts import forget_phones
 from .asked import changing, every
 from .clinic import PHONE
+from .clinics import find_clinic
 from .doctors import Change, Doctor, Given, Specialty, allowed, changing_doctor, everyone, keep_doctor, new_room
 from .languages import FullLanguage, Language
 from .limits import now, visitor
@@ -27,6 +28,8 @@ from .store import KEEP_PRACTICE
 
 MOST_WAITING = 200
 MOST_A_DAY = 5  # for one visitor
+TOO_MANY = ("joins", "Too many requests to join. Please try again tomorrow.")
+NOT_VOUCHED = ("not_vouched", "Their clinic has not confirmed this doctor yet.")
 
 router = APIRouter()
 Words = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=100)]
@@ -36,34 +39,45 @@ asked_today: Counter = Counter()
 # ---------- A doctor asks to join ----------
 
 
-class Joining(BaseModel):
+class Applying(BaseModel):
+    """What the medical register can be asked about."""
+
     name: Words
     registration: Words
     council: Words
     specialty: Specialty
-    clinic: Words
-    city: Words
-    phone: Annotated[str, Field(min_length=5, max_length=20, pattern=PHONE)]
-    email: Address
     elsewhere: bool = False
     language: FullLanguage = Language.ENGLISH
 
 
-def _count_visitor() -> None:
+class Joining(Applying):
+    """A doctor who comes alone says where they can be found, too."""
+
+    clinic: Words
+    city: Words
+    phone: Annotated[str, Field(min_length=5, max_length=20, pattern=PHONE)]
+    email: Address
+
+
+def count_visitor() -> None:
     today, who = str(now().date()), visitor.get()
     for old in [key for key in asked_today if key[0] != today]:
         del asked_today[old]
     if who and asked_today[today, who] >= MOST_A_DAY:
-        raise HTTPException(429, ("joins", "Too many requests to join. Please try again tomorrow."))
+        raise HTTPException(429, TOO_MANY)
     asked_today[today, who] += 1
+
+
+async def not_too_many(request: Request) -> None:
+    if sum(doctor.state == "waiting" for doctor in await everyone(request)) >= MOST_WAITING:
+        raise HTTPException(429, TOO_MANY)
+    count_visitor()
 
 
 @router.post("/api/team/join")
 async def join(request: Request, wanted: Joining):
     """Gives the doctor their link at once. It opens nothing until somebody has checked them."""
-    if sum(doctor.state == "waiting" for doctor in await everyone(request)) >= MOST_WAITING:
-        raise HTTPException(429, ("joins", "Too many requests to join. Please try again tomorrow."))
-    _count_visitor()
+    await not_too_many(request)
     doctor = Doctor(room=new_room(), history=[Change(what="asked")], **wanted.model_dump())
     doctor.clinic, doctor.city = " ".join(doctor.clinic.split()), " ".join(doctor.city.split())
     await keep_doctor(request, doctor)
@@ -85,10 +99,10 @@ class Checked(One):
     specialty: Specialty
     city: Annotated[str, StringConstraints(strip_whitespace=True, max_length=100)] | None = None  # corrected, if somebody wrote it in another way
     in_register: bool  # found the name and number in the medical register
-    is_them: bool  # and reached this doctor through a number that they did not give us themselves
+    is_them: bool = False  # and reached this doctor through a number that they did not give us themselves. A clinic that signed up vouches instead.
 
 
-async def _team(request: Request, given: str) -> tuple[passes.Pass, str]:
+async def by_team(request: Request, given: str) -> tuple[passes.Pass, str]:
     who = await allowed(request, given, "team")
     return who, who.room if who.practice else ""
 
@@ -119,7 +133,7 @@ async def practice_team():
 
 @router.post("/api/team/open")
 async def open_team(request: Request, opened: ByTeam):
-    who, room = await _team(request, opened.team)
+    who, room = await by_team(request, opened.team)
     if room:
         await _fill(request, room)
     doctors = sorted(await everyone(request, room), key=lambda doctor: (doctor.state != "waiting", doctor.name.casefold()))
@@ -128,10 +142,14 @@ async def open_team(request: Request, opened: ByTeam):
 
 @router.post("/api/team/check")
 async def check_doctor(request: Request, wanted: Checked):
-    who, room = await _team(request, wanted.team)
-    if not (wanted.in_register and wanted.is_them):
-        raise HTTPException(422, ("both", "Do both checks first, then tick them."))
+    who, room = await by_team(request, wanted.team)
     async with changing_doctor(request, wanted.room, room) as doctor:
+        if not (wanted.in_register and (wanted.is_them or doctor.house)):
+            raise HTTPException(422, ("both", "Do both checks first, then tick them."))
+        if doctor.house and doctor.state == "waiting":
+            house = await find_clinic(request, doctor.house)
+            if not (doctor.vouched and house and house.state == "checked"):
+                raise HTTPException(409, NOT_VOUCHED)
         if doctor.state == "waiting" or doctor.specialty != wanted.specialty:
             doctor.history.append(Change(what="checked", by=who.name))
         doctor.specialty = wanted.specialty
@@ -155,7 +173,7 @@ async def check_doctor(request: Request, wanted: Checked):
 @router.post("/api/team/refuse")
 async def refuse(request: Request, wanted: One):
     """Only for somebody who was never let in. Their link then opens nothing, ever."""
-    _, room = await _team(request, wanted.team)
+    _, room = await by_team(request, wanted.team)
     async with changing_doctor(request, wanted.room, room) as doctor:
         if doctor.state != "waiting":
             raise HTTPException(409, ("let_in", "This doctor was let in already. Close their page instead."))
@@ -166,7 +184,7 @@ async def refuse(request: Request, wanted: One):
 @router.post("/api/team/link")
 async def new_link(request: Request, wanted: One):
     """For a lost phone. The old links of the doctor and the assistant stop at once. Patients keep theirs."""
-    who, room = await _team(request, wanted.team)
+    who, room = await by_team(request, wanted.team)
     async with changing_doctor(request, wanted.room, room) as doctor:
         doctor.turn += 1
         doctor.history.append(Change(what="link", by=who.name))
@@ -180,14 +198,22 @@ async def new_link(request: Request, wanted: One):
 @router.post("/api/team/stop")
 async def stop(request: Request, wanted: One):
     """The doctor's page closes, and whoever waits for this doctor is passed on now."""
-    who, room = await _team(request, wanted.team)
-    async with changing_doctor(request, wanted.room, room) as doctor:
+    who, room = await by_team(request, wanted.team)
+    await close_doctor(request, wanted.room, by=who.name, practice_room=room)
+    return {}
+
+
+async def close_doctor(request: Request, key: str, by: str, practice_room: str = "", links_too: bool = False, check=lambda doctor: None) -> None:
+    """`links_too` cancels the links of the doctor and their assistant as well: for a clinic that nobody trusts any more."""
+    async with changing_doctor(request, key, practice_room) as doctor:
+        check(doctor)
         if doctor.state != "checked":
             raise HTTPException(409, ("no_doctor", "This doctor is no longer on the list."))
         doctor.state = "stopped"
-        doctor.history.append(Change(what="stopped", by=who.name))
-    if room:
-        return {}
+        doctor.turn += links_too
+        doctor.history.append(Change(what="stopped", by=by))
+    if practice_room:
+        return
     owner = passes.read(doctor.link(), "doctor")
     await voice.forget(request, owner)
     waiting = [(owner, q) for q in await every(request, owner) if q.open and q.stage == "own" and not q.helper]
@@ -195,12 +221,11 @@ async def stop(request: Request, wanted: One):
     for whose, question in waiting:
         with suppress(HTTPException):  # answered or removed in this very moment. The others still need somebody.
             await relay.pass_on(request, whose, question.id)
-    return {}
 
 
 @router.post("/api/team/start")
 async def start(request: Request, wanted: One):
-    who, room = await _team(request, wanted.team)
+    who, room = await by_team(request, wanted.team)
     async with changing_doctor(request, wanted.room, room) as doctor:
         if doctor.state != "stopped":
             raise HTTPException(409, ("no_doctor", "This doctor is no longer on the list."))

@@ -1,6 +1,7 @@
 """Who is who. Everyone gets in with a private link, and the link decides which page it opens.
 
 - A doctor asks to join. Their link opens nothing until a person has checked them (team.py).
+- A clinic can sign up too, and then invites its own doctors and confirms them (desk.py).
 - The doctor's page makes a link for their assistant, who can add patients but not answer them.
 - The assistant's page makes a link for each patient, who can only ask.
 
@@ -38,7 +39,7 @@ TEAM_DAYS = 90  # the link that lets doctors in is the most powerful one, so it 
 
 @dataclass(frozen=True)
 class Pass:
-    kind: str  # doctor, assistant, person, or team: whoever checks the doctors
+    kind: str  # doctor, assistant, person, desk or invite (a clinic that signed up), or team: whoever checks them
     name: str  # the doctor's
     registration: str
     practice: bool  # a pretend doctor, for trying the site. Every screen says so.
@@ -51,6 +52,8 @@ class Pass:
     listed: bool = False  # opens nothing unless this doctor is on the list
     until: float = 0
     city: str = ""  # as the doctor wrote it
+    house: str = ""  # the clinic that signed up and vouched for this doctor (clinics.py)
+    house_turn: int = 0  # on a link that the clinic made for its staff: ends with the clinic's own link
 
     def about(self) -> dict:
         # A practice clinic has two pretend doctors, so that a question can go from one to the other.
@@ -64,7 +67,8 @@ class Pass:
 
     def group(self) -> str:
         """The same for every doctor of one clinic. Practice clinics and real ones never mix."""
-        return f"clinic\n{self.practice}\n{(self.clinic or self.room).casefold()}"
+        # A clinic that was checked has its own number here, so nobody becomes a colleague by typing its name.
+        return f"clinic\n{self.practice}\n{self.house or (self.clinic or self.room).casefold()}"
 
     def colleague(self) -> "Pass":
         """The second pretend doctor of a practice clinic."""
@@ -77,19 +81,19 @@ class Pass:
         return write(replace(self, kind="person", patient=patient))
 
 
-def _seal(body: str) -> str:
-    seal = hmac.new(config.DOCTOR_SECRET.encode(), body.encode(), hashlib.sha256).digest()
-    return base64.urlsafe_b64encode(seal).decode().rstrip("=")
+def seal(body: str) -> str:
+    made = hmac.new(config.DOCTOR_SECRET.encode(), body.encode(), hashlib.sha256).digest()
+    return base64.urlsafe_b64encode(made).decode().rstrip("=")
 
 
 def write(given: Pass) -> str:
     body = base64.urlsafe_b64encode(json.dumps(astuple(given), ensure_ascii=False).encode()).decode().rstrip("=")
-    return f"{body}.{_seal(body)}"
+    return f"{body}.{seal(body)}"
 
 
 def read(text: str, *kinds: str) -> Pass | None:
-    body, _, seal = text.partition(".")
-    if not hmac.compare_digest(seal.encode(), _seal(body).encode()):
+    body, _, given = text.partition(".")
+    if not hmac.compare_digest(given.encode(), seal(body).encode()):
         return None
     found = Pass(*json.loads(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4))))
     return found if found.kind in kinds and not 0 < found.until < time.time() else None

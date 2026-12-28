@@ -5,12 +5,13 @@ const pass = location.hash.includes(".") ? location.hash.slice(1) : "";  // neve
 const wait = pass ? opening("openingClinic", () => look()) : null;
 const drafts = new Map();  // room -> what was chosen and ticked so far
 const rows = { now: 20 };
-let news = null, openRoom = "", links = new Map();
+const HEALTH_REGISTRY = "https://facility.abdm.gov.in/", codes = new Map();  // a code is shown once, for the call that is going on
+let clinics = [], news = null, openRoom = "", links = new Map();
 
 async function ask(url, fields) { return (await post(`/api/team/${url}`, json({ team: pass, ...fields }))).json(); }
 async function look() {
   try {
-    news = await ask("open", {});
+    [news, { clinics }] = await Promise.all([ask("open", {}), ask("clinics", {})]);
     wait.done();
     $("teamError").textContent = "";
     $("team").hidden = false;
@@ -28,7 +29,7 @@ function details(doctor) {
   const add = (label, value) => { if (!value) return; const row = make("div"); row.append(make("dt", label), make("dd", value)); list.append(row); };
   add(t("joinNumber"), doctor.registration);
   add(t("joinCouncil"), doctor.council);
-  add(t("joinClinic"), doctor.clinic);
+  if (doctor.house) add(t("teamInvited"), doctor.clinic); else add(t("joinClinic"), doctor.clinic);
   add(t("joinCity"), doctor.city);
   add(t("teamPhone"), doctor.phone);
   add(t("teamEmail"), doctor.email);
@@ -59,7 +60,9 @@ function checks(doctor, label, cls) {
     row.append(box, make("span", words));
     return row;
   };
-  form.append(field, place, register, tick("in_register", t("teamFound")), tick("is_them", t("teamCalled")), error, save);
+  const called = !doctor.house ? tick("is_them", t("teamCalled")) : make("p", t(doctor.vouched ? "teamVouched" : "teamNotVouched", doctor.clinic), doctor.vouched ? "vouched" : "soon");
+  if (doctor.house) { draft.is_them = true; save.disabled = !doctor.vouched; }
+  form.append(field, place, register, tick("in_register", t("teamFound")), called, error, save);
   form.oninput = () => { error.textContent = ""; };  // corrected, so it is not wrong any more
   form.onsubmit = async (event) => {
     event.preventDefault();
@@ -72,9 +75,9 @@ function checks(doctor, label, cls) {
   return form;
 }
 // Asks once more, because none of these can be undone by pressing again.
-function sure(kind, doctor, label, act) {
+function sure(kind, doctor, label, act, text = `teamSure${kind}Text`) {
   $("sureTitle").textContent = t(`teamSure${kind}`, doctor.name);
-  $("sureText").textContent = t(`teamSure${kind}Text`);
+  $("sureText").textContent = t(text);
   $("sureYes").textContent = label;
   $("sureError").textContent = "";
   $("sureYes").onclick = async () => {
@@ -117,17 +120,73 @@ function drawListed(doctor) {
   box.append(line, inside);
   return box;
 }
+/* ---------- Clinics that signed up themselves ---------- */
+function clinicDetails(clinic) {
+  const list = make("dl", "", "facts");
+  for (const [label, value] of [[t(clinic.kind === "facility" ? "deskFacility" : "deskState"), clinic.number], [t("deskAddress"), clinic.address], [t("joinCity"), clinic.city], [t("teamPerson"), clinic.person]]) { const row = make("div"); row.append(make("dt", label), make("dd", value)); list.append(row); }
+  return list;
+}
+// Look, phone, and only when they said yes: the code, to be read out on the same call.
+function drawClinicWaiting(clinic) {
+  const card = make("article", "", "card"), form = make("form", "", "checks"), error = make("p", "", "error"), row = make("div", "", "also"), show = make("button", t("teamCode"), "solid");
+  const draft = drafts.get(clinic.room) ?? { in_record: false, said_yes: false }, code = codes.get(clinic.room);
+  drafts.set(clinic.room, draft);
+  error.setAttribute("role", "alert");
+  const tick = (key, words) => {
+    const line = make("label", "", "check"), box = make("input");
+    Object.assign(box, { type: "checkbox", checked: draft[key], onchange: () => { draft[key] = box.checked; error.textContent = ""; } });
+    line.append(box, make("span", words));
+    return line;
+  };
+  if (clinic.used) form.append(make("p", t("teamUsed"), "error"));
+  if (clinic.kind === "facility") form.append(Object.assign(make("a", t("teamRecord"), "plain"), { href: HEALTH_REGISTRY, target: "_blank", rel: "noopener" }));
+  form.append(tick("in_record", t(clinic.kind === "facility" ? "teamInRecord" : "teamInState")), tick("said_yes", t("teamSaidYes")), error);
+  if (code) { const box = make("div", "", "code"); box.setAttribute("role", "status"); box.append(make("b", `${code.slice(0, 3)} ${code.slice(3)}`), make("p", t("teamReadOut"))); form.append(box); show.textContent = t("teamCodeAgain"); show.className = "second"; }
+  form.append(show);
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    if (!draft.in_record || !draft.said_yes) { error.textContent = translated("both", "Do both checks first, then tick them."); return form.querySelector("input:not(:checked)").focus(); }
+    show.disabled = true;
+    try { codes.set(clinic.room, (await ask("clinics/code", { room: clinic.room, ...draft })).code); await look(); }
+    catch (problem) { error.textContent = explainFailure(problem); show.disabled = false; }
+  };
+  row.append(button(t("teamRefuse"), "plain", () => sure("Refuse", clinic, t("teamRefuse"), () => ask("clinics/refuse", { room: clinic.room }))));
+  card.append(make("p", t("goClinic"), "fine"), make("h2", clinic.name), clinicDetails(clinic), form, row);
+  return card;
+}
+function drawClinicListed(clinic) {
+  const box = make("details", "", "doctorRow"), line = make("summary"), actions = make("div", "", "actions"), said = make("p"), stopped = clinic.state === "stopped", inside = make("div");
+  const newLink = async (url) => { const { link } = await ask(url, { room: clinic.room }); if (link) links.set(clinic.room, link); };
+  box.open = clinic.room === openRoom;
+  box.ontoggle = () => { if (box.open) openRoom = clinic.room; else if (openRoom === clinic.room) openRoom = ""; };
+  line.append(make("b", clinic.name), make("span", stopped ? t("teamClosed") : `${clinic.number}, ${clinic.city}`, stopped ? "off" : ""));
+  said.setAttribute("role", "status");
+  if (links.has(clinic.room)) {
+    said.textContent = t("teamLinkReady");
+    actions.append(button(t("clinicSend"), "solid", () => sendLink(`${location.origin}/clinics#${links.get(clinic.room)}`, "Samjhe?", said)));
+  }
+  if (stopped) actions.append(button(t("teamStart"), "second", () => sure("Link", clinic, t("teamStart"), () => newLink("clinics/start"), "teamStartClinic")));
+  else actions.append(
+    button(t("teamLink"), "second", () => sure("Link", clinic, t("teamLink"), () => newLink("clinics/link"), "teamLinkClinic")),
+    button(t("teamStopClinic"), "second", () => sure("Stop", clinic, t("teamStopClinic"), () => ask("clinics/stop", { room: clinic.room }), "teamStopClinicText")));
+  inside.append(clinicDetails(clinic), history(clinic), actions, said);
+  box.append(line, inside);
+  return box;
+}
 function draw() {
   const waiting = news.doctors.filter((doctor) => doctor.state === "waiting"), listed = news.doctors.filter((doctor) => doctor.state !== "waiting");
   const words = $("find").value.trim().toLowerCase(), found = words ? listed.filter((doctor) => [doctor.name, doctor.registration, doctor.clinic].join(" ").toLowerCase().includes(words)) : listed;
   $("madeUp").hidden = !news.practice;
   if (news.practice) showPages("");
-  $("waitingNow").textContent = t("teamWaiting", waiting.length);
-  $("toCheck").replaceChildren(...waiting.map(drawWaiting));
+  const newClinics = clinics.filter((clinic) => clinic.state === "waiting"), listedClinics = clinics.filter((clinic) => clinic.state !== "waiting"), count = waiting.length + newClinics.length;
+  $("waitingNow").textContent = t("teamWaiting", count);
+  $("toCheck").replaceChildren(...newClinics.map(drawClinicWaiting), ...waiting.map(drawWaiting));
+  $("clinicsNone").hidden = listedClinics.length > 0;
+  $("clinicsListed").replaceChildren(...listedClinics.map(drawClinicListed));
   $("find").hidden = listed.length < 8;
   $("listed").replaceChildren(...fewer(found, rows, $("moreListed")).map(drawListed));
   $("listedNone").textContent = !listed.length ? t("teamNone") : found.length ? "" : t("teamNobody", $("find").value.trim());
-  document.title = `${waiting.length ? `(${waiting.length}) ` : ""}${t("teamTitle")}`;
+  document.title = `${count ? `(${count}) ` : ""}${t("teamTitle")}`;
 }
 $("find").oninput = () => { rows.now = 20; draw(); };
 $("moreListed").onclick = () => { const from = rows.now; rows.now += 20; draw(); $("listed").children[from]?.querySelector("summary").focus(); };

@@ -115,7 +115,7 @@ Open http://localhost:8000/try. The tests need no key and cost nothing: `uv run 
 
 - It never gives medical advice. A doctor checks and sends every answer.
 - An unclear answer is never counted as understood.
-- Nobody becomes a doctor by filling in a form. A person checks the medical register and phones the clinic first.
+- Nobody becomes a doctor by filling in a form. A person checks the medical register, and the clinic confirms who the doctor is. A clinic that signs up is phoned first, on a number from the official record.
 - Names, papers, questions and recordings are encrypted, and deleted after 30 days at most.
 - A demo doctor is never shown as a real one, and the voices are made by AI.
 

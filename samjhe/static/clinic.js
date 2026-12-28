@@ -1,5 +1,7 @@
 // The assistant's page: add a patient with their papers, and send that patient their own link.
 "use strict";
+// This app is a clinic's with several doctors, or a doctor's who looks after their patients here too: the way back to that page.
+const back = kept("desk") ? ["doctors", "doctor", "deskDoctors", "/clinics"] : kept("doctor") ? ["questions", "questions", "barQuestions", "/doctor"] : null;
 const LONGEST = 2000;  // pixels: small print stays readable, and the photo stays small enough to send
 const pass = ownLink("clinic");
 const PHONE = /^[+\d][\d -]{4,18}$/;  // the server checks the same
@@ -22,7 +24,7 @@ function show(next, focus = true) {
   $("who").hidden = step !== 1;
   $("papersStep").hidden = step !== 2;
   $("papersFor").textContent = $("name").value.trim();
-  barAt(now.view === "new" && !kept("doctor") ? "add" : "patients");
+  barAt(now.view === "new" && !back ? "add" : "patients");
   if (now.view === "one") drawOne();
   if (now.view === "fix") fillFix();
   if (!focus) return;
@@ -371,10 +373,9 @@ async function open() {
   try {
     clinic = await (await post("/api/clinic/open", json({ clinic: pass }))).json();
     wait.done();
-    const own = Boolean(kept("doctor"));  // this app is a doctor's, who looks after their patients here too
-    if (isApp && !own && !clinic.practice) keep("clinic", pass);
-    showBar([...own ? [["questions", "questions", "barQuestions", "/doctor"]] : [], ["patients", "clinic", "clinicPatients", () => { if (now.view !== "home") go({ view: "home" }); }], ...own ? [] : [["add", "add", "clinicTitle", () => $("add").click()]], ["settings", "settings", "settings", () => openBox($("settings"))]], $("clinicOf"), "clinic");
-    if (own) barAt("patients"); else document.body.classList.add("hasTab");
+    if (isApp && !back && !clinic.practice) keep("clinic", pass);
+    showBar([...back ? [back] : [], ["patients", "clinic", "clinicPatients", () => { if (now.view !== "home") go({ view: "home" }); }], ...back ? [] : [["add", "add", "clinicTitle", () => $("add").click()]], ["settings", "settings", "settings", () => openBox($("settings"))]], $("clinicOf"), "clinic");
+    if (back) barAt("patients"); else document.body.classList.add("hasTab");
     $("madeUp").hidden = !clinic.practice;
     if (clinic.practice) document.querySelector("[data-t=clinicAgreed]").dataset.t = "clinicAgreedDemo";
     $("clinic").hidden = $("openSettings").hidden = false;

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,viewport-fit=cover">
+<title>Samjhe?</title>
+<link rel="icon" href="/static/mark.svg">
+<link rel="manifest" href="/static/samjhe.webmanifest">
+<link rel="apple-touch-icon" href="/static/icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Hanken+Grotesk:wght@400..700&family=Anek+Devanagari:wght@400..700&family=Anek+Telugu:wght@400..700&family=Anek+Tamil:wght@400..700&family=Tiro+Devanagari+Hindi&family=Tiro+Telugu&family=Tiro+Tamil&display=swap">
+<script src="/static/look.js"></script>
+<link rel="stylesheet" href="/static/style.css">
+<style>@media(prefers-reduced-motion:no-preference) and (display-mode:browser){@view-transition{navigation:auto}}</style>
+<meta name="theme-color" content="#f1f5fb">
+</head>
+<body data-screen="clinics">
+<header><a class="brand" href="/" lang="en">Samjhe?</a><nav id="top"><div id="languages" role="group" data-t-label="chooseLanguage"></div><button id="darkSwitch" type="button" data-t-label="darkLook" aria-pressed="false"></button></nav></header>
+<main>
+  <form id="signUp" class="entry" novalidate hidden>
+    <div class="about">
+    <button type="button" id="signUpBack" class="plain" data-t="back"></button>
+    <h1 tabindex="-1" data-t="deskSignUp"></h1>
+    <p class="error" id="linkError" role="alert"></p>
+    <p data-t="deskWhy"></p>
+    </div>
+    <div class="boxes">
+    <div class="field"><label for="deskName" data-t="deskName"></label><input id="deskName" name="name" maxlength="100" autocomplete="organization" required></div>
+    <div class="field"><label for="deskPerson" data-t="deskPerson"></label><input id="deskPerson" name="person" maxlength="100" autocomplete="name" required></div>
+    <div class="field"><label for="deskKind" data-t="deskKind"></label><select id="deskKind" name="kind"></select></div>
+    <div class="field"><label for="deskNumber" id="deskNumberName"></label><input id="deskNumber" name="number" maxlength="100" autocomplete="off" autocapitalize="characters" spellcheck="false" required></div>
+    <div class="field"><label for="deskAddress" data-t="deskAddress"></label><input id="deskAddress" name="address" maxlength="300" autocomplete="street-address" required></div>
+    <div class="field"><label for="deskCity" data-t="joinCity"></label><input id="deskCity" name="city" maxlength="100" autocomplete="address-level2" required></div>
+    <p class="error" id="signUpError" role="alert"></p>
+    <div class="actions"><button id="signUpSend" class="solid big" data-t="joinSend"></button></div>
+    </div>
+  </form>
+  <section id="phoning" class="door entry" hidden>
+    <h1 tabindex="-1" data-t="deskPhoning"></h1>
+    <p data-t="deskPhoningWhy"></p>
+    <form id="codeForm" novalidate>
+      <label for="code" data-t="deskCode"></label>
+      <div><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" aria-describedby="codeError"><button class="solid" id="codeSend" data-t="deskOpenIt"></button></div>
+      <p class="error" id="codeError" role="alert"></p>
+    </form>
+    <p data-t="joinKeep"></p>
+    <div class="actions"><button id="deskCopy" class="second" data-t="joinCopy"></button></div>
+    <p id="deskCopied" role="status"></p>
+  </section>
+  <section id="desk" hidden>
+    <p id="deskOf"><b id="deskIs"></b> <span id="deskNumbered"></span></p>
+    <h1 tabindex="-1" data-t="deskDoctors"></h1>
+    <p class="error" id="deskError" role="alert"></p>
+    <div id="toConfirm"></div>
+    <p id="deskNone" data-t="deskNone" hidden></p>
+    <ul id="ours"></ul>
+    <section id="inviting"><h2 data-t="deskInvite"></h2><p data-t="deskInviteWhy"></p><div class="actions"><button id="invite" class="solid" data-t="deskInviteSend"></button></div><p id="invited" role="status"></p></section>
+  </section>
+</main>
+<dialog id="sure"><h2 id="sureTitle"></h2><p id="sureText"></p><p class="error" id="sureError" role="alert"></p><div class="actions"><button class="solid" id="sureYes"></button><button class="second" id="sureNo" data-t="cancel"></button></div></dialog>
+<script src="/static/words.js"></script>
+<script src="/static/common.js"></script>
+<script src="/static/pages.js"></script>
+<script src="/static/phone.js"></script>
+<script src="/static/desk.js"></script>
+</body>
+</html>

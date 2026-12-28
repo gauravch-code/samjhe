@@ -14,7 +14,7 @@ from typing import Annotated, Literal
 from fastapi import HTTPException, Request
 from pydantic import BaseModel, Field
 
-from . import passes
+from . import clinics, passes
 from .store import DAY, KEEP, KEEP_PRACTICE
 
 ALWAYS = 100 * 365 * DAY  # a doctor stays on the list. A doctor who is still waiting leaves after 30 days.
@@ -23,7 +23,7 @@ BAD_PASS = ("pass", "This link does not work. Ask for a new one.")
 NOT_CHECKED = ("not_checked", "Your registration has not been checked yet.")
 STOPPED = ("stopped", "This doctor’s page has been closed. Ask the person who runs Samjhe? at your clinic.")
 AWAY = ("away", "This doctor no longer answers here. Please call your clinic.")
-AGAIN = ("again", "Somebody changed this at the same moment. Please try again.")
+AGAIN = clinics.AGAIN
 
 Given = Annotated[str, Field(min_length=1, max_length=2_000)]
 
@@ -54,7 +54,7 @@ class Specialty(StrEnum):
 
 class Change(BaseModel):
     at: float = Field(default_factory=time.time)
-    what: Literal["asked", "checked", "link", "stopped", "started"]
+    what: Literal["asked", "checked", "vouched", "link", "stopped", "started"]
     by: str = ""
 
 
@@ -71,6 +71,8 @@ class Doctor(BaseModel):
     language: str = "en"  # of those emails
     elsewhere: bool = False  # wants to help patients of other clinics, from the day they are let in
     state: Literal["waiting", "checked", "stopped"] = "waiting"
+    house: str = ""  # the clinic that invited them, if it signed up itself (clinics.py)
+    vouched: str = ""  # that clinic's name, once it said that this is its doctor
     turn: int = 0  # goes up with each new link, and then the older ones no longer work
     made: float = Field(default_factory=time.time)
     history: list[Change] = []
@@ -121,7 +123,7 @@ async def now(request: Request, who: passes.Pass) -> passes.Pass | None:
 
 
 def _as_listed(who: passes.Pass, doctor: Doctor) -> passes.Pass:
-    return replace(who, name=doctor.name, registration=doctor.registration, clinic=doctor.clinic, city=doctor.city, specialty=doctor.specialty or "")
+    return replace(who, name=doctor.name, registration=doctor.registration, clinic=doctor.clinic, city=doctor.city, specialty=doctor.specialty or "", house=doctor.house)
 
 
 async def allowed(request: Request, given: str, *kinds: str) -> passes.Pass:
@@ -133,6 +135,8 @@ async def allowed(request: Request, given: str, *kinds: str) -> passes.Pass:
     if not (doctor := await listed_doctor(request, who)):
         raise HTTPException(403, BAD_PASS)
     if who.kind in ("doctor", "assistant") and who.turn != doctor.turn:
+        raise HTTPException(403, BAD_PASS)
+    if who.kind == "assistant" and (who.house_turn and who.house != doctor.house or not await clinics.still_theirs(request, who)):
         raise HTTPException(403, BAD_PASS)
     if doctor.state == "waiting":
         raise HTTPException(403, NOT_CHECKED)

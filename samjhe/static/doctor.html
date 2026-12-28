@@ -23,15 +23,15 @@
     <h1 data-t="docInvited"></h1>
     <ul id="gets"></ul>
     <p class="error" id="gateError" role="alert"></p>
-    <div class="actions"><button id="practice" class="solid big" data-t="docPractice"></button><button id="openJoin" class="second big" data-t="joinTitle"></button><a class="second big inApp" href="/app" data-t="back"></a></div>
+    <div class="actions"><button id="practice" class="solid big" data-t="docPractice"></button><button id="openJoin" class="second big" data-t="joinTitle"></button><a class="second big" href="/clinics" data-t="deskSignUp"></a><a class="second big inApp" href="/app" data-t="back"></a></div>
     <p><a class="plain" href="/team#demo" data-t="tryTeam"></a></p>
     <details id="paste"><summary data-t="pasteLink"></summary><form><div><input id="pasted" type="url" autocomplete="off" spellcheck="false" data-t-label="pasteLink"><button class="second" data-t="pasteOpen"></button></div></form></details>
   </section>
   <form id="join" class="entry" novalidate hidden>
     <div class="about">
     <button type="button" id="joinBack" class="plain" data-t="back"></button>
-    <h1 tabindex="-1" data-t="joinTitle"></h1>
-    <p data-t="docWhy"></p>
+    <h1 id="joinTitle" tabindex="-1" data-t="joinTitle"></h1>
+    <p id="joinWhy" data-t="docWhy"></p>
     </div>
     <div class="boxes">
     <div class="field"><label for="joinName" data-t="joinName"></label><input id="joinName" name="name" maxlength="100" autocomplete="name" required></div>
