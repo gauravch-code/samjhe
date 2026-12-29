@@ -46,6 +46,7 @@ DECIDE = 4 / 1_000_000
 SURE_LANGUAGE = 0.7  # Prism must be this sure before typed words are written in another script
 VERY_SURE_LANGUAGE = 0.9  # below this, words that are not English count as the language that this person speaks
 CHECK_SECONDS = 10  # a check that takes longer is left out, so that nobody waits for it
+AGAIN_SECONDS = 12  # the second model may take longer, because the first translation looked wrong
 NAMES_SECONDS = 4  # after this, the voice reads a medicine name in English letters
 OWN_VOICE_SECONDS = 15  # after this, the answer comes in the usual voice
 ALIKE = 0.6  # how much of a sentence in a doctor's own voice must be heard again
@@ -240,6 +241,11 @@ async def _soon(check, seconds: float = CHECK_SECONDS):
         return await asyncio.wait_for(check, seconds)
     except TimeoutError:
         raise SarvamError("slow", "The check took too long.") from None
+
+
+def _strange_letters(text: str, language: Language) -> bool:
+    """Gemma once wrote a Telugu word in the middle of a Kannada sentence. The voice cannot read that."""
+    return bool(re.search(r"[\u0900-\u0963\u0966-\u0d7f]", re.sub(f"[{SCRIPTS[language][1]}]", "", text)))
 
 
 def alike(text: str, heard: str) -> float:
@@ -618,6 +624,13 @@ class Sarvam:
             print(f"[sarvam] the message was not used: {'words' if not real else 'numbers' if new else 'length'}")
             message = told[:MAX_STORY]
         return message, found.urgent
+
+    async def pass_on_again(self, said: str, source: Language, target: Language) -> str:
+        """The same from the second model, for when the first one's translation looks wrong."""
+        answer = await _soon(self.pass_on(said, source, target, model=config.CHECK_MODEL), AGAIN_SECONDS)
+        if _strange_letters(answer, target):
+            raise SarvamError("translate", "That could not be translated. Please say it another way.")
+        return answer
 
     async def pass_back(self, answer: str, source: Language, target: Language) -> tuple[str, bool]:
         """Translate an answer back for the doctor with a second model, which never saw what the doctor said.

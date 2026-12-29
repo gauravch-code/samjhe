@@ -5,12 +5,12 @@ import json
 
 import pytest
 
-from samjhe import sarvam
+from samjhe import config, sarvam
 from samjhe.aloud import aloud, written_out
 from samjhe.changes import differs, lost_yes_or_no, misspoken
 from samjhe.languages import VOICES, Language
 from samjhe.typed import mended, two_meanings
-from tests.clinic_site import DOCTOR, IN_TELUGU, add, answer, ask, draft, inbox, site  # noqa: F401
+from tests.clinic_site import DOCTOR, IN_ENGLISH, IN_TELUGU, add, answer, ask, draft, inbox, site  # noqa: F401
 
 
 def hear(site, link, question):
@@ -38,6 +38,72 @@ def test_the_doctor_is_warned_when_the_meaning_changes(site):
     site.sure["same"] = 0.2
     ready = draft(site, question).json()
     assert ready["meaning"] == "changed" and ready["draft"]  # the doctor decides, not the app
+
+
+def test_the_doctor_is_warned_when_only_the_translation_back_shows_the_mistake(site, monkeypatch):
+    """"Unless you feel dizzy" became "until you feel dizzy" in Kannada. Between two languages, Prism did not see it."""
+    question = ask(site, add(site).json()["link"]).json()["id"]
+    first = draft(site, question).json()
+    assert first["meaning"] == "same"
+    site.unsure_of = first["back"]
+    assert draft(site, question).json()["meaning"] == "changed"
+
+
+GOOD = "దీన్ని పాలతో తీసుకోకండి. 2 గంటలు ఆగండి."
+
+
+def second_model_says(site, answer):
+    async def again(*_):
+        if not answer:
+            raise sarvam.SarvamError("busy", "Too many requests at once.")
+        return answer
+
+    site.app.state.sarvam.pass_on_again = again
+
+
+def test_a_translation_that_looks_wrong_is_tried_again_by_the_second_model(site):
+    question = ask(site, add(site).json()["link"]).json()["id"]
+    site.unsure_of = IN_TELUGU
+    second_model_says(site, GOOD)
+    ready = draft(site, question).json()
+    assert ready["answer"] == GOOD and ready["meaning"] == "same"
+
+
+@pytest.mark.parametrize("answer", [IN_TELUGU, ""])
+def test_the_first_translation_and_its_warning_stay_if_the_second_is_no_better(site, answer):
+    question = ask(site, add(site).json()["link"]).json()["id"]
+    site.unsure_of = IN_TELUGU
+    second_model_says(site, answer)
+    ready = draft(site, question).json()
+    assert ready["answer"] == IN_TELUGU and ready["meaning"] == "changed"
+
+
+def test_a_patient_s_question_is_tried_again_too(site):
+    site.unsure_of = IN_ENGLISH
+    second_model_says(site, "May I have it with milk?")
+    ask(site, add(site).json()["link"])
+    card = inbox(site).json()["questions"][0]
+    assert card["shown"] == "May I have it with milk?" and not card["said_unsure"]
+
+
+def test_a_good_translation_is_not_tried_again(site):
+    question = ask(site, add(site).json()["link"]).json()["id"]
+    second_model_says(site, GOOD)
+    site.sure["same"] = 0.97
+    same = draft(site, question, text=IN_TELUGU).json()
+    assert same["answer"] == IN_TELUGU
+
+
+def test_letters_of_another_script_are_noticed():
+    assert sarvam._strange_letters("ಈ ಊತವು BP మాత్రದಿಂದ ಆಗಿದೆ.", Language.KANNADA)
+    assert not sarvam._strange_letters("ಈ ಊತವು BP ಮಾತ್ರೆಯಿಂದ ಆಗಿದೆ।", Language.KANNADA)
+
+
+def test_nothing_is_written_where_prism_does_not_read_it():
+    """Next to "instructions", a yes or no question ignores its "criteria". The list of emergencies stood there for days."""
+    for file in ("urgent", "same_meaning", "same_question", "go_now", "not_understood"):
+        for question in json.loads((config.ROOT / "prompts" / f"{file}.json").read_text("utf-8")).values():
+            assert "criteria" not in question
 
 
 def test_a_doctor_can_still_answer_when_prism_is_down_and_is_told(site):
@@ -207,6 +273,9 @@ def test_a_dose_pattern_is_spoken_as_times_of_day():
     ("Come at 8 in the morning.", "ఉదయం 8 గంటలకు రండి."),
     ("My daughter is four years old.", "మా పాపకి నాలుగేళ్లు."),
     ("Ask them to come.", "వారిని రమ్మనండి."),
+    ("Skip one dose and start again the day after tomorrow.", "एक डोज़ छोड़ दें और परसों से फिर से शुरू करें।"),
+    ("You can eat rice, but less than before.", "आप चावल खा सकते हैं, लेकिन पहले से कम।"),
+    ("Check your sugar 2 hours after lunch.", "दोपहर के खाने के 2 घंटे बाद शुगर चेक करें।"),
 ])
 def test_a_right_translation_gives_no_false_alarm(said, answer):
     assert not differs(said, answer)
@@ -225,6 +294,9 @@ def test_a_right_translation_gives_no_false_alarm(said, answer):
     ("Take one tablet a day for a month.", "రోజూ ఒక మాత్ర వేసుకోండి."),
     ("Do not eat for an hour.", "சாப்பிட வேண்டாம்."),
     ("Take it for one week.", "నెల రోజులు వేసుకోండి."),
+    ("Take it before lunch.", "दोपहर के खाने के बाद लीजिए।"),
+    ("Take it after lunch.", "शाम के खाने के बाद लीजिए।"),
+    ("Should I wait till tomorrow? My heart is beating very fast and I nearly fainted.", "क्या मैं कल तक इंतज़ार करूँ?"),
 ])
 def test_a_wrong_translation_is_still_noticed(said, answer):
     assert differs(said, answer)

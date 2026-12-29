@@ -9,7 +9,7 @@ import secrets
 import time
 from contextlib import suppress
 from dataclasses import replace
-from typing import Annotated, Literal
+from typing import Annotated, Literal, NamedTuple
 
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import Response
@@ -37,9 +37,10 @@ MOST_QUESTIONS = 60  # for one patient, while they are kept
 MAX_TEXT = 600
 MOST_EVENTS = 300  # in the record of one question
 SAME_MEANING = 0.5  # below this, the doctor is told that a translation may have changed the meaning
-NOT_UNDERSTOOD = 0.85  # in tests, "I did not understand" got at least 0.95 in ten languages, and a bare "No" up to 0.75
+NOT_UNDERSTOOD = 0.88  # in tests, "I did not understand" got at least 0.9, and a bare "No" up to 0.86
 URGENT = 0.4  # from here on, a question is treated as an emergency. See evals/urgent.py.
 GO_NOW = 0.3  # from here on, an answer sends the patient to a hospital now. See evals/go_now.py.
+SAME_BACK = 0.65  # the same for the translation back, in the language of the doctor, where Prism sees more
 SAME_QUESTION = 0.6  # the same for the patient's words. Asking again does no harm.
 TRANSLATING_SECONDS = 1  # the page shows what it has after this, and the rest when it asks again
 TRY_AGAIN_SECONDS = 20  # after a translation failed because Sarvam could not be reached
@@ -112,8 +113,6 @@ async def practice_doctor(request: Request, wanted: Practice | None = None):
 
 async def _may_mean_something_else(request: Request, said: str, written: str, shown: str) -> bool:
     """Typed words are compared as they were typed too: a mistake in writing them in Telugu is seen only there."""
-    if two_meanings(said, written):
-        return True
     sarvam = request.app.state.sarvam
     try:
         return min(await asyncio.gather(*(sarvam.same_question(words, shown) for words in {said, written or said}))) < SAME_QUESTION
@@ -196,8 +195,15 @@ async def _translate(request: Request, owner: passes.Pass, question: Question, l
                 try:
                     typed = text if written else ""
                     ready[text] = await request.app.state.sarvam.pass_on(written or text, question.language, language, typed)
-                    if await _may_mean_something_else(request, text, written, ready[text]):
+                    if two_meanings(text, written):  # another translation would not help
                         unsure.add(text)
+                    elif await _may_mean_something_else(request, text, written, ready[text]):
+                        unsure.add(text)
+                        with suppress(SarvamError):  # the first translation and its warning stay
+                            other = await request.app.state.sarvam.pass_on_again(written or text, question.language, language)
+                            if not await _may_mean_something_else(request, text, written, other):
+                                ready[text] = other
+                                unsure.discard(text)
                 except SarvamError as error:
                     # The doctor sees the patient's own words, and is told.
                     if error.code == "translate":
@@ -434,6 +440,54 @@ async def _meaning(request: Request, said: str, answer: str) -> str:
     return "same" if sure >= SAME_MEANING else "changed"
 
 
+async def _changed_on_the_way_back(request: Request, said: str, back: str) -> bool:
+    """Only one of the two translations may be wrong, but the doctor must look at both anyway."""
+    try:
+        return await request.app.state.sarvam.same_meaning(said, back) < SAME_BACK
+    except SarvamError:
+        return False  # the first check has its own say
+
+
+class Checked(NamedTuple):
+    answer: str
+    back: str
+    second: bool  # another model translated it back
+    meaning: str
+    changed: bool  # a number, a time, or "before" or "after"
+
+
+async def _checked(request: Request, said: str, answer: str, language: Language, theirs: Language, again: bool = False) -> Checked:
+    """One translation of an answer, with everything that the app can find out about it."""
+    sarvam = request.app.state.sarvam
+    answer = spelled_right(said, language, answer, theirs)
+    # Whoever translates it back never sees what the doctor said, only what the patient would hear.
+    if again:
+        going_back = sarvam.pass_on(answer, theirs, language)
+    else:
+        going_back = sarvam.pass_back(answer, theirs, language)
+    back, meaning = await asyncio.gather(going_back, _meaning(request, said, answer))
+    back, second = (back, True) if again else back
+    # "Unless" that became "until" looks right to Prism in Kannada, but not in the language of the doctor.
+    # Prism also lets a lost "no" pass, and a lost reason.
+    if await _changed_on_the_way_back(request, said, back) or lost_yes_or_no(said, answer, language, theirs) or lost_reason(said, answer, language, theirs):
+        meaning = "changed"
+    # Either translation can slip. If only the one back did, the doctor must still look twice.
+    return Checked(answer, back, second, meaning, differs(said, answer, language, theirs) or differs(said, back))
+
+
+async def _better(request: Request, first: Checked, said: str, language: Language, theirs: Language) -> Checked:
+    """If a translation looks wrong, let the second model try. It is only taken if fewer things look wrong with it."""
+    if first.meaning != "changed" and not first.changed:
+        return first
+    try:
+        other = await request.app.state.sarvam.pass_on_again(said, language, theirs)
+        other = await _checked(request, said, other, language, theirs, again=True)
+    except SarvamError:
+        return first  # the doctor is warned about it, as before
+    # A changed meaning weighs more than a number, which plain code often only fails to recognise.
+    return min(first, other, key=lambda one: (one.meaning != "same", one.changed))
+
+
 @router.post("/api/doctor/draft")
 async def draft(
     request: Request,
@@ -458,21 +512,13 @@ async def draft(
     typed, said = said, await sarvam.in_script(said, language)
     plain = written_out(said)
     answer = await sarvam.pass_on(plain, language, asked.language, typed if typed != said else "")
-    answer = spelled_right(plain, language, answer, asked.language)
-    # The second model never sees what the doctor said, only what the patient would hear.
-    (back, second), meaning, go_now = await asyncio.gather(
-        sarvam.pass_back(answer, asked.language, language), _meaning(request, plain, answer), _go_now(request, plain)
-    )
-    # Prism lets a lost "no" pass, and a lost reason
-    if lost_yes_or_no(plain, answer, language, asked.language) or lost_reason(plain, answer, language, asked.language):
-        meaning = "changed"
+    first, go_now = await asyncio.gather(_checked(request, plain, answer, language, asked.language), _go_now(request, plain))
+    answer, back, second, meaning, changed = await _better(request, first, plain, language, asked.language)
     key = secrets.token_urlsafe(9)
     async with changing(request, owner, question) as asked:
         _answering(asked, owner, who)
         asked.since = time.time()  # nobody else is asked while this doctor is writing
         asked.drafts = {key: Answer(said=plain, language=language, answer=answer, go_now=go_now)}  # only the newest can be sent
-    # Either translation can slip. If only the one back did, the doctor must still look twice.
-    changed = differs(plain, answer, language, asked.language) or differs(plain, back)
     return {"draft": key, "said": said, "answer": answer, "back": back, "differs": changed, "meaning": meaning, "second": second, "fixes": fixes}
 
 
