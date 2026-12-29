@@ -91,6 +91,14 @@ We wrote these tests ourselves, with AI voices, and the first row is from explai
 
 **Languages.** Patients can use all eleven. Doctors and clinics can use Hindi, Telugu or English. For eight of the languages only machines have checked the wording, and the patient's page says so. [How each was checked](docs/RESULTS.md#languages).
 
+## Do you run a small clinic?
+
+**I would like to work with small clinics that want to use Samjhe?** You know what your patients ask after they go home, and that is what should decide what gets built next.
+
+We would start with the [demo](https://samjhe.onrender.com/try) and made-up patients, together with your staff. Real patients come only after a legal and a medical review.
+
+To start, [open an issue on GitHub](https://github.com/gauravch-code/samjhe/issues/new?title=Our%20clinic%20would%20like%20to%20try%20Samjhe) and say which city you are in and which languages your patients speak. Issues are public, so please leave out anything about a patient.
+
 ## For developers: run the code yourself
 
 **You do not need this to use Samjhe?.** It is for people who want to run or change the code on their own computer. You need [uv](https://docs.astral.sh/uv/) and a [Sarvam API key](https://dashboard.sarvam.ai).
