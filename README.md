@@ -4,7 +4,7 @@
 
 "Samjhe?" is Hindi for "Understood?". Most apps stop when the answer is sent. This one stops when the patient has understood it.
 
-### [Try it now](https://samjhe.onrender.com/try) · [Watch the demo](https://samjhe.onrender.com/static/demo.mp4) (under 3 minutes, with sound)
+### [Try it now](https://samjhe.onrender.com/try) · [Watch the demo](https://samjhe.onrender.com/static/demo.mp4) (3 and a half minutes, with sound)
 
 [![A silent clip of the demo. Lakshmi Amma asks in Hindi whether she can take ibuprofen. Her doctor reads it in English and says no. She says it back wrong, the doctor sees that and explains again, and then she has it right.](docs/demo.gif)](https://samjhe.onrender.com/static/demo.mp4)
 
