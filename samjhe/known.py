@@ -9,7 +9,7 @@ import unicodedata
 
 from .spoken import CODES, written
 
-_IN_SOME_DAYS = re.compile(r"\bin (?:a |an |\d+|[a-z]+) ?(?:days?|weeks?|months?|hours?|minutes?)\b", re.IGNORECASE)
+_IN_SOME_DAYS = re.compile(r"\b(?:in|every) (?:a |an |\d+|[a-z]+) ?(?:days?|weeks?|months?|hours?|minutes?)\b", re.IGNORECASE)
 _LENGTHS = ("day", "week", "month", "hour", "minute")
 _TOKEN = re.compile(r"\d+(?:[.:/]\d+)*|[^\W\d_](?:[^\W\d_]|[\u0900-\u0963\u0966-\u0d7f\u200c\u200d'’])*|\s+|.", re.DOTALL)
 

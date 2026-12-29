@@ -20,6 +20,9 @@ SAME = [
     (r"\b(?:a |one )?quarter\b(?! past| to)|(?<![\u0c00-\u0c7f])పావు(?! ?తక్కువ)(?![\u0c00-\u0c7f])|चौथाई|(?<![\u0b80-\u0bff])கால்(?= (?:மாத்|ஸ்பூ|கப்))", " 0.25 "),
     # "It makes you sleepy" is not a time of day.
     (r"\b(sleep|drows|bed)\w*|नींद|सोने|నిద్ర\w*|పడుకు\w*|தூக்க\w*|தூங்\w*", "·"),
+    # One word in most Indian languages, without an "after" or a "before"
+    (r"\bday after tomorrow\b", "·"),
+    ("இன்றிரவு", "இரவு"),
     (r"\b(thrice)\b|तीनों|మూడుసార్లు|மூன்றும்", " 3 "),
     # Hindi "दो" is "two", but after a verb it is "please do": "लिख दो" is "write it".
     (r"((?:लिख|बता|कर|भेज|रोक|रख|दे|दिखा|समझा|मिला|डाल|हटा|सुना|बुला|छोड़|छोड़|रहने|जाने|करने|लेने|खाने|पीने|आने|होने|सोने)\s+)दो(?=\s*(?:[।.,!?]|$)|\s+(?:ना|न|कि|तो)\s)", r"\1"),
@@ -36,7 +39,7 @@ SAME = [
 # When a clock time falls. Some hours have two names: 7 pm is evening to one person and night to another.
 CLOCK = re.compile(r"\b(\d{1,2})(?:[:.]\d\d)?\s*([ap])\.?\s?m\b\.?", re.IGNORECASE)
 LENGTHS = DAYS + WEEKS + tuple("month hour minute महीन घंट मिनट నెల గంట నిమిష மாத மணி நிமிட".split())
-IN_SOME_DAYS = re.compile(r"\bin (?:a |an |\d+|[a-z]+) ?(?:days?|weeks?|months?|hours?|minutes?)\b", re.IGNORECASE)
+IN_SOME_DAYS = re.compile(r"\b(?:in|every) (?:a |an |\d+|[a-z]+) ?(?:days?|weeks?|months?|hours?|minutes?)\b", re.IGNORECASE)
 
 
 # The same number can be written in many ways: "98480 12345", "8:30" and "half past eight", "three hundred and twenty five".
@@ -125,6 +128,8 @@ def _same_times(one: list[set[Slot]], two: list[set[Slot]]) -> bool:
     return all(any(slots & other for other in one) for slots in left)
 
 
+THAN_BEFORE = re.compile(r"\b(?:than|as) before\b", re.IGNORECASE)
+
 NOT = [[word] for word in "नहीं मत కాదు వద్దు இல்லை வேண்டாம்".split()]
 
 
@@ -192,12 +197,21 @@ def _lost_how_long(one: str, two: str) -> bool:
     return any(AN_HOUR.search(a) and not ANY_HOUR.search(b) for a, b in ((one, two), (two, one)))
 
 
+SENTENCE = re.compile(r"[.!?।]+(?=\s|$)")
+
+
+def _lost_a_sentence(one: str, two: str) -> bool:
+    """"Should I wait till tomorrow? My heart is beating very fast" once kept only its first half."""
+    count, other = len(SENTENCE.findall(one)), len(SENTENCE.findall(two))
+    return count > max(other, 1) and len(two) < len(one) * 0.5
+
+
 def differs(said: str, answer: str, said_in: str = "", answer_in: str = "") -> bool:
     """True if a number, a time of day or a "before" or "after" may have changed on the way.
 
     "One" is left out, because "a tablet" and "one tablet" mean the same.
     """
-    if _became_how_often(said, answer, said_in, answer_in):
+    if _became_how_often(said, answer, said_in, answer_in) or _lost_a_sentence(said, answer) or _lost_a_sentence(answer, said):
         return True
     said, answer = _plainer(in_english_words(said, said_in, answer)), _plainer(in_english_words(answer, answer_in, said))
     if _lost_how_long(said, answer) or every_number(said) - {1.0} != every_number(answer) - {1.0}:
@@ -206,6 +220,8 @@ def differs(said: str, answer: str, said_in: str = "", answer_in: str = "") -> b
     if not _same_times(times, times_after):
         return True
     foods, foods_after = _before_and_after(said, answer), _before_and_after(answer, said)
+    if THAN_BEFORE.search(said) or THAN_BEFORE.search(answer):  # many languages say it with another word
+        foods, foods_after = ([food for food in one if food is not Food.BEFORE] for one in (foods, foods_after))
     if set(foods) != set(foods_after) or _turned(foods, foods_after):
         return True
     # "2 in the morning and 3 at night": both orders may turn together, but not only one of them.
