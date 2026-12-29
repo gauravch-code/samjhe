@@ -82,9 +82,9 @@ If Dictate, the second model or the doctor's voice cannot be reached, another on
 | What we tested | Result |
 | --- | --- |
 | Patient's mistakes that were called correct, in 36 spoken answers | **0 of 30** (a plain chatbot: 4 of 30) |
-| Emergencies noticed, in eleven languages | **350 of 352** |
+| Emergencies noticed, in eleven languages | **351 of 352** |
 | Everyday questions wrongly called an emergency | **0 of 451** |
-| Changed meanings noticed in translations | **43 of 46**, with no false alarm |
+| Changed meanings noticed in translations | **46 of 46**, with no false alarm |
 | Wrong replies to the doctor with the wrong words highlighted | **30 of 30**. 2 of 45 right replies got a mark too |
 
 We wrote these tests ourselves, with AI voices, and the first row is from explaining a prescription at the clinic. **No real patient has used it yet.** [How we tested, and what the numbers do not show](docs/RESULTS.md).

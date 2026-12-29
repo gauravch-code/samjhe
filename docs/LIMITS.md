@@ -36,6 +36,7 @@ Back to the [README](../README.md).
 - Telugu and Hindi typed in English letters are often unclear. "vellanu" may be "I went" or "I will not go", so the doctor is always warned about such words. Speaking works better, and is the big button.
 - Only common shorthand is written out: OD, BD, TDS, QID, HS, SOS, "1-0-1" and "x 3 days".
 - No doctor and no fluent Hindi reader has checked the translations. In eight of the eleven languages no person has checked anything, see [Languages](RESULTS.md#languages).
+- Translations can be wrong, most often with "unless", "every other day" and "instead of". In our last test 2 of 140 were, and the doctor was warned about both, see [Results](RESULTS.md). A mistake without a warning is still possible, so the doctor must read the translation back.
 - Real translations into the newer languages were tried on 14 answers each. The checks for numbers and times were corrected on those same answers, so new false warnings may turn up.
 - Checked medicine words are kept in memory until the server restarts, without any link to a patient.
 - On Android, a link cannot set when the alert sounds, so the page asks the person to set it. Some other calendar apps ignore the alarm in a calendar file. On one real iPhone, reminders, sharing the voice note, opening the camera and the front page all worked. Android has not been tested on a real phone yet.

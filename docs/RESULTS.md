@@ -54,16 +54,37 @@ We wrote 74 sentences a doctor or patient might say, each with a right and a wro
 
 | | |
 |---|---|
-| Changed meanings noticed | **43 of 46** |
+| Changed meanings noticed | **46 of 46** |
 | Right translations with a false alarm | **0 of 46** |
 
-It missed "if it does **not** come down, come back" turning into "if it comes down, come back", in both languages, and one whole sentence missing from a long answer. We tried five ways of asking on the 28, and before settling on this one had also seen the result of another on these 46 (43 noticed, 1 false alarm). The sentences are ours, so real mistakes may be harder. This check costs less than ₹0.01 for each answer.
+Until December 28 it was 43 of 46. Then we found that Prism ignores the field "criteria" of such a question when "instructions" is there too: with the opposite criteria it gave exactly the same number. All our careful explanations had stood in that field. We moved them, and named the kinds of mistakes that had been missed, so this result may be a little too good. The sentences are ours, so real mistakes may be harder. This check costs less than ₹0.01 for each answer.
 
 ```
 uv run python -m evals.meaning
 ```
 
 The same question to Prism gave no false alarm on 30 translations that the app itself had made.
+
+### Are a doctor's answers translated correctly?
+
+We wrote 34 answers with words that are easy to turn around, such as "unless", "every other day" and "instead of", and let the app translate them into ten languages. In the first 20 answers (200 translations) about 11 were wrong, and the doctor was warned about only 3. So the app now does two more things:
+
+- It also compares the translation **back** with what the doctor said, in the doctor's own language. This found nearly all of the wrong ones.
+- If anything looks wrong, a second model translates the answer again. The doctor gets the version with fewer doubts, and a warning if doubts are left.
+
+Then we tried the other 14 answers, 140 translations:
+
+| | |
+|---|---|
+| Translations replaced by the second model | 15. In our reading of the translation back, at least 9 of the first ones were wrong |
+| Wrong ones left in the end | **2 of 140**, and the doctor is warned about both |
+| Right ones with a warning that was not needed | **6 of 140** |
+
+Another language model, GLM 5.3, judged which were wrong, and we read those that had a warning. No person who speaks these languages did. The warning about numbers was corrected on these same answers, where at first 21 warnings were not needed, so new ones may turn up. Normally the doctor waits 1.5 to 2 seconds for all of this, and up to 3 when the second model is asked.
+
+```
+uv run python -m evals.answers score hi te
+```
 
 ### Does it point at what a patient got wrong?
 
@@ -87,10 +108,12 @@ We wrote 73 messages a patient might send, 32 emergencies and 41 everyday ones, 
 
 | All eleven languages | |
 |---|---|
-| Emergencies noticed | **350 of 352** |
+| Emergencies noticed | **351 of 352** |
 | Everyday questions with a false alarm | **0 of 451** |
 
-Both misses are in Odia. One is a hint at suicide. In the other, the test translation had lost the half about the heart. The line for an alarm was first at 0.5, where five were missed. We then lowered it to 0.4 after seeing these same results, so on new messages it may do worse. We wrote the messages ourselves, and nobody has checked the translations.
+The miss is in Odia, where the test translation had lost the half about the heart. The wording was improved after seeing results on these same messages, so on new ones it may do worse.
+
+At first a child's harmless fever question sometimes counted as an emergency, and a baby of two months with a fever did not. So we wrote 32 more messages about fever and similar troubles, 14 emergencies and 18 everyday ones. In all eleven languages it notices **153 of 154** emergencies, with **0 of 198** false alarms. 18 of the 32 were used to choose the wording. The miss is in Kannada, where "talking nonsense" had become "just talking". We wrote all messages ourselves, and nobody has checked the translations.
 
 ```
 uv run python -m evals.urgent

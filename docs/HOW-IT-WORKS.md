@@ -48,8 +48,8 @@ It is off until the doctor wants it. In Settings, the doctor reads a sentence al
 
 | | What can go wrong | Who checks | What happens then |
 | --- | --- | --- | --- |
-| 1 | A number, a time, or "before" or "after" changes in the translation | Plain code compares both texts, and the translation back | The doctor gets a red warning before sending |
-| 2 | "Do not take it" becomes "take it" | Sarvam Prism, which gives only a yes or no and how sure it is, compares what the doctor said with what she will hear | The doctor gets a red warning before sending |
+| 1 | A number, a time, or "before" or "after" changes in the translation | Plain code compares both texts, and the translation back | A second model translates it again. If a doubt is left, the doctor gets a red warning before sending |
+| 2 | "Do not take it" becomes "take it" | Sarvam Prism, which gives only a yes or no and how sure it is, compares what the doctor said with what she will hear, and with the translation back | The same |
 | 3 | The AI voice says a number wrongly | Saaras turns the voice back into text, and code compares it with the answer | The app says it once more. If it is still wrong, she does not hear it, and is told aloud to call the clinic |
 
 The third check runs while she hears who is speaking, so it adds almost no waiting. If check 2 or 3 cannot run, the answer still goes through. For check 2 the doctor is told so.
