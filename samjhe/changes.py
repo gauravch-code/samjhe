@@ -27,6 +27,8 @@ SAME = [
     ("క్రితం", "ముందు"),
     # "Only two", "only three" and so on.
     *((rf"(?<![\u0c00-\u0c7f]){only}(?![\u0c00-\u0c7f])", f" {number} ") for number, only in enumerate("ఒకటే రెండే మూడే నాలుగే ఐదే ఆరే".split(), 1)),
+    # "Four years old" is one word.
+    *((rf"(?<![\u0c00-\u0c7f]){years}(?:ే|ి)ళ్[లళ]", f" {number} ") for number, years in enumerate("రెండ మూడ నాలుగ ఐద ఆర ఏడ ఎనిమిద తొమ్మిద పద".split(), 2)),
     # "At three", "at four" and so on.
     *((rf"(?<![\u0c00-\u0c7f]){at}(?:ింటికి|ికి|ుకి)(?![\u0c00-\u0c7f])", f" {number} ") for number, at in enumerate("మూడ నాలుగ ఐద ఆర ఏడ ఎనిమిద తొమ్మిద పద పదకొండ పన్నెండ".split(), 3)),
 ]
@@ -173,6 +175,23 @@ def _became_how_often(said: str, answer: str, said_in: str, answer_in: str) -> b
     return bool(HOW_OFTEN.search(_plainer(in_english_words(other, answer_in if said_in == "en" else said_in)))) and not OFTEN_IN_ENGLISH.search(english)
 
 
+# "For one week" once vanished from a Hindi answer. "One" does not count as a number, so these words need a look of their own.
+# Not "day": "3 times a day" is said without it in many languages. Telugu "వారు" is "they", and Tamil "மாத்திரை" is a tablet.
+HOW_LONG = [
+    re.compile(r"\bweek|हफ\u093c?्त|सप्ताह|(?<![\u0c00-\u0c7f])వార(?:ం|ాల|ాని)|(?<![\u0b80-\u0bff])வார(?:ம|த்|ங்)", re.IGNORECASE),
+    re.compile(r"\bmonth|महीन|(?<![\u0900-\u097f])माह|(?<![\u0c00-\u0c7f])నెల|(?<![\u0b80-\u0bff])மா[தச](?:ம|த்|ங்)", re.IGNORECASE),
+]
+# "8 గంటలకు" is a clock time, so an hour only counts where the word cannot be one.
+AN_HOUR, ANY_HOUR = re.compile(r"\bhour|घंट", re.IGNORECASE), re.compile(r"\bhour|घंट|గంట|மணி", re.IGNORECASE)
+
+
+def _lost_how_long(one: str, two: str) -> bool:
+    """Is a week, a month or an hour in only one of the two?"""
+    if any(bool(length.search(one)) != bool(length.search(two)) for length in HOW_LONG):
+        return True
+    return any(AN_HOUR.search(a) and not ANY_HOUR.search(b) for a, b in ((one, two), (two, one)))
+
+
 def differs(said: str, answer: str, said_in: str = "", answer_in: str = "") -> bool:
     """True if a number, a time of day or a "before" or "after" may have changed on the way.
 
@@ -181,7 +200,7 @@ def differs(said: str, answer: str, said_in: str = "", answer_in: str = "") -> b
     if _became_how_often(said, answer, said_in, answer_in):
         return True
     said, answer = _plainer(in_english_words(said, said_in, answer)), _plainer(in_english_words(answer, answer_in, said))
-    if every_number(said) - {1.0} != every_number(answer) - {1.0}:
+    if _lost_how_long(said, answer) or every_number(said) - {1.0} != every_number(answer) - {1.0}:
         return True
     times, times_after = _times(said), _times(answer)
     if not _same_times(times, times_after):

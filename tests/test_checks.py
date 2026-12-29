@@ -201,6 +201,12 @@ def test_a_dose_pattern_is_spoken_as_times_of_day():
     ("Come at 9 at night.", "రాత్రి తొమ్మిదింటికి రండి."),
     ("Come at 10 in the morning.", "ఉదయం పదికి రండి."),
     ("Not more than five hundred and fifty mg.", "550 mg కంటే ఎక్కువ వద్దు."),
+    ("Take half a tablet every morning for one week.", "एक हफ़्ते तक हर सुबह आधी गोली लीजिए।"),
+    ("Come back after a month.", "నెల తర్వాత మళ్ళీ రండి."),
+    ("Wait for an hour.", "ஒரு மணி நேரம் காத்திருங்கள்."),
+    ("Come at 8 in the morning.", "ఉదయం 8 గంటలకు రండి."),
+    ("My daughter is four years old.", "మా పాపకి నాలుగేళ్లు."),
+    ("Ask them to come.", "వారిని రమ్మనండి."),
 ])
 def test_a_right_translation_gives_no_false_alarm(said, answer):
     assert not differs(said, answer)
@@ -215,6 +221,10 @@ def test_a_right_translation_gives_no_false_alarm(said, answer):
     ("Take ½ tablet.", "మాత్ర వేసుకోండి."),
     ("Come at 9:30 at night.", "రాత్రి 9:00కి రండి."),
     ("Take only 3 tablets.", "రెండే మాత్రలు వేసుకోండి."),
+    ("Take half a tablet every morning for one week.", "हर सुबह आधा टैबलेट लीजिए।"),
+    ("Take one tablet a day for a month.", "రోజూ ఒక మాత్ర వేసుకోండి."),
+    ("Do not eat for an hour.", "சாப்பிட வேண்டாம்."),
+    ("Take it for one week.", "నెల రోజులు వేసుకోండి."),
 ])
 def test_a_wrong_translation_is_still_noticed(said, answer):
     assert differs(said, answer)
