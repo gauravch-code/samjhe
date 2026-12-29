@@ -1,10 +1,6 @@
 {
   "go_now": {
     "type": "noul",
-    "instructions": "A doctor answered a patient who is at home. Does the doctor tell them to get urgent help right now?",
-    "criteria": {
-      "true": "They should call an ambulance or 112, or go or come to a hospital, an emergency room or the clinic now, at once or as fast as possible",
-      "false": "Advice about medicines, food, rest or tests, a visit on another day, or a hospital only if something happens later, such as if the fever stays or the pain comes back"
-    }
+    "instructions": "A doctor answered a patient who is at home. Does the doctor tell them to get urgent help right now?\n\nYes, if they should call an ambulance or 112, or go or come to a hospital, an emergency room or the clinic now, at once or as fast as possible.\n\nNo, for advice about medicines, food, rest or tests, for a visit on another day, or for a hospital only if something happens later, such as if the fever stays or the pain comes back."
   }
 }

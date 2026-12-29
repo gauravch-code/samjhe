@@ -1,10 +1,6 @@
 {
   "lost": {
     "type": "noul",
-    "instructions": "A doctor told a patient what to do, and asked the patient to say it back. Does this reply only say that the patient did not understand?",
-    "criteria": {
-      "true": "They only say that they did not understand, did not hear it, or want to hear it again, and repeat nothing of what the doctor said",
-      "false": "They say what they will do or not do, even if it is wrong, unsure or only one word such as yes or no"
-    }
+    "instructions": "A doctor told a patient what to do, and asked the patient to say it back. Does this reply only say that the patient did not understand?\n\nYes, if they only say that they did not understand, did not hear it, or want to hear it again, and repeat nothing of what the doctor said.\n\nNo, if they say what they will do or not do, even if it is wrong, unsure or only one word such as yes or no."
   }
 }

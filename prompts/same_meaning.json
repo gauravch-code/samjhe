@@ -1,10 +1,6 @@
 {
   "same": {
     "type": "noul",
-    "instructions": "Does \"patient_hears\" mean the same as \"doctor_said\"?",
-    "criteria": {
-      "true": "Both give the same instructions and the same facts, even if the words are different",
-      "false": "A \"not\" was lost or added, an instruction was reversed, dropped or added, or a condition or fact changed"
-    }
+    "instructions": "Does \"patient_hears\" mean the same as \"doctor_said\"?\n\nYes, if both give the same instructions and the same facts, even if the words, the language or the politeness are different.\n\nNo, if a \"not\" was lost or added, if an instruction, a sentence or a condition was reversed, dropped or added, if \"unless\" became \"until\", if \"instead of\" was turned around, or if a medicine, a number, a length of time or another fact changed."
   }
 }

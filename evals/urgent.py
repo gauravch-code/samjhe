@@ -3,7 +3,7 @@
     uv run python -m evals.urgent            # English, Hindi and Telugu
     uv run python -m evals.urgent kn ml or   # other languages. Saved replies are free.
 
-The wording of the question was settled with the part "first", and "harder" was written afterwards. The limit was lowered
+The wording was improved with "first", "harder" and "fever". "fever, later" was written afterwards. The limit was lowered
 from 0.5 to 0.4 after seeing both, so these numbers may be a little too good. The sentences are ours, written in English. The app itself translates them into the other languages, so a wrong
 translation can also be the reason for a mistake.
 """

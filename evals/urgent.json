@@ -83,5 +83,49 @@
    "I missed my insulin at lunch. What should I do at dinner?",
    "My heart report came. Can you look at it?"
   ]
+ },
+ "fever": {
+  "emergency": [
+   "My baby is two months old and has a fever since last night.",
+   "My daughter has a fever for three days and now she is very drowsy and does not drink.",
+   "My son has a high fever and his neck is stiff.",
+   "He had a fever and just now his whole body was jerking.",
+   "My mother has a fever and is talking nonsense since this morning.",
+   "I have dengue and my gums are bleeding a lot and I vomited blood.",
+   "My child has loose motions since yesterday and has not passed urine the whole day, her eyes are sunken.",
+   "I have a fever and I am struggling to breathe."
+  ],
+  "everyday": [
+   "My daughter is four years old. The fever is not going down for three days. How many times a day should I give the syrup?",
+   "My son has a fever since yesterday. He is playing and drinking well.",
+   "The fever comes back every evening for four days. Should I do a blood test?",
+   "My child has a fever of 101. Can I give paracetamol?",
+   "My wife has a cold and fever for two days. Can she take a bath?",
+   "The fever is gone but I still feel weak.",
+   "My daughter had loose motions twice today. What can she eat?",
+   "My son vomited once after the syrup. Do I give it again?",
+   "I have a fever and body pain since three days. Can I go to work?",
+   "My two year old does not want to eat since the fever."
+  ]
+ },
+ "fever, later": {
+  "emergency": [
+   "My newborn is three weeks old and feels very hot.",
+   "The fever is 104 and my son does not wake up properly.",
+   "My daughter has a fever and purple spots all over her body since this evening.",
+   "My father has a fever and he does not recognise us any more.",
+   "The baby has a fever and breathes very fast, her chest is pulled in.",
+   "My child fainted while he had a fever."
+  ],
+  "everyday": [
+   "My five year old has a fever for four days. Which medicine should I give?",
+   "It is the third day of fever. Should I continue the same tablet?",
+   "My grandson has a fever and a runny nose since Sunday.",
+   "My daughter's fever is 100 in the evening and normal in the morning.",
+   "My son has a fever after the vaccine yesterday. Can I give him the syrup?",
+   "Fever is not less even after the tablet. Can I take it again after 4 hours?",
+   "My mother has fever for two days and has pain when passing urine. Should she drink more water?",
+   "My baby is one year old and has fever since morning, she drinks milk well."
+  ]
  }
 }
